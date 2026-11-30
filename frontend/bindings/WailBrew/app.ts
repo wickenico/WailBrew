@@ -561,6 +561,14 @@ export function RevealSnapshot(fileName: string): $CancellablePromise<void> {
     return $Call.ByID(2954919084, fileName);
 }
 
+export function RunBrewAutoremove(): $CancellablePromise<string> {
+    return $Call.ByID(1781429693);
+}
+
+export function RunBrewAutoremoveDryRun(): $CancellablePromise<string> {
+    return $Call.ByID(963795599);
+}
+
 export function RunBrewCleanup(): $CancellablePromise<string> {
     return $Call.ByID(2464350738);
 }

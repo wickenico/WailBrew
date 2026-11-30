@@ -824,6 +824,14 @@ func (a *App) RunBrewCleanup() string {
 	return a.brewService.RunBrewCleanup()
 }
 
+func (a *App) RunBrewAutoremoveDryRun() string {
+	return a.brewService.RunBrewAutoremoveDryRun()
+}
+
+func (a *App) RunBrewAutoremove() string {
+	return a.brewService.RunBrewAutoremove()
+}
+
 func (a *App) GetHomebrewVersion() (string, error) {
 	return a.brewService.GetHomebrewVersion()
 }

@@ -88,6 +88,8 @@ type Service interface {
 	GetBrewCleanupDryRun() (string, error)
 	RunBrewCleanupDryRun() string
 	RunBrewCleanup() string
+	RunBrewAutoremoveDryRun() string
+	RunBrewAutoremove() string
 	GetHomebrewVersion() (string, error)
 	CheckHomebrewUpdate() (map[string]interface{}, error)
 	UpdateHomebrew(ctx context.Context) string
@@ -706,6 +708,28 @@ func (s *serviceImpl) RunBrewCleanup() string {
 	s.executor.ClearCache()
 	if err != nil {
 		return fmt.Sprintf("Error running brew cleanup: %v\n\nOutput:\n%s", err, string(output))
+	}
+	return string(output)
+}
+
+// RunBrewAutoremoveDryRun lists the formulae `brew autoremove` would uninstall
+// (dependencies that nothing requires anymore) without removing anything.
+func (s *serviceImpl) RunBrewAutoremoveDryRun() string {
+	output, err := s.executor.RunNoCacheWithTimeout(120*time.Second, "autoremove", "--dry-run")
+	if err != nil {
+		return fmt.Sprintf("Error running brew autoremove --dry-run: %v\n\nOutput:\n%s", err, string(output))
+	}
+	return string(output)
+}
+
+// RunBrewAutoremove uninstalls formulae that were only installed as
+// dependencies and are no longer needed.
+func (s *serviceImpl) RunBrewAutoremove() string {
+	output, err := s.executor.RunNoCacheWithTimeout(300*time.Second, "autoremove")
+	// Autoremove changes the installed set, even when it fails part-way.
+	s.executor.ClearCache()
+	if err != nil {
+		return fmt.Sprintf("Error running brew autoremove: %v\n\nOutput:\n%s", err, string(output))
 	}
 	return string(output)
 }

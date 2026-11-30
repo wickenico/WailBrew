@@ -9,6 +9,8 @@ interface CleanupViewProps {
     onClearLog: () => void;
     onRunDryRun: () => void;
     onRunCleanup: () => void;
+    onRunAutoremoveDryRun: () => void;
+    onRunAutoremove: () => void;
     onCheckEstimate: () => void;
 }
 
@@ -18,6 +20,8 @@ const CleanupView: React.FC<CleanupViewProps> = ({
     onClearLog,
     onRunDryRun,
     onRunCleanup,
+    onRunAutoremoveDryRun,
+    onRunAutoremove,
     onCheckEstimate,
 }) => {
     const { t } = useTranslation();
@@ -63,10 +67,18 @@ const CleanupView: React.FC<CleanupViewProps> = ({
                     <button type="button" className="doctor-button" onClick={onRunCleanup}>
                         {t("buttons.runCleanup")}
                     </button>
+                    <button type="button" className="doctor-button" onClick={onRunAutoremoveDryRun}>
+                        {t("buttons.runAutoremoveDryRun")}
+                    </button>
+                    <button type="button" className="doctor-button" onClick={onRunAutoremove}>
+                        {t("buttons.runAutoremove")}
+                    </button>
                 </div>
             </div>
             <pre className="doctor-log">{cleanupLog || t("dialogs.noCleanupOutput")}</pre>
-            <div className="package-footer">{t("footers.cleanup")}</div>
+            <div className="package-footer">
+                {t("footers.cleanup")} {t("footers.autoremove")}
+            </div>
         </>
     );
 };

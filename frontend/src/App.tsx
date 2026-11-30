@@ -64,6 +64,8 @@ import {
     RestartBrewService,
     RestoreSnapshot,
     RevealSnapshot,
+    RunBrewAutoremove,
+    RunBrewAutoremoveDryRun,
     RunBrewCleanup,
     RunBrewCleanupDryRun,
     RunBrewDoctor,
@@ -4017,6 +4019,16 @@ const WailBrewApp = () => {
                                 } catch (error) {
                                     console.error("Failed to get cleanup estimate:", error);
                                 }
+                            }}
+                            onRunAutoremoveDryRun={async () => {
+                                setCleanupLog(t("dialogs.runningAutoremoveDryRun"));
+                                setCleanupLog(await RunBrewAutoremoveDryRun());
+                            }}
+                            onRunAutoremove={async () => {
+                                setCleanupLog(t("dialogs.runningAutoremove"));
+                                setCleanupLog(await RunBrewAutoremove());
+                                // Autoremove uninstalls formulae, so the installed list is stale now
+                                await handleRefreshPackages();
                             }}
                             onCheckEstimate={async () => {
                                 try {
