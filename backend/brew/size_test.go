@@ -129,7 +129,7 @@ func TestGetCaskSizes(t *testing.T) {
 	writeSizeFile(t, filepath.Join(caskroom, "firefox", "120.0", "metadata"), 1)
 	writeSizeFile(t, filepath.Join(caskroom, "zoom", "6.0", "Zoom.pkg"), 1024)
 	linkSizeFile(t, app, filepath.Join(caskroom, "visual-studio-code", "1.0", "Visual Studio Code.app"))
-	runner.stdout["info --cask --json=v2 --installed"] = fmt.Sprintf(`{"casks":[
+	runner.stdout["info --json=v2 --installed"] = fmt.Sprintf(`{"casks":[
  {"token":"orca","full_token":"stablyai/orca/orca","installed":"1.4.226","artifacts":[{"app":["Orca.app"],"target":%q},{"binary":[%q],"target":%q}]},
  {"token":"android-platform-tools","full_token":"android-platform-tools","installed":"37.0.1","artifacts":[{"binary":[%q],"target":%q}]},
  {"token":"font-jetbrains-mono-nerd-font","full_token":"font-jetbrains-mono-nerd-font","installed":"3.4.0","artifacts":[{"font":["JetBrainsMonoNerdFont-Regular.ttf"],"target":%q}]},
@@ -161,7 +161,7 @@ func TestGetCaskSizes(t *testing.T) {
 }
 
 func TestGetCaskSizesReadFailure(t *testing.T) {
-	const command = "info --cask --json=v2 --installed"
+	const command = "info --json=v2 --installed"
 	for _, tc := range []struct {
 		name    string
 		output  string
@@ -201,7 +201,7 @@ func TestCaskSizeBrewPrefix(t *testing.T) {
 	writeSizeFile(t, filepath.Join(app, "firefox"), 1024*1024)
 	runner := &fakeRunner{stdout: map[string]string{
 		"--caskroom":                        caskroom,
-		"info --cask --json=v2 --installed": fmt.Sprintf(`{"casks":[{"token":"firefox","full_token":"firefox","installed":"120.0","artifacts":[{"app":["Firefox.app"],"target":%q}]}]}`, app),
+		"info --json=v2 --installed": fmt.Sprintf(`{"casks":[{"token":"firefox","full_token":"firefox","installed":"120.0","artifacts":[{"app":["Firefox.app"],"target":%q}]}]}`, app),
 	}}
 	s := NewSizeService(runner)
 	if got := s.CalculateCaskSize("firefox"); got == "Unknown" {
@@ -223,7 +223,7 @@ func TestCaskSizeWithoutTargets(t *testing.T) {
 			caskroom := filepath.Join(root, "Caskroom")
 			runner := &fakeRunner{stdout: map[string]string{
 				"--caskroom":                        caskroom,
-				"info --cask --json=v2 --installed": fmt.Sprintf(`{"casks":[{"token":"firefox","full_token":"firefox","installed":"120.0","artifacts":%s}]}`, tc.artifacts),
+				"info --json=v2 --installed": fmt.Sprintf(`{"casks":[{"token":"firefox","full_token":"firefox","installed":"120.0","artifacts":%s}]}`, tc.artifacts),
 			}}
 			s := NewSizeService(runner)
 			writeSizeFile(t, filepath.Join(caskroom, "firefox", "120.0", "metadata"), 1)

@@ -53,10 +53,10 @@ func TestGetBrewPackages_installReasonSurvivesStderrWarnings(t *testing.T) {
 	runner := &fakeRunner{
 		stdout: map[string]string{
 			"list --formula --versions":            "wget 1.21\n",
-			"info --json=v2 --formula --installed": infoJSON,
+			"info --json=v2 --installed": infoJSON,
 		},
 		stderr: map[string]string{
-			"info --json=v2 --formula --installed": "Warning: Calling `depends_on :macos` is deprecated!\n",
+			"info --json=v2 --installed": "Warning: Calling `depends_on :macos` is deprecated!\n",
 		},
 	}
 
@@ -83,7 +83,7 @@ func TestGetBrewPackages_surfacesPinnedState(t *testing.T) {
 	runner := &fakeRunner{
 		stdout: map[string]string{
 			"list --formula --versions":            "wget 1.21\njq 1.7\n",
-			"info --json=v2 --formula --installed": infoJSON,
+			"info --json=v2 --installed": infoJSON,
 		},
 	}
 
@@ -105,7 +105,7 @@ func TestGetBrewPackages_surfacesPinnedState(t *testing.T) {
 // casks (Homebrew/brew#22276) symmetrically with formulae.
 func TestGetBrewCasks_surfacesPinnedState(t *testing.T) {
 	runner := &fakeRunner{stdout: map[string]string{
-		"info --cask --json=v2 --installed": `{"casks":[{"token":"firefox","full_token":"firefox","pinned":true,"installed":"120.0"}]}`,
+		"info --json=v2 --installed": `{"casks":[{"token":"firefox","full_token":"firefox","pinned":true,"installed":"120.0"}]}`,
 	}}
 	casks := newTestListService(runner, nil).GetBrewCasks()
 	if len(casks) != 1 || len(casks[0]) != 5 || casks[0][3] != "true" || casks[0][4] != "firefox" {
@@ -115,7 +115,7 @@ func TestGetBrewCasks_surfacesPinnedState(t *testing.T) {
 
 func TestGetBrewCasks_fullName(t *testing.T) {
 	runner := &fakeRunner{stdout: map[string]string{
-		"info --cask --json=v2 --installed": `{"casks":[{"token":"orca","full_token":"stablyai/orca/orca","installed":"1.4.226","pinned":true}]}`,
+		"info --json=v2 --installed": `{"casks":[{"token":"orca","full_token":"stablyai/orca/orca","installed":"1.4.226","pinned":true}]}`,
 	}}
 	casks := newTestListService(runner, nil).GetBrewCasks()
 	want := [][]string{{"orca", "1.4.226", "", "true", "stablyai/orca/orca"}}
@@ -126,7 +126,7 @@ func TestGetBrewCasks_fullName(t *testing.T) {
 }
 
 func TestGetBrewCasks_infoError(t *testing.T) {
-	runner := &fakeRunner{errs: map[string]error{"info --cask --json=v2 --installed": errors.New("lookup failed")}}
+	runner := &fakeRunner{errs: map[string]error{"info --json=v2 --installed": errors.New("lookup failed"), "info --cask --json=v2 --installed": errors.New("lookup failed")}}
 	casks := newTestListService(runner, nil).GetBrewCasks()
 	if len(casks) != 1 || casks[0][0] != "Error" {
 		t.Fatalf("expected Error, got %v", casks)
@@ -159,7 +159,7 @@ func TestGetBrewCasks_reportsDiagnosticWhenTapIsUntrusted(t *testing.T) {
 		"macos-fuse-t/cask/fuse-t-sshfs from untrusted tap macos-fuse-t/cask."
 
 	runner := &fakeRunner{
-		errs: map[string]error{"info --cask --json=v2 --installed": errors.New(diagnostic)},
+		errs: map[string]error{"info --json=v2 --installed": errors.New(diagnostic), "info --cask --json=v2 --installed": errors.New(diagnostic)},
 	}
 
 	var reported []string
@@ -184,7 +184,7 @@ func TestGetBrewPackages_logsWhenInstallReasonJSONIsUnreadable(t *testing.T) {
 	runner := &fakeRunner{
 		stdout: map[string]string{
 			"list --formula --versions":            "wget 1.21\n",
-			"info --json=v2 --formula --installed": "this is not json",
+			"info --json=v2 --installed": "this is not json",
 		},
 	}
 
@@ -195,5 +195,21 @@ func TestGetBrewPackages_logsWhenInstallReasonJSONIsUnreadable(t *testing.T) {
 
 	if len(logged) == 0 {
 		t.Fatal("expected a log entry when the install-reason JSON could not be parsed")
+	}
+}
+
+// One broken cask (for example from an untrusted tap) makes the combined info
+// call fail. The formula list must still load via the scoped fallback.
+func TestGetBrewPackages_fallsBackWhenCombinedInfoFails(t *testing.T) {
+	runner := &fakeRunner{
+		stdout: map[string]string{
+			"list --formula --versions":            "wget 1.21\n",
+			"info --formula --json=v2 --installed": `{"formulae":[{"name":"wget","installed":[{"installed_on_request":true}]}]}`,
+		},
+		errs: map[string]error{"info --json=v2 --installed": errors.New("untrusted tap")},
+	}
+	pkgs := newTestListService(runner, nil).GetBrewPackages()
+	if len(pkgs) != 1 || pkgs[0][3] != "on_request" {
+		t.Fatalf("expected wget with on_request via fallback, got %v", pkgs)
 	}
 }

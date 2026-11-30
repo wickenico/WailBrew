@@ -14,7 +14,7 @@ type installedCask struct {
 }
 
 func loadInstalledCasks(executor commandRunner) ([]installedCask, error) {
-	output, err := executor.RunStdoutOnly("info", "--cask", "--json=v2", "--installed")
+	output, err := loadInstalledInfo(executor, "--cask")
 	if err != nil {
 		return nil, err
 	}

@@ -203,7 +203,7 @@ func (s *ListService) GetBrewPackages() [][]string {
 
 	// Resolve install origin (on request vs as dependency) and pin state from
 	// Homebrew JSON metadata.
-	infoOutput, infoErr := s.executor.RunStdoutOnly("info", "--json=v2", "--formula", "--installed")
+	infoOutput, infoErr := loadInstalledInfo(s.executor, "--formula")
 	pinnedByName := make(map[string]bool)
 	if infoErr == nil {
 		var info struct {

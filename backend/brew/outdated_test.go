@@ -8,7 +8,7 @@ import (
 func TestGetBrewUpdatablePackages_casks(t *testing.T) {
 	runner := &fakeRunner{stdout: map[string]string{
 		"outdated --json=v2 --greedy-auto-updates": `{"formulae":[],"casks":[{"name":"orca","installed_versions":["1.4.224"],"current_version":"1.4.226"},{"name":"firefox","installed_versions":["120.0"],"current_version":"121.0"}]}`,
-		"info --cask --json=v2 --installed":        `{"casks":[{"token":"orca","full_token":"stablyai/orca/orca","auto_updates":true},{"token":"firefox","full_token":"firefox","auto_updates":false}]}`,
+		"info --json=v2 --installed":        `{"casks":[{"token":"orca","full_token":"stablyai/orca/orca","auto_updates":true},{"token":"firefox","full_token":"firefox","auto_updates":false}]}`,
 	}}
 	service := NewOutdatedService(
 		runner, func() error { return nil }, nil,
@@ -35,7 +35,7 @@ func TestGetBrewUpdatablePackages_casks(t *testing.T) {
 func TestGetBrewUpdatablePackages_missingCask(t *testing.T) {
 	runner := &fakeRunner{stdout: map[string]string{
 		"outdated --json=v2":                `{"casks":[{"name":"firefox","installed_versions":["120.0"],"current_version":"121.0"}]}`,
-		"info --cask --json=v2 --installed": `{"casks":[]}`,
+		"info --json=v2 --installed": `{"casks":[]}`,
 	}}
 	service := NewOutdatedService(
 		runner, func() error { return nil }, nil,
