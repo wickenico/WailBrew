@@ -52,7 +52,7 @@ func TestGetBrewPackages_installReasonSurvivesStderrWarnings(t *testing.T) {
 
 	runner := &fakeRunner{
 		stdout: map[string]string{
-			"list --formula --versions":            "wget 1.21\n",
+			"list --formula --versions":  "wget 1.21\n",
 			"info --json=v2 --installed": infoJSON,
 		},
 		stderr: map[string]string{
@@ -82,7 +82,7 @@ func TestGetBrewPackages_surfacesPinnedState(t *testing.T) {
 
 	runner := &fakeRunner{
 		stdout: map[string]string{
-			"list --formula --versions":            "wget 1.21\njq 1.7\n",
+			"list --formula --versions":  "wget 1.21\njq 1.7\n",
 			"info --json=v2 --installed": infoJSON,
 		},
 	}
@@ -183,7 +183,7 @@ func TestGetBrewCasks_reportsDiagnosticWhenTapIsUntrusted(t *testing.T) {
 func TestGetBrewPackages_logsWhenInstallReasonJSONIsUnreadable(t *testing.T) {
 	runner := &fakeRunner{
 		stdout: map[string]string{
-			"list --formula --versions":            "wget 1.21\n",
+			"list --formula --versions":  "wget 1.21\n",
 			"info --json=v2 --installed": "this is not json",
 		},
 	}

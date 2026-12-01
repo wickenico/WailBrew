@@ -200,7 +200,7 @@ func TestCaskSizeBrewPrefix(t *testing.T) {
 	app := filepath.Join(caskroom, "firefox", "120.0", "Firefox.app")
 	writeSizeFile(t, filepath.Join(app, "firefox"), 1024*1024)
 	runner := &fakeRunner{stdout: map[string]string{
-		"--caskroom":                        caskroom,
+		"--caskroom":                 caskroom,
 		"info --json=v2 --installed": fmt.Sprintf(`{"casks":[{"token":"firefox","full_token":"firefox","installed":"120.0","artifacts":[{"app":["Firefox.app"],"target":%q}]}]}`, app),
 	}}
 	s := NewSizeService(runner)
@@ -222,7 +222,7 @@ func TestCaskSizeWithoutTargets(t *testing.T) {
 			root := t.TempDir()
 			caskroom := filepath.Join(root, "Caskroom")
 			runner := &fakeRunner{stdout: map[string]string{
-				"--caskroom":                        caskroom,
+				"--caskroom":                 caskroom,
 				"info --json=v2 --installed": fmt.Sprintf(`{"casks":[{"token":"firefox","full_token":"firefox","installed":"120.0","artifacts":%s}]}`, tc.artifacts),
 			}}
 			s := NewSizeService(runner)
