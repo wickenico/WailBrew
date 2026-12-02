@@ -372,11 +372,16 @@ func (s *ListService) GetBrewTaps() [][]string {
 // `brew tap-info` trusted field. Taps absent from the map have unknown trust
 // (e.g. on older Homebrew versions that don't expose the field), in which case
 // the UI omits any trust indicator.
+//
+// Before Homebrew 7.0.19, `tap-info --installed` in API mode also listed the
+// untapped homebrew/core and homebrew/cask as "installed": false and exited 1,
+// although the JSON for the real taps was complete. The output is therefore
+// parsed even when the command fails, and uninstalled entries are skipped.
 func (s *ListService) getTapTrustMap() map[string]bool {
 	trustMap := make(map[string]bool)
 
-	output, err := s.executor.Run("tap-info", "--installed", "--json=v1")
-	if err != nil {
+	output, _ := s.executor.Run("tap-info", "--installed", "--json=v1")
+	if len(output) == 0 {
 		return trustMap
 	}
 
@@ -386,14 +391,18 @@ func (s *ListService) getTapTrustMap() map[string]bool {
 	}
 
 	var taps []struct {
-		Name    string `json:"name"`
-		Trusted *bool  `json:"trusted"`
+		Name      string `json:"name"`
+		Installed *bool  `json:"installed"`
+		Trusted   *bool  `json:"trusted"`
 	}
 	if err := json.Unmarshal([]byte(jsonOutput), &taps); err != nil {
 		return trustMap
 	}
 
 	for _, tap := range taps {
+		if tap.Installed != nil && !*tap.Installed {
+			continue
+		}
 		if tap.Name != "" && tap.Trusted != nil {
 			trustMap[tap.Name] = *tap.Trusted
 		}
