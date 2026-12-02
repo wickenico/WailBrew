@@ -213,3 +213,45 @@ func TestGetBrewPackages_fallsBackWhenCombinedInfoFails(t *testing.T) {
 		t.Fatalf("expected wget with on_request via fallback, got %v", pkgs)
 	}
 }
+
+// failingOutputRunner returns its output together with an error, as *Executor
+// does when brew exits non-zero after printing a result.
+type failingOutputRunner struct {
+	fakeRunner
+	output string
+	err    error
+}
+
+func (f *failingOutputRunner) Run(args ...string) ([]byte, error) {
+	return []byte(f.output), f.err
+}
+
+// Homebrew before 7.0.19 listed the untapped homebrew/core and homebrew/cask
+// in `tap-info --installed` (API mode) and exited 1, while the JSON for the
+// real taps was still complete.
+func TestGetTapTrustMap_parsesOutputWhenTapInfoExitsNonZero(t *testing.T) {
+	runner := &failingOutputRunner{
+		output: `Error: homebrew/core: Not installed
+[{"name":"homebrew/cask","installed":false,"trusted":true},` +
+			`{"name":"homebrew/core","installed":false,"trusted":true},` +
+			`{"name":"hashicorp/tap","installed":true,"trusted":false},` +
+			`{"name":"mongodb/brew","installed":true,"trusted":true}]`,
+		err: errors.New("exit status 1"),
+	}
+	service := NewListService(runner, nil, nil, nil, nil, nil, nil)
+
+	got := service.getTapTrustMap()
+	want := map[string]bool{"hashicorp/tap": false, "mongodb/brew": true}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("getTapTrustMap() = %v, want %v", got, want)
+	}
+}
+
+func TestGetTapTrustMap_emptyWhenTapInfoFailsWithoutOutput(t *testing.T) {
+	runner := &failingOutputRunner{err: errors.New("exit status 1")}
+	service := NewListService(runner, nil, nil, nil, nil, nil, nil)
+
+	if got := service.getTapTrustMap(); len(got) != 0 {
+		t.Fatalf("getTapTrustMap() = %v, want empty map", got)
+	}
+}
