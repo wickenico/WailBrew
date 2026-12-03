@@ -23,6 +23,7 @@
     "all": "Formules",
     "allFormulae": "Toutes les Formules",
     "allCasks": "Tous les Casks",
+    "trending": "Tendances",
     "adoptable": "Apps adoptables",
     "leaves": "Feuilles",
     "repositories": "Dépôts",
@@ -44,6 +45,7 @@
     "outdatedFormulas": "Formules et Casks obsolètes",
     "allFormulas": "Formules",
     "allCasks": "Tous les Casks",
+    "trending": "Tendances",
     "adoptable": "Apps adoptables",
     "leaves": "Feuilles",
     "repositories": "Dépôts",
@@ -77,6 +79,7 @@
       "outdated": "Formules obsolètes",
       "all": "Toutes les formules",
       "allCasks": "Tous les Casks",
+      "trending": "Tendances",
       "adoptable": "Apps adoptables",
       "leaves": "Leaves",
       "repositories": "Dépôts",
@@ -317,6 +320,38 @@
       "idle": "Trouve les apps installées en dehors de Homebrew qui peuvent être adoptées comme casks."
     }
   },
+  "trending": {
+    "searchPlaceholder": "Rechercher dans les tendances",
+    "kindLabel": "Type de paquet",
+    "kind": {
+      "formulae": "Formules",
+      "casks": "Casks"
+    },
+    "metricLabel": "Comptage",
+    "metric": {
+      "install-on-request": "Installations à la demande",
+      "install": "Toutes les installations (dépendances incluses)"
+    },
+    "periodLabel": "Période",
+    "period": {
+      "30d": "30 derniers jours",
+      "90d": "90 derniers jours",
+      "365d": "365 derniers jours"
+    },
+    "loading": "Chargement des paquets tendance depuis les statistiques Homebrew...",
+    "error": "Impossible de charger les paquets tendance",
+    "errorDetail": "WailBrew a besoin d'une connexion Internet pour lire les statistiques d'installation publiques de Homebrew.",
+    "stale": "Vous êtes hors ligne. Affichage de la dernière liste téléchargée.",
+    "none": "Aucun paquet tendance disponible.",
+    "filteredEmpty": "Aucun paquet tendance ne correspond à votre recherche.",
+    "installs": "{{formatted}} installations",
+    "installed": "Installé",
+    "install": "Installer",
+    "installPackage": "Installer {{name}}",
+    "openHomepage": "Ouvrir le site de {{name}}",
+    "footer": "Paquets les plus installés selon les statistiques publiques de Homebrew, {{start}} – {{end}}",
+    "footerIdle": "Paquets les plus installés selon les statistiques publiques de Homebrew"
+  },
   "dialogs": {
     "confirmUninstall": "Voulez-vous vraiment désinstaller \"{{name}}\" ?",
     "zapUninstall": "Supprimer également toutes les données de l'application (--zap)",
@@ -453,6 +488,7 @@
       "all": "Toutes les Formules",
       "allFormulae": "Toutes les Formules",
       "allCasks": "Tous les Casks",
+      "trending": "Tendances",
       "adoptable": "Apps adoptables",
       "leaves": "Feuilles",
       "repositories": "Dépôts",

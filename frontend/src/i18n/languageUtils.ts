@@ -113,3 +113,6 @@ export function mapToSupportedLanguage(lng?: string | null): SupportedLanguage {
 
     return baseMatch ?? "en";
 }
+
+/** BCP 47 locale for Intl formatters, for an app language code ("zhCN" -> "zh-CN"). */
+export const toIntlLocale = (appLanguage: string): string => appLanguage.replace(/^(zh|pt)_?([A-Z]{2})$/, "$1-$2");

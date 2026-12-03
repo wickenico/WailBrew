@@ -448,6 +448,17 @@ export function GetTranslation(key: string, params: { [_ in string]?: string }):
 }
 
 /**
+ * GetTrendingPackages lists the most installed formulae or casks ("formulae",
+ * "casks") over a period ("30d", "90d", "365d"). metric picks how formulae are
+ * counted ("install-on-request" or "install"); casks ignore it.
+ */
+export function GetTrendingPackages(kind: string, metric: string, period: string): $CancellablePromise<brew$0.TrendingResult | null> {
+    return $Call.ByID(2818682379, kind, metric, period).then(($result: any) => {
+        return $$createType18($result);
+    });
+}
+
+/**
  * GetUninstallCaskWithZap returns whether cask uninstalls should pass --zap,
  * which additionally removes preferences, caches and support files.
  */
@@ -472,7 +483,7 @@ export function IsConfigDirectoryOverridden(): $CancellablePromise<boolean> {
  */
 export function ListSnapshots(): $CancellablePromise<$models.SnapshotEntry[]> {
     return $Call.ByID(1566084222).then(($result: any) => {
-        return $$createType17($result);
+        return $$createType19($result);
     });
 }
 
@@ -802,4 +813,6 @@ const $$createType13 = $Create.Nullable($$createType12);
 const $$createType14 = $Create.Map($Create.Any, $Create.Any);
 const $$createType15 = brew$0.StartupData.createFrom;
 const $$createType16 = $Create.Nullable($$createType15);
-const $$createType17 = $Create.Array($$createType6);
+const $$createType17 = brew$0.TrendingResult.createFrom;
+const $$createType18 = $Create.Nullable($$createType17);
+const $$createType19 = $Create.Array($$createType6);

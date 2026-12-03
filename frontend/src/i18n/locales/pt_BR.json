@@ -23,6 +23,7 @@
     "all": "Fórmulas",
     "allFormulae": "Todas as Fórmulas",
     "allCasks": "Todos os Casks",
+    "trending": "Em alta",
     "adoptable": "Apps adotáveis",
     "leaves": "Leaves",
     "repositories": "Repositórios",
@@ -44,6 +45,7 @@
     "outdatedFormulas": "Fórmulas e Casks Desatualizados",
     "allFormulas": "Fórmulas",
     "allCasks": "Todos os Casks",
+    "trending": "Em alta",
     "adoptable": "Apps adotáveis",
     "leaves": "Leaves",
     "repositories": "Repositórios",
@@ -77,6 +79,7 @@
       "outdated": "Fórmulas Desatualizadas",
       "all": "Todas as Fórmulas",
       "allCasks": "Todos os Casks",
+      "trending": "Em alta",
       "adoptable": "Apps adotáveis",
       "leaves": "Leaves",
       "repositories": "Repositórios",
@@ -317,6 +320,38 @@
       "idle": "Encontra apps instalados fora do Homebrew que podem ser adotados como casks."
     }
   },
+  "trending": {
+    "searchPlaceholder": "Buscar pacotes em alta",
+    "kindLabel": "Tipo de pacote",
+    "kind": {
+      "formulae": "Fórmulas",
+      "casks": "Casks"
+    },
+    "metricLabel": "Contagem",
+    "metric": {
+      "install-on-request": "Instalações solicitadas",
+      "install": "Todas as instalações (incl. dependências)"
+    },
+    "periodLabel": "Período",
+    "period": {
+      "30d": "Últimos 30 dias",
+      "90d": "Últimos 90 dias",
+      "365d": "Últimos 365 dias"
+    },
+    "loading": "Carregando pacotes em alta das estatísticas do Homebrew...",
+    "error": "Não foi possível carregar os pacotes em alta",
+    "errorDetail": "O WailBrew precisa de conexão com a internet para ler as estatísticas públicas de instalação do Homebrew.",
+    "stale": "Você está offline. Mostrando a última lista baixada.",
+    "none": "Nenhum pacote em alta disponível.",
+    "filteredEmpty": "Nenhum pacote em alta corresponde à sua busca.",
+    "installs": "{{formatted}} instalações",
+    "installed": "Instalado",
+    "install": "Instalar",
+    "installPackage": "Instalar {{name}}",
+    "openHomepage": "Abrir o site de {{name}}",
+    "footer": "Pacotes mais instalados segundo as estatísticas públicas do Homebrew, {{start}} – {{end}}",
+    "footerIdle": "Pacotes mais instalados segundo as estatísticas públicas do Homebrew"
+  },
   "dialogs": {
     "confirmUninstall": "Você realmente deseja desinstalar \"{{name}}\"?",
     "zapUninstall": "Remover também todos os dados do aplicativo (--zap)",
@@ -453,6 +488,7 @@
       "all": "Todas as Fórmulas",
       "allFormulae": "Todas as Fórmulas",
       "allCasks": "Todos os Casks",
+      "trending": "Em alta",
       "adoptable": "Apps adotáveis",
       "leaves": "Leaves",
       "repositories": "Repositórios",

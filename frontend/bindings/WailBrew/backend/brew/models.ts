@@ -350,6 +350,148 @@ export class StartupData {
 }
 
 /**
+ * TrendingKind selects formulae or casks.
+ */
+export enum TrendingKind {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    TrendingFormulae = "formulae",
+    TrendingCasks = "casks",
+};
+
+/**
+ * TrendingMetric selects how formulae are counted. Casks have a single
+ * report, so the metric is ignored for them.
+ */
+export enum TrendingMetric {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    /**
+     * TrendingInstallsOnRequest counts formulae users asked for explicitly.
+     */
+    TrendingInstallsOnRequest = "install-on-request",
+
+    /**
+     * TrendingInstalls counts every install, including dependencies.
+     */
+    TrendingInstalls = "install",
+};
+
+/**
+ * TrendingPackage is one ranked entry of the trending list.
+ */
+export class TrendingPackage {
+    "rank": number;
+    "name": string;
+    "desc": string;
+    "homepage": string;
+    "count": number;
+    "percent": number;
+    "isCask": boolean;
+
+    /** Creates a new TrendingPackage instance. */
+    constructor($$source: Partial<TrendingPackage> = {}) {
+        if (!("rank" in $$source)) {
+            this["rank"] = 0;
+        }
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+        if (!("desc" in $$source)) {
+            this["desc"] = "";
+        }
+        if (!("homepage" in $$source)) {
+            this["homepage"] = "";
+        }
+        if (!("count" in $$source)) {
+            this["count"] = 0;
+        }
+        if (!("percent" in $$source)) {
+            this["percent"] = 0;
+        }
+        if (!("isCask" in $$source)) {
+            this["isCask"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TrendingPackage instance from a string or object.
+     */
+    static createFrom($$source: any = {}): TrendingPackage {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new TrendingPackage($$parsedSource as Partial<TrendingPackage>);
+    }
+}
+
+/**
+ * TrendingResult is the trending list for one kind and period.
+ */
+export class TrendingResult {
+    "kind": TrendingKind;
+    "metric": TrendingMetric;
+    "period": string;
+    "startDate": string;
+    "endDate": string;
+    "packages": TrendingPackage[];
+
+    /**
+     * Stale is true when the network was unavailable and a cached copy is shown.
+     */
+    "stale": boolean;
+    "fetchedAt": string;
+
+    /** Creates a new TrendingResult instance. */
+    constructor($$source: Partial<TrendingResult> = {}) {
+        if (!("kind" in $$source)) {
+            this["kind"] = TrendingKind.$zero;
+        }
+        if (!("metric" in $$source)) {
+            this["metric"] = TrendingMetric.$zero;
+        }
+        if (!("period" in $$source)) {
+            this["period"] = "";
+        }
+        if (!("startDate" in $$source)) {
+            this["startDate"] = "";
+        }
+        if (!("endDate" in $$source)) {
+            this["endDate"] = "";
+        }
+        if (!("packages" in $$source)) {
+            this["packages"] = [];
+        }
+        if (!("stale" in $$source)) {
+            this["stale"] = false;
+        }
+        if (!("fetchedAt" in $$source)) {
+            this["fetchedAt"] = "0001-01-01T00:00:00.000Z";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TrendingResult instance from a string or object.
+     */
+    static createFrom($$source: any = {}): TrendingResult {
+        const $$createField5_0 = $$createType11;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("packages" in $$parsedSource) {
+            $$parsedSource["packages"] = $$createField5_0($$parsedSource["packages"]);
+        }
+        return new TrendingResult($$parsedSource as Partial<TrendingResult>);
+    }
+}
+
+/**
  * UnmatchedApp is an installed app no cask could be found for.
  */
 export class UnmatchedApp {
@@ -477,10 +619,10 @@ export class VulnerabilityReport {
      * Creates a new VulnerabilityReport instance from a string or object.
      */
     static createFrom($$source: any = {}): VulnerabilityReport {
-        const $$createField0_0 = $$createType11;
+        const $$createField0_0 = $$createType13;
         const $$createField1_0 = $$createType4;
         const $$createField4_0 = $$createType4;
-        const $$createField5_0 = $$createType12;
+        const $$createField5_0 = $$createType14;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("findings" in $$parsedSource) {
             $$parsedSource["findings"] = $$createField0_0($$parsedSource["findings"]);
@@ -509,6 +651,8 @@ const $$createType6 = $Create.Array($$createType5);
 const $$createType7 = Vulnerability.createFrom;
 const $$createType8 = $Create.Array($$createType7);
 const $$createType9 = $Create.Array($$createType4);
-const $$createType10 = FormulaFindings.createFrom;
+const $$createType10 = TrendingPackage.createFrom;
 const $$createType11 = $Create.Array($$createType10);
-const $$createType12 = $Create.Map($Create.Any, $Create.Any);
+const $$createType12 = FormulaFindings.createFrom;
+const $$createType13 = $Create.Array($$createType12);
+const $$createType14 = $Create.Map($Create.Any, $Create.Any);

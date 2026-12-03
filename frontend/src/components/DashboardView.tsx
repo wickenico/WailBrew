@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { GetBrewPath, GetHomebrewVersion } from "../../bindings/WailBrew/app";
-import { mapToSupportedLanguage } from "../i18n/languageUtils";
+import { mapToSupportedLanguage, toIntlLocale } from "../i18n/languageUtils";
 import type { PackageEntry, View } from "../types";
 import "./DashboardView.css";
 
@@ -46,14 +46,7 @@ const DashboardView: React.FC<DashboardViewProps> = ({
     }, []);
 
     const appLanguage = mapToSupportedLanguage(i18n.resolvedLanguage ?? i18n.language);
-    const numberLocale =
-        appLanguage === "zhCN"
-            ? "zh-CN"
-            : appLanguage === "zhTW"
-              ? "zh-TW"
-              : appLanguage === "pt_BR"
-                ? "pt-BR"
-                : appLanguage;
+    const numberLocale = toIntlLocale(appLanguage);
     const percentFormat = new Intl.NumberFormat(numberLocale, {
         style: "percent",
         minimumFractionDigits: 1,

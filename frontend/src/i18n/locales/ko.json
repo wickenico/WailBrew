@@ -23,6 +23,7 @@
     "all": "Formulae",
     "allFormulae": "모든 Formulae",
     "allCasks": "모든 Casks",
+    "trending": "인기",
     "adoptable": "가져올 수 있는 앱",
     "leaves": "Leaves",
     "repositories": "Repositories",
@@ -44,6 +45,7 @@
     "outdatedFormulas": "업데이트 필요한 Formulae 및 Casks",
     "allFormulas": "Formulae",
     "allCasks": "모든 Casks",
+    "trending": "인기",
     "adoptable": "가져올 수 있는 앱",
     "leaves": "Leaves",
     "repositories": "Repositories",
@@ -77,6 +79,7 @@
       "outdated": "업데이트 필요한 Formulae",
       "all": "모든 Formulae",
       "allCasks": "모든 Casks",
+      "trending": "인기",
       "adoptable": "가져올 수 있는 앱",
       "leaves": "Leaves",
       "repositories": "Repositories",
@@ -317,6 +320,38 @@
       "idle": "Homebrew 밖에서 설치되어 cask로 가져올 수 있는 앱을 찾습니다."
     }
   },
+  "trending": {
+    "searchPlaceholder": "인기 패키지 검색",
+    "kindLabel": "패키지 유형",
+    "kind": {
+      "formulae": "Formula",
+      "casks": "Cask"
+    },
+    "metricLabel": "집계",
+    "metric": {
+      "install-on-request": "직접 요청한 설치",
+      "install": "전체 설치 (의존성 포함)"
+    },
+    "periodLabel": "기간",
+    "period": {
+      "30d": "최근 30일",
+      "90d": "최근 90일",
+      "365d": "최근 365일"
+    },
+    "loading": "Homebrew 통계에서 인기 패키지를 불러오는 중...",
+    "error": "인기 패키지를 불러오지 못했습니다",
+    "errorDetail": "WailBrew가 Homebrew의 공개 설치 통계를 읽으려면 인터넷 연결이 필요합니다.",
+    "stale": "오프라인 상태입니다. 마지막으로 다운로드한 목록을 표시합니다.",
+    "none": "인기 패키지가 없습니다.",
+    "filteredEmpty": "검색과 일치하는 인기 패키지가 없습니다.",
+    "installs": "설치 {{formatted}}회",
+    "installed": "설치됨",
+    "install": "설치",
+    "installPackage": "{{name}} 설치",
+    "openHomepage": "{{name}} 홈페이지 열기",
+    "footer": "Homebrew 공개 통계 기준 가장 많이 설치된 패키지, {{start}} – {{end}}",
+    "footerIdle": "Homebrew 공개 통계 기준 가장 많이 설치된 패키지"
+  },
   "dialogs": {
     "confirmUninstall": "정말로 \"{{name}}\"을(를) 제거하시겠습니까?",
     "zapUninstall": "앱 데이터도 모두 삭제 (--zap)",
@@ -453,6 +488,7 @@
       "all": "모든 Formulae",
       "allFormulae": "모든 Formulae",
       "allCasks": "모든 Casks",
+      "trending": "인기",
       "adoptable": "가져올 수 있는 앱",
       "leaves": "Leaves",
       "repositories": "Repositories",

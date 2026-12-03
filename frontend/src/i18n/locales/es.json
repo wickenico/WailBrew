@@ -23,6 +23,7 @@
     "all": "Todo",
     "allFormulae": "Todos CLI",
     "allCasks": "Todos GUI",
+    "trending": "Tendencias",
     "adoptable": "Apps adoptables",
     "leaves": "Instalados manualmente",
     "repositories": "Repositorios",
@@ -44,6 +45,7 @@
     "outdatedFormulas": "Programas CLI y Casks actualizables",
     "allFormulas": "Todos los programas CLI",
     "allCasks": "Todos los programas GUI",
+    "trending": "Tendencias",
     "adoptable": "Apps adoptables",
     "leaves": "Instalados manualmente",
     "repositories": "Repositorios",
@@ -77,6 +79,7 @@
       "outdated": "Actualizables",
       "all": "Todo",
       "allCasks": "Todos GUI",
+      "trending": "Tendencias",
       "adoptable": "Apps adoptables",
       "leaves": "Instalados manualmente",
       "repositories": "Repositorios",
@@ -317,6 +320,38 @@
       "idle": "Encuentra apps instaladas fuera de Homebrew que se pueden adoptar como casks."
     }
   },
+  "trending": {
+    "searchPlaceholder": "Buscar paquetes en tendencia",
+    "kindLabel": "Tipo de paquete",
+    "kind": {
+      "formulae": "Fórmulas",
+      "casks": "Casks"
+    },
+    "metricLabel": "Recuento",
+    "metric": {
+      "install-on-request": "Instalaciones solicitadas",
+      "install": "Todas las instalaciones (incl. dependencias)"
+    },
+    "periodLabel": "Periodo",
+    "period": {
+      "30d": "Últimos 30 días",
+      "90d": "Últimos 90 días",
+      "365d": "Últimos 365 días"
+    },
+    "loading": "Cargando paquetes en tendencia desde las estadísticas de Homebrew...",
+    "error": "No se pudieron cargar los paquetes en tendencia",
+    "errorDetail": "WailBrew necesita conexión a Internet para leer las estadísticas públicas de instalación de Homebrew.",
+    "stale": "Estás sin conexión. Se muestra la última lista descargada.",
+    "none": "No hay paquetes en tendencia disponibles.",
+    "filteredEmpty": "Ningún paquete en tendencia coincide con tu búsqueda.",
+    "installs": "{{formatted}} instalaciones",
+    "installed": "Instalado",
+    "install": "Instalar",
+    "installPackage": "Instalar {{name}}",
+    "openHomepage": "Abrir la web de {{name}}",
+    "footer": "Paquetes más instalados según las estadísticas públicas de Homebrew, {{start}} – {{end}}",
+    "footerIdle": "Paquetes más instalados según las estadísticas públicas de Homebrew"
+  },
   "dialogs": {
     "confirmUninstall": "¿Realmente desea desinstalar \"{{name}}\"?",
     "zapUninstall": "Eliminar también todos los datos de la aplicación (--zap)",
@@ -453,6 +488,7 @@
       "all": "Todos los programas",
       "allFormulae": "Todos los programas",
       "allCasks": "Todos los programas GUI",
+      "trending": "Tendencias",
       "adoptable": "Apps adoptables",
       "leaves": "Leaves",
       "repositories": "Repositorios",

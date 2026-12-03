@@ -80,6 +80,9 @@ type Service interface {
 	// Adoptable apps
 	GetAdoptableApps(ctx context.Context, appDir string) (*AdoptScanResult, error)
 
+	// Trending packages from Homebrew's public analytics
+	GetTrendingPackages(ctx context.Context, kind TrendingKind, metric TrendingMetric, period string) (*TrendingResult, error)
+
 	// Other operations
 	GetBrewVulnerabilities() (*VulnerabilityReport, error)
 	RunBrewDoctor() string
@@ -144,6 +147,7 @@ type serviceImpl struct {
 	snapshotService *SnapshotService
 	installedState  *InstalledStateService
 	caskCatalog     *caskCatalog
+	trending        *trendingService
 }
 
 // NewService creates a new brew service
@@ -259,6 +263,7 @@ func NewService(
 		snapshotService: snapshotService,
 		installedState:  NewInstalledStateService(executor),
 		caskCatalog:     newCaskCatalog(getBrewEnvFunc),
+		trending:        newTrendingService(executor, getBrewEnvFunc, logFunc),
 	}
 }
 
@@ -390,6 +395,14 @@ func (s *serviceImpl) GetAdoptableApps(ctx context.Context, appDir string) (*Ado
 	result := buildAdoptResult(appDir, apps, catalog, managed)
 	result.CatalogStale = stale
 	return result, nil
+}
+
+// GetTrendingPackages returns the most installed packages of the period.
+func (s *serviceImpl) GetTrendingPackages(ctx context.Context, kind TrendingKind, metric TrendingMetric, period string) (*TrendingResult, error) {
+	if err := s.validateFunc(); err != nil {
+		return nil, err
+	}
+	return s.trending.Get(ctx, kind, metric, period)
 }
 
 func (s *serviceImpl) RemoveBrewPackage(ctx context.Context, packageName string, zap, isCask bool) string {

@@ -108,6 +108,32 @@ export interface AdoptScanResult {
     catalogStale: boolean;
 }
 
+export type TrendingKind = "formulae" | "casks";
+export type TrendingPeriod = "30d" | "90d" | "365d";
+// How formulae are counted; casks only have "install".
+export type TrendingMetric = "install-on-request" | "install";
+
+export interface TrendingPackage {
+    rank: number;
+    name: string;
+    desc: string;
+    homepage: string;
+    count: number;
+    percent: number;
+    isCask: boolean;
+}
+
+export interface TrendingResult {
+    kind: TrendingKind;
+    metric: TrendingMetric;
+    period: TrendingPeriod;
+    startDate: string;
+    endDate: string;
+    packages: TrendingPackage[];
+    stale: boolean;
+    fetchedAt: string; // RFC3339
+}
+
 export type View =
     | "installed"
     | "casks"
@@ -115,6 +141,7 @@ export type View =
     | "all"
     | "allCasks"
     | "adoptable"
+    | "trending"
     | "leaves"
     | "repositories"
     | "services"

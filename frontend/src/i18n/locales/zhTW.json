@@ -23,6 +23,7 @@
     "all": "全部套件",
     "allFormulae": "所有套件",
     "allCasks": "所有 Casks",
+    "trending": "熱門",
     "adoptable": "可接管的 App",
     "leaves": "獨立套件",
     "repositories": "軟體庫",
@@ -44,6 +45,7 @@
     "outdatedFormulas": "可更新 Formulae 與 Casks",
     "allFormulas": "全部套件",
     "allCasks": "所有 Casks",
+    "trending": "熱門",
     "adoptable": "可接管的 App",
     "leaves": "獨立套件",
     "repositories": "軟體庫",
@@ -77,6 +79,7 @@
       "outdated": "過時的公式",
       "all": "所有公式",
       "allCasks": "所有 Casks",
+      "trending": "熱門",
       "adoptable": "可接管的 App",
       "leaves": "Leaves",
       "repositories": "儲存庫",
@@ -317,6 +320,38 @@
       "idle": "尋找在 Homebrew 之外安裝、可以作為 cask 接管的 App。"
     }
   },
+  "trending": {
+    "searchPlaceholder": "搜尋熱門套件",
+    "kindLabel": "套件類型",
+    "kind": {
+      "formulae": "Formulae",
+      "casks": "Casks"
+    },
+    "metricLabel": "統計方式",
+    "metric": {
+      "install-on-request": "主動安裝",
+      "install": "全部安裝（含相依套件）"
+    },
+    "periodLabel": "時間範圍",
+    "period": {
+      "30d": "最近 30 天",
+      "90d": "最近 90 天",
+      "365d": "最近 365 天"
+    },
+    "loading": "正在從 Homebrew 統計資料載入熱門套件...",
+    "error": "無法載入熱門套件",
+    "errorDetail": "WailBrew 需要連線至網際網路才能讀取 Homebrew 的公開安裝統計。",
+    "stale": "目前為離線狀態，顯示的是上次下載的清單。",
+    "none": "目前沒有熱門套件。",
+    "filteredEmpty": "沒有符合搜尋的熱門套件。",
+    "installs": "{{formatted}} 次安裝",
+    "installed": "已安裝",
+    "install": "安裝",
+    "installPackage": "安裝 {{name}}",
+    "openHomepage": "開啟 {{name}} 的首頁",
+    "footer": "根據 Homebrew 公開統計安裝次數最多的套件，{{start}} – {{end}}",
+    "footerIdle": "根據 Homebrew 公開統計安裝次數最多的套件"
+  },
   "dialogs": {
     "confirmUninstall": "您確定要解除安裝 \"{{name}}\" 嗎？",
     "zapUninstall": "同時移除所有應用程式資料（--zap）",
@@ -453,6 +488,7 @@
       "all": "全部套件",
       "allFormulae": "所有套件",
       "allCasks": "所有 Casks",
+      "trending": "熱門",
       "adoptable": "可接管的 App",
       "leaves": "獨立套件",
       "repositories": "軟體庫",

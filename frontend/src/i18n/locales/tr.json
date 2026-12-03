@@ -23,6 +23,7 @@
     "all": "Tüm Formüller",
     "allFormulae": "Tüm Formüller",
     "allCasks": "Tüm Casks",
+    "trending": "Popüler",
     "adoptable": "Sahiplenilebilir Uygulamalar",
     "leaves": "Yapraklar",
     "repositories": "Depolar",
@@ -44,6 +45,7 @@
     "outdatedFormulas": "Eski Formüller ve Cask'ler",
     "allFormulas": "Formül",
     "allCasks": "Tüm Casks",
+    "trending": "Popüler",
     "adoptable": "Sahiplenilebilir Uygulamalar",
     "leaves": "Yaprak",
     "repositories": "Depo",
@@ -77,6 +79,7 @@
       "outdated": "Güncel Olmayan Formüller",
       "all": "Tüm Formüller",
       "allCasks": "Tüm Casks",
+      "trending": "Popüler",
       "adoptable": "Sahiplenilebilir Uygulamalar",
       "leaves": "Leaves",
       "repositories": "Depolar",
@@ -317,6 +320,38 @@
       "idle": "Homebrew dışında yüklenmiş ve cask olarak sahiplenilebilecek uygulamaları bulur."
     }
   },
+  "trending": {
+    "searchPlaceholder": "Popüler paketlerde ara",
+    "kindLabel": "Paket türü",
+    "kind": {
+      "formulae": "Formüller",
+      "casks": "Cask'lar"
+    },
+    "metricLabel": "Sayım",
+    "metric": {
+      "install-on-request": "İstek üzerine kurulumlar",
+      "install": "Tüm kurulumlar (bağımlılıklar dahil)"
+    },
+    "periodLabel": "Dönem",
+    "period": {
+      "30d": "Son 30 gün",
+      "90d": "Son 90 gün",
+      "365d": "Son 365 gün"
+    },
+    "loading": "Popüler paketler Homebrew istatistiklerinden yükleniyor...",
+    "error": "Popüler paketler yüklenemedi",
+    "errorDetail": "WailBrew, Homebrew'un herkese açık kurulum istatistiklerini okumak için internet bağlantısına ihtiyaç duyar.",
+    "stale": "Çevrimdışısınız. En son indirilen liste gösteriliyor.",
+    "none": "Popüler paket bulunamadı.",
+    "filteredEmpty": "Aramanızla eşleşen popüler paket yok.",
+    "installs": "{{formatted}} kurulum",
+    "installed": "Kurulu",
+    "install": "Kur",
+    "installPackage": "{{name}} paketini kur",
+    "openHomepage": "{{name}} web sitesini aç",
+    "footer": "Homebrew'un herkese açık istatistiklerine göre en çok kurulan paketler, {{start}} – {{end}}",
+    "footerIdle": "Homebrew'un herkese açık istatistiklerine göre en çok kurulan paketler"
+  },
   "dialogs": {
     "confirmUninstall": "Gerçekten \"{{name}}\" paketini silmek istiyor musun?",
     "zapUninstall": "Uygulama verilerini de kaldır (--zap)",
@@ -453,6 +488,7 @@
       "all": "Tüm Formüller",
       "allFormulae": "Tüm Formüller",
       "allCasks": "Tüm Casks",
+      "trending": "Popüler",
       "adoptable": "Sahiplenilebilir Uygulamalar",
       "leaves": "Yapraklar",
       "repositories": "Depolar",
