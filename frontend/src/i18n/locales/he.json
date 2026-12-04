@@ -510,13 +510,6 @@
       "exportFailed": "הייצוא נכשל",
       "exportMessage": "Brewfile יוצא בהצלחה אל:\n%s",
       "importBrewfile": "ייבא Brewfile...",
-      "importCleanupConfirmTitle": "להסיר חבילות שאינן ב-Brewfile?",
-      "importCleanupConfirmMessage": "האם ברצונך גם להסיר נוסחאות, cask-ים או tap-ים מותקנים שאינם רשומים ב-Brewfile הזה? לא ניתן לבטל פעולה זו.",
-      "importCleanupYes": "הסר חבילות עודפות",
-      "importKeepExtra": "שמור חבילות עודפות",
-      "importSuccess": "הייבוא הצליח",
-      "importFailed": "הייבוא נכשל",
-      "importMessage": "Brewfile יובא בהצלחה מ:\n%s",
       "openConfigFile": "פתח קובץ הגדרות",
       "openConfigFailed": "פתיחת קובץ ההגדרות נכשלה",
       "clearConfigFile": "נקה קובץ הגדרות",
@@ -566,6 +559,31 @@
   },
   "deepLink": {
     "alreadyInstalled": "{{name}} כבר מותקן"
+  },
+  "brewfileImport": {
+    "title": "ייבוא Brewfile",
+    "summary": "{{missing}} להתקנה · {{installed}} כבר מותקנים",
+    "allInstalled": "כל מה שב-Brewfile הזה כבר מותקן.",
+    "masMissing_one": "ה-Brewfile הזה כולל אפליקציה {{count}} מ-Mac App Store, אבל mas לא מותקן ולכן brew bundle לא יכול להתקין אותה. התקינו קודם את mas‏ (brew install mas).",
+    "masMissing_other": "ה-Brewfile הזה כולל {{count}} אפליקציות מ-Mac App Store, אבל mas לא מותקן ולכן brew bundle לא יכול להתקין אותן. התקינו קודם את mas‏ (brew install mas).",
+    "kind": {
+      "tap": "Taps",
+      "brew": "נוסחאות",
+      "cask": "Casks",
+      "mas": "App Store"
+    },
+    "status": {
+      "installed": "מותקן",
+      "missing": "חדש",
+      "unknown": "App Store"
+    },
+    "otherLines_one": "רשומה נוספת אחת (למשל הרחבת VS Code) מועברת ל-brew bundle כמו שהיא.",
+    "otherLines_other": "{{count}} רשומות נוספות (למשל הרחבות VS Code) מועברות ל-brew bundle כמו שהן.",
+    "cleanup": "להסיר גם חבילות שאינן ב-Brewfile הזה",
+    "cleanupHint": "מסיר נוסחאות, casks או taps מותקנים שאינם ברשימה, כך שה-Mac הזה יתאים בדיוק ל-Brewfile. לא ניתן לבטל פעולה זו.",
+    "confirm": "ייבוא",
+    "previewFailed": "לא ניתן לקרוא את ה-Brewfile: {{error}}",
+    "logTitle": "מייבא את {{name}}"
   },
   "common": {
     "dismiss": "התעלם",
@@ -892,6 +910,11 @@
       "start": "🔄 מריץ 'brew services {{action}} {{name}}'...",
       "success": "✅ 'brew services {{action}} {{name}}' הושלם בהצלחה!",
       "failed": "❌ 'brew services {{action}} {{name}}' נכשל: {{error}}"
+    },
+    "brewfile": {
+      "start": "📄 מייבא את ה-Brewfile '{{name}}'...",
+      "success": "✅ ה-Brewfile '{{name}}' יובא בהצלחה!",
+      "failed": "❌ ייבוא ה-Brewfile '{{name}}' נכשל: {{error}}"
     }
   },
   "view": {
