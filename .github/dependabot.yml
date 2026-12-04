@@ -3,24 +3,34 @@ updates:
   - package-ecosystem: "gomod"
     directory: "/"
     schedule:
-      interval: "daily"
+      interval: "weekly"
     allow:
       - dependency-type: "all"
     cooldown:
-      default-days: 1
-      semver-major-days: 1
-      semver-minor-days: 1
-      semver-patch-days: 1
+      default-days: 3
+      semver-major-days: 7
+    groups:
+      go-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
   - package-ecosystem: "npm"
     directory: "/frontend"
     schedule:
-      interval: "daily"
+      interval: "weekly"
     cooldown:
-      default-days: 1
-      semver-major-days: 1
-      semver-minor-days: 1
-      semver-patch-days: 1
+      default-days: 3
+      semver-major-days: 7
+    groups:
+      npm-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "daily"
+      interval: "weekly"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
