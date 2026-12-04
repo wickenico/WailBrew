@@ -99,7 +99,8 @@ type Service interface {
 	GetHomebrewCaskVersion() (string, error)
 	GetWailbrewCaskInfo() (WailbrewCaskInfo, error)
 	ExportBrewfile(filePath string) error
-	ImportBrewfile(filePath string, cleanup bool) error
+	PreviewBrewfile(filePath string) (*BrewfilePreview, error)
+	ImportBrewfile(ctx context.Context, filePath string, cleanup bool) string
 
 	// Snapshot operations
 	CreateSnapshot(label string) (SnapshotEntry, error)
@@ -932,21 +933,21 @@ func (s *serviceImpl) ExportBrewfile(filePath string) error {
 	return nil
 }
 
-// ImportBrewfile installs everything listed in the Brewfile at filePath.
-// When cleanup is true, it also uninstalls any installed formulae, casks, or
-// taps that are not listed in the file, matching the machine to the file
-// exactly; otherwise it only adds what's missing and leaves everything else
-// untouched.
-func (s *serviceImpl) ImportBrewfile(filePath string, cleanup bool) error {
-	cmd := exec.Command(s.brewPath, BuildBundleInstallArgs(filePath, cleanup)...)
-	system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
-
-	output, err := cmd.CombinedOutput()
-	if err != nil {
-		return fmt.Errorf("brew bundle install failed: %v\nOutput: %s", err, string(output))
+// PreviewBrewfile lists what importing the Brewfile at filePath would
+// install, compared with what is installed now.
+func (s *serviceImpl) PreviewBrewfile(filePath string) (*BrewfilePreview, error) {
+	if err := s.validateFunc(); err != nil {
+		return nil, err
 	}
+	return PreviewBrewfile(s.executor, filePath)
+}
 
-	return nil
+// ImportBrewfile installs everything listed in the Brewfile at filePath with
+// live output (see ActionsService.ImportBrewfile). When cleanup is true, it
+// also uninstalls any installed formulae, casks, or taps that are not listed
+// in the file, matching the machine to the file exactly.
+func (s *serviceImpl) ImportBrewfile(ctx context.Context, filePath string, cleanup bool) string {
+	return s.actionsService.ImportBrewfile(ctx, filePath, cleanup)
 }
 
 func (s *serviceImpl) CreateSnapshot(label string) (SnapshotEntry, error) {

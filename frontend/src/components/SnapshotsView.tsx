@@ -1,4 +1,4 @@
-import { FolderOpen, RotateCcw, Trash2 } from "lucide-react";
+import { FileDown, FolderOpen, RotateCcw, Trash2 } from "lucide-react";
 import type React from "react";
 import { useTranslation } from "react-i18next";
 import type { SnapshotEntry } from "../types";
@@ -8,6 +8,9 @@ interface SnapshotsViewProps {
     loading: boolean;
     creating: boolean;
     onNew: () => void;
+    /** Opens the Brewfile import (file picker, preview, live log). */
+    onImport: () => void;
+    importing: boolean;
     onRestore: (entry: SnapshotEntry) => void;
     onDelete: (entry: SnapshotEntry) => void;
     onReveal: (entry: SnapshotEntry) => void;
@@ -38,6 +41,8 @@ const SnapshotsView: React.FC<SnapshotsViewProps> = ({
     loading,
     creating,
     onNew,
+    onImport,
+    importing,
     onRestore,
     onDelete,
     onReveal,
@@ -51,6 +56,10 @@ const SnapshotsView: React.FC<SnapshotsViewProps> = ({
                     <h3>{t("headers.snapshots", { count: snapshots.length })}</h3>
                 </div>
                 <div className="header-actions">
+                    <button type="button" className="doctor-button" onClick={onImport}>
+                        <FileDown size={14} />
+                        {importing ? t("logDialog.running") : t("brewfileImport.title")}
+                    </button>
                     <button type="button" className="doctor-button" onClick={onNew} disabled={creating}>
                         {creating ? t("snapshots.creating") : t("buttons.newSnapshot")}
                     </button>

@@ -56,10 +56,12 @@ import {
     GetSortFavoritesToTop,
     GetStartupDataWithUpdate,
     GetUninstallCaskWithZap,
+    ImportBrewfile,
     InstallBrewPackage,
     ListSnapshots,
     OpenAppManagementSettings,
     PinBrewPackage,
+    PreviewBrewfile,
     RemoveBrewPackage,
     RestartBrewService,
     RestoreSnapshot,
@@ -71,6 +73,7 @@ import {
     RunBrewDoctor,
     RunBrewService,
     SaveWindowGeometry,
+    SelectBrewfile,
     SetBrewPath,
     SetDockBadgeCount,
     SetDockBadgeCountSync,
@@ -111,6 +114,7 @@ import "./style.css";
 
 import AboutDialog from "./components/AboutDialog";
 import AdoptableAppsView from "./components/AdoptableAppsView";
+import BrewfileImportDialog from "./components/BrewfileImportDialog";
 import CleanupView from "./components/CleanupView";
 import ConfirmDialog from "./components/ConfirmDialog";
 import DoctorView from "./components/DoctorView";
@@ -151,6 +155,7 @@ import type {
     VulnerabilityReport,
 } from "./types";
 import { displayCaskVersion } from "./utils/adopt";
+import { type BrewfilePreview, brewfileName } from "./utils/brewfile";
 import { type DeepLink, resolveDeepLinkPackage } from "./utils/deepLink";
 import { installedNameSet } from "./utils/trending";
 import { isXcodeLicenseError } from "./utils/xcodeLicense";
@@ -190,6 +195,15 @@ const WailBrewApp = () => {
     const [snapshotToRestore, setSnapshotToRestore] = useState<SnapshotEntry | null>(null);
     const [snapshotToDelete, setSnapshotToDelete] = useState<SnapshotEntry | null>(null);
     const [restoreCleanup, setRestoreCleanup] = useState<boolean>(false);
+    // Brewfile import: preview dialog, then live log (Snapshots view and Tools menu).
+    const [brewfilePreview, setBrewfilePreview] = useState<BrewfilePreview | null>(null);
+    const [brewfileCleanup, setBrewfileCleanup] = useState<boolean>(false);
+    const [brewfileLogs, setBrewfileLogs] = useState<string | null>(null);
+    const [brewfileLogTitle, setBrewfileLogTitle] = useState<string>("");
+    const [brewfileLogOpen, setBrewfileLogOpen] = useState<boolean>(false);
+    const [isBrewfileImportRunning, setIsBrewfileImportRunning] = useState<boolean>(false);
+    const brewfileLogOpenRef = useRef(false);
+    brewfileLogOpenRef.current = brewfileLogOpen;
     const [loading, setLoading] = useState<boolean>(true);
     const [pendingDeepLink, setPendingDeepLink] = useState<DeepLink | null>(null);
     const [error, setError] = useState<string>("");
@@ -2756,6 +2770,72 @@ const WailBrewApp = () => {
 
     const handleDeleteSnapshot = (snapshot: SnapshotEntry) => setSnapshotToDelete(snapshot);
 
+    const handleStartBrewfileImport = async () => {
+        if (isBrewfileImportRunning) {
+            setBrewfileLogOpen(true);
+            return;
+        }
+        try {
+            const path = await SelectBrewfile();
+            if (!path) return;
+            const preview = (await PreviewBrewfile(path)) as BrewfilePreview | null;
+            if (!preview) return;
+            setBrewfileCleanup(false);
+            setBrewfilePreview(preview);
+        } catch (err) {
+            toast.error(t("brewfileImport.previewFailed", { error: String(err) }));
+        }
+    };
+
+    // The Tools menu item only sends an event; the ref keeps the listener on
+    // the current handler without re-subscribing every render.
+    const startBrewfileImportRef = useRef(handleStartBrewfileImport);
+    startBrewfileImportRef.current = handleStartBrewfileImport;
+    useEffect(
+        () =>
+            onEvent("importBrewfile", () => {
+                void startBrewfileImportRef.current();
+            }),
+        [],
+    );
+
+    const handleConfirmBrewfileImport = async () => {
+        if (!brewfilePreview) return;
+        const { path } = brewfilePreview;
+        const cleanup = brewfileCleanup;
+        setBrewfilePreview(null);
+        setBrewfileLogTitle(t("brewfileImport.logTitle", { name: brewfileName(path) }));
+        setBrewfileLogs("");
+        setBrewfileLogOpen(true);
+        setIsBrewfileImportRunning(true);
+
+        const unlistenProgress = onEvent("brewfileImportProgress", (line: string) => {
+            setBrewfileLogs((prev) => (prev ? `${prev}\n${line}` : line));
+        });
+        let result = "";
+        try {
+            // Resolves once brew bundle has finished; output arrives as events meanwhile.
+            result = await ImportBrewfile(path, cleanup);
+        } catch (err) {
+            result = `❌ ${String(err)}`;
+            setBrewfileLogs((prev) => (prev ? `${prev}\n${result}` : result));
+        } finally {
+            unlistenProgress();
+            setIsBrewfileImportRunning(false);
+        }
+        // The log was closed while it ran: report the outcome instead.
+        if (!brewfileLogOpenRef.current && result) {
+            if (result.startsWith("❌")) toast.error(result);
+            else toast.success(result);
+        }
+        await handleRefreshPackages();
+    };
+
+    const handleCloseBrewfileLog = () => {
+        setBrewfileLogOpen(false);
+        if (!isBrewfileImportRunning) setBrewfileLogs(null);
+    };
+
     const handleConfirmDeleteSnapshot = async () => {
         if (!snapshotToDelete) return;
         const snapshot = snapshotToDelete;
@@ -4158,6 +4238,8 @@ const WailBrewApp = () => {
                             loading={loadingSnapshots}
                             creating={creatingSnapshot}
                             onNew={handleNewSnapshot}
+                            onImport={handleStartBrewfileImport}
+                            importing={isBrewfileImportRunning}
                             onRestore={handleRestoreSnapshot}
                             onDelete={handleDeleteSnapshot}
                             onReveal={handleRevealSnapshot}
@@ -4285,6 +4367,20 @@ const WailBrewApp = () => {
                             targets: adoptPrompt ? [adoptPrompt.candidate.token] : [],
                             isCask: true,
                         }}
+                    />
+                    <BrewfileImportDialog
+                        preview={brewfilePreview}
+                        cleanup={brewfileCleanup}
+                        onCleanupChange={setBrewfileCleanup}
+                        onConfirm={handleConfirmBrewfileImport}
+                        onCancel={() => setBrewfilePreview(null)}
+                    />
+                    <LogDialog
+                        open={brewfileLogs !== null && brewfileLogOpen}
+                        title={brewfileLogTitle}
+                        log={brewfileLogs}
+                        isRunning={isBrewfileImportRunning}
+                        onClose={handleCloseBrewfileLog}
                     />
                     <SnapshotNameDialog
                         open={showSnapshotNameDialog}

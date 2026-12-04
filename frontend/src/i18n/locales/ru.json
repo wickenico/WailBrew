@@ -510,13 +510,6 @@
       "exportFailed": "Экспорт не удался",
       "exportMessage": "Brewfile успешно экспортирован в:\n%s",
       "importBrewfile": "Импортировать Brewfile...",
-      "importCleanupConfirmTitle": "Удалить пакеты, отсутствующие в Brewfile?",
-      "importCleanupConfirmMessage": "Хотите также удалить все установленные формулы, кэски или репозитории (taps), которые не указаны в этом Brewfile? Это действие нельзя отменить.",
-      "importCleanupYes": "Удалить лишние пакеты",
-      "importKeepExtra": "Оставить лишние пакеты",
-      "importSuccess": "Импорт успешен",
-      "importFailed": "Импорт не удался",
-      "importMessage": "Brewfile успешно импортирован из:\n%s",
       "openConfigFile": "Открыть файл конфигурации",
       "openConfigFailed": "Ошибка открытия конфигурации",
       "clearConfigFile": "Очистить файл конфигурации",
@@ -566,6 +559,31 @@
   },
   "deepLink": {
     "alreadyInstalled": "{{name}} уже установлен"
+  },
+  "brewfileImport": {
+    "title": "Импорт Brewfile",
+    "summary": "К установке: {{missing}} · уже установлено: {{installed}}",
+    "allInstalled": "Всё из этого Brewfile уже установлено.",
+    "masMissing_one": "В этом Brewfile есть приложения из Mac App Store ({{count}}), но mas не установлен, поэтому brew bundle не сможет их установить. Сначала установите mas (brew install mas).",
+    "masMissing_other": "В этом Brewfile есть приложения из Mac App Store ({{count}}), но mas не установлен, поэтому brew bundle не сможет их установить. Сначала установите mas (brew install mas).",
+    "kind": {
+      "tap": "Taps",
+      "brew": "Формулы",
+      "cask": "Кэски",
+      "mas": "App Store"
+    },
+    "status": {
+      "installed": "Установлено",
+      "missing": "Новое",
+      "unknown": "App Store"
+    },
+    "otherLines_one": "Другие записи ({{count}}), например расширения VS Code, передаются в brew bundle без изменений.",
+    "otherLines_other": "Другие записи ({{count}}), например расширения VS Code, передаются в brew bundle без изменений.",
+    "cleanup": "Также удалить пакеты, которых нет в этом Brewfile",
+    "cleanupHint": "Удаляет установленные формулы, кэски и taps, которых нет в списке, чтобы этот Mac точно соответствовал Brewfile. Это действие нельзя отменить.",
+    "confirm": "Импортировать",
+    "previewFailed": "Не удалось прочитать Brewfile: {{error}}",
+    "logTitle": "Импорт {{name}}"
   },
   "common": {
     "dismiss": "Скрыть",
@@ -892,6 +910,11 @@
       "start": "🔄 Выполнение «brew services {{action}} {{name}}»...",
       "success": "✅ «brew services {{action}} {{name}}» успешно завершено!",
       "failed": "❌ «brew services {{action}} {{name}}» не удалось: {{error}}"
+    },
+    "brewfile": {
+      "start": "📄 Импорт Brewfile '{{name}}'...",
+      "success": "✅ Brewfile '{{name}}' успешно импортирован!",
+      "failed": "❌ Не удалось импортировать Brewfile '{{name}}': {{error}}"
     }
   },
   "view": {

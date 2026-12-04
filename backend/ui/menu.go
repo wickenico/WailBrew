@@ -12,7 +12,6 @@ type AppInterface interface {
 	OpenURL(url string)
 	GetTranslation(key string, params map[string]string) string
 	ExportBrewfile(filePath string) error
-	ImportBrewfile(filePath string, cleanup bool) error
 	OpenConfigFile() error
 	ClearConfigFile() error
 }
@@ -114,17 +113,8 @@ func Build(wailsApp *application.App, app AppInterface) *application.Menu {
 		}
 		showInfo(getT("menu.tools.exportSuccess"), fmt.Sprintf(getT("menu.tools.exportMessage"), path))
 	})
-	add(toolsMenu, getT("menu.tools.importBrewfile"), "CmdOrCtrl+Shift+I", func() {
-		path, err := wailsApp.Dialog.OpenFileWithOptions(&application.OpenFileDialogOptions{
-			Title:                getT("menu.tools.importBrewfile"),
-			CanChooseDirectories: false,
-			CanChooseFiles:       true,
-		}).PromptForSingleSelection()
-		if err != nil || path == "" {
-			return
-		}
-		promptImportCleanup(wailsApp, app, getT, path, showError, showInfo)
-	})
+	// The import runs in the app: preview, confirmation and live output.
+	add(toolsMenu, getT("menu.tools.importBrewfile"), "CmdOrCtrl+Shift+I", func() { emit("importBrewfile") })
 	add(toolsMenu, getT("menu.tools.openConfigFile"), "", func() {
 		if err := app.OpenConfigFile(); err != nil {
 			showError(getT("menu.tools.openConfigFailed"), fmt.Sprintf("Failed to open config file: %v", err))
@@ -147,41 +137,6 @@ func Build(wailsApp *application.App, app AppInterface) *application.Menu {
 	})
 
 	return menu
-}
-
-func promptImportCleanup(
-	wailsApp *application.App,
-	app AppInterface,
-	getT func(string) string,
-	path string,
-	showError func(string, string),
-	showInfo func(string, string),
-) {
-	dialog := wailsApp.Dialog.Question().SetTitle(getT("menu.tools.importCleanupConfirmTitle")).
-		SetMessage(getT("menu.tools.importCleanupConfirmMessage"))
-	yes := dialog.AddButton(getT("menu.tools.importCleanupYes"))
-	yes.OnClick(func() { importBrewfile(app, path, true, getT, showError, showInfo) })
-	keep := dialog.AddButton(getT("menu.tools.importKeepExtra"))
-	keep.OnClick(func() { importBrewfile(app, path, false, getT, showError, showInfo) })
-	dialog.SetDefaultButton(keep)
-	cancel := dialog.AddButton(getT("buttons.cancel"))
-	dialog.SetCancelButton(cancel)
-	dialog.Show()
-}
-
-func importBrewfile(
-	app AppInterface,
-	path string,
-	cleanup bool,
-	getT func(string) string,
-	showError func(string, string),
-	showInfo func(string, string),
-) {
-	if err := app.ImportBrewfile(path, cleanup); err != nil {
-		showError(getT("menu.tools.importFailed"), fmt.Sprintf("Failed to import Brewfile: %v", err))
-		return
-	}
-	showInfo(getT("menu.tools.importSuccess"), fmt.Sprintf(getT("menu.tools.importMessage"), path))
 }
 
 func promptClearConfig(

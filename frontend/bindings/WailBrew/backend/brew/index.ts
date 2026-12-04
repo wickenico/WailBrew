@@ -5,6 +5,8 @@ export {
     AdoptCandidate,
     AdoptScanResult,
     AdoptableApp,
+    BrewfileEntry,
+    BrewfilePreview,
     FormulaFindings,
     NewPackagesInfo,
     SnapshotEntry,
