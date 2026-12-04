@@ -38,6 +38,12 @@ func main() {
 	service.setApplication(app)
 	app.RegisterService(application.NewService(service))
 
+	// wailbrew:// links (see deeplink.go). macOS delivers them to the running
+	// instance, including the one the link just launched.
+	app.Event.OnApplicationEvent(events.Common.ApplicationLaunchedWithUrl, func(event *application.ApplicationEvent) {
+		service.handleOpenURL(event.Context().URL())
+	})
+
 	windowOptions := application.WebviewWindowOptions{
 		Name:               "main",
 		Title:              "WailBrew",

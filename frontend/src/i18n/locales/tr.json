@@ -564,6 +564,9 @@
     "defaultDescription": "Homebrew Tap Deposu",
     "active": "Aktif"
   },
+  "deepLink": {
+    "alreadyInstalled": "{{name}} zaten yüklü"
+  },
   "common": {
     "dismiss": "Yoksay",
     "notAvailable": "--",

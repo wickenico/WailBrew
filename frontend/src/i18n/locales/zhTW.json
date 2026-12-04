@@ -564,6 +564,9 @@
     "defaultDescription": "Homebrew Tap 軟體庫",
     "active": "作用中"
   },
+  "deepLink": {
+    "alreadyInstalled": "{{name}} 已安裝"
+  },
   "common": {
     "dismiss": "忽略",
     "notAvailable": "--",

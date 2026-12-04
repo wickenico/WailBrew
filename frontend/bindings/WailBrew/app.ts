@@ -733,6 +733,16 @@ export function StopBrewService(name: string): $CancellablePromise<string> {
     return $Call.ByID(1353768924, name);
 }
 
+/**
+ * TakePendingDeepLink returns the link that opened or was sent to the app, at
+ * most once, or nil when there is none.
+ */
+export function TakePendingDeepLink(): $CancellablePromise<$models.DeepLink | null> {
+    return $Call.ByID(2589717223).then(($result: any) => {
+        return $$createType21($result);
+    });
+}
+
 export function TapBrewRepository(repositoryName: string, repositoryURL: string): $CancellablePromise<string> {
     return $Call.ByID(474978194, repositoryName, repositoryURL);
 }
@@ -816,3 +826,5 @@ const $$createType16 = $Create.Nullable($$createType15);
 const $$createType17 = brew$0.TrendingResult.createFrom;
 const $$createType18 = $Create.Nullable($$createType17);
 const $$createType19 = $Create.Array($$createType6);
+const $$createType20 = $models.DeepLink.createFrom;
+const $$createType21 = $Create.Nullable($$createType20);

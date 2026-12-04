@@ -55,6 +55,7 @@ Prefer a direct download? Grab the **[latest release](https://github.com/wickeni
 - [Requirements](#-requirements)
 - [WailBrew vs. Cakebrew](#-wailbrew-vs-cakebrew)
 - [Localizations](#-localizations)
+- [URL scheme](#url-scheme)
 - [FAQ](#-faq)
 - [Featured In](#-featured-in)
 - [Sponsor](#-sponsor)
@@ -204,6 +205,28 @@ the app's environment, the folder control is disabled until the override is
 removed and WailBrew is restarted. Without an override or saved selection,
 WailBrew looks for an existing XDG configuration, then `~/.wailbrew/config.json`;
 new installations use the XDG location.
+
+## URL scheme
+
+WailBrew registers the `wailbrew://` URL scheme, so links, scripts, Shortcuts
+and launchers such as Raycast or Alfred can open it on a package:
+
+| Link | What it does |
+| --- | --- |
+| `wailbrew://info/<name>` | Shows the package info |
+| `wailbrew://install/<name>` | Opens the install confirmation (or the info, if it is already installed) |
+| `wailbrew://update` | Opens the outdated packages and the "update all" confirmation |
+
+Add `?cask` for a cask that shares its name with a formula, for example
+`wailbrew://install/docker?cask`. Tap packages work with their full name
+(`wailbrew://info/hashicorp/tap/terraform`).
+
+A link never changes anything on its own: installing and updating always wait
+for you to confirm in the app. From the terminal:
+
+```bash
+open "wailbrew://install/wget"
+```
 
 ## ❓ FAQ
 

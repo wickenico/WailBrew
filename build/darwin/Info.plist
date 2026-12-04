@@ -23,5 +23,16 @@
             <string>true</string>
         <key>NSHumanReadableCopyright</key>
             <string>Copyright © Nico Wickersheim</string>
+        <key>CFBundleURLTypes</key>
+        <array>
+            <dict>
+                <key>CFBundleURLName</key>
+                <string>io.github.wickenico.wailbrew</string>
+                <key>CFBundleURLSchemes</key>
+                <array>
+                    <string>wailbrew</string>
+                </array>
+            </dict>
+        </array>
     </dict>
 </plist>

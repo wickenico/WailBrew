@@ -8,6 +8,7 @@ export {
 
 export {
     BrewLocationSuggestion,
+    DeepLink,
     NewPackagesInfo,
     SnapshotEntry,
     StartupData,

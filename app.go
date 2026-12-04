@@ -88,6 +88,7 @@ type App struct {
 	brewService       brew.Service
 	i18nManager       *i18n.Manager
 	eventEmitter      *wailsEventEmitter
+	deepLinks         deepLinkQueue
 }
 
 func (a *App) setApplication(app *application.App) {
