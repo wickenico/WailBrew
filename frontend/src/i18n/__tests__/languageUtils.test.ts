@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import i18n from "../index";
-import { mapToSupportedLanguage } from "../languageUtils";
+import { mapToSupportedLanguage, toIntlLocale } from "../languageUtils";
 
 describe("mapToSupportedLanguage", () => {
     it("maps Italian locale codes to the Italian translation", () => {
@@ -25,5 +25,15 @@ describe("mapToSupportedLanguage", () => {
         } finally {
             await i18n.changeLanguage(previousLanguage);
         }
+    });
+});
+
+describe("toIntlLocale", () => {
+    it("turns app language codes into BCP 47 locales", () => {
+        expect(toIntlLocale("zhCN")).toBe("zh-CN");
+        expect(toIntlLocale("zhTW")).toBe("zh-TW");
+        expect(toIntlLocale("pt_BR")).toBe("pt-BR");
+        expect(toIntlLocale("de")).toBe("de");
+        expect(toIntlLocale("he")).toBe("he");
     });
 });

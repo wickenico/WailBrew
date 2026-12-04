@@ -16,6 +16,7 @@ import {
     ShieldAlert,
     Sparkles,
     Stethoscope,
+    TrendingUp,
 } from "lucide-react";
 import type React from "react";
 import { useTranslation } from "react-i18next";
@@ -129,6 +130,13 @@ const Sidebar: React.FC<SidebarProps> = ({
                     label: t("sidebar.allCasks"),
                     badge: allCasksCount === -1 ? "—" : allCasksCount,
                     shortcut: "7",
+                },
+                {
+                    view: "trending",
+                    icon: TrendingUp,
+                    label: t("sidebar.trending"),
+                    shortcut: "T",
+                    shift: true,
                 },
                 {
                     view: "adoptable",

@@ -619,6 +619,13 @@ func (a *App) GetAdoptableApps() (*brew.AdoptScanResult, error) {
 	return a.brewService.GetAdoptableApps(a.ctx, a.GetCaskAppDir())
 }
 
+// GetTrendingPackages lists the most installed formulae or casks ("formulae",
+// "casks") over a period ("30d", "90d", "365d"). metric picks how formulae are
+// counted ("install-on-request" or "install"); casks ignore it.
+func (a *App) GetTrendingPackages(kind string, metric string, period string) (*brew.TrendingResult, error) {
+	return a.brewService.GetTrendingPackages(a.ctx, brew.TrendingKind(kind), brew.TrendingMetric(metric), period)
+}
+
 // AdoptBrewCask brings an existing app under Homebrew management. replace
 // overwrites the app with the cask's version when plain adoption refused.
 func (a *App) AdoptBrewCask(token string, replace bool) string {

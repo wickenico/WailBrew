@@ -135,6 +135,7 @@ import SnapshotsView from "./components/SnapshotsView";
 import SponsorDialog from "./components/SponsorDialog";
 import TapInputDialog from "./components/TapInputDialog";
 import TitleBar from "./components/TitleBar";
+import TrendingView from "./components/TrendingView";
 import UpdateDialog from "./components/UpdateDialog";
 import XcodeLicenseBanner from "./components/XcodeLicenseBanner";
 import { mapToSupportedLanguage } from "./i18n/languageUtils";
@@ -150,6 +151,7 @@ import type {
     VulnerabilityReport,
 } from "./types";
 import { displayCaskVersion } from "./utils/adopt";
+import { installedNameSet } from "./utils/trending";
 import { isXcodeLicenseError } from "./utils/xcodeLicense";
 
 const WailBrewApp = () => {
@@ -2409,6 +2411,9 @@ const WailBrewApp = () => {
         }
     }, [view]);
 
+    const installedFormulaNames = useMemo(() => installedNameSet(packages), [packages]);
+    const installedCaskNames = useMemo(() => installedNameSet(casks), [casks]);
+
     const handleInstallPackage = (pkg: PackageEntry) => {
         if (revealRunningInstall()) return;
         setSelectedPackage(pkg);
@@ -3911,6 +3916,14 @@ const WailBrewApp = () => {
                             adoptDisabled={isInstallRunning}
                             onScan={() => void scanAdoptableApps()}
                             onAdopt={handleAdoptApp}
+                        />
+                    )}
+                    {view === "trending" && (
+                        <TrendingView
+                            installedFormulae={installedFormulaNames}
+                            installedCasks={installedCaskNames}
+                            installDisabled={isInstallRunning}
+                            onInstall={handleInstallPackage}
                         />
                     )}
                     {view === "security" && (

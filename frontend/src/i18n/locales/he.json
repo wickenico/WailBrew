@@ -23,6 +23,7 @@
     "all": "כל הנוסחאות",
     "allFormulae": "כל הנוסחאות",
     "allCasks": "כל ה-Casks",
+    "trending": "פופולרי",
     "adoptable": "אפליקציות לאימוץ",
     "leaves": "עלים",
     "repositories": "מאגרים",
@@ -44,6 +45,7 @@
     "outdatedFormulas": "נוסחאות ו-Casks מיושנים",
     "allFormulas": "נוסחאות",
     "allCasks": "כל ה-Casks",
+    "trending": "פופולרי",
     "adoptable": "אפליקציות לאימוץ",
     "leaves": "עלים",
     "repositories": "מאגרים",
@@ -77,6 +79,7 @@
       "outdated": "נוסחאות מיושנות",
       "all": "כל הנוסחאות",
       "allCasks": "כל ה-Casks",
+      "trending": "פופולרי",
       "adoptable": "אפליקציות לאימוץ",
       "leaves": "עלים",
       "repositories": "מאגרים",
@@ -317,6 +320,38 @@
       "idle": "מוצא אפליקציות שהותקנו מחוץ ל-Homebrew ושאפשר לאמץ כ-casks."
     }
   },
+  "trending": {
+    "searchPlaceholder": "חיפוש חבילות פופולריות",
+    "kindLabel": "סוג חבילה",
+    "kind": {
+      "formulae": "Formulae",
+      "casks": "Casks"
+    },
+    "metricLabel": "ספירה",
+    "metric": {
+      "install-on-request": "התקנות לפי בקשה",
+      "install": "כל ההתקנות (כולל תלויות)"
+    },
+    "periodLabel": "תקופה",
+    "period": {
+      "30d": "30 הימים האחרונים",
+      "90d": "90 הימים האחרונים",
+      "365d": "365 הימים האחרונים"
+    },
+    "loading": "טוען חבילות פופולריות מהסטטיסטיקה של Homebrew...",
+    "error": "לא ניתן לטעון חבילות פופולריות",
+    "errorDetail": "WailBrew צריך חיבור לאינטרנט כדי לקרוא את סטטיסטיקת ההתקנות הציבורית של Homebrew.",
+    "stale": "אין חיבור לאינטרנט. מוצגת הרשימה האחרונה שהורדה.",
+    "none": "אין חבילות פופולריות זמינות.",
+    "filteredEmpty": "אין חבילות פופולריות שתואמות לחיפוש.",
+    "installs": "{{formatted}} התקנות",
+    "installed": "מותקן",
+    "install": "התקנה",
+    "installPackage": "התקנת {{name}}",
+    "openHomepage": "פתיחת האתר של {{name}}",
+    "footer": "החבילות המותקנות ביותר לפי הסטטיסטיקה הציבורית של Homebrew, {{start}} – {{end}}",
+    "footerIdle": "החבילות המותקנות ביותר לפי הסטטיסטיקה הציבורית של Homebrew"
+  },
   "dialogs": {
     "confirmUninstall": "האם באמת ברצונך להסיר את \"{{name}}\"?",
     "zapUninstall": "הסר גם את כל נתוני היישום (--zap)",
@@ -453,6 +488,7 @@
       "all": "כל הנוסחאות",
       "allFormulae": "כל הנוסחאות",
       "allCasks": "כל ה-Casks",
+      "trending": "פופולרי",
       "adoptable": "אפליקציות לאימוץ",
       "leaves": "עלים",
       "repositories": "מאגרים",

@@ -9,6 +9,10 @@ export {
     NewPackagesInfo,
     SnapshotEntry,
     StartupData,
+    TrendingKind,
+    TrendingMetric,
+    TrendingPackage,
+    TrendingResult,
     UnmatchedApp,
     Vulnerability,
     VulnerabilityReport

@@ -74,6 +74,7 @@ func Build(wailsApp *application.App, app AppInterface) *application.Menu {
 	}{
 		{"menu.view.allFormulae", "CmdOrCtrl+6", "all"},
 		{"menu.view.allCasks", "CmdOrCtrl+7", "allCasks"},
+		{"menu.view.trending", "CmdOrCtrl+Shift+T", "trending"},
 		{"menu.view.adoptable", "CmdOrCtrl+Shift+A", "adoptable"},
 	} {
 		item := item

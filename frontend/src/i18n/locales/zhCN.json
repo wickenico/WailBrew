@@ -23,6 +23,7 @@
     "all": "Formulae",
     "allFormulae": "所有 Formulae",
     "allCasks": "所有 Casks",
+    "trending": "热门",
     "adoptable": "可接管的应用",
     "leaves": "独立包",
     "repositories": "软件源",
@@ -44,6 +45,7 @@
     "outdatedFormulas": "可更新的 Formulae 和 Casks",
     "allFormulas": "Formulae",
     "allCasks": "所有 Casks",
+    "trending": "热门",
     "adoptable": "可接管的应用",
     "leaves": "独立包",
     "repositories": "软件源",
@@ -77,6 +79,7 @@
       "outdated": "过时的公式",
       "all": "所有公式",
       "allCasks": "所有 Casks",
+      "trending": "热门",
       "adoptable": "可接管的应用",
       "leaves": "Leaves",
       "repositories": "仓库",
@@ -317,6 +320,38 @@
       "idle": "查找在 Homebrew 之外安装、可以作为 cask 接管的应用。"
     }
   },
+  "trending": {
+    "searchPlaceholder": "搜索热门软件包",
+    "kindLabel": "软件包类型",
+    "kind": {
+      "formulae": "Formulae",
+      "casks": "Casks"
+    },
+    "metricLabel": "统计方式",
+    "metric": {
+      "install-on-request": "主动安装",
+      "install": "全部安装（含依赖）"
+    },
+    "periodLabel": "时间范围",
+    "period": {
+      "30d": "最近 30 天",
+      "90d": "最近 90 天",
+      "365d": "最近 365 天"
+    },
+    "loading": "正在从 Homebrew 统计数据加载热门软件包...",
+    "error": "无法加载热门软件包",
+    "errorDetail": "WailBrew 需要联网才能读取 Homebrew 的公开安装统计。",
+    "stale": "当前处于离线状态，显示的是上次下载的列表。",
+    "none": "暂无热门软件包。",
+    "filteredEmpty": "没有与搜索匹配的热门软件包。",
+    "installs": "{{formatted}} 次安装",
+    "installed": "已安装",
+    "install": "安装",
+    "installPackage": "安装 {{name}}",
+    "openHomepage": "打开 {{name}} 的主页",
+    "footer": "根据 Homebrew 公开统计安装次数最多的软件包，{{start}} – {{end}}",
+    "footerIdle": "根据 Homebrew 公开统计安装次数最多的软件包"
+  },
   "dialogs": {
     "confirmUninstall": "您确定要卸载 \"{{name}}\" 吗？",
     "zapUninstall": "同时删除所有应用数据（--zap）",
@@ -453,6 +488,7 @@
       "all": "所有 Formulae",
       "allFormulae": "所有 Formulae",
       "allCasks": "所有 Casks",
+      "trending": "热门",
       "adoptable": "可接管的应用",
       "leaves": "独立包",
       "repositories": "软件源",

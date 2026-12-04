@@ -23,6 +23,7 @@
     "all": "Formeln",
     "allFormulae": "Alle Formeln",
     "allCasks": "Alle Casks",
+    "trending": "Im Trend",
     "adoptable": "Adoptierbare Apps",
     "leaves": "Blätter",
     "repositories": "Repositories",
@@ -44,6 +45,7 @@
     "outdatedFormulas": "Veraltete Formeln und Casks",
     "allFormulas": "Alle Formeln",
     "allCasks": "Alle Casks",
+    "trending": "Im Trend",
     "adoptable": "Adoptierbare Apps",
     "leaves": "Blätter",
     "repositories": "Repositories",
@@ -77,6 +79,7 @@
       "outdated": "Veraltete Formeln",
       "all": "Alle Formeln",
       "allCasks": "All Casks",
+      "trending": "Im Trend",
       "adoptable": "Adoptierbare Apps",
       "leaves": "Leaves",
       "repositories": "Repositories",
@@ -317,6 +320,38 @@
       "idle": "Findet außerhalb von Homebrew installierte Apps, die als Cask adoptiert werden können."
     }
   },
+  "trending": {
+    "searchPlaceholder": "Trendende Pakete durchsuchen",
+    "kindLabel": "Pakettyp",
+    "kind": {
+      "formulae": "Formeln",
+      "casks": "Casks"
+    },
+    "metricLabel": "Zählung",
+    "metric": {
+      "install-on-request": "Gezielte Installationen",
+      "install": "Alle Installationen (inkl. Abhängigkeiten)"
+    },
+    "periodLabel": "Zeitraum",
+    "period": {
+      "30d": "Letzte 30 Tage",
+      "90d": "Letzte 90 Tage",
+      "365d": "Letzte 365 Tage"
+    },
+    "loading": "Trendende Pakete werden aus den Homebrew-Statistiken geladen...",
+    "error": "Trendende Pakete konnten nicht geladen werden",
+    "errorDetail": "WailBrew braucht eine Internetverbindung, um die öffentlichen Installationsstatistiken von Homebrew zu lesen.",
+    "stale": "Du bist offline. Angezeigt wird die zuletzt heruntergeladene Liste.",
+    "none": "Keine trendenden Pakete verfügbar.",
+    "filteredEmpty": "Keine trendenden Pakete passen zu deiner Suche.",
+    "installs": "{{formatted}} Installationen",
+    "installed": "Installiert",
+    "install": "Installieren",
+    "installPackage": "{{name}} installieren",
+    "openHomepage": "Website von {{name}} öffnen",
+    "footer": "Meistinstallierte Pakete laut den öffentlichen Homebrew-Statistiken, {{start}} – {{end}}",
+    "footerIdle": "Meistinstallierte Pakete laut den öffentlichen Homebrew-Statistiken"
+  },
   "dialogs": {
     "confirmUninstall": "Möchten Sie \"{{name}}\" wirklich deinstallieren?",
     "zapUninstall": "Auch alle App-Daten entfernen (--zap)",
@@ -453,6 +488,7 @@
       "all": "All Formulae",
       "allFormulae": "Alle Formeln",
       "allCasks": "Alle Casks",
+      "trending": "Im Trend",
       "adoptable": "Adoptierbare Apps",
       "leaves": "Blätter",
       "repositories": "Repositories",
