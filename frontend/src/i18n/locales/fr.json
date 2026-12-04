@@ -564,6 +564,9 @@
     "defaultDescription": "Dépôt Tap Homebrew",
     "active": "Actif"
   },
+  "deepLink": {
+    "alreadyInstalled": "{{name}} est déjà installé"
+  },
   "common": {
     "dismiss": "Ignorer",
     "notAvailable": "--",

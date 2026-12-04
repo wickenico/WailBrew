@@ -617,6 +617,9 @@
       "deleteConfirm": "Yes, delete"
     }
   },
+  "deepLink": {
+    "alreadyInstalled": "{{name}} is already installed"
+  },
   "common": {
     "dismiss": "Dismiss",
     "notAvailable": "--",

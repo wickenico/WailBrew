@@ -564,6 +564,9 @@
     "defaultDescription": "Repositório Tap do Homebrew",
     "active": "Ativo"
   },
+  "deepLink": {
+    "alreadyInstalled": "{{name}} já está instalado"
+  },
   "common": {
     "dismiss": "Dispensar",
     "notAvailable": "--",

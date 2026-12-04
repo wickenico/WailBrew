@@ -564,6 +564,9 @@
     "defaultDescription": "Репозиторий Homebrew Tap",
     "active": "Активен"
   },
+  "deepLink": {
+    "alreadyInstalled": "{{name}} уже установлен"
+  },
   "common": {
     "dismiss": "Скрыть",
     "notAvailable": "--",

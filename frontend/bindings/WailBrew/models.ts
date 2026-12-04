@@ -43,6 +43,37 @@ export class BrewLocationSuggestion {
 }
 
 /**
+ * DeepLink is a parsed wailbrew:// URL handed to the frontend.
+ */
+export class DeepLink {
+    "action": string;
+    "name"?: string;
+
+    /**
+     * Cask is set by ?cask or ?cask=true; without it the frontend looks the
+     * name up in the installed lists and otherwise treats it as a formula.
+     */
+    "cask"?: boolean;
+
+    /** Creates a new DeepLink instance. */
+    constructor($$source: Partial<DeepLink> = {}) {
+        if (!("action" in $$source)) {
+            this["action"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new DeepLink instance from a string or object.
+     */
+    static createFrom($$source: any = {}): DeepLink {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new DeepLink($$parsedSource as Partial<DeepLink>);
+    }
+}
+
+/**
  * NewPackagesInfo contains information about newly discovered packages
  */
 export const NewPackagesInfo = brew$0.NewPackagesInfo;

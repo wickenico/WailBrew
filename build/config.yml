@@ -13,6 +13,12 @@ info:
   comments: "WailBrew"
   version: "0.15.3"
 
+# Custom URL schemes (CFBundleURLTypes in the darwin plists). wailbrew:// links
+# open a package or start an action; see deeplink.go and the README.
+protocols:
+  - scheme: wailbrew
+    description: WailBrew deep links
+
 # Dev mode configuration (`wails3 dev` / `make dev`)
 dev_mode:
   root_path: .

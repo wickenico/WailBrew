@@ -564,6 +564,9 @@
     "defaultDescription": "Homebrew Tap Repository",
     "active": "활성"
   },
+  "deepLink": {
+    "alreadyInstalled": "{{name}}은(는) 이미 설치되어 있습니다"
+  },
   "common": {
     "dismiss": "닫기",
     "notAvailable": "--",

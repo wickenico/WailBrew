@@ -564,6 +564,9 @@
     "defaultDescription": "软件源",
     "active": "可用"
   },
+  "deepLink": {
+    "alreadyInstalled": "{{name}} 已安装"
+  },
   "common": {
     "dismiss": "忽略",
     "notAvailable": "--",

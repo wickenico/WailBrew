@@ -564,6 +564,9 @@
     "defaultDescription": "מאגר Homebrew Tap",
     "active": "פעיל"
   },
+  "deepLink": {
+    "alreadyInstalled": "{{name}} כבר מותקן"
+  },
   "common": {
     "dismiss": "התעלם",
     "notAvailable": "--",

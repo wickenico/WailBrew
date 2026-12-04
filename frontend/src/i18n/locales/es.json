@@ -564,6 +564,9 @@
     "defaultDescription": "Repositorio de Homebrew",
     "active": "Activo"
   },
+  "deepLink": {
+    "alreadyInstalled": "{{name}} ya está instalado"
+  },
   "common": {
     "dismiss": "Descartar",
     "notAvailable": "--",

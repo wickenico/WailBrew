@@ -79,6 +79,7 @@ import {
     SetUninstallCaskWithZap,
     StartBrewService,
     StopBrewService,
+    TakePendingDeepLink,
     TapBrewRepository,
     ToggleFavorite,
     TrustBrewTap,
@@ -150,6 +151,7 @@ import type {
     VulnerabilityReport,
 } from "./types";
 import { displayCaskVersion } from "./utils/adopt";
+import { type DeepLink, resolveDeepLinkPackage } from "./utils/deepLink";
 import { installedNameSet } from "./utils/trending";
 import { isXcodeLicenseError } from "./utils/xcodeLicense";
 
@@ -189,6 +191,7 @@ const WailBrewApp = () => {
     const [snapshotToDelete, setSnapshotToDelete] = useState<SnapshotEntry | null>(null);
     const [restoreCleanup, setRestoreCleanup] = useState<boolean>(false);
     const [loading, setLoading] = useState<boolean>(true);
+    const [pendingDeepLink, setPendingDeepLink] = useState<DeepLink | null>(null);
     const [error, setError] = useState<string>("");
     const { hasXcodeLicenseError, clearXcodeLicenseError } = useXcodeLicenseError();
     const [brewLocationSuggestion, setBrewLocationSuggestion] = useState<{ current: string; suggested: string } | null>(
@@ -2622,6 +2625,55 @@ const WailBrewApp = () => {
     const handleShowPackageInfo = (pkg: PackageEntry) => {
         handleShowInfoLogs(pkg);
     };
+
+    // wailbrew:// links (deeplink.go). The backend keeps the latest link until
+    // it is taken: on start for a link that launched the app, and on
+    // "deepLinkPending" for links sent while it runs.
+    useEffect(() => {
+        const takeLink = async () => {
+            try {
+                const link = await TakePendingDeepLink();
+                if (link) setPendingDeepLink(link);
+            } catch (err) {
+                console.error("Failed to read deep link:", err);
+            }
+        };
+        void takeLink();
+        return onEvent("deepLinkPending", () => {
+            void takeLink();
+        });
+    }, []);
+
+    // Run the link once the installed lists are loaded, so it sees the real
+    // installed state. Install and update only open their confirmation dialogs.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: run once per link, after loading
+    useEffect(() => {
+        if (!pendingDeepLink || loading) return;
+        const link = pendingDeepLink;
+        setPendingDeepLink(null);
+
+        if (link.action === "update") {
+            setView("updatable");
+            clearSelection();
+            if (updatablePackages.length > 0) {
+                handleUpdateAll();
+            } else {
+                toast.success(t("table.allUpToDate"));
+            }
+            return;
+        }
+
+        const pkg = resolveDeepLinkPackage(link, packages, casks);
+        if (!pkg) return;
+        if (link.action === "install" && !pkg.isInstalled) {
+            handleInstallPackage(pkg);
+            return;
+        }
+        if (link.action === "install") {
+            toast(t("deepLink.alreadyInstalled", { name: pkg.name }));
+        }
+        handleShowInfoLogs(pkg);
+    }, [pendingDeepLink, loading]);
 
     // Load Homebrew-managed services (lazy loaded when the view opens).
     const loadServices = async () => {
