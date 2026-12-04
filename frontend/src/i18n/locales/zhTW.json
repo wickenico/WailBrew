@@ -565,6 +565,7 @@
     "active": "作用中"
   },
   "common": {
+    "dismiss": "忽略",
     "notAvailable": "--",
     "loading": "Loading..."
   },

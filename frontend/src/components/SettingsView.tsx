@@ -1086,6 +1086,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onRefreshPackages, onSortFa
                                     onClick={handleDetectPath}
                                     disabled={saving}
                                     title={t("settings.brewPath.autoDetect")}
+                                    aria-label={t("settings.brewPath.autoDetect")}
                                 >
                                     <Search size={18} />
                                 </button>
@@ -1476,6 +1477,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onRefreshPackages, onSortFa
                                     onClick={handleSelectCaskAppDir}
                                     disabled={savingCaskAppDir}
                                     title={t("settings.caskAppDir.selectDirectory")}
+                                    aria-label={t("settings.caskAppDir.selectDirectory")}
                                 >
                                     <FolderOpen size={18} />
                                 </button>

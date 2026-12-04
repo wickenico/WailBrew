@@ -565,6 +565,7 @@
     "active": "Активен"
   },
   "common": {
+    "dismiss": "Скрыть",
     "notAvailable": "--",
     "loading": "Loading..."
   },

@@ -259,6 +259,10 @@ const LogDialog: React.FC<LogDialogProps> = ({
                 aria-labelledby="log-dialog-title"
                 tabIndex={-1}
             >
+                {/* Announces when a running command finishes. */}
+                <span className="sr-only" role="status">
+                    {isRunning ? t("logDialog.running") : log ? t("logDialog.completed") : ""}
+                </span>
                 {/* Title and badge - left aligned with badge beside */}
                 <div className="log-dialog-header">
                     <p id="log-dialog-title" style={{ margin: 0 }}>

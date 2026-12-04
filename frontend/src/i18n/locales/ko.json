@@ -565,6 +565,7 @@
     "active": "활성"
   },
   "common": {
+    "dismiss": "닫기",
     "notAvailable": "--",
     "loading": "Loading..."
   },

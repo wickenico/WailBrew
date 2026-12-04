@@ -565,6 +565,7 @@
     "active": "פעיל"
   },
   "common": {
+    "dismiss": "התעלם",
     "notAvailable": "--",
     "loading": "Loading..."
   },

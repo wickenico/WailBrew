@@ -565,6 +565,7 @@
     "active": "可用"
   },
   "common": {
+    "dismiss": "忽略",
     "notAvailable": "--",
     "loading": "Loading..."
   },

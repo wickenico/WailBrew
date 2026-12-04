@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import i18n from "../index";
 import { mapToSupportedLanguage, toIntlLocale } from "../languageUtils";
 
@@ -35,5 +35,23 @@ describe("toIntlLocale", () => {
         expect(toIntlLocale("pt_BR")).toBe("pt-BR");
         expect(toIntlLocale("de")).toBe("de");
         expect(toIntlLocale("he")).toBe("he");
+    });
+});
+
+describe("document language", () => {
+    afterEach(async () => {
+        vi.unstubAllGlobals();
+        await i18n.changeLanguage("en");
+    });
+
+    it("follows the selected language", async () => {
+        const documentElement = { lang: "en" };
+        vi.stubGlobal("document", { documentElement });
+
+        await i18n.changeLanguage("zhCN");
+        expect(documentElement.lang).toBe("zh-CN");
+
+        await i18n.changeLanguage("de");
+        expect(documentElement.lang).toBe("de");
     });
 });
