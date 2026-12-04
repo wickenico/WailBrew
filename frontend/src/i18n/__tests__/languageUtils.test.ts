@@ -55,3 +55,19 @@ describe("document language", () => {
         expect(documentElement.lang).toBe("de");
     });
 });
+
+describe("lazy translations", () => {
+    afterEach(async () => {
+        await i18n.changeLanguage("en");
+    });
+
+    it("loads a language the first time it is selected", async () => {
+        await i18n.changeLanguage("de");
+        expect(i18n.t("common.dismiss")).toBe("Verwerfen");
+    });
+
+    it("maps browser locale codes to the bundled translation", async () => {
+        await i18n.changeLanguage("zh-CN");
+        expect(i18n.t("common.dismiss")).toBe("忽略");
+    });
+});

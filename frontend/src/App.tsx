@@ -11,7 +11,7 @@ import {
     X,
 } from "lucide-react";
 import type React from "react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import {
@@ -112,7 +112,6 @@ import AboutDialog from "./components/AboutDialog";
 import AdoptableAppsView from "./components/AdoptableAppsView";
 import CleanupView from "./components/CleanupView";
 import ConfirmDialog from "./components/ConfirmDialog";
-import DashboardView from "./components/DashboardView";
 import DoctorView from "./components/DoctorView";
 import HeaderRow from "./components/HeaderRow";
 import HomebrewView from "./components/HomebrewView";
@@ -153,6 +152,9 @@ import type {
 import { displayCaskVersion } from "./utils/adopt";
 import { installedNameSet } from "./utils/trending";
 import { isXcodeLicenseError } from "./utils/xcodeLicense";
+
+// recharts is large and only the dashboard needs it, so it loads on demand.
+const DashboardView = lazy(() => import("./components/DashboardView"));
 
 const WailBrewApp = () => {
     const { t, i18n } = useTranslation();
@@ -4084,17 +4086,19 @@ const WailBrewApp = () => {
                         />
                     )}
                     {view === "dashboard" && (
-                        <DashboardView
-                            formulae={packages}
-                            casks={casks}
-                            updatablePackages={updatablePackages}
-                            securityCount={vulnerabilityReport ? vulnerabilityReport.findings.length : -1}
-                            loading={loading}
-                            onNavigate={(nextView) => {
-                                setView(nextView);
-                                clearSelection();
-                            }}
-                        />
+                        <Suspense fallback={null}>
+                            <DashboardView
+                                formulae={packages}
+                                casks={casks}
+                                updatablePackages={updatablePackages}
+                                securityCount={vulnerabilityReport ? vulnerabilityReport.findings.length : -1}
+                                loading={loading}
+                                onNavigate={(nextView) => {
+                                    setView(nextView);
+                                    clearSelection();
+                                }}
+                            />
+                        </Suspense>
                     )}
                     {view === "snapshots" && (
                         <SnapshotsView
