@@ -402,6 +402,7 @@ const PackageInfo: React.FC<PackageInfoProps> = ({
                             <button
                                 type="button"
                                 className={`installed-deps-toggle${showInstalledDeps ? " open" : ""}`}
+                                aria-expanded={showInstalledDeps}
                                 onClick={() => {
                                     setShowInstalledDeps((prev) => !prev);
                                     setShowInstalledDependents(false);
@@ -445,6 +446,7 @@ const PackageInfo: React.FC<PackageInfoProps> = ({
                             <button
                                 type="button"
                                 className={`installed-deps-toggle${showInstalledDependents ? " open" : ""}`}
+                                aria-expanded={showInstalledDependents}
                                 onClick={() => {
                                     setShowInstalledDependents((prev) => !prev);
                                     setShowInstalledDeps(false);

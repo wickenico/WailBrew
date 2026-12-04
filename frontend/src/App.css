@@ -430,6 +430,10 @@ body {
   outline: none;
 }
 
+.search-history-item:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
 .search-history-item:active {
   background: var(--active-bg);
 }
@@ -4881,4 +4885,40 @@ body {
 [data-theme='light'] .vuln-low {
   color: #166534;
   background: rgba(34, 197, 94, 0.16);
+}
+
+/* Visually hidden, still read by screen readers. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Loading spinners carry meaning, so they keep turning. */
+  .spinner,
+  .spin,
+  .loading-spinner,
+  .security-spinner,
+  .doctor-command-spinner,
+  .refresh-button:disabled,
+  [style*="spin 1s"] {
+    animation-duration: 1s !important;
+    animation-iteration-count: infinite !important;
+  }
 }

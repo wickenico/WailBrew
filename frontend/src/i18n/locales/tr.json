@@ -565,6 +565,7 @@
     "active": "Aktif"
   },
   "common": {
+    "dismiss": "Yoksay",
     "notAvailable": "--",
     "loading": "Loading..."
   },

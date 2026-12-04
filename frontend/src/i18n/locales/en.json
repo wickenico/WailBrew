@@ -618,6 +618,7 @@
     }
   },
   "common": {
+    "dismiss": "Dismiss",
     "notAvailable": "--",
     "loading": "Loading..."
   },

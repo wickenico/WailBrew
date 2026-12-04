@@ -855,7 +855,8 @@ const WailBrewApp = () => {
                                 type="button"
                                 onClick={() => toast.dismiss(t_obj.id)}
                                 className="toast-dismiss-btn"
-                                title="Dismiss"
+                                title={t("common.dismiss")}
+                                aria-label={t("common.dismiss")}
                             >
                                 <X size={18} />
                             </button>
@@ -986,7 +987,8 @@ const WailBrewApp = () => {
                                 onMouseLeave={(e) => {
                                     e.currentTarget.style.color = "rgba(255, 255, 255, 0.6)";
                                 }}
-                                title="Dismiss"
+                                title={t("common.dismiss")}
+                                aria-label={t("common.dismiss")}
                             >
                                 <X size={18} />
                             </button>
@@ -1031,7 +1033,8 @@ const WailBrewApp = () => {
                             onMouseLeave={(e) => {
                                 e.currentTarget.style.color = "rgba(255, 255, 255, 0.6)";
                             }}
-                            title="Dismiss"
+                            title={t("common.dismiss")}
+                            aria-label={t("common.dismiss")}
                         >
                             <X size={18} />
                         </button>
@@ -1148,7 +1151,8 @@ const WailBrewApp = () => {
                             type="button"
                             onClick={() => toast.dismiss(t_obj.id)}
                             className="toast-dismiss-btn"
-                            title="Dismiss"
+                            title={t("common.dismiss")}
+                            aria-label={t("common.dismiss")}
                         >
                             <X size={18} />
                         </button>
@@ -1269,7 +1273,8 @@ const WailBrewApp = () => {
                                     onMouseLeave={(e) => {
                                         e.currentTarget.style.color = "rgba(255, 255, 255, 0.6)";
                                     }}
-                                    title="Dismiss"
+                                    title={t("common.dismiss")}
+                                    aria-label={t("common.dismiss")}
                                 >
                                     <X size={18} />
                                 </button>
@@ -2371,7 +2376,8 @@ const WailBrewApp = () => {
                                     onMouseLeave={(e) => {
                                         e.currentTarget.style.color = "rgba(255, 255, 255, 0.6)";
                                     }}
-                                    title="Dismiss"
+                                    title={t("common.dismiss")}
+                                    aria-label={t("common.dismiss")}
                                 >
                                     <X size={18} />
                                 </button>
@@ -3333,6 +3339,8 @@ const WailBrewApp = () => {
                                             className={`refresh-button ${showFavoritesOnly ? "active" : ""}`}
                                             onClick={() => setShowFavoritesOnly((prev) => !prev)}
                                             title={t("buttons.toggleFavoritesOnly")}
+                                            aria-label={t("buttons.toggleFavoritesOnly")}
+                                            aria-pressed={showFavoritesOnly}
                                         >
                                             <Star size={18} fill={showFavoritesOnly ? "currentColor" : "none"} />
                                         </button>
@@ -3341,6 +3349,8 @@ const WailBrewApp = () => {
                                             className={`refresh-button ${showPinnedOnly ? "active" : ""}`}
                                             onClick={() => setShowPinnedOnly((prev) => !prev)}
                                             title={t("buttons.togglePinnedOnly")}
+                                            aria-label={t("buttons.togglePinnedOnly")}
+                                            aria-pressed={showPinnedOnly}
                                         >
                                             <Pin size={18} fill={showPinnedOnly ? "currentColor" : "none"} />
                                         </button>
@@ -3350,6 +3360,7 @@ const WailBrewApp = () => {
                                             onClick={handleRefreshPackages}
                                             disabled={loading}
                                             title={t("buttons.refresh")}
+                                            aria-label={t("buttons.refresh")}
                                         >
                                             <RefreshCw size={18} />
                                         </button>
@@ -3367,6 +3378,7 @@ const WailBrewApp = () => {
                                         setInstalledFilter((prev) => (prev === "on_request" ? "all" : "on_request"))
                                     }
                                     title={t("filters.toggleOnRequest")}
+                                    aria-pressed={installedFilter === "on_request"}
                                 >
                                     {t("filters.onRequest", { count: installedOnRequestCount })}
                                 </button>
@@ -3377,6 +3389,7 @@ const WailBrewApp = () => {
                                         setInstalledFilter((prev) => (prev === "dependency" ? "all" : "dependency"))
                                     }
                                     title={t("filters.toggleAsDependency")}
+                                    aria-pressed={installedFilter === "dependency"}
                                 >
                                     {t("filters.asDependency", { count: installedDependencyCount })}
                                 </button>
@@ -3420,6 +3433,8 @@ const WailBrewApp = () => {
                                             className={`refresh-button ${showFavoritesOnly ? "active" : ""}`}
                                             onClick={() => setShowFavoritesOnly((prev) => !prev)}
                                             title={t("buttons.toggleFavoritesOnly")}
+                                            aria-label={t("buttons.toggleFavoritesOnly")}
+                                            aria-pressed={showFavoritesOnly}
                                         >
                                             <Star size={18} fill={showFavoritesOnly ? "currentColor" : "none"} />
                                         </button>
@@ -3428,6 +3443,8 @@ const WailBrewApp = () => {
                                             className={`refresh-button ${showPinnedOnly ? "active" : ""}`}
                                             onClick={() => setShowPinnedOnly((prev) => !prev)}
                                             title={t("buttons.togglePinnedOnly")}
+                                            aria-label={t("buttons.togglePinnedOnly")}
+                                            aria-pressed={showPinnedOnly}
                                         >
                                             <Pin size={18} fill={showPinnedOnly ? "currentColor" : "none"} />
                                         </button>
@@ -3437,6 +3454,7 @@ const WailBrewApp = () => {
                                             onClick={handleRefreshPackages}
                                             disabled={loading}
                                             title={t("buttons.refresh")}
+                                            aria-label={t("buttons.refresh")}
                                         >
                                             <RefreshCw size={18} />
                                         </button>
@@ -3485,6 +3503,8 @@ const WailBrewApp = () => {
                                             className={`refresh-button ${showFavoritesOnly ? "active" : ""}`}
                                             onClick={() => setShowFavoritesOnly((prev) => !prev)}
                                             title={t("buttons.toggleFavoritesOnly")}
+                                            aria-label={t("buttons.toggleFavoritesOnly")}
+                                            aria-pressed={showFavoritesOnly}
                                         >
                                             <Star size={18} fill={showFavoritesOnly ? "currentColor" : "none"} />
                                         </button>
@@ -3494,6 +3514,7 @@ const WailBrewApp = () => {
                                             onClick={handleRefreshPackages}
                                             disabled={loading || switchingOutdatedMode}
                                             title={t("buttons.refresh")}
+                                            aria-label={t("buttons.refresh")}
                                         >
                                             <RefreshCw size={18} />
                                         </button>
@@ -3639,6 +3660,8 @@ const WailBrewApp = () => {
                                             className={`refresh-button ${showFavoritesOnly ? "active" : ""}`}
                                             onClick={() => setShowFavoritesOnly((prev) => !prev)}
                                             title={t("buttons.toggleFavoritesOnly")}
+                                            aria-label={t("buttons.toggleFavoritesOnly")}
+                                            aria-pressed={showFavoritesOnly}
                                         >
                                             <Star size={18} fill={showFavoritesOnly ? "currentColor" : "none"} />
                                         </button>
@@ -3648,6 +3671,7 @@ const WailBrewApp = () => {
                                             onClick={loadAllPackages}
                                             disabled={loadingAllPackages}
                                             title={t("buttons.refresh")}
+                                            aria-label={t("buttons.refresh")}
                                         >
                                             <RefreshCw size={18} className={loadingAllPackages ? "spinning" : ""} />
                                         </button>
@@ -3695,6 +3719,8 @@ const WailBrewApp = () => {
                                             className={`refresh-button ${showFavoritesOnly ? "active" : ""}`}
                                             onClick={() => setShowFavoritesOnly((prev) => !prev)}
                                             title={t("buttons.toggleFavoritesOnly")}
+                                            aria-label={t("buttons.toggleFavoritesOnly")}
+                                            aria-pressed={showFavoritesOnly}
                                         >
                                             <Star size={18} fill={showFavoritesOnly ? "currentColor" : "none"} />
                                         </button>
@@ -3704,6 +3730,7 @@ const WailBrewApp = () => {
                                             onClick={loadAllCasks}
                                             disabled={loadingAllCasks}
                                             title={t("buttons.refresh")}
+                                            aria-label={t("buttons.refresh")}
                                         >
                                             <RefreshCw size={18} className={loadingAllCasks ? "spinning" : ""} />
                                         </button>
@@ -3750,6 +3777,8 @@ const WailBrewApp = () => {
                                         className={`refresh-button ${showFavoritesOnly ? "active" : ""}`}
                                         onClick={() => setShowFavoritesOnly((prev) => !prev)}
                                         title={t("buttons.toggleFavoritesOnly")}
+                                        aria-label={t("buttons.toggleFavoritesOnly")}
+                                        aria-pressed={showFavoritesOnly}
                                     >
                                         <Star size={18} fill={showFavoritesOnly ? "currentColor" : "none"} />
                                     </button>
