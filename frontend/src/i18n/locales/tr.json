@@ -529,13 +529,6 @@
       "exportFailed": "Dışa Aktarma Başarısız",
       "exportMessage": "Brewfile başarıyla dışa aktarıldı:\n%s",
       "importBrewfile": "Brewfile İçe Aktar...",
-      "importCleanupConfirmTitle": "Brewfile'da Olmayan Paketler Kaldırılsın mı?",
-      "importCleanupConfirmMessage": "Bu Brewfile'da listelenmeyen yüklü formula, cask veya tap'ları da kaldırmak ister misiniz? Bu işlem geri alınamaz.",
-      "importCleanupYes": "Fazla Paketleri Kaldır",
-      "importKeepExtra": "Fazla Paketleri Koru",
-      "importSuccess": "İçe Aktarma Başarılı",
-      "importFailed": "İçe Aktarma Başarısız",
-      "importMessage": "Brewfile başarıyla içe aktarıldı:\n%s",
       "openConfigFile": "Yapılandırma Dosyasını Aç",
       "openConfigFailed": "Yapılandırma Açılamadı",
       "clearConfigFile": "Yapılandırma Dosyasını Temizle",
@@ -587,6 +580,31 @@
   },
   "deepLink": {
     "alreadyInstalled": "{{name}} zaten yüklü"
+  },
+  "brewfileImport": {
+    "title": "Brewfile içe aktar",
+    "summary": "Yüklenecek: {{missing}} · Zaten yüklü: {{installed}}",
+    "allInstalled": "Bu Brewfile'daki her şey zaten yüklü.",
+    "masMissing_one": "Bu Brewfile {{count}} Mac App Store uygulaması içeriyor, ancak mas yüklü değil; bu yüzden brew bundle onu yükleyemez. Önce mas'ı yükleyin (brew install mas).",
+    "masMissing_other": "Bu Brewfile {{count}} Mac App Store uygulaması içeriyor, ancak mas yüklü değil; bu yüzden brew bundle bunları yükleyemez. Önce mas'ı yükleyin (brew install mas).",
+    "kind": {
+      "tap": "Tap'ler",
+      "brew": "Formüller",
+      "cask": "Cask'ler",
+      "mas": "App Store"
+    },
+    "status": {
+      "installed": "Yüklü",
+      "missing": "Yeni",
+      "unknown": "App Store"
+    },
+    "otherLines_one": "{{count}} diğer giriş (örneğin bir VS Code uzantısı) brew bundle'a olduğu gibi iletilir.",
+    "otherLines_other": "{{count}} diğer giriş (örneğin VS Code uzantıları) brew bundle'a olduğu gibi iletilir.",
+    "cleanup": "Bu Brewfile'da olmayan paketleri de kaldır",
+    "cleanupHint": "Listede olmayan yüklü formülleri, cask'leri ve tap'leri kaldırır; böylece bu Mac Brewfile ile tam olarak eşleşir. Bu işlem geri alınamaz.",
+    "confirm": "İçe aktar",
+    "previewFailed": "Brewfile okunamadı: {{error}}",
+    "logTitle": "{{name}} içe aktarılıyor"
   },
   "common": {
     "dismiss": "Yoksay",
@@ -906,6 +924,11 @@
       "start": "🔄 'brew services {{action}} {{name}}' çalıştırılıyor...",
       "success": "✅ 'brew services {{action}} {{name}}' başarıyla tamamlandı!",
       "failed": "❌ 'brew services {{action}} {{name}}' başarısız: {{error}}"
+    },
+    "brewfile": {
+      "start": "📄 '{{name}}' Brewfile'ı içe aktarılıyor...",
+      "success": "✅ '{{name}}' Brewfile'ı başarıyla içe aktarıldı!",
+      "failed": "❌ '{{name}}' Brewfile'ı içe aktarılamadı: {{error}}"
     }
   },
   "view": {

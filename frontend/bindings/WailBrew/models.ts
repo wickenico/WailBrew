@@ -51,6 +51,16 @@ export class BrewLocationSuggestion {
 }
 
 /**
+ * BrewfilePreview is what importing a Brewfile would install.
+ */
+export const BrewfilePreview = brew$0.BrewfilePreview;
+
+/**
+ * BrewfilePreview is what importing a Brewfile would install.
+ */
+export type BrewfilePreview = brew$0.BrewfilePreview;
+
+/**
  * DeepLink is a parsed wailbrew:// URL handed to the frontend.
  */
 export class DeepLink {

@@ -16,6 +16,7 @@ import { useAdoptableScan } from "./hooks/useAdoptableScan";
 import { useAppShell } from "./hooks/useAppShell";
 import { useBackendEvents } from "./hooks/useBackendEvents";
 import { useBackgroundUpdates } from "./hooks/useBackgroundUpdates";
+import { useBrewfileImport } from "./hooks/useBrewfileImport";
 import { useBrewLocation } from "./hooks/useBrewLocation";
 import { useCatalogs } from "./hooks/useCatalogs";
 import { useCleanup } from "./hooks/useCleanup";
@@ -58,6 +59,7 @@ import "./style.css";
 
 import AboutDialog from "./components/AboutDialog";
 import AdoptableAppsView from "./components/AdoptableAppsView";
+import BrewfileImportDialog from "./components/BrewfileImportDialog";
 import CleanupView from "./components/CleanupView";
 import ConfirmDialog from "./components/ConfirmDialog";
 import DoctorView from "./components/DoctorView";
@@ -430,6 +432,20 @@ const WailBrewApp = () => {
         active: view === "snapshots" && !loading,
         refreshPackages: () => handleRefreshPackages(),
     });
+
+    const {
+        brewfilePreview,
+        brewfileCleanup,
+        setBrewfileCleanup,
+        brewfileLogs,
+        brewfileLogTitle,
+        brewfileLogOpen,
+        isBrewfileImportRunning,
+        handleStartBrewfileImport,
+        handleConfirmBrewfileImport,
+        handleCloseBrewfileLog,
+        cancelBrewfilePreview,
+    } = useBrewfileImport({ refreshPackages: () => handleRefreshPackages() });
 
     // Apply pending dependency selection once allPackages has finished loading
     useEffect(() => {
@@ -1443,6 +1459,8 @@ const WailBrewApp = () => {
                             loading={loadingSnapshots}
                             creating={creatingSnapshot}
                             onNew={handleNewSnapshot}
+                            onImport={handleStartBrewfileImport}
+                            importing={isBrewfileImportRunning}
                             onRestore={handleRestoreSnapshot}
                             onDelete={handleDeleteSnapshot}
                             onReveal={handleRevealSnapshot}
@@ -1562,6 +1580,21 @@ const WailBrewApp = () => {
                             targets: adoptPrompt ? [adoptPrompt.candidate.token] : [],
                             isCask: true,
                         }}
+                    />
+                    <BrewfileImportDialog
+                        preview={brewfilePreview}
+                        cleanup={brewfileCleanup}
+                        onCleanupChange={setBrewfileCleanup}
+                        onConfirm={handleConfirmBrewfileImport}
+                        onCancel={cancelBrewfilePreview}
+                    />
+                    <LogDialog
+                        open={brewfileLogs !== null && brewfileLogOpen}
+                        title={brewfileLogTitle}
+                        log={brewfileLogs}
+                        isRunning={isBrewfileImportRunning}
+                        onCancel={cancelRunningOperations}
+                        onClose={handleCloseBrewfileLog}
                     />
                     <SnapshotNameDialog
                         open={showSnapshotNameDialog}

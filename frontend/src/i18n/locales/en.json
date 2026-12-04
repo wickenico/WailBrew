@@ -529,13 +529,6 @@
       "exportFailed": "Export Failed",
       "exportMessage": "Brewfile exported successfully to:\n%s",
       "importBrewfile": "Import Brewfile...",
-      "importCleanupConfirmTitle": "Remove Packages Not in Brewfile?",
-      "importCleanupConfirmMessage": "Do you also want to uninstall any installed formulae, casks, or taps that are not listed in this Brewfile? This cannot be undone.",
-      "importCleanupYes": "Remove Extra Packages",
-      "importKeepExtra": "Keep Extra Packages",
-      "importSuccess": "Import Successful",
-      "importFailed": "Import Failed",
-      "importMessage": "Brewfile imported successfully from:\n%s",
       "openConfigFile": "Open Config File",
       "openConfigFailed": "Failed to Open Config",
       "clearConfigFile": "Clear Config File",
@@ -640,6 +633,31 @@
   },
   "deepLink": {
     "alreadyInstalled": "{{name}} is already installed"
+  },
+  "brewfileImport": {
+    "title": "Import Brewfile",
+    "summary": "{{missing}} to install · {{installed}} already installed",
+    "allInstalled": "Everything in this Brewfile is already installed.",
+    "masMissing_one": "This Brewfile lists {{count}} Mac App Store app, but mas is not installed, so brew bundle can't install it. Install mas first (brew install mas).",
+    "masMissing_other": "This Brewfile lists {{count}} Mac App Store apps, but mas is not installed, so brew bundle can't install them. Install mas first (brew install mas).",
+    "kind": {
+      "tap": "Taps",
+      "brew": "Formulae",
+      "cask": "Casks",
+      "mas": "App Store"
+    },
+    "status": {
+      "installed": "Installed",
+      "missing": "New",
+      "unknown": "App Store"
+    },
+    "otherLines_one": "{{count}} other entry (for example a VS Code extension) is passed to brew bundle as it is.",
+    "otherLines_other": "{{count}} other entries (for example VS Code extensions) are passed to brew bundle as they are.",
+    "cleanup": "Also remove packages not in this Brewfile",
+    "cleanupHint": "Uninstalls any installed formulae, casks, or taps that are not listed, matching this Mac to the Brewfile exactly. This cannot be undone.",
+    "confirm": "Import",
+    "previewFailed": "Couldn't read the Brewfile: {{error}}",
+    "logTitle": "Importing {{name}}"
   },
   "common": {
     "dismiss": "Dismiss",
@@ -959,6 +977,11 @@
       "quitFailed": "⚠️ Failed to quit {{name}}: {{error}}",
       "relaunching": "🚀 Relaunching {{name}}…",
       "relaunchFailed": "⚠️ Failed to relaunch {{name}}: {{error}}"
+    },
+    "brewfile": {
+      "start": "📄 Importing Brewfile '{{name}}'...",
+      "success": "✅ Brewfile '{{name}}' imported successfully!",
+      "failed": "❌ Importing Brewfile '{{name}}' failed: {{error}}"
     }
   },
   "view": {
