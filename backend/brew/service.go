@@ -23,6 +23,7 @@ type Service interface {
 	// Package listing
 	GetAllBrewPackages() [][]string
 	GetAllBrewCasks() [][]string
+	GetUntrustedTaps() []string
 	GetBrewPackages() [][]string
 	GetBrewCasks() [][]string
 	GetBrewLeaves() []string
@@ -295,6 +296,10 @@ func (s *serviceImpl) GetAllBrewCasks() [][]string {
 	return s.listService.GetAllBrewCasks()
 }
 
+func (s *serviceImpl) GetUntrustedTaps() []string {
+	return s.listService.GetUntrustedTaps()
+}
+
 func (s *serviceImpl) GetBrewPackages() [][]string {
 	return s.listService.GetBrewPackages()
 }
@@ -383,6 +388,11 @@ func (s *serviceImpl) GetAdoptableApps(ctx context.Context, appDir string) (*Ado
 	catalog, stale, err := s.caskCatalog.Load(ctx)
 	if err != nil {
 		return nil, err
+	}
+	if tapCasks := tapCatalogCasks(s.executor); len(tapCasks) > 0 {
+		// Copy so the cached public catalog is never appended to.
+		merged := make([]catalogCask, 0, len(catalog)+len(tapCasks))
+		catalog = append(append(merged, catalog...), tapCasks...)
 	}
 	managed, err := managedAppNames(s.executor)
 	if err != nil {

@@ -405,3 +405,51 @@ func TestAppManagementDeniedPath(t *testing.T) {
 		}
 	}
 }
+
+const tapInfoJSON = `[
+  {"name":"homebrew/core","official":true,"installed":true,"trusted":true,"cask_tokens":[]},
+  {"name":"homebrew/cask","official":true,"installed":false,"trusted":true,"cask_tokens":["homebrew/cask/firefox"]},
+  {"name":"openemu-silicon/openemu-silicon","official":false,"installed":true,"trusted":true,
+   "cask_tokens":["openemu-silicon/openemu-silicon/openemu-silicon"]},
+  {"name":"shady/tap","official":false,"installed":true,"trusted":false,"cask_tokens":["shady/tap/shady"]}
+]`
+
+// Casks from third-party taps are not in the public catalog. Only trusted taps
+// are read, because Homebrew refuses to load casks from untrusted ones.
+func TestTapCatalogCasks(t *testing.T) {
+	runner := &fakeRunner{stdout: map[string]string{
+		"tap-info --installed --json=v1": tapInfoJSON,
+		"info --cask --json=v2 openemu-silicon/openemu-silicon/openemu-silicon": `{"formulae":[],"casks":[
+			{"token":"openemu-silicon","full_token":"openemu-silicon/openemu-silicon/openemu-silicon","name":["OpenEmu Silicon"],
+			 "version":"1.5.0","auto_updates":true,"artifacts":[{"app":["OpenEmu.app"]}]}
+		]}`,
+	}}
+	casks := tapCatalogCasks(runner)
+	if len(casks) != 1 || casks[0].FullToken != "openemu-silicon/openemu-silicon/openemu-silicon" {
+		t.Fatalf("got %+v", casks)
+	}
+
+	// The official cask for the same app is disabled, so only the tap cask can adopt it.
+	catalog := append(casks, catalogCask{
+		Token: "openemu", FullToken: "openemu", Version: "2.4.1", Disabled: true,
+		Artifacts: []map[string]json.RawMessage{{"app": json.RawMessage(`["OpenEmu.app"]`)}},
+	})
+	apps := []installedApp{{FileName: "OpenEmu.app", BundleID: "org.openemu.OpenEmu", Version: "1.4.0"}}
+	result := buildAdoptResult("/Applications", apps, catalog, map[string]bool{})
+	if len(result.Apps) != 1 {
+		t.Fatalf("OpenEmu not adoptable: %+v", result)
+	}
+	best := result.Apps[0].Candidates[0]
+	if best.Token != "openemu-silicon" || best.VersionStatus != AdoptVersionOlder || result.Apps[0].Status != AdoptStatusReady {
+		t.Errorf("unexpected candidate %+v, status %s", best, result.Apps[0].Status)
+	}
+}
+
+func TestTapCatalogCasks_noTapCasks(t *testing.T) {
+	runner := &fakeRunner{stdout: map[string]string{
+		"tap-info --installed --json=v1": `[{"name":"homebrew/core","official":true,"installed":true,"trusted":true}]`,
+	}}
+	if casks := tapCatalogCasks(runner); casks != nil {
+		t.Errorf("got %+v, want nil", casks)
+	}
+}

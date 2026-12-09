@@ -1,4 +1,8 @@
 {
+  "untrustedTaps": {
+    "title": "Güvenilmeyen tap'lerdeki paketler gizlendi",
+    "message": "Homebrew, henüz güvenmediğiniz tap'lerdeki formülleri ve cask'leri listelemez. Paketlerini burada görmek için bir tap'e güvenin."
+  },
   "xcodeLicense": {
     "title": "Homebrew’u kullanmak için Xcode lisansını kabul edin",
     "message": "Xcode lisansı kabul edilmediği için Homebrew çalıştırılamıyor. Terminal’i açın ve lisansı kabul etmek için bu komutu çalıştırın. İstendiğinde Mac yönetici parolanızı girin.",

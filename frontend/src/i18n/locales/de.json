@@ -1,4 +1,8 @@
 {
+  "untrustedTaps": {
+    "title": "Pakete aus nicht vertrauten Taps sind ausgeblendet",
+    "message": "Homebrew lässt Formeln und Casks aus Taps weg, denen du noch nicht vertraust. Vertraue einem Tap, damit seine Pakete hier erscheinen."
+  },
   "xcodeLicense": {
     "title": "Xcode-Lizenz akzeptieren, um Homebrew zu verwenden",
     "message": "Homebrew kann nicht ausgeführt werden, weil die Xcode-Lizenz noch nicht akzeptiert wurde. Öffne Terminal und führe diesen Befehl aus, um die Lizenz zu akzeptieren. Gib bei Aufforderung dein Mac-Administratorpasswort ein.",

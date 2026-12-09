@@ -255,3 +255,22 @@ func TestGetTapTrustMap_emptyWhenTapInfoFailsWithoutOutput(t *testing.T) {
 		t.Fatalf("getTapTrustMap() = %v, want empty map", got)
 	}
 }
+
+// `brew casks` skips untrusted taps with only a stderr warning, so the catalog
+// views need the list of untrusted taps to explain the gap.
+func TestGetUntrustedTaps(t *testing.T) {
+	runner := &fakeRunner{stdout: map[string]string{
+		"tap-info --installed --json=v1": `[
+			{"name":"zeta/tap","official":false,"installed":true,"trusted":false},
+			{"name":"homebrew/cask","official":true,"installed":false,"trusted":false},
+			{"name":"alpha/tap","official":false,"installed":true,"trusted":false},
+			{"name":"good/tap","official":false,"installed":true,"trusted":true},
+			{"name":"old/tap","official":false,"installed":true}
+		]`,
+	}}
+	s := &ListService{executor: runner}
+	want := []string{"alpha/tap", "zeta/tap"}
+	if got := s.GetUntrustedTaps(); !reflect.DeepEqual(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+}
