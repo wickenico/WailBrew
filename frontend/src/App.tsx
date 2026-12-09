@@ -56,6 +56,7 @@ import {
     GetSortFavoritesToTop,
     GetStartupDataWithUpdate,
     GetUninstallCaskWithZap,
+    GetUntrustedTaps,
     InstallBrewPackage,
     ListSnapshots,
     OpenAppManagementSettings,
@@ -136,6 +137,7 @@ import SponsorDialog from "./components/SponsorDialog";
 import TapInputDialog from "./components/TapInputDialog";
 import TitleBar from "./components/TitleBar";
 import TrendingView from "./components/TrendingView";
+import UntrustedTapsBanner from "./components/UntrustedTapsBanner";
 import UpdateDialog from "./components/UpdateDialog";
 import XcodeLicenseBanner from "./components/XcodeLicenseBanner";
 import { mapToSupportedLanguage } from "./i18n/languageUtils";
@@ -171,6 +173,8 @@ const WailBrewApp = () => {
     const [loadingAllPackages, setLoadingAllPackages] = useState<boolean>(false);
     const [allCasksAll, setAllCasksAll] = useState<PackageEntry[]>([]);
     const [allCasksLoaded, setAllCasksLoaded] = useState<boolean>(false);
+    // Taps whose packages Homebrew leaves out of the catalog views until trusted.
+    const [untrustedTaps, setUntrustedTaps] = useState<string[]>([]);
     const [loadingAllCasks, setLoadingAllCasks] = useState<boolean>(false);
     const [leavesPackages, setLeavesPackages] = useState<PackageEntry[]>([]);
     const [repositories, setRepositories] = useState<RepositoryEntry[]>([]);
@@ -2857,6 +2861,19 @@ const WailBrewApp = () => {
     const handleRestartService = (service: ServiceEntry) => runServiceAction(service, RestartBrewService);
     const handleRunService = (service: ServiceEntry) => runServiceAction(service, RunBrewService);
 
+    // Best effort: without trust information the catalog views simply show no notice.
+    const loadUntrustedTaps = async () => {
+        try {
+            setUntrustedTaps((await GetUntrustedTaps()) || []);
+        } catch {
+            setUntrustedTaps([]);
+        }
+    };
+
+    const handleTrustUntrustedTap = (tap: string) => {
+        setTrustPrompt({ tap, retry: () => handleRefreshPackages() });
+    };
+
     // Function to load all packages (lazy loaded)
     const loadAllPackages = async () => {
         if (loadingAllPackages) return; // Prevent duplicate loads
@@ -2864,7 +2881,7 @@ const WailBrewApp = () => {
         setLoadingAllPackages(true);
         try {
             // Fetch both all available and currently installed packages from backend
-            const [all, installed] = await Promise.all([GetAllBrewPackages(), GetBrewPackages()]);
+            const [all, installed] = await Promise.all([GetAllBrewPackages(), GetBrewPackages(), loadUntrustedTaps()]);
             const safeAll = all || [];
 
             if (safeAll.length === 1 && safeAll[0][0] === "Error") {
@@ -2905,7 +2922,7 @@ const WailBrewApp = () => {
         setLoadingAllCasks(true);
         try {
             // Fetch both all available and currently installed casks from backend
-            const [all, installed] = await Promise.all([GetAllBrewCasks(), GetBrewCasks()]);
+            const [all, installed] = await Promise.all([GetAllBrewCasks(), GetBrewCasks(), loadUntrustedTaps()]);
             const safeAll = all || [];
 
             if (safeAll.length === 1 && safeAll[0][0] === "Error") {
@@ -3736,6 +3753,7 @@ const WailBrewApp = () => {
                                 onClearSearch={() => setSearchQuery("")}
                             />
                             {error && <div className="result error">{error}</div>}
+                            <UntrustedTapsBanner taps={untrustedTaps} onTrust={handleTrustUntrustedTap} />
                             <PackageTable
                                 ref={view === "all" ? packageTableRef : null}
                                 packages={filteredPackages}
@@ -3795,6 +3813,7 @@ const WailBrewApp = () => {
                                 onClearSearch={() => setSearchQuery("")}
                             />
                             {error && <div className="result error">{error}</div>}
+                            <UntrustedTapsBanner taps={untrustedTaps} onTrust={handleTrustUntrustedTap} />
                             <PackageTable
                                 ref={view === "allCasks" ? packageTableRef : null}
                                 packages={filteredPackages}

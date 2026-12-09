@@ -500,3 +500,32 @@ func managedAppNames(executor commandRunner) (map[string]bool, error) {
 	}
 	return managed, nil
 }
+
+// tapCatalogCasks returns the casks of installed third-party taps, which the
+// public catalog does not contain. Untrusted taps are skipped: Homebrew refuses
+// to load their casks, so they could not be adopted anyway. Best effort: a
+// failure only means tap casks are not offered.
+func tapCatalogCasks(executor commandRunner) []catalogCask {
+	var tokens []string
+	for _, tap := range readInstalledTaps(executor) {
+		if tap.Official || (tap.Trusted != nil && !*tap.Trusted) {
+			continue
+		}
+		tokens = append(tokens, tap.CaskTokens...)
+	}
+	if len(tokens) == 0 {
+		return nil
+	}
+	args := append([]string{"info", "--cask", "--json=v2"}, tokens...)
+	output, err := executor.RunNoCacheStdoutOnly(args...)
+	if err != nil {
+		return nil
+	}
+	var parsed struct {
+		Casks []catalogCask `json:"casks"`
+	}
+	if err := json.Unmarshal(output, &parsed); err != nil {
+		return nil
+	}
+	return parsed.Casks
+}

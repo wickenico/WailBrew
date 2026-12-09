@@ -1,4 +1,8 @@
 {
+  "untrustedTaps": {
+    "title": "Los paquetes de taps no confiables están ocultos",
+    "message": "Homebrew omite las fórmulas y casks de los taps en los que aún no confías. Confía en un tap para ver sus paquetes aquí."
+  },
   "xcodeLicense": {
     "title": "Acepta la licencia de Xcode para usar Homebrew",
     "message": "Homebrew no puede ejecutarse porque no se ha aceptado la licencia de Xcode. Abre Terminal y ejecuta este comando para aceptar la licencia. Introduce tu contraseña de administrador del Mac cuando se te solicite.",

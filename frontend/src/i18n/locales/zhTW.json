@@ -1,4 +1,8 @@
 {
+  "untrustedTaps": {
+    "title": "來自未信任 tap 的套件已隱藏",
+    "message": "Homebrew 會略過尚未信任的 tap 中的 formula 與 cask。信任某個 tap 後，其套件會顯示在這裡。"
+  },
   "xcodeLicense": {
     "title": "接受 Xcode 授權合約以使用 Homebrew",
     "message": "由於尚未接受 Xcode 授權合約，Homebrew 無法執行。請開啟「終端機」並執行此指令以接受授權合約。出現提示時，請輸入您的 Mac 管理員密碼。",

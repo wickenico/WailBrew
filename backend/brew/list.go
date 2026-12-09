@@ -3,6 +3,7 @@ package brew
 import (
 	"encoding/json"
 	"fmt"
+	"sort"
 	"strings"
 	"time"
 )
@@ -368,47 +369,72 @@ func (s *ListService) GetBrewTaps() [][]string {
 	return taps
 }
 
-// getTapTrustMap returns a map of tap name -> trusted state using the Homebrew 6
-// `brew tap-info` trusted field. Taps absent from the map have unknown trust
-// (e.g. on older Homebrew versions that don't expose the field), in which case
-// the UI omits any trust indicator.
+// installedTap is the subset of `brew tap-info --installed --json=v1` WailBrew
+// reads: trust state and the casks each tap provides.
+type installedTap struct {
+	Name       string   `json:"name"`
+	Official   bool     `json:"official"`
+	Installed  *bool    `json:"installed"`
+	Trusted    *bool    `json:"trusted"`
+	CaskTokens []string `json:"cask_tokens"`
+}
+
+// readInstalledTaps lists the tapped repositories. It returns nil when the
+// information is unavailable; callers treat that as "nothing known".
 //
 // Before Homebrew 7.0.19, `tap-info --installed` in API mode also listed the
 // untapped homebrew/core and homebrew/cask as "installed": false and exited 1,
 // although the JSON for the real taps was complete. The output is therefore
 // parsed even when the command fails, and uninstalled entries are skipped.
-func (s *ListService) getTapTrustMap() map[string]bool {
-	trustMap := make(map[string]bool)
-
-	output, _ := s.executor.Run("tap-info", "--installed", "--json=v1")
+func readInstalledTaps(executor commandRunner) []installedTap {
+	output, _ := executor.Run("tap-info", "--installed", "--json=v1")
 	if len(output) == 0 {
-		return trustMap
+		return nil
 	}
-
 	jsonOutput, _, err := ExtractJSONFromOutput(string(output))
 	if err != nil {
-		return trustMap
+		return nil
 	}
-
-	var taps []struct {
-		Name      string `json:"name"`
-		Installed *bool  `json:"installed"`
-		Trusted   *bool  `json:"trusted"`
-	}
+	var taps []installedTap
 	if err := json.Unmarshal([]byte(jsonOutput), &taps); err != nil {
-		return trustMap
+		return nil
 	}
-
+	installed := taps[:0]
 	for _, tap := range taps {
-		if tap.Installed != nil && !*tap.Installed {
+		if tap.Name == "" || (tap.Installed != nil && !*tap.Installed) {
 			continue
 		}
-		if tap.Name != "" && tap.Trusted != nil {
+		installed = append(installed, tap)
+	}
+	return installed
+}
+
+// getTapTrustMap returns a map of tap name -> trusted state using the Homebrew 6
+// `brew tap-info` trusted field. Taps absent from the map have unknown trust
+// (e.g. on older Homebrew versions that don't expose the field), in which case
+// the UI omits any trust indicator.
+func (s *ListService) getTapTrustMap() map[string]bool {
+	trustMap := make(map[string]bool)
+	for _, tap := range readInstalledTaps(s.executor) {
+		if tap.Trusted != nil {
 			trustMap[tap.Name] = *tap.Trusted
 		}
 	}
-
 	return trustMap
+}
+
+// GetUntrustedTaps returns the third-party taps Homebrew does not trust, sorted
+// by name. Homebrew silently skips their formulae and casks in `brew formulae`
+// and `brew casks`, so the catalog views explain why those are missing.
+func (s *ListService) GetUntrustedTaps() []string {
+	untrusted := []string{}
+	for _, tap := range readInstalledTaps(s.executor) {
+		if !tap.Official && tap.Trusted != nil && !*tap.Trusted {
+			untrusted = append(untrusted, tap.Name)
+		}
+	}
+	sort.Strings(untrusted)
+	return untrusted
 }
 
 // GetBrewTapInfo retrieves information about a tapped repository

@@ -466,6 +466,16 @@ export function GetUninstallCaskWithZap(): $CancellablePromise<boolean> {
     return $Call.ByID(4207139676);
 }
 
+/**
+ * GetUntrustedTaps lists the taps whose formulae and casks Homebrew hides
+ * until they are trusted.
+ */
+export function GetUntrustedTaps(): $CancellablePromise<string[]> {
+    return $Call.ByID(864774509).then(($result: any) => {
+        return $$createType9($result);
+    });
+}
+
 export function ImportBrewfile(filePath: string, cleanup: boolean): $CancellablePromise<void> {
     return $Call.ByID(2830444118, filePath, cleanup);
 }

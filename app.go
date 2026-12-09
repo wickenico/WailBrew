@@ -504,6 +504,12 @@ func (a *App) GetAllBrewCasks() [][]string {
 	return a.brewService.GetAllBrewCasks()
 }
 
+// GetUntrustedTaps lists the taps whose formulae and casks Homebrew hides
+// until they are trusted.
+func (a *App) GetUntrustedTaps() []string {
+	return a.brewService.GetUntrustedTaps()
+}
+
 func (a *App) GetBrewPackages() [][]string {
 	return a.brewService.GetBrewPackages()
 }

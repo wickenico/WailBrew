@@ -1,4 +1,8 @@
 {
+  "untrustedTaps": {
+    "title": "Packages from untrusted taps are hidden",
+    "message": "Homebrew leaves out formulae and casks from taps you have not trusted yet. Trust a tap to list its packages here."
+  },
   "xcodeLicense": {
     "title": "Accept the Xcode license to use Homebrew",
     "message": "Homebrew cannot run because the Xcode license has not been accepted. Open Terminal and run this command to accept the license. Enter your Mac administrator password when prompted.",
