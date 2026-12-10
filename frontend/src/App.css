@@ -4922,3 +4922,29 @@ body {
     animation-iteration-count: infinite !important;
   }
 }
+
+.toast-action-btn--success {
+  background: rgba(34, 197, 94, 0.8);
+}
+
+.toast-action-btn--success:hover {
+  background: rgba(34, 197, 94, 1);
+}
+
+.toast-action-btn--update {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  margin-top: 0.25rem;
+  background: rgba(80, 180, 255, 0.2);
+  border: 1px solid rgba(80, 180, 255, 0.4);
+  color: var(--accent);
+  font-size: 0.85rem;
+}
+
+.toast-action-btn--update:hover {
+  background: rgba(80, 180, 255, 0.3);
+  border-color: rgba(80, 180, 255, 0.6);
+}

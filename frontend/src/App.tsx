@@ -1,15 +1,5 @@
 import { System, Window } from "@wailsio/runtime";
-import {
-    AlertTriangle,
-    CheckSquare,
-    CircleArrowUp,
-    PartyPopper,
-    Pin,
-    RefreshCw,
-    Sparkles,
-    Star,
-    X,
-} from "lucide-react";
+import { AlertTriangle, CheckSquare, CircleArrowUp, PartyPopper, Pin, RefreshCw, Sparkles, Star } from "lucide-react";
 import type React from "react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
@@ -92,6 +82,7 @@ import {
     UpdateSelectedBrewPackages,
 } from "../bindings/WailBrew/app";
 import type * as main from "../bindings/WailBrew/models";
+import { NewPackagesToast, showAppToast, ToastCard } from "./components/AppToast";
 import { useDebouncedValue } from "./hooks/useDebouncedValue";
 import { useHideableOperation } from "./hooks/useHideableOperation";
 import { useSponsorPrompt } from "./hooks/useSponsorPrompt";
@@ -396,13 +387,6 @@ const WailBrewApp = () => {
             setShowSessionLogs(true);
         }
     };
-
-    const customToastStyle = {
-        background: "transparent",
-        border: "none",
-        boxShadow: "none",
-        padding: 0,
-    } as const;
 
     useEffect(() => {
         GetLandingTab()
@@ -837,47 +821,18 @@ const WailBrewApp = () => {
                 const newPackagesCount = currentCount - previousCount;
 
                 // Show toast notification
-                toast(
-                    (t_obj) => (
-                        <div className="toast-notification">
-                            <div className="toast-leading-icon">
-                                <RefreshCw size={20} color="var(--accent)" />
-                            </div>
-                            <div style={{ flex: 1 }}>
-                                <div style={{ fontWeight: 600, marginBottom: "0.5rem" }}>
-                                    {newPackagesCount === 1
-                                        ? t("toast.newOutdatedPackages_one", { count: newPackagesCount })
-                                        : t("toast.newOutdatedPackages_other", { count: newPackagesCount })}
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setView("updatable");
-                                        toast.dismiss(t_obj.id);
-                                    }}
-                                    className="toast-action-btn"
-                                >
-                                    {t("toast.viewOutdated")}
-                                </button>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={() => toast.dismiss(t_obj.id)}
-                                className="toast-dismiss-btn"
-                                title={t("common.dismiss")}
-                                aria-label={t("common.dismiss")}
-                            >
-                                <X size={18} />
-                            </button>
-                        </div>
-                    ),
-                    {
-                        id: "startup-outdated-discovered",
-                        duration: 8000,
-                        position: "bottom-center",
-                        style: customToastStyle,
-                    },
-                );
+                showAppToast("startup-outdated-discovered", 8000, (toastId) => (
+                    <ToastCard
+                        toastId={toastId}
+                        icon={<RefreshCw size={20} color="var(--accent)" />}
+                        title={
+                            newPackagesCount === 1
+                                ? t("toast.newOutdatedPackages_one", { count: newPackagesCount })
+                                : t("toast.newOutdatedPackages_other", { count: newPackagesCount })
+                        }
+                        action={{ label: t("toast.viewOutdated"), onClick: () => setView("updatable") }}
+                    />
+                ));
             }
 
             // Update last known count
@@ -930,140 +885,29 @@ const WailBrewApp = () => {
 
         if (wailbrewPackage) {
             toast.dismiss("startup-up-to-date");
-            toast(
-                (t_obj) => {
-                    const handleOpenUpdateDialog = () => {
-                        setShowUpdate(true);
-                        toast.dismiss(t_obj.id);
-                    };
-
-                    return (
-                        <div className="toast-notification">
-                            <div className="toast-leading-icon">
-                                <Sparkles size={20} color="#FFD700" />
-                            </div>
-                            <div style={{ flex: 1 }}>
-                                <div style={{ fontWeight: 600 }}>{t("toast.updateAvailable")}</div>
-                                <div style={{ fontSize: "0.85rem", opacity: 0.8, marginBottom: "0.5rem" }}>
-                                    {t("toast.versionReady", { version: wailbrewPackage.latestVersion })}
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleOpenUpdateDialog();
-                                    }}
-                                    style={{
-                                        marginTop: "0.75rem",
-                                        padding: "0.5rem 1rem",
-                                        background: "rgba(80, 180, 255, 0.2)",
-                                        border: "1px solid rgba(80, 180, 255, 0.4)",
-                                        borderRadius: "6px",
-                                        color: "var(--accent)",
-                                        cursor: "pointer",
-                                        fontSize: "0.85rem",
-                                        fontWeight: 500,
-                                        transition: "all 0.2s",
-                                        width: "100%",
-                                        display: "flex",
-                                        alignItems: "center",
-                                        justifyContent: "center",
-                                        gap: "0.5rem",
-                                    }}
-                                    onMouseEnter={(e) => {
-                                        e.currentTarget.style.background = "rgba(80, 180, 255, 0.3)";
-                                        e.currentTarget.style.borderColor = "rgba(80, 180, 255, 0.6)";
-                                    }}
-                                    onMouseLeave={(e) => {
-                                        e.currentTarget.style.background = "rgba(80, 180, 255, 0.2)";
-                                        e.currentTarget.style.borderColor = "rgba(80, 180, 255, 0.4)";
-                                    }}
-                                >
-                                    <CircleArrowUp size={16} />
-                                    {t("updateDialog.updateNow")}
-                                </button>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={() => toast.dismiss(t_obj.id)}
-                                style={{
-                                    background: "transparent",
-                                    border: "none",
-                                    color: "rgba(255, 255, 255, 0.6)",
-                                    cursor: "pointer",
-                                    padding: "0.25rem",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                    transition: "color 0.2s",
-                                    flexShrink: 0,
-                                }}
-                                onMouseEnter={(e) => {
-                                    e.currentTarget.style.color = "rgba(255, 255, 255, 1)";
-                                }}
-                                onMouseLeave={(e) => {
-                                    e.currentTarget.style.color = "rgba(255, 255, 255, 0.6)";
-                                }}
-                                title={t("common.dismiss")}
-                                aria-label={t("common.dismiss")}
-                            >
-                                <X size={18} />
-                            </button>
-                        </div>
-                    );
-                },
-                {
-                    id: "startup-wailbrew-update",
-                    duration: 6000,
-                    position: "bottom-center",
-                    style: customToastStyle,
-                },
-            );
+            showAppToast("startup-wailbrew-update", 6000, (toastId) => (
+                <ToastCard
+                    toastId={toastId}
+                    icon={<Sparkles size={20} color="#FFD700" />}
+                    title={t("toast.updateAvailable")}
+                    subtitle={t("toast.versionReady", { version: wailbrewPackage.latestVersion })}
+                    action={{
+                        label: t("updateDialog.updateNow"),
+                        onClick: () => setShowUpdate(true),
+                        variant: "update",
+                        icon: <CircleArrowUp size={16} />,
+                    }}
+                />
+            ));
         } else {
             toast.dismiss("startup-wailbrew-update");
-            toast(
-                (t_obj) => (
-                    <div className="toast-notification">
-                        <div className="toast-leading-icon">
-                            <CheckSquare size={20} color="#4CAF50" />
-                        </div>
-                        <span style={{ flex: 1 }}>{t("toast.upToDate")}</span>
-                        <button
-                            type="button"
-                            onClick={() => toast.dismiss(t_obj.id)}
-                            style={{
-                                background: "transparent",
-                                border: "none",
-                                color: "rgba(255, 255, 255, 0.6)",
-                                cursor: "pointer",
-                                padding: "0.25rem",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                transition: "color 0.2s",
-                                flexShrink: 0,
-                                marginLeft: "auto",
-                            }}
-                            onMouseEnter={(e) => {
-                                e.currentTarget.style.color = "rgba(255, 255, 255, 1)";
-                            }}
-                            onMouseLeave={(e) => {
-                                e.currentTarget.style.color = "rgba(255, 255, 255, 0.6)";
-                            }}
-                            title={t("common.dismiss")}
-                            aria-label={t("common.dismiss")}
-                        >
-                            <X size={18} />
-                        </button>
-                    </div>
-                ),
-                {
-                    id: "startup-up-to-date",
-                    duration: 4000,
-                    position: "bottom-center",
-                    style: customToastStyle,
-                },
-            );
+            showAppToast("startup-up-to-date", 4000, (toastId) => (
+                <ToastCard
+                    toastId={toastId}
+                    icon={<CheckSquare size={20} color="#4CAF50" />}
+                    title={t("toast.upToDate")}
+                />
+            ));
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [updatablePackages, loading]);
@@ -1145,43 +989,14 @@ const WailBrewApp = () => {
         const unlistenSessionLogs = onEvent("showSessionLogs", openSessionLogs);
         const unlistenSessionLogError = onEvent("sessionLogError", (entry: string) => {
             if (isXcodeLicenseError(entry)) return;
-            toast(
-                (t_obj) => (
-                    <div className="toast-notification">
-                        <div className="toast-leading-icon">
-                            <AlertTriangle size={20} color="#ef5350" />
-                        </div>
-                        <div style={{ flex: 1 }}>
-                            <div style={{ fontWeight: 600, marginBottom: "0.5rem" }}>{t("toast.sessionLogError")}</div>
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    toast.dismiss(t_obj.id);
-                                    openSessionLogs();
-                                }}
-                                className="toast-action-btn"
-                            >
-                                {t("toast.viewSessionLogs")}
-                            </button>
-                        </div>
-                        <button
-                            type="button"
-                            onClick={() => toast.dismiss(t_obj.id)}
-                            className="toast-dismiss-btn"
-                            title={t("common.dismiss")}
-                            aria-label={t("common.dismiss")}
-                        >
-                            <X size={18} />
-                        </button>
-                    </div>
-                ),
-                {
-                    id: "session-log-error",
-                    duration: 8000,
-                    position: "bottom-center",
-                    style: customToastStyle,
-                },
-            );
+            showAppToast("session-log-error", 8000, (toastId) => (
+                <ToastCard
+                    toastId={toastId}
+                    icon={<AlertTriangle size={20} color="#ef5350" />}
+                    title={t("toast.sessionLogError")}
+                    action={{ label: t("toast.viewSessionLogs"), onClick: openSessionLogs }}
+                />
+            ));
         });
         const unlistenNewPackages = onEvent("newPackagesDiscovered", (data: string) => {
             try {
@@ -1194,116 +1009,14 @@ const WailBrewApp = () => {
                     // Dismiss any existing new packages toast to prevent duplicates
                     toast.dismiss("newPackagesDiscovered");
 
-                    const formulaeText =
-                        newFormulae.length > 0
-                            ? `${newFormulae.length} ${t("toast.newFormula", { count: newFormulae.length })}`
-                            : "";
-                    const casksText =
-                        newCasks.length > 0
-                            ? `${newCasks.length} ${t("toast.newCask", { count: newCasks.length })}`
-                            : "";
-                    const message = [formulaeText, casksText].filter(Boolean).join(t("toast.and"));
-
-                    toast(
-                        (t_obj) => (
-                            <div className="toast-notification">
-                                <div className="toast-leading-icon">
-                                    <Sparkles size={20} color="#22C55E" />
-                                </div>
-                                <div style={{ flex: 1 }}>
-                                    <div style={{ fontWeight: 600, marginBottom: "0.5rem" }}>
-                                        {t("toast.newPackagesDiscovered", { count: totalNew, message })}
-                                    </div>
-                                    {(newFormulae.length > 0 || newCasks.length > 0) && (
-                                        <div
-                                            style={{
-                                                fontSize: "0.8rem",
-                                                opacity: 0.9,
-                                                marginBottom: "0.5rem",
-                                                maxHeight: "100px",
-                                                overflowY: "auto",
-                                            }}
-                                        >
-                                            {newFormulae.length > 0 && (
-                                                <div style={{ marginBottom: "0.25rem" }}>
-                                                    <strong>{t("toast.newFormulaeLabel")}</strong>{" "}
-                                                    {newFormulae.slice(0, 5).join(", ")}
-                                                    {newFormulae.length > 5 &&
-                                                        ` ${t("toast.andMore", { count: newFormulae.length - 5 })}`}
-                                                </div>
-                                            )}
-                                            {newCasks.length > 0 && (
-                                                <div>
-                                                    <strong>{t("toast.newCasksLabel")}</strong>{" "}
-                                                    {newCasks.slice(0, 5).join(", ")}
-                                                    {newCasks.length > 5 &&
-                                                        ` ${t("toast.andMore", { count: newCasks.length - 5 })}`}
-                                                </div>
-                                            )}
-                                        </div>
-                                    )}
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setView("all");
-                                            toast.dismiss(t_obj.id);
-                                        }}
-                                        style={{
-                                            padding: "0.5rem 1rem",
-                                            background: "rgba(34, 197, 94, 0.8)",
-                                            border: "none",
-                                            borderRadius: "6px",
-                                            color: "#fff",
-                                            cursor: "pointer",
-                                            fontSize: "0.875rem",
-                                            fontWeight: 500,
-                                            transition: "background 0.2s",
-                                        }}
-                                        onMouseEnter={(e) => {
-                                            e.currentTarget.style.background = "rgba(34, 197, 94, 1)";
-                                        }}
-                                        onMouseLeave={(e) => {
-                                            e.currentTarget.style.background = "rgba(34, 197, 94, 0.8)";
-                                        }}
-                                    >
-                                        {t("toast.viewAllPackages")}
-                                    </button>
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={() => toast.dismiss(t_obj.id)}
-                                    style={{
-                                        background: "transparent",
-                                        border: "none",
-                                        color: "rgba(255, 255, 255, 0.6)",
-                                        cursor: "pointer",
-                                        padding: "0.25rem",
-                                        display: "flex",
-                                        alignItems: "center",
-                                        justifyContent: "center",
-                                        transition: "color 0.2s",
-                                        flexShrink: 0,
-                                    }}
-                                    onMouseEnter={(e) => {
-                                        e.currentTarget.style.color = "rgba(255, 255, 255, 1)";
-                                    }}
-                                    onMouseLeave={(e) => {
-                                        e.currentTarget.style.color = "rgba(255, 255, 255, 0.6)";
-                                    }}
-                                    title={t("common.dismiss")}
-                                    aria-label={t("common.dismiss")}
-                                >
-                                    <X size={18} />
-                                </button>
-                            </div>
-                        ),
-                        {
-                            id: "newPackagesDiscovered",
-                            duration: 10000,
-                            position: "bottom-center",
-                            style: customToastStyle,
-                        },
-                    );
+                    showAppToast("newPackagesDiscovered", 10000, (toastId) => (
+                        <NewPackagesToast
+                            toastId={toastId}
+                            newFormulae={newFormulae}
+                            newCasks={newCasks}
+                            onViewAll={() => setView("all")}
+                        />
+                    ));
                 }
             } catch (error) {
                 console.error("Failed to parse new packages data:", error);
@@ -2297,116 +2010,14 @@ const WailBrewApp = () => {
                 if (totalNew > 0) {
                     toast.dismiss("newPackagesDiscovered");
 
-                    const formulaeText =
-                        newFormulae.length > 0
-                            ? `${newFormulae.length} ${t("toast.newFormula", { count: newFormulae.length })}`
-                            : "";
-                    const casksText =
-                        newCasksList.length > 0
-                            ? `${newCasksList.length} ${t("toast.newCask", { count: newCasksList.length })}`
-                            : "";
-                    const message = [formulaeText, casksText].filter(Boolean).join(t("toast.and"));
-
-                    toast(
-                        (t_obj) => (
-                            <div className="toast-notification">
-                                <div className="toast-leading-icon">
-                                    <Sparkles size={20} color="#22C55E" />
-                                </div>
-                                <div style={{ flex: 1 }}>
-                                    <div style={{ fontWeight: 600, marginBottom: "0.5rem" }}>
-                                        {t("toast.newPackagesDiscovered", { count: totalNew, message })}
-                                    </div>
-                                    {(newFormulae.length > 0 || newCasksList.length > 0) && (
-                                        <div
-                                            style={{
-                                                fontSize: "0.8rem",
-                                                opacity: 0.9,
-                                                marginBottom: "0.5rem",
-                                                maxHeight: "100px",
-                                                overflowY: "auto",
-                                            }}
-                                        >
-                                            {newFormulae.length > 0 && (
-                                                <div style={{ marginBottom: "0.25rem" }}>
-                                                    <strong>{t("toast.newFormulaeLabel")}</strong>{" "}
-                                                    {newFormulae.slice(0, 5).join(", ")}
-                                                    {newFormulae.length > 5 &&
-                                                        ` ${t("toast.andMore", { count: newFormulae.length - 5 })}`}
-                                                </div>
-                                            )}
-                                            {newCasksList.length > 0 && (
-                                                <div>
-                                                    <strong>{t("toast.newCasksLabel")}</strong>{" "}
-                                                    {newCasksList.slice(0, 5).join(", ")}
-                                                    {newCasksList.length > 5 &&
-                                                        ` ${t("toast.andMore", { count: newCasksList.length - 5 })}`}
-                                                </div>
-                                            )}
-                                        </div>
-                                    )}
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setView("all");
-                                            toast.dismiss(t_obj.id);
-                                        }}
-                                        style={{
-                                            padding: "0.5rem 1rem",
-                                            background: "rgba(34, 197, 94, 0.8)",
-                                            border: "none",
-                                            borderRadius: "6px",
-                                            color: "#fff",
-                                            cursor: "pointer",
-                                            fontSize: "0.875rem",
-                                            fontWeight: 500,
-                                            transition: "background 0.2s",
-                                        }}
-                                        onMouseEnter={(e) => {
-                                            e.currentTarget.style.background = "rgba(34, 197, 94, 1)";
-                                        }}
-                                        onMouseLeave={(e) => {
-                                            e.currentTarget.style.background = "rgba(34, 197, 94, 0.8)";
-                                        }}
-                                    >
-                                        {t("toast.viewAllPackages")}
-                                    </button>
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={() => toast.dismiss(t_obj.id)}
-                                    style={{
-                                        background: "transparent",
-                                        border: "none",
-                                        color: "rgba(255, 255, 255, 0.6)",
-                                        cursor: "pointer",
-                                        padding: "0.25rem",
-                                        display: "flex",
-                                        alignItems: "center",
-                                        justifyContent: "center",
-                                        transition: "color 0.2s",
-                                        flexShrink: 0,
-                                    }}
-                                    onMouseEnter={(e) => {
-                                        e.currentTarget.style.color = "rgba(255, 255, 255, 1)";
-                                    }}
-                                    onMouseLeave={(e) => {
-                                        e.currentTarget.style.color = "rgba(255, 255, 255, 0.6)";
-                                    }}
-                                    title={t("common.dismiss")}
-                                    aria-label={t("common.dismiss")}
-                                >
-                                    <X size={18} />
-                                </button>
-                            </div>
-                        ),
-                        {
-                            id: "newPackagesDiscovered",
-                            duration: 10000,
-                            position: "bottom-center",
-                            style: customToastStyle,
-                        },
-                    );
+                    showAppToast("newPackagesDiscovered", 10000, (toastId) => (
+                        <NewPackagesToast
+                            toastId={toastId}
+                            newFormulae={newFormulae}
+                            newCasks={newCasksList}
+                            onViewAll={() => setView("all")}
+                        />
+                    ));
                 }
             }
 
