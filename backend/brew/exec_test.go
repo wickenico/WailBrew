@@ -2,7 +2,10 @@ package brew
 
 import (
 	"errors"
+	"fmt"
+	"os"
 	"os/exec"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -124,5 +127,45 @@ func TestExecutor_deduplicatesConcurrentCommands(t *testing.T) {
 	}
 	if got := executions.Load(); got != 1 {
 		t.Fatalf("actual executions = %d, want 1", got)
+	}
+}
+
+func TestExecutor_BoundsConcurrentCommands(t *testing.T) {
+	dir := t.TempDir()
+	script := dir + "/brew"
+	// Records how many invocations are running at the moment each one starts.
+	body := "#!/bin/sh\n" +
+		"mkdir " + dir + "/run.$$\n" +
+		"n=$(ls -d " + dir + "/run.* | wc -l)\n" +
+		"echo $n >> " + dir + "/peaks\n" +
+		"sleep 0.3\n" +
+		"rmdir " + dir + "/run.$$\n"
+	if err := os.WriteFile(script, []byte(body), 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	e := NewExecutor(script, nil, nil)
+	var wg sync.WaitGroup
+	for i := 0; i < 12; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			_, _ = e.RunNoCache(fmt.Sprintf("arg%d", i))
+		}(i)
+	}
+	wg.Wait()
+
+	raw, err := os.ReadFile(dir + "/peaks")
+	if err != nil {
+		t.Fatal(err)
+	}
+	peak := 0
+	for _, f := range strings.Fields(string(raw)) {
+		if n, _ := strconv.Atoi(f); n > peak {
+			peak = n
+		}
+	}
+	if peak == 0 || peak > maxConcurrentBrewCommands {
+		t.Fatalf("peak concurrency %d, want 1..%d", peak, maxConcurrentBrewCommands)
 	}
 }

@@ -900,11 +900,19 @@ const WailBrewApp = () => {
         // background refresh is therefore due after the normal 15-minute interval.
         backgroundCheckInterval.current = setInterval(
             () => {
-                performBackgroundUpdateCheck();
+                // Don't run `brew update` for a window nobody can see (minimized,
+                // other Space, hidden). The overdue check runs on next activation.
+                if (document.visibilityState !== "visible") return;
+                void performBackgroundUpdateCheckRef.current();
             },
             15 * 60 * 1000,
         ); // 15 minutes
     };
+
+    // The interval and focus listeners are registered once, so they call through
+    // a ref to see the current render's closure.
+    const performBackgroundUpdateCheckRef = useRef(performBackgroundUpdateCheck);
+    performBackgroundUpdateCheckRef.current = performBackgroundUpdateCheck;
 
     // Get seconds until next background check (computed on demand, no re-renders)
     const getSecondsUntilNextCheck = (): number => {
@@ -3270,6 +3278,10 @@ const WailBrewApp = () => {
         const onActivate = () => {
             if (document.visibilityState === "visible") {
                 void syncInstalledStateRef.current();
+                // Catch up on a background check that was skipped while hidden.
+                if (Date.now() >= nextCheckTime.current) {
+                    void performBackgroundUpdateCheckRef.current();
+                }
             }
         };
         window.addEventListener("focus", onActivate);
