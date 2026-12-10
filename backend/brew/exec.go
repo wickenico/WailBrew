@@ -37,6 +37,9 @@ type inflightCall struct {
 	err    error
 }
 
+// maxConcurrentBrewCommands is the most brew processes an Executor runs at once.
+const maxConcurrentBrewCommands = 4
+
 // Executor handles brew command execution with result caching
 type Executor struct {
 	brewPath    string
@@ -51,6 +54,10 @@ type Executor struct {
 	// Commands currently executing, keyed identically to the result cache.
 	inflight    map[string]*inflightCall
 	inflightMux sync.Mutex
+
+	// slots bounds how many brew processes this executor runs at once, so a
+	// burst of refreshes can't fork an unbounded number of brew/ruby trees.
+	slots chan struct{}
 
 	// Validation cache (long-lived, only needs to succeed once)
 	validated   bool
@@ -73,6 +80,7 @@ func NewExecutorWithEnvProvider(brewPath string, brewEnv func() []string, logCal
 		logCallback: logCallback,
 		cache:       make(map[string]*cacheEntry),
 		inflight:    make(map[string]*inflightCall),
+		slots:       make(chan struct{}, maxConcurrentBrewCommands),
 		cacheTTL:    10 * time.Second, // Short TTL to deduplicate parallel startup calls
 	}
 }
@@ -189,6 +197,13 @@ func (e *Executor) runWithTimeout(timeout time.Duration, stdoutOnly bool, args .
 
 // runActual performs the actual command execution
 func (e *Executor) runActual(timeout time.Duration, stdoutOnly bool, args ...string) ([]byte, error) {
+	// Wait for a free slot before the timeout starts, so time spent queued
+	// doesn't eat into the command's own budget.
+	if e.slots != nil {
+		e.slots <- struct{}{}
+		defer func() { <-e.slots }()
+	}
+
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 
