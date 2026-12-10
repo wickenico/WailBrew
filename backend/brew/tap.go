@@ -3,7 +3,6 @@ package brew
 import (
 	"context"
 	"fmt"
-	"os/exec"
 	"regexp"
 	"strings"
 
@@ -93,7 +92,7 @@ func (s *TapService) TapBrewRepository(ctx context.Context, repositoryName, repo
 	startMessage := s.getBackendMsg("backend.tap.start", map[string]string{"name": repositoryName})
 	s.eventEmitter.Emit("repositoryTapProgress", startMessage)
 
-	cmd := exec.Command(s.brewPath, BuildTapArgs(repositoryName, repositoryURL)...)
+	cmd := system.Command(s.brewPath, BuildTapArgs(repositoryName, repositoryURL)...)
 	system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
 
 	phase, stderrStr, err := runStreamingCommandLogged(s.logCallback, cmd,
@@ -143,7 +142,7 @@ func (s *TapService) UntapBrewRepository(ctx context.Context, repositoryName str
 	startMessage := s.getBackendMsg("backend.untap.start", map[string]string{"name": repositoryName})
 	s.eventEmitter.Emit("repositoryUntapProgress", startMessage)
 
-	cmd := exec.Command(s.brewPath, BuildUntapArgs(repositoryName)...)
+	cmd := system.Command(s.brewPath, BuildUntapArgs(repositoryName)...)
 	system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
 
 	phase, _, err := runStreamingCommandLogged(s.logCallback, cmd,
@@ -184,7 +183,7 @@ func (s *TapService) TrustBrewTap(ctx context.Context, tapName string) string {
 	startMessage := s.getBackendMsg("backend.trust.start", map[string]string{"name": tapName})
 	s.eventEmitter.Emit("repositoryTrustProgress", startMessage)
 
-	cmd := exec.Command(s.brewPath, BuildTrustArgs(tapName)...)
+	cmd := system.Command(s.brewPath, BuildTrustArgs(tapName)...)
 	system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
 
 	phase, _, err := runStreamingCommandLogged(s.logCallback, cmd,

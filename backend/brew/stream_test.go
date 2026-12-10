@@ -3,6 +3,7 @@ package brew
 import (
 	"os/exec"
 	"testing"
+	"time"
 )
 
 func TestRunStreamingCommand_Success(t *testing.T) {
@@ -57,5 +58,26 @@ func TestRunStreamingCommand_StartFailure(t *testing.T) {
 	}
 	if err == nil {
 		t.Fatal("expected an error")
+	}
+}
+
+// A line longer than the scanner limit must not wedge the child on a full
+// pipe: the remainder is drained and the command still completes.
+func TestRunStreamingCommand_OversizedLineDoesNotHang(t *testing.T) {
+	cmd := exec.Command("/bin/sh", "-c", "head -c 3000000 /dev/zero | tr '\\0' 'a'; echo; echo done")
+
+	finished := make(chan struct{})
+	go func() {
+		defer close(finished)
+		phase, _, err := runStreamingCommand(cmd, nil, nil)
+		if phase != phaseNone || err != nil {
+			t.Errorf("unexpected result: phase=%v err=%v", phase, err)
+		}
+	}()
+
+	select {
+	case <-finished:
+	case <-time.After(15 * time.Second):
+		t.Fatal("runStreamingCommand hung on an oversized line")
 	}
 }

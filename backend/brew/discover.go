@@ -1,9 +1,9 @@
 package brew
 
 import (
+	"WailBrew/backend/system"
 	"context"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -181,7 +181,7 @@ func runHostWithTimeout(name string, arg ...string) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), discoverTimeout)
 	defer cancel()
 
-	cmd := exec.CommandContext(ctx, name, arg...)
+	cmd := system.CommandContext(ctx, name, arg...)
 	cmd.Env = os.Environ()
-	return cmd.Output()
+	return system.Output(cmd)
 }

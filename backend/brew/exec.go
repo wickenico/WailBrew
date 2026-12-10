@@ -198,7 +198,7 @@ func (e *Executor) runActual(timeout time.Duration, stdoutOnly bool, args ...str
 		go e.logCallback(fmt.Sprintf("Executing: %s", cmdStr))
 	}
 
-	cmd := exec.CommandContext(ctx, e.brewPath, args...)
+	cmd := system.CommandContext(ctx, e.brewPath, args...)
 	if e.brewEnv != nil {
 		system.ApplyEnvironment(cmd, e.brewEnv())
 	}
@@ -206,9 +206,9 @@ func (e *Executor) runActual(timeout time.Duration, stdoutOnly bool, args ...str
 	var output []byte
 	var err error
 	if stdoutOnly {
-		output, err = cmd.Output()
+		output, err = system.Output(cmd)
 	} else {
-		output, err = cmd.CombinedOutput()
+		output, err = system.CombinedOutput(cmd)
 	}
 
 	// Check if the error was due to timeout
@@ -246,7 +246,7 @@ func (e *Executor) runActual(timeout time.Duration, stdoutOnly bool, args ...str
 // format with %v show Homebrew's actionable message (for example "Refusing to
 // load cask ... Run `brew trust` ...") instead of a bare "exit status 1".
 //
-// cmd.Output() reports failures as *exec.ExitError, whose Error() is only the
+// system.Output(cmd) reports failures as *exec.ExitError, whose Error() is only the
 // wait status; the diagnostics live in the Stderr field. The original error is
 // wrapped so errors.As/errors.Is keep working.
 func withCommandStderr(err error, stdout []byte) error {

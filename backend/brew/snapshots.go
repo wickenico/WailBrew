@@ -1,6 +1,7 @@
 package brew
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"os/exec"
@@ -81,9 +82,11 @@ func (s *SnapshotService) CreateSnapshot(label string) (SnapshotEntry, error) {
 	}
 	filePath := filepath.Join(dir, fileName)
 
-	cmd := exec.Command(s.brewPath, "bundle", "dump", "--file="+filePath, "--force")
+	ctx, cancel := context.WithTimeout(context.Background(), bundleDumpTimeout)
+	defer cancel()
+	cmd := system.CommandContext(ctx, s.brewPath, "bundle", "dump", "--file="+filePath, "--force")
 	system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
-	output, err := cmd.CombinedOutput()
+	output, err := system.CombinedOutput(cmd)
 	if err != nil {
 		return SnapshotEntry{}, fmt.Errorf("brew bundle dump failed: %v\nOutput: %s", err, string(output))
 	}
@@ -160,9 +163,11 @@ func (s *SnapshotService) RestoreSnapshot(fileName string, cleanup bool) error {
 		return err
 	}
 
-	cmd := exec.Command(s.brewPath, BuildBundleInstallArgs(filePath, cleanup)...)
+	ctx, cancel := context.WithTimeout(context.Background(), bundleInstallTimeout)
+	defer cancel()
+	cmd := system.CommandContext(ctx, s.brewPath, BuildBundleInstallArgs(filePath, cleanup)...)
 	system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
-	output, err := cmd.CombinedOutput()
+	output, err := system.CombinedOutput(cmd)
 	if err != nil {
 		return fmt.Errorf("brew bundle install failed: %v\nOutput: %s", err, string(output))
 	}
@@ -198,16 +203,16 @@ func (s *SnapshotService) RevealSnapshot(fileName string) error {
 	var cmd *exec.Cmd
 	switch runtime.GOOS {
 	case "darwin":
-		cmd = exec.Command("open", "-R", filePath)
+		cmd = system.Command("open", "-R", filePath)
 	case "windows":
-		cmd = exec.Command("explorer", "/select,"+filePath)
+		cmd = system.Command("explorer", "/select,"+filePath)
 	case "linux":
-		cmd = exec.Command("xdg-open", filepath.Dir(filePath))
+		cmd = system.Command("xdg-open", filepath.Dir(filePath))
 	default:
 		return fmt.Errorf("unsupported operating system: %s", runtime.GOOS)
 	}
 
-	if err := cmd.Start(); err != nil {
+	if err := system.StartDetached(cmd); err != nil {
 		return fmt.Errorf("failed to reveal snapshot: %w", err)
 	}
 	return nil

@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"os/exec"
 	"regexp"
 	"runtime"
 	"strings"
@@ -803,15 +802,11 @@ func (s *serviceImpl) CheckHomebrewUpdate() (map[string]interface{}, error) {
 	if brewDir != "" {
 		gitDir := fmt.Sprintf("%s/.git", brewDir)
 		if _, err := os.Stat(gitDir); err == nil {
-			cmd := exec.Command("git", "-C", brewDir, "rev-list", "--count", "HEAD..origin/HEAD")
-			system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
-			behindOutput, _ := cmd.CombinedOutput()
+			behindOutput, _ := s.runGit(brewDir, "rev-list", "--count", "HEAD..origin/HEAD")
 
 			behindCount := strings.TrimSpace(string(behindOutput))
 			if behindCount != "" && behindCount != "0" {
-				cmd = exec.Command("git", "-C", brewDir, "describe", "--tags", "origin/HEAD")
-				system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
-				latestTag, _ := cmd.CombinedOutput()
+				latestTag, _ := s.runGit(brewDir, "describe", "--tags", "origin/HEAD")
 				latestVersion := strings.TrimSpace(string(latestTag))
 
 				if latestVersion != "" {
@@ -832,7 +827,11 @@ func (s *serviceImpl) UpdateHomebrew(ctx context.Context) string {
 	startMessage := s.getBackendMsg("backend.homebrewUpdate.start", map[string]string{})
 	s.eventEmitter.Emit("homebrewUpdateProgress", startMessage)
 
-	cmd := exec.Command(s.brewPath, "update")
+	// brew update talks to the network and can hang; bound it so the process
+	// tree is always torn down.
+	ctx, cancel := context.WithTimeout(ctx, manualUpdateTimeout)
+	defer cancel()
+	cmd := system.CommandContext(ctx, s.brewPath, "update")
 	system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
 
 	phase, _, err := runStreamingCommand(cmd,
@@ -931,10 +930,12 @@ func parseWailbrewCaskInfo(infoOutput []byte) (WailbrewCaskInfo, error) {
 }
 
 func (s *serviceImpl) ExportBrewfile(filePath string) error {
-	cmd := exec.Command(s.brewPath, "bundle", "dump", "--file="+filePath, "--force")
+	ctx, cancel := context.WithTimeout(context.Background(), bundleDumpTimeout)
+	defer cancel()
+	cmd := system.CommandContext(ctx, s.brewPath, "bundle", "dump", "--file="+filePath, "--force")
 	system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
 
-	output, err := cmd.CombinedOutput()
+	output, err := system.CombinedOutput(cmd)
 	if err != nil {
 		return fmt.Errorf("brew bundle dump failed: %v\nOutput: %s", err, string(output))
 	}
@@ -948,10 +949,12 @@ func (s *serviceImpl) ExportBrewfile(filePath string) error {
 // exactly; otherwise it only adds what's missing and leaves everything else
 // untouched.
 func (s *serviceImpl) ImportBrewfile(filePath string, cleanup bool) error {
-	cmd := exec.Command(s.brewPath, BuildBundleInstallArgs(filePath, cleanup)...)
+	ctx, cancel := context.WithTimeout(context.Background(), bundleInstallTimeout)
+	defer cancel()
+	cmd := system.CommandContext(ctx, s.brewPath, BuildBundleInstallArgs(filePath, cleanup)...)
 	system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
 
-	output, err := cmd.CombinedOutput()
+	output, err := system.CombinedOutput(cmd)
 	if err != nil {
 		return fmt.Errorf("brew bundle install failed: %v\nOutput: %s", err, string(output))
 	}
@@ -977,4 +980,21 @@ func (s *serviceImpl) DeleteSnapshot(fileName string) error {
 
 func (s *serviceImpl) RevealSnapshot(fileName string) error {
 	return s.snapshotService.RevealSnapshot(fileName)
+}
+
+// Upper bounds for commands that can hang on network or disk.
+const (
+	manualUpdateTimeout  = 15 * time.Minute
+	bundleDumpTimeout    = 5 * time.Minute
+	bundleInstallTimeout = 2 * time.Hour
+	gitTimeout           = 30 * time.Second
+)
+
+// runGit runs git against the Homebrew checkout with a hard timeout.
+func (s *serviceImpl) runGit(brewDir string, args ...string) ([]byte, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), gitTimeout)
+	defer cancel()
+	cmd := system.CommandContext(ctx, "git", append([]string{"-C", brewDir}, args...)...)
+	system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
+	return system.CombinedOutput(cmd)
 }

@@ -10,6 +10,7 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"WailBrew/backend/system"
 )
@@ -212,8 +213,7 @@ func (s *SizeService) duSize(paths ...string) string {
 	}
 
 	args := append([]string{"-sch"}, roots...)
-	cmd := system.RunHostCommand("du", args...)
-	output, err := cmd.Output()
+	output, err := system.OutputTimeout(duTimeout, "du", args...)
 	if err != nil {
 		return "Unknown"
 	}
@@ -227,3 +227,6 @@ func (s *SizeService) duSize(paths ...string) string {
 	cache.Store(key, size)
 	return size
 }
+
+// duTimeout bounds disk-usage scans, which can stall on network volumes.
+const duTimeout = 2 * time.Minute

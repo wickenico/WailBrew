@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"os/exec"
 	"regexp"
 	"strings"
 
@@ -225,7 +224,7 @@ func (s *ActionsService) runInstall(packageName string, args []string, messages 
 	startMessage := s.getBackendMsg(messages.start, map[string]string{"name": packageName})
 	s.eventEmitter.Emit("packageInstallProgress", startMessage)
 
-	cmd := exec.Command(s.brewPath, args...)
+	cmd := system.Command(s.brewPath, args...)
 	system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
 
 	phase, stderrStr, err := runStreamingCommandLogged(s.logCallback, cmd,
@@ -292,7 +291,7 @@ func (s *ActionsService) RemoveBrewPackage(ctx context.Context, packageName stri
 
 	args := BuildUninstallArgs(packageName, zap, isCask)
 
-	cmd := exec.Command(s.brewPath, args...)
+	cmd := system.Command(s.brewPath, args...)
 	system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
 
 	phase, _, err := runStreamingCommandLogged(s.logCallback, cmd,
@@ -336,7 +335,7 @@ func (s *ActionsService) RemoveBrewPackage(ctx context.Context, packageName stri
 func (s *ActionsService) RunUpdateCommand(packageName string, isCask, useForce bool) (finalMessage string, wailbrewUpdated bool, shouldRetry bool) {
 	args := BuildUpgradeArgs(packageName, isCask, s.getOutdatedFlag(), useForce)
 
-	cmd := exec.Command(s.brewPath, args...)
+	cmd := system.Command(s.brewPath, args...)
 	system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
 
 	phase, stderrStr, err := runStreamingCommandLogged(s.logCallback, cmd,
@@ -480,7 +479,7 @@ func (s *ActionsService) UpdateSelectedBrewPackages(ctx context.Context, formula
 // at all, so no further batch should run. Casks that fail because the app
 // already exists are retried individually with --force.
 func (s *ActionsService) upgradeSelectedBatch(names []string, isCask bool) (errMsg string, aborted bool, wailbrewUpdated bool) {
-	cmd := exec.Command(s.brewPath, BuildUpgradeSelectedArgs(names, isCask)...)
+	cmd := system.Command(s.brewPath, BuildUpgradeSelectedArgs(names, isCask)...)
 	system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
 
 	phase, stderrStr, err := runStreamingCommandLogged(s.logCallback, cmd,
@@ -537,7 +536,7 @@ func (s *ActionsService) UpdateAllBrewPackages(ctx context.Context, packageType 
 
 	// Build upgrade command respecting the user's Outdated Detection Mode setting
 	upgradeArgs := BuildUpgradeAllArgs(s.getOutdatedFlag(), packageType)
-	cmd := exec.Command(s.brewPath, upgradeArgs...)
+	cmd := system.Command(s.brewPath, upgradeArgs...)
 	system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
 
 	// Track which packages are being updated

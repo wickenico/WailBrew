@@ -12,5 +12,5 @@ func ApplyEnvironment(cmd *exec.Cmd, extraEnv []string) {
 
 // RunHostCommand executes a simple host command (e.g. for du, git, open, sw_vers).
 func RunHostCommand(name string, arg ...string) *exec.Cmd {
-	return exec.Command(name, arg...)
+	return Command(name, arg...)
 }

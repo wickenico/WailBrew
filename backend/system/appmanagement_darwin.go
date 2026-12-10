@@ -6,7 +6,6 @@ package system
 import (
 	"errors"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"syscall"
 )
@@ -43,5 +42,5 @@ func CanModifyAppBundle(appPath string) bool {
 
 // OpenAppManagementSettings opens the App Management privacy settings.
 func OpenAppManagementSettings() error {
-	return exec.Command("/usr/bin/open", appManagementSettingsURL).Run()
+	return Run(Command("/usr/bin/open", appManagementSettingsURL))
 }

@@ -5,6 +5,7 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // macOS release names mapped to major version numbers
@@ -20,8 +21,7 @@ var macOSReleaseNames = map[int]string{
 
 // GetMacOSVersion returns the macOS version using sw_vers command
 func GetMacOSVersion() (string, error) {
-	cmd := RunHostCommand("sw_vers", "-productVersion")
-	output, err := cmd.Output()
+	output, err := OutputTimeout(10*time.Second, "sw_vers", "-productVersion")
 	if err != nil {
 		return "", fmt.Errorf("failed to get macOS version: %w", err)
 	}

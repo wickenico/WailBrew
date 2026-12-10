@@ -3,10 +3,20 @@ package brew
 import (
 	"bufio"
 	"fmt"
+	"io"
 	"os/exec"
 	"strings"
 	"sync"
+
+	"WailBrew/backend/system"
 )
+
+// maxCapturedStderr bounds the stderr text kept in memory for error-pattern
+// matching; lines beyond it are still forwarded to onStderr.
+const maxCapturedStderr = 1 << 20
+
+// maxScanLine is the longest single output line the scanners accept.
+const maxScanLine = 1 << 20
 
 // streamPhase identifies which step of a streaming command failed, so
 // callers can select the right localized error message. phaseNone means the
@@ -43,9 +53,11 @@ func runStreamingCommand(cmd *exec.Cmd, onStdout, onStderr func(line string)) (p
 		return phaseStderrPipe, "", err
 	}
 
-	if err := cmd.Start(); err != nil {
+	release, err := system.Start(cmd)
+	if err != nil {
 		return phaseStart, "", err
 	}
+	defer release()
 
 	var stderrOutput strings.Builder
 	var wg sync.WaitGroup
@@ -54,27 +66,35 @@ func runStreamingCommand(cmd *exec.Cmd, onStdout, onStderr func(line string)) (p
 	go func() {
 		defer wg.Done()
 		scanner := bufio.NewScanner(stdout)
+		scanner.Buffer(make([]byte, 0, 64*1024), maxScanLine)
 		for scanner.Scan() {
 			if line := strings.TrimSpace(scanner.Text()); line != "" && onStdout != nil {
 				onStdout(line)
 			}
 		}
+		// If the scanner gave up (e.g. an oversized line), keep draining so the
+		// child never blocks on a full pipe.
+		_, _ = io.Copy(io.Discard, stdout)
 	}()
 
 	go func() {
 		defer wg.Done()
 		scanner := bufio.NewScanner(stderr)
+		scanner.Buffer(make([]byte, 0, 64*1024), maxScanLine)
 		for scanner.Scan() {
 			line := strings.TrimSpace(scanner.Text())
 			if line == "" {
 				continue
 			}
-			stderrOutput.WriteString(line)
-			stderrOutput.WriteString("\n")
+			if stderrOutput.Len() < maxCapturedStderr {
+				stderrOutput.WriteString(line)
+				stderrOutput.WriteString("\n")
+			}
 			if onStderr != nil {
 				onStderr(line)
 			}
 		}
+		_, _ = io.Copy(io.Discard, stderr)
 	}()
 
 	// Wait for scanners to drain before calling cmd.Wait().

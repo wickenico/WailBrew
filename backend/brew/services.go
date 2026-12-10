@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"os/exec"
 
 	"WailBrew/backend/system"
 )
@@ -149,7 +148,7 @@ func (s *ServicesService) runServiceAction(ctx context.Context, action, name str
 	startMessage := s.getBackendMsg("backend.service.start", msgParams)
 	s.eventEmitter.Emit("serviceActionProgress", startMessage)
 
-	cmd := exec.CommandContext(ctx, s.brewPath, "services", action, name)
+	cmd := system.CommandContext(ctx, s.brewPath, "services", action, name)
 	system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
 
 	phase, _, err := runStreamingCommandLogged(s.logCallback, cmd,

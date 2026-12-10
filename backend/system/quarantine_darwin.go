@@ -9,7 +9,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"time"
@@ -21,7 +20,7 @@ func CaskIconDataURL(appPath string) (string, error) {
 	resourcesDir := filepath.Join(appPath, "Contents", "Resources")
 	iconName := ""
 	infoPath := filepath.Join(appPath, "Contents", "Info")
-	if out, err := exec.Command("/usr/bin/defaults", "read", infoPath, "CFBundleIconFile").Output(); err == nil {
+	if out, err := OutputTimeout(shortCmdTimeout, "/usr/bin/defaults", "read", infoPath, "CFBundleIconFile"); err == nil {
 		iconName = strings.TrimSpace(string(out))
 	}
 
@@ -53,7 +52,7 @@ func CaskIconDataURL(appPath string) (string, error) {
 		_ = os.Remove(tmpPath)
 	}()
 
-	if output, err := exec.Command("/usr/bin/sips", "-s", "format", "png", "-Z", "128", iconPath, "--out", tmpPath).CombinedOutput(); err != nil {
+	if output, err := CombinedOutputTimeout(shortCmdTimeout, "/usr/bin/sips", "-s", "format", "png", "-Z", "128", iconPath, "--out", tmpPath); err != nil {
 		return "", fmt.Errorf("convert app icon: %w (%s)", err, strings.TrimSpace(string(output)))
 	}
 	png, err := os.ReadFile(tmpPath)
@@ -89,7 +88,7 @@ func ResolveCaskAppPath(brewPath, caskName, appDir string) (appPath string, isPk
 		appDir = "/Applications"
 	}
 
-	out, err := exec.Command(brewPath, "info", "--cask", "--json=v2", caskName).Output()
+	out, err := OutputTimeout(brewInfoTimeout, brewPath, "info", "--cask", "--json=v2", caskName)
 	if err != nil {
 		return "", false, fmt.Errorf("brew info failed for %s: %w", caskName, err)
 	}
@@ -170,7 +169,7 @@ func AppNameFromPath(appPath string) string {
 // IsAppRunning returns true if a process named exactly appName is currently
 // running. Uses pgrep -x which matches the full process name exactly.
 func IsAppRunning(appName string) bool {
-	err := exec.Command("pgrep", "-x", appName).Run()
+	err := RunTimeout(shortCmdTimeout, "pgrep", "-x", appName)
 	return err == nil
 }
 
@@ -179,10 +178,9 @@ func IsAppRunning(appName string) bool {
 // process is still alive after the timeout, it is killed with pkill -x.
 func QuitAppGracefully(appName string) error {
 	script := fmt.Sprintf(`tell application "%s" to quit`, appName)
-	quitCmd := exec.Command("osascript", "-e", script)
 	// Ignore osascript errors — the app may not support AppleScript quit but
 	// pgrep will tell us the truth about whether it exited.
-	_ = quitCmd.Run()
+	_ = RunTimeout(quitScriptTimeout, "osascript", "-e", script)
 
 	// Poll for up to 10 seconds
 	deadline := time.Now().Add(10 * time.Second)
@@ -194,7 +192,7 @@ func QuitAppGracefully(appName string) error {
 	}
 
 	// Timeout — fall back to pkill
-	if err := exec.Command("pkill", "-x", appName).Run(); err != nil {
+	if err := RunTimeout(shortCmdTimeout, "pkill", "-x", appName); err != nil {
 		return fmt.Errorf("pkill %s failed: %w", appName, err)
 	}
 	return nil
@@ -203,7 +201,7 @@ func QuitAppGracefully(appName string) error {
 // RemoveQuarantine removes the com.apple.quarantine extended attribute
 // recursively from appPath using xattr(1).
 func RemoveQuarantine(appPath string) error {
-	out, err := exec.Command("xattr", "-r", "-d", "com.apple.quarantine", appPath).CombinedOutput()
+	out, err := CombinedOutputTimeout(xattrTimeout, "xattr", "-r", "-d", "com.apple.quarantine", appPath)
 	if err != nil {
 		// xattr exits non-zero if the attribute wasn't set — treat that as success
 		if strings.Contains(string(out), "No such xattr") ||
@@ -217,8 +215,17 @@ func RemoveQuarantine(appPath string) error {
 
 // LaunchApp opens the .app bundle at appPath using the open(1) command.
 func LaunchApp(appPath string) error {
-	if err := exec.Command("open", appPath).Start(); err != nil {
+	if err := StartDetached(Command("open", appPath)); err != nil {
 		return fmt.Errorf("open %s failed: %w", appPath, err)
 	}
 	return nil
 }
+
+// Upper bounds for the helper commands used around cask installs, so a wedged
+// tool can never leave a process behind.
+const (
+	shortCmdTimeout   = 10 * time.Second
+	quitScriptTimeout = 15 * time.Second
+	xattrTimeout      = 2 * time.Minute
+	brewInfoTimeout   = 2 * time.Minute
+)

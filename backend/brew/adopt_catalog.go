@@ -1,6 +1,7 @@
 package brew
 
 import (
+	"WailBrew/backend/system"
 	"context"
 	"encoding/json"
 	"encoding/xml"
@@ -10,7 +11,6 @@ import (
 	"net/http"
 	"net/url"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -187,7 +187,7 @@ func (c *caskCatalog) saveToDisk(body []byte) {
 func readInfoPlist(path string) (map[string]string, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	out, err := exec.CommandContext(ctx, "/usr/bin/plutil", "-convert", "xml1", "-o", "-", path).Output()
+	out, err := system.Output(system.CommandContext(ctx, "/usr/bin/plutil", "-convert", "xml1", "-o", "-", path))
 	if err != nil {
 		return nil, err
 	}

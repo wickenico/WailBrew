@@ -342,6 +342,10 @@ func isOnScreen(x, y int) bool {
 func (a *App) ServiceShutdown() error {
 	a.persistWindowGeometry()
 
+	// Terminate any brew/git/helper process trees still running so nothing
+	// outlives the app.
+	system.KillAll()
+
 	if a.askpassManager != nil {
 		a.askpassManager.Cleanup()
 	}
@@ -983,7 +987,7 @@ func (a *App) OpenConfigFile() error {
 		return fmt.Errorf("unsupported operating system: %s", runtime.GOOS)
 	}
 
-	if err := cmd.Start(); err != nil {
+	if err := system.StartDetached(cmd); err != nil {
 		return fmt.Errorf("failed to open config file: %w", err)
 	}
 
@@ -1499,8 +1503,7 @@ func (a *App) SetBrewPath(path string) error {
 		return fmt.Errorf("brew path does not exist: %s", path)
 	}
 
-	cmd := system.RunHostCommand(path, "--version")
-	if err := cmd.Run(); err != nil {
+	if err := system.RunTimeout(30*time.Second, path, "--version"); err != nil {
 		return fmt.Errorf("invalid brew executable: %s", path)
 	}
 
@@ -1621,11 +1624,11 @@ func (a *App) RestartApp() error {
 		time.Sleep(500 * time.Millisecond)
 
 		cmd := system.RunHostCommand("open", "-n", currentAppPath)
-		err := cmd.Start()
+		err := system.StartDetached(cmd)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "Failed to restart app: %v\n", err)
 			cmd = system.RunHostCommand("open", currentAppPath)
-			if err := cmd.Start(); err != nil {
+			if err := system.StartDetached(cmd); err != nil {
 				fmt.Fprintf(os.Stderr, "Failed to restart app (alternative method): %v\n", err)
 			}
 		}
