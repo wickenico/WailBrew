@@ -32,7 +32,6 @@ import {
     GetBrewServices,
     GetBrewTapInfo,
     GetBrewUpdatablePackages,
-    GetBrewUpdatablePackagesWithUpdate,
     GetBrewVulnerabilities,
     GetDeprecatedFormulae,
     GetFavorites,
@@ -83,6 +82,7 @@ import {
 } from "../bindings/WailBrew/app";
 import type * as main from "../bindings/WailBrew/models";
 import { NewPackagesToast, showAppToast, ToastCard } from "./components/AppToast";
+import { useBackgroundUpdates } from "./hooks/useBackgroundUpdates";
 import { useDebouncedValue } from "./hooks/useDebouncedValue";
 import { useHideableOperation } from "./hooks/useHideableOperation";
 import { useOperationListeners } from "./hooks/useOperationListeners";
@@ -313,6 +313,14 @@ const WailBrewApp = () => {
             console.error("WailBrew update check failed:", error);
         }
     };
+
+    // Periodic `brew update` + outdated refresh (paused while the window is hidden)
+    const background = useBackgroundUpdates({
+        setUpdatablePackages,
+        setUpdatableError,
+        onViewOutdated: () => setView("updatable"),
+        onCheckFinished: () => void refreshAppUpdateInfo(),
+    });
     const [cleanupLog, setCleanupLog] = useState<string>("");
     const [cleanupEstimate, setCleanupEstimate] = useState<string>("");
     const [showAbout, setShowAbout] = useState<boolean>(false);
@@ -337,11 +345,6 @@ const WailBrewApp = () => {
     const [loadingStartTime, setLoadingStartTime] = useState<number | null>(null);
 
     // Background update checking state
-    const [isBackgroundCheckRunning, setIsBackgroundCheckRunning] = useState<boolean>(false);
-    const backgroundCheckRunning = useRef<boolean>(false);
-    const lastKnownOutdatedCount = useRef<number>(0);
-    const backgroundCheckInterval = useRef<ReturnType<typeof setInterval> | null>(null);
-    const nextCheckTime = useRef<number>(Date.now() + 15 * 60 * 1000); // 15 minutes from now
 
     // Progress/complete subscriptions for update operations (never duplicated)
     const listeners = useOperationListeners();
@@ -593,7 +596,7 @@ const WailBrewApp = () => {
                 }, 5000);
 
                 // Initialize last known outdated count
-                lastKnownOutdatedCount.current = updatableFormatted.length;
+                background.noteOutdatedCount(updatableFormatted.length);
 
                 // Mark initial load as complete after a short delay to allow backend events to fire
                 setTimeout(() => {
@@ -677,18 +680,15 @@ const WailBrewApp = () => {
                 }, 5000);
             })
             .finally(() => {
-                if (!cancelled && backgroundCheckInterval.current === null) {
-                    startBackgroundUpdateCheck();
+                if (!cancelled) {
+                    background.start();
                 }
             });
 
         // Cleanup on unmount
         return () => {
             cancelled = true;
-            if (backgroundCheckInterval.current) {
-                clearInterval(backgroundCheckInterval.current);
-                backgroundCheckInterval.current = null;
-            }
+            background.stop();
         };
     }, []);
 
@@ -793,92 +793,6 @@ const WailBrewApp = () => {
 
         updateBadge();
     }, [updatablePackages.length]);
-
-    // Background update checking function
-    const performBackgroundUpdateCheck = async () => {
-        if (backgroundCheckRunning.current) return;
-
-        backgroundCheckRunning.current = true;
-        setIsBackgroundCheckRunning(true);
-        try {
-            // Use the "with update" version to ensure fresh data for background checks
-            const updatable = await GetBrewUpdatablePackagesWithUpdate();
-
-            // Check for errors
-            if (updatable.length === 1 && updatable[0][0] === "Error") {
-                console.error("Background check failed:", updatable[0][1]);
-                setUpdatableError(`${t("errors.failedUpdatablePackages")}: ${updatable[0][1]}`);
-                return;
-            }
-
-            const currentCount = updatable.length;
-            const previousCount = lastKnownOutdatedCount.current;
-            const countChanged = currentCount !== previousCount;
-
-            if (countChanged) {
-                const formatted = updatablePackageEntries(updatable);
-                setUpdatablePackages(formatted);
-                setUpdatableError("");
-            }
-
-            // Show toast only when new outdated packages are discovered
-            if (currentCount > previousCount) {
-                const newPackagesCount = currentCount - previousCount;
-
-                // Show toast notification
-                showAppToast("startup-outdated-discovered", 8000, (toastId) => (
-                    <ToastCard
-                        toastId={toastId}
-                        icon={<RefreshCw size={20} color="var(--accent)" />}
-                        title={
-                            newPackagesCount === 1
-                                ? t("toast.newOutdatedPackages_one", { count: newPackagesCount })
-                                : t("toast.newOutdatedPackages_other", { count: newPackagesCount })
-                        }
-                        action={{ label: t("toast.viewOutdated"), onClick: () => setView("updatable") }}
-                    />
-                ));
-            }
-
-            // Update last known count
-            lastKnownOutdatedCount.current = currentCount;
-        } catch (error) {
-            console.error("Background update check error:", error);
-        } finally {
-            backgroundCheckRunning.current = false;
-            setIsBackgroundCheckRunning(false);
-            // The check ran `brew update`, so the wailbrew cask version is fresh too
-            refreshAppUpdateInfo();
-            // Update next check time
-            nextCheckTime.current = Date.now() + 15 * 60 * 1000;
-        }
-    };
-
-    // Start background update checking
-    const startBackgroundUpdateCheck = () => {
-        // Startup already refreshes the database and outdated list. The first
-        // background refresh is therefore due after the normal 15-minute interval.
-        backgroundCheckInterval.current = setInterval(
-            () => {
-                // Don't run `brew update` for a window nobody can see (minimized,
-                // other Space, hidden). The overdue check runs on next activation.
-                if (document.visibilityState !== "visible") return;
-                void performBackgroundUpdateCheckRef.current();
-            },
-            15 * 60 * 1000,
-        ); // 15 minutes
-    };
-
-    // The interval and focus listeners are registered once, so they call through
-    // a ref to see the current render's closure.
-    const performBackgroundUpdateCheckRef = useRef(performBackgroundUpdateCheck);
-    performBackgroundUpdateCheckRef.current = performBackgroundUpdateCheck;
-
-    // Get seconds until next background check (computed on demand, no re-renders)
-    const getSecondsUntilNextCheck = (): number => {
-        const timeRemaining = Math.max(0, nextCheckTime.current - Date.now());
-        return Math.floor(timeRemaining / 1000);
-    };
 
     // Check if WailBrew itself is outdated by looking at the updatable packages list.
     // This runs reactively once updatablePackages are loaded, avoiding a separate backend call.
@@ -2828,7 +2742,7 @@ const WailBrewApp = () => {
                 setUpdatablePackages(formatted);
                 setUpdatableError("");
                 // Not "new outdated packages" for the background check's toast.
-                lastKnownOutdatedCount.current = formatted.length;
+                background.noteOutdatedCount(formatted.length);
             }
 
             if (!(safeLeaves.length === 1 && safeLeaves[0]?.startsWith("Error: "))) {
@@ -2862,9 +2776,7 @@ const WailBrewApp = () => {
             if (document.visibilityState === "visible") {
                 void syncInstalledStateRef.current();
                 // Catch up on a background check that was skipped while hidden.
-                if (Date.now() >= nextCheckTime.current) {
-                    void performBackgroundUpdateCheckRef.current();
-                }
+                background.runIfOverdue();
             }
         };
         window.addEventListener("focus", onActivate);
@@ -2894,8 +2806,8 @@ const WailBrewApp = () => {
                 setView={setView}
                 isSidebarCollapsed={isSidebarCollapsed}
                 onToggleSidebarCollapsed={toggleSidebarCollapsed}
-                isBackgroundCheckRunning={isBackgroundCheckRunning}
-                getSecondsUntilNextCheck={getSecondsUntilNextCheck}
+                isBackgroundCheckRunning={background.isRunning}
+                getSecondsUntilNextCheck={background.getSecondsUntilNextCheck}
                 appUpdateVersion={
                     appUpdateInfo?.available && !isUpdateRunning ? appUpdateInfo.latestVersion : undefined
                 }
