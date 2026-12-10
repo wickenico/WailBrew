@@ -85,6 +85,7 @@ import type * as main from "../bindings/WailBrew/models";
 import { NewPackagesToast, showAppToast, ToastCard } from "./components/AppToast";
 import { useDebouncedValue } from "./hooks/useDebouncedValue";
 import { useHideableOperation } from "./hooks/useHideableOperation";
+import { useOperationListeners } from "./hooks/useOperationListeners";
 import { useSponsorPrompt } from "./hooks/useSponsorPrompt";
 import { useXcodeLicenseError } from "./hooks/useXcodeLicenseError";
 import { onEvent } from "./utils/events";
@@ -97,6 +98,13 @@ import {
     packageTarget,
     updatablePackageEntries,
 } from "./utils/packages";
+import {
+    ALL_PACKAGES_COLUMNS,
+    INSTALLED_COLUMNS,
+    LEAVES_COLUMNS,
+    translateColumns,
+    UPDATABLE_COLUMNS,
+} from "./utils/tableColumns";
 import { annotatePackage, openVulnerabilities } from "./utils/vulnerabilities";
 import "./App.css";
 import "./style.css";
@@ -335,11 +343,8 @@ const WailBrewApp = () => {
     const backgroundCheckInterval = useRef<ReturnType<typeof setInterval> | null>(null);
     const nextCheckTime = useRef<number>(Date.now() + 15 * 60 * 1000); // 15 minutes from now
 
-    // Track update event listeners for cleanup (prevents duplicate listeners bug)
-    const updateListenersRef = useRef<{ progress: (() => void) | null; complete: (() => void) | null }>({
-        progress: null,
-        complete: null,
-    });
+    // Progress/complete subscriptions for update operations (never duplicated)
+    const listeners = useOperationListeners();
 
     // Track info request to prevent reopening dialog after close
     const infoRequestIdRef = useRef<number>(0);
@@ -1495,10 +1500,6 @@ const WailBrewApp = () => {
         if (revealRunningUpdate()) return;
         const packageName = packageTarget(pkg);
 
-        // Clean up any existing listeners first (prevents duplicate listeners bug)
-        if (updateListenersRef.current.progress) updateListenersRef.current.progress();
-        if (updateListenersRef.current.complete) updateListenersRef.current.complete();
-
         setIsUpdateAllOperation(false);
         setCurrentlyUpdatingPackage(null);
         setUpdateLogTitle(t("dialogs.updateLogs", { name: pkg.name }));
@@ -1508,40 +1509,35 @@ const WailBrewApp = () => {
         setIsUpdateRunning(true);
 
         // Set up event listeners for live progress
-        const progressListener = onEvent("packageUpdateProgress", (progress: string) => {
-            setUpdateLogs((prevLogs) => {
-                if (!prevLogs) {
-                    return `${t("dialogs.updateLogs", { name: packageName })}\n${progress}`;
+        listeners.listen(
+            "packageUpdateProgress",
+            (progress: string) => {
+                setUpdateLogs((prevLogs) => {
+                    if (!prevLogs) {
+                        return `${t("dialogs.updateLogs", { name: packageName })}\n${progress}`;
+                    }
+                    return `${prevLogs}\n${progress}`;
+                });
+            },
+            "packageUpdateComplete",
+            async (finalMessage: string) => {
+                updateOp.resultRef.current = finalMessage;
+                recordIfSucceeded(finalMessage, 1);
+                // Clear cache and update the package lists after successful update
+                await ClearBrewCache();
+                const [updated, installedCasks] = await Promise.all([GetBrewUpdatablePackages(), GetBrewCasks()]);
+                const formatted = updatablePackageEntries(updated);
+                setUpdatablePackages(formatted);
+
+                if (!(installedCasks.length === 1 && installedCasks[0][0] === "Error")) {
+                    setCasks(installedCaskEntries(installedCasks));
                 }
-                return `${prevLogs}\n${progress}`;
-            });
-        });
 
-        const completeListener = onEvent("packageUpdateComplete", async (finalMessage: string) => {
-            updateOp.resultRef.current = finalMessage;
-            recordIfSucceeded(finalMessage, 1);
-            // Clear cache and update the package lists after successful update
-            await ClearBrewCache();
-            const [updated, installedCasks] = await Promise.all([GetBrewUpdatablePackages(), GetBrewCasks()]);
-            const formatted = updatablePackageEntries(updated);
-            setUpdatablePackages(formatted);
+                await runAutoCleanupIfEnabled();
 
-            if (!(installedCasks.length === 1 && installedCasks[0][0] === "Error")) {
-                setCasks(installedCaskEntries(installedCasks));
-            }
-
-            await runAutoCleanupIfEnabled();
-
-            setIsUpdateRunning(false);
-
-            // Clean up event listeners
-            updateListenersRef.current.progress?.();
-            updateListenersRef.current.complete?.();
-            updateListenersRef.current = { progress: null, complete: null };
-        });
-
-        // Store cleanup functions in ref for cleanup on dialog close
-        updateListenersRef.current = { progress: progressListener, complete: completeListener };
+                setIsUpdateRunning(false);
+            },
+        );
 
         // Start the update process
         try {
@@ -1551,9 +1547,7 @@ const WailBrewApp = () => {
             updateOp.resultRef.current = errorMsg;
             setUpdateLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
             setIsUpdateRunning(false);
-            updateListenersRef.current.progress?.();
-            updateListenersRef.current.complete?.();
-            updateListenersRef.current = { progress: null, complete: null };
+            listeners.stop();
         }
     };
 
@@ -1570,10 +1564,6 @@ const WailBrewApp = () => {
             (pkg) => typeFilter === "all" || (typeFilter === "casks") === !!pkg.isCask,
         ).length;
 
-        // Clean up any existing listeners first (prevents duplicate listeners bug)
-        if (updateListenersRef.current.progress) updateListenersRef.current.progress();
-        if (updateListenersRef.current.complete) updateListenersRef.current.complete();
-
         setIsUpdateAllOperation(true);
         setCurrentlyUpdatingPackage(null);
         setUpdateLogTitle(t("dialogs.updateAllLogs"));
@@ -1583,42 +1573,37 @@ const WailBrewApp = () => {
         setIsUpdateRunning(true);
 
         // Set up event listeners for live progress
-        const progressListener = onEvent("packageUpdateProgress", (progress: string) => {
-            // Parse the progress message to detect which package is being updated
-            // Brew typically outputs lines like "==> Upgrading <package>" or "==> Downloading <package>"
-            const upgradingRegex = /==> (?:Upgrading|Pouring|Installing|Downloading) ([^\s]+)/;
-            const upgradingMatch = upgradingRegex.exec(progress);
-            const packageNameWithVersion = upgradingMatch?.[1];
-            if (packageNameWithVersion) {
-                const packageName = packageNameWithVersion.split(/[@\s]/)[0]; // Remove version info if present
-                setCurrentlyUpdatingPackage(packageName);
-            }
-
-            setUpdateLogs((prevLogs) => {
-                if (!prevLogs) {
-                    return `${t("dialogs.updateAllLogs")}\n${progress}`;
+        listeners.listen(
+            "packageUpdateProgress",
+            (progress: string) => {
+                // Parse the progress message to detect which package is being updated
+                // Brew typically outputs lines like "==> Upgrading <package>" or "==> Downloading <package>"
+                const upgradingRegex = /==> (?:Upgrading|Pouring|Installing|Downloading) ([^\s]+)/;
+                const upgradingMatch = upgradingRegex.exec(progress);
+                const packageNameWithVersion = upgradingMatch?.[1];
+                if (packageNameWithVersion) {
+                    const packageName = packageNameWithVersion.split(/[@\s]/)[0]; // Remove version info if present
+                    setCurrentlyUpdatingPackage(packageName);
                 }
-                return `${prevLogs}\n${progress}`;
-            });
-        });
 
-        const completeListener = onEvent("packageUpdateComplete", async (finalMessage: string) => {
-            updateOp.resultRef.current = finalMessage;
-            recordIfSucceeded(finalMessage, outdatedCount);
-            // Update all package lists after successful update
-            await handleRefreshPackages();
-            await runAutoCleanupIfEnabled();
-            setIsUpdateRunning(false);
-            setCurrentlyUpdatingPackage(null);
-
-            // Clean up event listeners
-            updateListenersRef.current.progress?.();
-            updateListenersRef.current.complete?.();
-            updateListenersRef.current = { progress: null, complete: null };
-        });
-
-        // Store cleanup functions in ref for cleanup on dialog close
-        updateListenersRef.current = { progress: progressListener, complete: completeListener };
+                setUpdateLogs((prevLogs) => {
+                    if (!prevLogs) {
+                        return `${t("dialogs.updateAllLogs")}\n${progress}`;
+                    }
+                    return `${prevLogs}\n${progress}`;
+                });
+            },
+            "packageUpdateComplete",
+            async (finalMessage: string) => {
+                updateOp.resultRef.current = finalMessage;
+                recordIfSucceeded(finalMessage, outdatedCount);
+                // Update all package lists after successful update
+                await handleRefreshPackages();
+                await runAutoCleanupIfEnabled();
+                setIsUpdateRunning(false);
+                setCurrentlyUpdatingPackage(null);
+            },
+        );
 
         // Start the update all process
         try {
@@ -1635,9 +1620,7 @@ const WailBrewApp = () => {
             setUpdateLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
             setIsUpdateRunning(false);
             setCurrentlyUpdatingPackage(null);
-            updateListenersRef.current.progress?.();
-            updateListenersRef.current.complete?.();
-            updateListenersRef.current = { progress: null, complete: null };
+            listeners.stop();
         }
     };
 
@@ -1695,10 +1678,6 @@ const WailBrewApp = () => {
         setShowUpdateSelectedConfirm(false);
         if (revealRunningUpdate()) return;
 
-        // Clean up any existing listeners first (prevents duplicate listeners bug)
-        if (updateListenersRef.current.progress) updateListenersRef.current.progress();
-        if (updateListenersRef.current.complete) updateListenersRef.current.complete();
-
         setIsUpdateAllOperation(true);
         setCurrentlyUpdatingPackage(null);
 
@@ -1710,36 +1689,31 @@ const WailBrewApp = () => {
         setIsUpdateRunning(true);
 
         // Set up event listeners for live progress
-        const progressListener = onEvent("packageUpdateProgress", (progress: string) => {
-            setUpdateLogs((prevLogs) => {
-                if (!prevLogs) {
-                    return progress;
-                }
-                return `${prevLogs}\n${progress}`;
-            });
-        });
+        listeners.listen(
+            "packageUpdateProgress",
+            (progress: string) => {
+                setUpdateLogs((prevLogs) => {
+                    if (!prevLogs) {
+                        return progress;
+                    }
+                    return `${prevLogs}\n${progress}`;
+                });
+            },
+            "packageUpdateComplete",
+            async (finalMessage: string) => {
+                updateOp.resultRef.current = finalMessage;
+                recordIfSucceeded(finalMessage, packageNames.length);
+                // Update the package list after successful update
+                await handleRefreshPackages();
 
-        const completeListener = onEvent("packageUpdateComplete", async (finalMessage: string) => {
-            updateOp.resultRef.current = finalMessage;
-            recordIfSucceeded(finalMessage, packageNames.length);
-            // Update the package list after successful update
-            await handleRefreshPackages();
+                await runAutoCleanupIfEnabled();
 
-            await runAutoCleanupIfEnabled();
+                setIsUpdateRunning(false);
 
-            setIsUpdateRunning(false);
-
-            // Clear selections after successful update
-            setSelectedPackages(new Set());
-
-            // Clean up event listeners
-            updateListenersRef.current.progress?.();
-            updateListenersRef.current.complete?.();
-            updateListenersRef.current = { progress: null, complete: null };
-        });
-
-        // Store cleanup functions in ref for cleanup on dialog close
-        updateListenersRef.current = { progress: progressListener, complete: completeListener };
+                // Clear selections after successful update
+                setSelectedPackages(new Set());
+            },
+        );
 
         // Start the update process for selected packages
         try {
@@ -1749,9 +1723,7 @@ const WailBrewApp = () => {
             updateOp.resultRef.current = errorMsg;
             setUpdateLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
             setIsUpdateRunning(false);
-            updateListenersRef.current.progress?.();
-            updateListenersRef.current.complete?.();
-            updateListenersRef.current = { progress: null, complete: null };
+            listeners.stop();
         }
     };
 
@@ -2903,29 +2875,11 @@ const WailBrewApp = () => {
         };
     }, []);
 
-    // Table columns config
-    const columnsInstalled = [
-        { key: "favorite", label: "", sortable: false },
-        { key: "name", label: t("tableColumns.name"), sortable: true },
-        { key: "installedVersion", label: t("tableColumns.version"), sortable: false },
-        { key: "size", label: t("tableColumns.size"), sortable: true },
-        { key: "actions", label: t("tableColumns.actions"), sortable: false },
-    ];
-    const columnsUpdatable = [
-        { key: "favorite", label: "", sortable: false },
-        { key: "name", label: t("tableColumns.name"), sortable: true },
-        { key: "installedVersion", label: t("tableColumns.version"), sortable: false },
-        { key: "latestVersion", label: t("tableColumns.latestVersion"), sortable: false },
-        { key: "size", label: t("tableColumns.size"), sortable: true },
-        { key: "actions", label: t("tableColumns.actions"), sortable: false },
-    ];
-    const columnsAll = [
-        { key: "favorite", label: "", sortable: false },
-        { key: "name", label: t("tableColumns.name"), sortable: true },
-        { key: "isInstalled", label: t("tableColumns.status"), sortable: true },
-        { key: "actions", label: t("tableColumns.actions"), sortable: false },
-    ];
-    const columnsLeaves = columnsInstalled;
+    // Table columns config (definitions live in utils/tableColumns)
+    const columnsInstalled = translateColumns(INSTALLED_COLUMNS, t);
+    const columnsUpdatable = translateColumns(UPDATABLE_COLUMNS, t);
+    const columnsAll = translateColumns(ALL_PACKAGES_COLUMNS, t);
+    const columnsLeaves = translateColumns(LEAVES_COLUMNS, t);
 
     // Hide the outdated filters when there is nothing to filter. Keep the mode
     // picker while another mode (e.g. greedy) still reports outdated packages,
@@ -3971,9 +3925,7 @@ const WailBrewApp = () => {
                             }
 
                             // Clean up any pending event listeners (prevents duplicate listeners bug)
-                            if (updateListenersRef.current.progress) updateListenersRef.current.progress();
-                            if (updateListenersRef.current.complete) updateListenersRef.current.complete();
-                            updateListenersRef.current = { progress: null, complete: null };
+                            listeners.stop();
 
                             setUpdateLogs(null);
                             setUpdateLogTitle(null);
