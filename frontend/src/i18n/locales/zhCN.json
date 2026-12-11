@@ -529,13 +529,6 @@
       "exportFailed": "导出失败",
       "exportMessage": "Brewfile 已成功导出到：\n%s",
       "importBrewfile": "导入 Brewfile...",
-      "importCleanupConfirmTitle": "是否移除未列于 Brewfile 中的软件包？",
-      "importCleanupConfirmMessage": "是否同时卸载所有已安装但未列在此 Brewfile 中的 formula、cask 或 tap？此操作无法撤销。",
-      "importCleanupYes": "移除多余软件包",
-      "importKeepExtra": "保留多余软件包",
-      "importSuccess": "导入成功",
-      "importFailed": "导入失败",
-      "importMessage": "Brewfile 已成功从以下位置导入：\n%s",
       "openConfigFile": "打开配置文件",
       "openConfigFailed": "打开配置失败",
       "clearConfigFile": "清除配置文件",
@@ -587,6 +580,31 @@
   },
   "deepLink": {
     "alreadyInstalled": "{{name}} 已安装"
+  },
+  "brewfileImport": {
+    "title": "导入 Brewfile",
+    "summary": "待安装 {{missing}} 个 · 已安装 {{installed}} 个",
+    "allInstalled": "此 Brewfile 中的所有内容均已安装。",
+    "masMissing_one": "此 Brewfile 包含 {{count}} 个 Mac App Store 应用，但未安装 mas，因此 brew bundle 无法安装它们。请先安装 mas（brew install mas）。",
+    "masMissing_other": "此 Brewfile 包含 {{count}} 个 Mac App Store 应用，但未安装 mas，因此 brew bundle 无法安装它们。请先安装 mas（brew install mas）。",
+    "kind": {
+      "tap": "Tap",
+      "brew": "Formula",
+      "cask": "Cask",
+      "mas": "App Store"
+    },
+    "status": {
+      "installed": "已安装",
+      "missing": "新增",
+      "unknown": "App Store"
+    },
+    "otherLines_one": "另有 {{count}} 个条目（例如 VS Code 扩展）会原样交给 brew bundle 处理。",
+    "otherLines_other": "另有 {{count}} 个条目（例如 VS Code 扩展）会原样交给 brew bundle 处理。",
+    "cleanup": "同时移除不在此 Brewfile 中的软件包",
+    "cleanupHint": "卸载所有未列出的已安装 formula、cask 和 tap，使这台 Mac 与 Brewfile 完全一致。此操作无法撤销。",
+    "confirm": "导入",
+    "previewFailed": "无法读取 Brewfile：{{error}}",
+    "logTitle": "正在导入 {{name}}"
   },
   "common": {
     "dismiss": "忽略",
@@ -906,6 +924,11 @@
       "start": "🔄 正在执行 'brew services {{action}} {{name}}'...",
       "success": "✅ 'brew services {{action}} {{name}}' 成功完成！",
       "failed": "❌ 'brew services {{action}} {{name}}' 失败：{{error}}"
+    },
+    "brewfile": {
+      "start": "📄 正在导入 Brewfile '{{name}}'...",
+      "success": "✅ Brewfile '{{name}}' 导入成功！",
+      "failed": "❌ 导入 Brewfile '{{name}}' 失败：{{error}}"
     }
   },
   "view": {

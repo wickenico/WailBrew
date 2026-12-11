@@ -529,13 +529,6 @@
       "exportFailed": "내보내기 실패",
       "exportMessage": "Brewfile이 다음 위치로 성공적으로 내보내졌습니다:\n%s",
       "importBrewfile": "Brewfile 가져오기...",
-      "importCleanupConfirmTitle": "Brewfile에 없는 패키지를 제거하시겠습니까?",
-      "importCleanupConfirmMessage": "이 Brewfile에 나열되지 않은 설치된 포뮬러, 캐스크 또는 탭도 제거하시겠습니까? 이 작업은 되돌릴 수 없습니다.",
-      "importCleanupYes": "추가 패키지 제거",
-      "importKeepExtra": "추가 패키지 유지",
-      "importSuccess": "가져오기 성공",
-      "importFailed": "가져오기 실패",
-      "importMessage": "Brewfile을 다음 위치에서 성공적으로 가져왔습니다:\n%s",
       "openConfigFile": "구성 파일 열기",
       "openConfigFailed": "구성 열기 실패",
       "clearConfigFile": "구성 파일 지우기",
@@ -587,6 +580,31 @@
   },
   "deepLink": {
     "alreadyInstalled": "{{name}}은(는) 이미 설치되어 있습니다"
+  },
+  "brewfileImport": {
+    "title": "Brewfile 가져오기",
+    "summary": "설치할 항목 {{missing}}개 · 이미 설치됨 {{installed}}개",
+    "allInstalled": "이 Brewfile의 모든 항목이 이미 설치되어 있습니다.",
+    "masMissing_one": "이 Brewfile에는 Mac App Store 앱 {{count}}개가 있지만 mas가 설치되어 있지 않아 brew bundle이 설치할 수 없습니다. 먼저 mas를 설치하세요 (brew install mas).",
+    "masMissing_other": "이 Brewfile에는 Mac App Store 앱 {{count}}개가 있지만 mas가 설치되어 있지 않아 brew bundle이 설치할 수 없습니다. 먼저 mas를 설치하세요 (brew install mas).",
+    "kind": {
+      "tap": "탭",
+      "brew": "포뮬러",
+      "cask": "캐스크",
+      "mas": "App Store"
+    },
+    "status": {
+      "installed": "설치됨",
+      "missing": "신규",
+      "unknown": "App Store"
+    },
+    "otherLines_one": "기타 항목 {{count}}개(예: VS Code 확장)는 그대로 brew bundle에 전달됩니다.",
+    "otherLines_other": "기타 항목 {{count}}개(예: VS Code 확장)는 그대로 brew bundle에 전달됩니다.",
+    "cleanup": "이 Brewfile에 없는 패키지도 제거",
+    "cleanupHint": "목록에 없는 설치된 포뮬러, 캐스크, 탭을 제거하여 이 Mac을 Brewfile과 정확히 일치시킵니다. 되돌릴 수 없습니다.",
+    "confirm": "가져오기",
+    "previewFailed": "Brewfile을 읽을 수 없습니다: {{error}}",
+    "logTitle": "{{name}} 가져오는 중"
   },
   "common": {
     "dismiss": "닫기",
@@ -906,6 +924,11 @@
       "start": "🔄 'brew services {{action}} {{name}}' 실행 중...",
       "success": "✅ 'brew services {{action}} {{name}}' 완료되었습니다!",
       "failed": "❌ 'brew services {{action}} {{name}}' 실패: {{error}}"
+    },
+    "brewfile": {
+      "start": "📄 Brewfile '{{name}}' 가져오는 중...",
+      "success": "✅ Brewfile '{{name}}'을(를) 가져왔습니다!",
+      "failed": "❌ Brewfile '{{name}}' 가져오기 실패: {{error}}"
     }
   },
   "view": {

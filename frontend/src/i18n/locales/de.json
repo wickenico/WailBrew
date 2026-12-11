@@ -529,13 +529,6 @@
       "exportFailed": "Export fehlgeschlagen",
       "exportMessage": "Brewfile erfolgreich exportiert nach:\n%s",
       "importBrewfile": "Brewfile importieren...",
-      "importCleanupConfirmTitle": "Nicht im Brewfile enthaltene Pakete entfernen?",
-      "importCleanupConfirmMessage": "Möchtest du auch alle installierten Formeln, Casks oder Taps entfernen, die nicht in dieser Brewfile aufgeführt sind? Dies kann nicht rückgängig gemacht werden.",
-      "importCleanupYes": "Zusätzliche Pakete entfernen",
-      "importKeepExtra": "Zusätzliche Pakete behalten",
-      "importSuccess": "Import erfolgreich",
-      "importFailed": "Import fehlgeschlagen",
-      "importMessage": "Brewfile erfolgreich importiert von:\n%s",
       "openConfigFile": "Konfigurationsdatei öffnen",
       "openConfigFailed": "Fehler beim Öffnen der Konfiguration",
       "clearConfigFile": "Konfigurationsdatei löschen",
@@ -587,6 +580,31 @@
   },
   "deepLink": {
     "alreadyInstalled": "{{name}} ist bereits installiert"
+  },
+  "brewfileImport": {
+    "title": "Brewfile importieren",
+    "summary": "{{missing}} zu installieren · {{installed}} bereits installiert",
+    "allInstalled": "Alles aus diesem Brewfile ist bereits installiert.",
+    "masMissing_one": "Dieses Brewfile enthält {{count}} App aus dem Mac App Store, aber mas ist nicht installiert, daher kann brew bundle sie nicht installieren. Installiere zuerst mas (brew install mas).",
+    "masMissing_other": "Dieses Brewfile enthält {{count}} Apps aus dem Mac App Store, aber mas ist nicht installiert, daher kann brew bundle sie nicht installieren. Installiere zuerst mas (brew install mas).",
+    "kind": {
+      "tap": "Taps",
+      "brew": "Formeln",
+      "cask": "Casks",
+      "mas": "App Store"
+    },
+    "status": {
+      "installed": "Installiert",
+      "missing": "Neu",
+      "unknown": "App Store"
+    },
+    "otherLines_one": "{{count}} weiterer Eintrag (zum Beispiel eine VS-Code-Erweiterung) wird unverändert an brew bundle übergeben.",
+    "otherLines_other": "{{count}} weitere Einträge (zum Beispiel VS-Code-Erweiterungen) werden unverändert an brew bundle übergeben.",
+    "cleanup": "Auch Pakete entfernen, die nicht im Brewfile stehen",
+    "cleanupHint": "Deinstalliert alle installierten Formeln, Casks und Taps, die nicht aufgeführt sind, sodass dieser Mac genau dem Brewfile entspricht. Das lässt sich nicht rückgängig machen.",
+    "confirm": "Importieren",
+    "previewFailed": "Brewfile konnte nicht gelesen werden: {{error}}",
+    "logTitle": "{{name}} wird importiert"
   },
   "common": {
     "dismiss": "Verwerfen",
@@ -906,6 +924,11 @@
       "start": "🔄 Führe 'brew services {{action}} {{name}}' aus...",
       "success": "✅ 'brew services {{action}} {{name}}' erfolgreich abgeschlossen!",
       "failed": "❌ 'brew services {{action}} {{name}}' fehlgeschlagen: {{error}}"
+    },
+    "brewfile": {
+      "start": "📄 Brewfile '{{name}}' wird importiert...",
+      "success": "✅ Brewfile '{{name}}' erfolgreich importiert!",
+      "failed": "❌ Import von Brewfile '{{name}}' fehlgeschlagen: {{error}}"
     }
   },
   "view": {

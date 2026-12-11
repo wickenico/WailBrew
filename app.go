@@ -893,8 +893,33 @@ func (a *App) ExportBrewfile(filePath string) error {
 	return a.brewService.ExportBrewfile(filePath)
 }
 
-func (a *App) ImportBrewfile(filePath string, cleanup bool) error {
-	return a.brewService.ImportBrewfile(filePath, cleanup)
+// SelectBrewfile asks for a Brewfile to import. It returns "" when the
+// dialog is cancelled.
+func (a *App) SelectBrewfile() (string, error) {
+	if a.wailsApp == nil {
+		return "", fmt.Errorf("application not ready")
+	}
+	return a.wailsApp.Dialog.OpenFileWithOptions(&application.OpenFileDialogOptions{
+		Title:                a.GetTranslation("menu.tools.importBrewfile", nil),
+		CanChooseFiles:       true,
+		CanChooseDirectories: false,
+	}).PromptForSingleSelection()
+}
+
+// BrewfilePreview is what importing a Brewfile would install.
+type BrewfilePreview = brew.BrewfilePreview
+
+// PreviewBrewfile lists the entries of the Brewfile at filePath and which of
+// them are already installed.
+func (a *App) PreviewBrewfile(filePath string) (*BrewfilePreview, error) {
+	return a.brewService.PreviewBrewfile(filePath)
+}
+
+// ImportBrewfile installs the Brewfile at filePath, streaming
+// brewfileImportProgress events and ending with brewfileImportComplete.
+// cleanup also removes everything that is not listed in it.
+func (a *App) ImportBrewfile(filePath string, cleanup bool) string {
+	return a.brewService.ImportBrewfile(a.ctx, filePath, cleanup)
 }
 
 // SnapshotEntry describes one saved Brewfile snapshot, exposed to the

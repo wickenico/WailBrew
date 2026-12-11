@@ -481,7 +481,12 @@ export function GetUntrustedTaps(): $CancellablePromise<string[]> {
     });
 }
 
-export function ImportBrewfile(filePath: string, cleanup: boolean): $CancellablePromise<void> {
+/**
+ * ImportBrewfile installs the Brewfile at filePath, streaming
+ * brewfileImportProgress events and ending with brewfileImportComplete.
+ * cleanup also removes everything that is not listed in it.
+ */
+export function ImportBrewfile(filePath: string, cleanup: boolean): $CancellablePromise<string> {
     return $Call.ByID(2830444118, filePath, cleanup);
 }
 
@@ -549,6 +554,16 @@ export function PinBrewPackage(packageName: string): $CancellablePromise<string>
  */
 export function PreviewBrewCommand(action: string, targets: string[], isCask: boolean, zap: boolean, caskTargets: string[]): $CancellablePromise<string> {
     return $Call.ByID(3189763784, action, targets, isCask, zap, caskTargets);
+}
+
+/**
+ * PreviewBrewfile lists the entries of the Brewfile at filePath and which of
+ * them are already installed.
+ */
+export function PreviewBrewfile(filePath: string): $CancellablePromise<$models.BrewfilePreview | null> {
+    return $Call.ByID(3479581125, filePath).then(($result: any) => {
+        return $$createType21($result);
+    });
 }
 
 /**
@@ -622,6 +637,14 @@ export function RunBrewService(name: string): $CancellablePromise<string> {
  */
 export function SaveWindowGeometry(width: number, height: number, x: number, y: number, maximized: boolean): $CancellablePromise<void> {
     return $Call.ByID(372357052, width, height, x, y, maximized);
+}
+
+/**
+ * SelectBrewfile asks for a Brewfile to import. It returns "" when the
+ * dialog is cancelled.
+ */
+export function SelectBrewfile(): $CancellablePromise<string> {
+    return $Call.ByID(580785219);
 }
 
 export function SelectCaskAppDir(): $CancellablePromise<string> {
@@ -758,7 +781,7 @@ export function TakeMissingBrewPathNotice(): $CancellablePromise<string> {
  */
 export function TakePendingDeepLink(): $CancellablePromise<$models.DeepLink | null> {
     return $Call.ByID(2589717223).then(($result: any) => {
-        return $$createType21($result);
+        return $$createType23($result);
     });
 }
 
@@ -846,5 +869,7 @@ const $$createType16 = $Create.Nullable($$createType15);
 const $$createType17 = brew$0.TrendingResult.createFrom;
 const $$createType18 = $Create.Nullable($$createType17);
 const $$createType19 = $Create.Array($$createType6);
-const $$createType20 = $models.DeepLink.createFrom;
+const $$createType20 = brew$0.BrewfilePreview.createFrom;
 const $$createType21 = $Create.Nullable($$createType20);
+const $$createType22 = $models.DeepLink.createFrom;
+const $$createType23 = $Create.Nullable($$createType22);
