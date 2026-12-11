@@ -1,47 +1,26 @@
-import { Window } from "@wailsio/runtime";
-import { AlertTriangle, CheckSquare, CircleArrowUp, PartyPopper, Pin, RefreshCw, Sparkles, Star } from "lucide-react";
+import { PartyPopper } from "lucide-react";
 import type React from "react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import { useTranslation } from "react-i18next";
-import {
-    CheckForUpdates,
-    CheckHomebrewUpdate,
-    ExecuteBrewDoctorCommand,
-    GetAppVersion,
-    GetBrewCleanupDryRun,
-    GetBrewUpdatablePackages,
-    GetDeprecatedFormulae,
-    GetHomebrewVersion,
-    GetLandingTab,
-    GetOutdatedCounts,
-    GetOutdatedFlag,
-    GetSessionLogEntries,
-    OpenAppManagementSettings,
-    RunBrewAutoremove,
-    RunBrewAutoremoveDryRun,
-    RunBrewCleanup,
-    RunBrewCleanupDryRun,
-    RunBrewDoctor,
-    SaveWindowGeometry,
-    SetDockBadgeCount,
-    SetDockBadgeCountSync,
-    SetLanguage,
-    SetOutdatedFlag,
-    TrustBrewTap,
-    UpdateHomebrew,
-} from "../bindings/WailBrew/app";
+import { CheckForUpdates, GetLandingTab, OpenAppManagementSettings, TrustBrewTap } from "../bindings/WailBrew/app";
 import type * as main from "../bindings/WailBrew/models";
-import { NewPackagesToast, showAppToast, ToastCard } from "./components/AppToast";
 import { useAdoptableScan } from "./hooks/useAdoptableScan";
+import { useAppShell } from "./hooks/useAppShell";
+import { useBackendEvents } from "./hooks/useBackendEvents";
 import { useBackgroundUpdates } from "./hooks/useBackgroundUpdates";
 import { useBrewLocation } from "./hooks/useBrewLocation";
 import { useCatalogs } from "./hooks/useCatalogs";
+import { useCleanup } from "./hooks/useCleanup";
 import { useDebouncedValue } from "./hooks/useDebouncedValue";
 import { useDeepLinks } from "./hooks/useDeepLinks";
+import { useDoctor } from "./hooks/useDoctor";
 import { useFavoritesAndPins } from "./hooks/useFavoritesAndPins";
 import type { useHideableOperation } from "./hooks/useHideableOperation";
+import { useHomebrewUpdate } from "./hooks/useHomebrewUpdate";
 import { useInstallOperation } from "./hooks/useInstallOperation";
+import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
+import { useOutdatedMode } from "./hooks/useOutdatedMode";
 import { usePackageDetails } from "./hooks/usePackageDetails";
 import { usePackageInfo } from "./hooks/usePackageInfo";
 import { usePackageRefresh } from "./hooks/usePackageRefresh";
@@ -50,13 +29,13 @@ import { useSidebar } from "./hooks/useSidebar";
 import { useSnapshots } from "./hooks/useSnapshots";
 import { useSponsorPrompt } from "./hooks/useSponsorPrompt";
 import { useStartupData } from "./hooks/useStartupData";
+import { useStartupUpdateToast } from "./hooks/useStartupUpdateToast";
 import { useTaps } from "./hooks/useTaps";
 import { useUninstallOperation } from "./hooks/useUninstallOperation";
 import { useUpdateOperations } from "./hooks/useUpdateOperations";
 import { useVulnerabilityScan } from "./hooks/useVulnerabilityScan";
 import { useXcodeLicenseError } from "./hooks/useXcodeLicenseError";
-import { onEvent } from "./utils/events";
-import { packageTarget, updatablePackageEntries } from "./utils/packages";
+import { packageTarget } from "./utils/packages";
 import {
     ALL_PACKAGES_COLUMNS,
     INSTALLED_COLUMNS,
@@ -73,12 +52,17 @@ import AdoptableAppsView from "./components/AdoptableAppsView";
 import CleanupView from "./components/CleanupView";
 import ConfirmDialog from "./components/ConfirmDialog";
 import DoctorView from "./components/DoctorView";
-import HeaderRow from "./components/HeaderRow";
 import HomebrewView from "./components/HomebrewView";
 import { LoadingTimer } from "./components/LoadingTimer";
 import LogDialog from "./components/LogDialog";
-import PackageInfo from "./components/PackageInfo";
 import PackageInfoDialog from "./components/PackageInfoDialog";
+import PackageInfoFooter, { InfoFooter } from "./components/PackageInfoFooter";
+import {
+    FavoritesFilterButton,
+    PackageListLayout,
+    PinnedFilterButton,
+    RefreshButton,
+} from "./components/PackageListLayout";
 import PackageTable from "./components/PackageTable";
 import RepositoryInfo from "./components/RepositoryInfo";
 import RepositoryTable from "./components/RepositoryTable";
@@ -98,10 +82,8 @@ import TrendingView from "./components/TrendingView";
 import UntrustedTapsBanner from "./components/UntrustedTapsBanner";
 import UpdateDialog from "./components/UpdateDialog";
 import XcodeLicenseBanner from "./components/XcodeLicenseBanner";
-import { mapToSupportedLanguage } from "./i18n/languageUtils";
 import type { PackageEntry, RepositoryEntry, View } from "./types";
 import { installedNameSet } from "./utils/trending";
-import { isXcodeLicenseError } from "./utils/xcodeLicense";
 
 // recharts is large and only the dashboard needs it, so it loads on demand.
 const DashboardView = lazy(() => import("./components/DashboardView"));
@@ -111,9 +93,6 @@ const WailBrewApp = () => {
     const [packages, setPackages] = useState<PackageEntry[]>([]);
     const [casks, setCasks] = useState<PackageEntry[]>([]);
     const [updatablePackages, setUpdatablePackages] = useState<PackageEntry[]>([]);
-    const [outdatedMode, setOutdatedMode] = useState<"none" | "greedy" | "greedy-auto-updates">("greedy-auto-updates");
-    const [outdatedCounts, setOutdatedCounts] = useState<Record<string, number | undefined>>({});
-    const [switchingOutdatedMode, setSwitchingOutdatedMode] = useState(false);
     const [leavesPackages, setLeavesPackages] = useState<PackageEntry[]>([]);
     const [repositories, setRepositories] = useState<RepositoryEntry[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
@@ -159,25 +138,36 @@ const WailBrewApp = () => {
     const [trustPrompt, setTrustPrompt] = useState<{ tap: string; retry: () => void | Promise<void> } | null>(null);
     const { infoLogs, infoPackage, isInfoRunning, handleShowInfoLogs, closePackageInfo, resetPackageInfo } =
         usePackageInfo();
-    const [showShortcuts, setShowShortcuts] = useState<boolean>(false);
     const [selectedPackages, setSelectedPackages] = useState<Set<string>>(new Set());
-    const [doctorLog, setDoctorLog] = useState<string>("");
     const { vulnerabilityReport, vulnerabilityError, scanningVulnerabilities, scanVulnerabilities } =
         useVulnerabilityScan();
     const { adoptResult, adoptError, scanningAdoptable, scanAdoptableApps } = useAdoptableScan(view === "adoptable");
-    const [runningDoctorCommand, setRunningDoctorCommand] = useState<string | null>(null);
-    const [deprecatedFormulae, setDeprecatedFormulae] = useState<string[]>([]);
     const [selectedDeprecatedPackage, setSelectedDeprecatedPackage] = useState<PackageEntry | null>(null);
+    const {
+        doctorLog,
+        deprecatedFormulae,
+        runningDoctorCommand,
+        clearDoctor,
+        runDoctor,
+        runDoctorCommand,
+        refreshDeprecated,
+    } = useDoctor({ setSelectedDeprecatedPackage, refreshPackages: () => handleRefreshPackages() });
+    const {
+        cleanupLog,
+        cleanupEstimate,
+        clearCleanupLog,
+        runDryRun,
+        runCleanup,
+        runAutoremoveDryRun,
+        runAutoremove,
+        checkEstimate,
+    } = useCleanup(() => handleRefreshPackages());
+    const { homebrewLog, homebrewVersion, isUpToDate, latestVersion, clearHomebrewLog, updateHomebrew } =
+        useHomebrewUpdate(view === "homebrew");
     const [updatableError, setUpdatableError] = useState<string>("");
     const [leavesError, setLeavesError] = useState<string>("");
     const [installedFilter, setInstalledFilter] = useState<"all" | "on_request" | "dependency">("all");
     const [updatableTypeFilter, setUpdatableTypeFilter] = useState<"all" | "formulae" | "casks">("all");
-    const [homebrewLog, setHomebrewLog] = useState<string>("");
-    const [homebrewVersion, setHomebrewVersion] = useState<string>("");
-    const [homebrewUpdateStatus, setHomebrewUpdateStatus] = useState<{
-        isUpToDate: boolean | null;
-        latestVersion: string | null;
-    }>({ isUpToDate: null, latestVersion: null });
     // Log dialog titles are fixed when an operation starts, so selecting another
     // package while it runs doesn't relabel the dialog.
     const sponsorPrompt = useSponsorPrompt();
@@ -201,16 +191,9 @@ const WailBrewApp = () => {
         onViewOutdated: () => setView("updatable"),
         onCheckFinished: () => void refreshAppUpdateInfo(),
     });
-    const [cleanupLog, setCleanupLog] = useState<string>("");
-    const [cleanupEstimate, setCleanupEstimate] = useState<string>("");
     const [showAbout, setShowAbout] = useState<boolean>(false);
     const [showUpdate, setShowUpdate] = useState<boolean>(false);
     const [showRestart, setShowRestart] = useState<boolean>(false);
-    const [showSessionLogs, setShowSessionLogs] = useState<boolean>(false);
-    const [sessionLogs, setSessionLogs] = useState<string[]>([]);
-    const [appVersion, setAppVersion] = useState<string>("0.5.0");
-    const updateCheckDone = useRef<boolean>(false);
-    const lastSyncedLanguage = useRef<string>("en");
     const isInitialLoad = useRef<boolean>(true);
 
     // Loading timer for development (DEV only — isolated to LoadingTimer component)
@@ -226,62 +209,12 @@ const WailBrewApp = () => {
         handleResizeStart,
     } = useSidebar();
 
-    const openSessionLogs = async () => {
-        try {
-            const logs = await GetSessionLogEntries();
-            setSessionLogs(logs || []);
-            setShowSessionLogs(true);
-        } catch (error) {
-            console.error("Failed to get session logs:", error);
-            setSessionLogs(["Failed to load session logs."]);
-            setShowSessionLogs(true);
-        }
-    };
-
     useEffect(() => {
         GetLandingTab()
             .then((tab) => {
                 if (tab) setView(tab as typeof view);
             })
             .catch(() => {});
-    }, []);
-
-    // Persist window geometry on resize/move so it survives force-quits and
-    // crashes (where the Go shutdown hook may not run). Debounced to avoid
-    // flooding the config writer during a drag.
-    useEffect(() => {
-        let timer: ReturnType<typeof setTimeout> | null = null;
-        const persist = () => {
-            if (timer) clearTimeout(timer);
-            timer = setTimeout(async () => {
-                try {
-                    const [size, pos, maximised] = await Promise.all([
-                        Window.Size(),
-                        Window.Position(),
-                        Window.IsMaximised(),
-                    ]);
-                    await SaveWindowGeometry(size.width, size.height, pos.x, pos.y, maximised);
-                } catch (err) {
-                    console.error("Failed to persist window geometry:", err);
-                }
-            }, 500);
-        };
-        window.addEventListener("resize", persist);
-        return () => {
-            window.removeEventListener("resize", persist);
-            if (timer) clearTimeout(timer);
-        };
-    }, []);
-
-    useEffect(() => {
-        // Get app version from backend
-        GetAppVersion()
-            .then((version) => {
-                setAppVersion(version);
-            })
-            .catch((err) => {
-                console.error("Failed to get app version:", err);
-            });
     }, []);
 
     useStartupData({
@@ -307,30 +240,6 @@ const WailBrewApp = () => {
             isInitialLoad.current = false;
         },
     });
-
-    useEffect(() => {
-        const normalizedLanguage = mapToSupportedLanguage(i18n.resolvedLanguage ?? i18n.language);
-        if (lastSyncedLanguage.current === normalizedLanguage) {
-            return;
-        }
-
-        let cancelled = false;
-        const syncLanguage = async () => {
-            try {
-                await SetLanguage(normalizedLanguage);
-                if (!cancelled) {
-                    lastSyncedLanguage.current = normalizedLanguage;
-                }
-            } catch (err) {
-                console.error("Failed to sync backend language:", err);
-            }
-        };
-
-        void syncLanguage();
-        return () => {
-            cancelled = true;
-        };
-    }, [i18n.language, i18n.resolvedLanguage]);
 
     // Homebrew-managed services (list loads lazily when the view opens)
     const {
@@ -430,9 +339,7 @@ const WailBrewApp = () => {
             forgetDetails(packageName);
 
             // If we're on the doctor view, refresh deprecated formulae
-            if (view === "doctor" && doctorLog) {
-                setDeprecatedFormulae((await GetDeprecatedFormulae(doctorLog)) || []);
-            }
+            if (view === "doctor") await refreshDeprecated();
         },
     });
 
@@ -502,275 +409,46 @@ const WailBrewApp = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [allPackagesLoaded, allPackages]);
 
-    // Update Dock badge when updatable packages count changes
-    useEffect(() => {
-        const updateBadge = async () => {
-            const count = updatablePackages.length;
-            console.log(`[WailBrew] Updating dock badge to: ${count}`);
-
-            try {
-                // Try async version first
-                await SetDockBadgeCount(count);
-                console.log(`[WailBrew] Dock badge set successfully (async)`);
-            } catch (err) {
-                console.error("[WailBrew] Failed to update dock badge (async):", err);
-
-                // Try sync version as fallback
-                try {
-                    await SetDockBadgeCountSync(count);
-                    console.log(`[WailBrew] Dock badge set successfully (sync fallback)`);
-                } catch (error_) {
-                    console.error("[WailBrew] Failed to update dock badge (sync):", error_);
-                }
-            }
-        };
-
-        updateBadge();
-    }, [updatablePackages.length]);
-
-    // Check if WailBrew itself is outdated by looking at the updatable packages list.
-    // This runs reactively once updatablePackages are loaded, avoiding a separate backend call.
-    useEffect(() => {
-        if (updateCheckDone.current || (updatablePackages.length === 0 && loading)) return;
-        updateCheckDone.current = true;
-
-        const wailbrewPackage = updatablePackages.find((pkg) => pkg.name.toLowerCase() === "wailbrew");
-
-        if (wailbrewPackage) {
-            toast.dismiss("startup-up-to-date");
-            showAppToast("startup-wailbrew-update", 6000, (toastId) => (
-                <ToastCard
-                    toastId={toastId}
-                    icon={<Sparkles size={20} color="#FFD700" />}
-                    title={t("toast.updateAvailable")}
-                    subtitle={t("toast.versionReady", { version: wailbrewPackage.latestVersion })}
-                    action={{
-                        label: t("updateDialog.updateNow"),
-                        onClick: () => setShowUpdate(true),
-                        variant: "update",
-                        icon: <CircleArrowUp size={16} />,
-                    }}
-                />
-            ));
-        } else {
-            toast.dismiss("startup-wailbrew-update");
-            showAppToast("startup-up-to-date", 4000, (toastId) => (
-                <ToastCard
-                    toastId={toastId}
-                    icon={<CheckSquare size={20} color="#4CAF50" />}
-                    title={t("toast.upToDate")}
-                />
-            ));
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [updatablePackages, loading]);
-
     // Refs for PackageTable components to focus on Cmd+T
     const packageTableRef = useRef<import("./components/PackageTable").PackageTableRef | null>(null);
 
     // Pending dependency selection: set when allPackages isn't loaded yet
     const pendingDependencyRef = useRef<string | null>(null);
 
-    // Global keyboard shortcuts
-    useEffect(() => {
-        const handleKeyDown = (event: KeyboardEvent) => {
-            // Check for Cmd+Shift+S (Mac) or Ctrl+Shift+S (Windows/Linux) - Shortcuts
-            if ((event.metaKey || event.ctrlKey) && event.shiftKey && event.key === "S") {
-                event.preventDefault();
-                setShowShortcuts((prev) => !prev);
-            }
-            // Check for Cmd+T (Mac) or Ctrl+T (Windows/Linux) - Focus table
-            if ((event.metaKey || event.ctrlKey) && event.key === "t") {
-                // Don't trigger if user is typing in an input field
-                const target = event.target as HTMLElement;
-                if (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable) {
-                    return;
-                }
-                event.preventDefault();
-                if (packageTableRef.current) {
-                    packageTableRef.current.focus();
-                }
-            }
-        };
-
-        window.addEventListener("keydown", handleKeyDown);
-        return () => {
-            window.removeEventListener("keydown", handleKeyDown);
-        };
-    }, []);
-
-    useEffect(() => {
-        const unlisten = onEvent("setView", (data: string) => {
-            setView(data as View);
-            clearSelection();
-        });
-        const unlistenRefresh = onEvent("refreshPackages", () => {
-            window.location.reload();
-        });
-        const unlistenRefreshPackages = onEvent("refreshPackagesData", () => {
-            handleRefreshPackages();
-        });
-        // Homebrew 5.1.15+: a list failed because a tap is not trusted. The
-        // backend only emits this when `brew trust` actually exists, so the
-        // prompt is never offered where it could not be carried out.
-        const unlistenListTrust = onEvent("packageListTrustRequired", (payload: string) => {
-            let tap = "";
-            try {
-                tap = (JSON.parse(payload) as { tap?: string }).tap || "";
-            } catch {
-                tap = "";
-            }
-            if (tap) {
-                setTrustPrompt({
-                    tap,
-                    retry: () => handleRefreshPackages(),
-                });
-            }
-        });
-        const unlistenAbout = onEvent("showAbout", () => {
-            setShowAbout(true);
-        });
-        const unlistenUpdate = onEvent("checkForUpdates", () => {
-            setShowUpdate(true);
-        });
-        const unlistenWailbrewUpdated = onEvent("wailbrewUpdated", () => {
-            setShowRestart(true);
-        });
-        const unlistenShortcuts = onEvent("showShortcuts", () => {
-            setShowShortcuts((prev) => !prev);
-        });
-        const unlistenSessionLogs = onEvent("showSessionLogs", openSessionLogs);
-        const unlistenSessionLogError = onEvent("sessionLogError", (entry: string) => {
-            if (isXcodeLicenseError(entry)) return;
-            showAppToast("session-log-error", 8000, (toastId) => (
-                <ToastCard
-                    toastId={toastId}
-                    icon={<AlertTriangle size={20} color="#ef5350" />}
-                    title={t("toast.sessionLogError")}
-                    action={{ label: t("toast.viewSessionLogs"), onClick: openSessionLogs }}
-                />
-            ));
-        });
-        const unlistenNewPackages = onEvent("newPackagesDiscovered", (data: string) => {
-            try {
-                const packageInfo = JSON.parse(data);
-                const { newFormulae = [], newCasks = [] } = packageInfo;
-                const totalNew = newFormulae.length + newCasks.length;
-
-                // Only show toast on initial app load, not on manual refresh
-                if (totalNew > 0 && isInitialLoad.current) {
-                    // Dismiss any existing new packages toast to prevent duplicates
-                    toast.dismiss("newPackagesDiscovered");
-
-                    showAppToast("newPackagesDiscovered", 10000, (toastId) => (
-                        <NewPackagesToast
-                            toastId={toastId}
-                            newFormulae={newFormulae}
-                            newCasks={newCasks}
-                            onViewAll={() => setView("all")}
-                        />
-                    ));
-                }
-            } catch (error) {
-                console.error("Failed to parse new packages data:", error);
-            }
-        });
-        return () => {
-            unlisten();
-            unlistenRefresh();
-            unlistenRefreshPackages();
-            unlistenListTrust();
-            unlistenAbout();
-            unlistenUpdate();
-            unlistenWailbrewUpdated();
-            unlistenShortcuts();
-            unlistenSessionLogs();
-            unlistenSessionLogError();
-            unlistenNewPackages();
-        };
-    }, []);
+    const { showShortcuts, toggleShortcuts, closeShortcuts } = useKeyboardShortcuts(packageTableRef);
+    const { appVersion, showSessionLogs, sessionLogs, openSessionLogs, closeSessionLogs } = useAppShell(
+        updatablePackages.length,
+    );
+    useStartupUpdateToast(updatablePackages, loading, () => setShowUpdate(true));
+    useBackendEvents({
+        setView: (next) => setView(next as View),
+        clearSelection: () => clearSelection(),
+        refreshPackages: () => handleRefreshPackages(),
+        requestTrust: (tap, retry) => setTrustPrompt({ tap, retry }),
+        showAbout: () => setShowAbout(true),
+        showUpdate: () => setShowUpdate(true),
+        showRestart: () => setShowRestart(true),
+        toggleShortcuts,
+        openSessionLogs,
+        isInitialLoad: () => isInitialLoad.current,
+    });
 
     // Clear search query when view changes
     useEffect(() => {
         setSearchQuery("");
     }, [view]);
 
-    useEffect(() => {
-        if (view !== "updatable") return;
-        GetOutdatedFlag()
-            .then((mode) => {
-                if (mode === "none" || mode === "greedy" || mode === "greedy-auto-updates") {
-                    setOutdatedMode(mode);
-                }
-            })
-            .catch((error) => console.error("Failed to load outdated mode:", error));
-    }, [view]);
-
-    useEffect(() => {
-        if (view !== "updatable" || loading) return;
-        let cancelled = false;
-        GetOutdatedCounts()
-            .then((counts) => {
-                if (!cancelled) setOutdatedCounts(counts);
-            })
-            .catch((error) => console.error("Failed to load outdated counts:", error));
-        return () => {
-            cancelled = true;
-        };
-    }, [view, loading, updatablePackages]);
-
-    const switchOutdatedMode = async (mode: "none" | "greedy" | "greedy-auto-updates") => {
-        if (mode === outdatedMode || switchingOutdatedMode) return;
-        setSwitchingOutdatedMode(true);
-        setUpdatableError("");
-        try {
-            await SetOutdatedFlag(mode);
-            setOutdatedMode(mode);
+    const { outdatedMode, outdatedCounts, switchingOutdatedMode, switchOutdatedMode } = useOutdatedMode({
+        active: view === "updatable",
+        loading,
+        updatablePackages,
+        setUpdatablePackages,
+        setUpdatableError,
+        clearSelection: () => {
             setSelectedPackages(new Set());
             setSelectedPackage(null);
-            const rows = await GetBrewUpdatablePackages();
-            if (rows.length === 1 && rows[0][0] === "Error") {
-                setUpdatablePackages([]);
-                setUpdatableError(`${t("errors.failedUpdatablePackages")}: ${rows[0][1]}`);
-                return;
-            }
-            setUpdatablePackages(updatablePackageEntries(rows));
-        } catch (error) {
-            setUpdatableError(`${t("errors.failedUpdatablePackages")}: ${String(error)}`);
-        } finally {
-            setSwitchingOutdatedMode(false);
-        }
-    };
-
-    // Check Homebrew version when homebrew view is opened
-    useEffect(() => {
-        if (view === "homebrew") {
-            const checkVersion = async () => {
-                try {
-                    const version = await GetHomebrewVersion();
-                    setHomebrewVersion(version);
-
-                    // Check if update is available
-                    const updateInfo = await CheckHomebrewUpdate();
-                    if (updateInfo) {
-                        setHomebrewUpdateStatus({
-                            isUpToDate: updateInfo.isUpToDate as boolean,
-                            latestVersion: updateInfo.latestVersion as string,
-                        });
-                        // Refresh version if it was updated
-                        if (!updateInfo.isUpToDate) {
-                            const newVersion = await GetHomebrewVersion();
-                            setHomebrewVersion(newVersion);
-                        }
-                    }
-                } catch (error) {
-                    console.error("Failed to check Homebrew version:", error);
-                    setHomebrewVersion("N/A");
-                }
-            };
-            checkVersion();
-        }
-    }, [view, t]);
+        },
+    });
 
     const getActivePackages = () => {
         switch (view) {
@@ -1101,6 +779,17 @@ const WailBrewApp = () => {
     const showUpdateModeFilter = !nothingOutdated || Object.values(outdatedCounts).some((count) => (count ?? 0) > 0);
     const showPackageTypeFilter = !nothingOutdated;
 
+    const renderInfoFooter = (footerKey: string) => (
+        <PackageInfoFooter
+            footer={t(footerKey)}
+            packageEntry={selectedPackage}
+            loadingDetailsFor={loadingDetailsFor}
+            view={view}
+            onSelectDependency={handleSelectDependency}
+            vulnerabilities={openVulnerabilities(vulnerabilityReport, selectedPackage)}
+        />
+    );
+
     return (
         <div style={{ display: "flex", flexDirection: "column", height: "100vh", width: "100vw" }}>
             <TitleBar
@@ -1190,607 +879,413 @@ const WailBrewApp = () => {
                         </div>
                     )}
                     {view === "installed" && (
-                        <>
-                            <HeaderRow
-                                title={t("headers.installedFormulas", { count: packages.length })}
-                                actions={
-                                    <>
-                                        <button
-                                            type="button"
-                                            className={`refresh-button ${showFavoritesOnly ? "active" : ""}`}
-                                            onClick={() => setShowFavoritesOnly((prev) => !prev)}
-                                            title={t("buttons.toggleFavoritesOnly")}
-                                            aria-label={t("buttons.toggleFavoritesOnly")}
-                                            aria-pressed={showFavoritesOnly}
-                                        >
-                                            <Star size={18} fill={showFavoritesOnly ? "currentColor" : "none"} />
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className={`refresh-button ${showPinnedOnly ? "active" : ""}`}
-                                            onClick={() => setShowPinnedOnly((prev) => !prev)}
-                                            title={t("buttons.togglePinnedOnly")}
-                                            aria-label={t("buttons.togglePinnedOnly")}
-                                            aria-pressed={showPinnedOnly}
-                                        >
-                                            <Pin size={18} fill={showPinnedOnly ? "currentColor" : "none"} />
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className="refresh-button"
-                                            onClick={handleRefreshPackages}
-                                            disabled={loading}
-                                            title={t("buttons.refresh")}
-                                            aria-label={t("buttons.refresh")}
-                                        >
-                                            <RefreshCw size={18} />
-                                        </button>
-                                    </>
-                                }
-                                searchQuery={searchQuery}
-                                onSearchChange={setSearchQuery}
-                                onClearSearch={() => setSearchQuery("")}
-                            />
-                            <div className="installed-filter-pills-row">
-                                <button
-                                    type="button"
-                                    className={`installed-filter-pill ${installedFilter === "on_request" ? "active" : ""}`}
-                                    onClick={() =>
-                                        setInstalledFilter((prev) => (prev === "on_request" ? "all" : "on_request"))
-                                    }
-                                    title={t("filters.toggleOnRequest")}
-                                    aria-pressed={installedFilter === "on_request"}
-                                >
-                                    {t("filters.onRequest", { count: installedOnRequestCount })}
-                                </button>
-                                <button
-                                    type="button"
-                                    className={`installed-filter-pill ${installedFilter === "dependency" ? "active" : ""}`}
-                                    onClick={() =>
-                                        setInstalledFilter((prev) => (prev === "dependency" ? "all" : "dependency"))
-                                    }
-                                    title={t("filters.toggleAsDependency")}
-                                    aria-pressed={installedFilter === "dependency"}
-                                >
-                                    {t("filters.asDependency", { count: installedDependencyCount })}
-                                </button>
-                            </div>
-                            {error && <div className="result error">{error}</div>}
-                            <PackageTable
-                                ref={view === "installed" ? packageTableRef : null}
-                                packages={filteredPackages}
-                                onToggleFavorite={handleToggleFavorite}
-                                onTogglePin={handleTogglePin}
-                                sortFavoritesToTop={sortFavoritesToTop}
-                                selectedPackage={selectedPackage}
-                                loading={loading}
-                                onSelect={handleSelect}
-                                columns={columnsInstalled}
-                                onUninstall={handleUninstallPackage}
-                                onShowInfo={handleShowPackageInfo}
-                            />
-                            <div className="info-footer-container">
-                                <div className="package-info">
-                                    <PackageInfo
-                                        packageEntry={selectedPackage}
-                                        loadingDetailsFor={loadingDetailsFor}
-                                        view={view}
-                                        onSelectDependency={handleSelectDependency}
-                                        vulnerabilities={openVulnerabilities(vulnerabilityReport, selectedPackage)}
+                        <PackageListLayout
+                            title={t("headers.installedFormulas", { count: packages.length })}
+                            actions={
+                                <>
+                                    <FavoritesFilterButton
+                                        active={showFavoritesOnly}
+                                        onToggle={() => setShowFavoritesOnly((prev) => !prev)}
                                     />
+                                    <PinnedFilterButton
+                                        active={showPinnedOnly}
+                                        onToggle={() => setShowPinnedOnly((prev) => !prev)}
+                                    />
+                                    <RefreshButton onClick={handleRefreshPackages} disabled={loading} />
+                                </>
+                            }
+                            searchQuery={searchQuery}
+                            onSearchChange={setSearchQuery}
+                            toolbar={
+                                <div className="installed-filter-pills-row">
+                                    <button
+                                        type="button"
+                                        className={`installed-filter-pill ${installedFilter === "on_request" ? "active" : ""}`}
+                                        onClick={() =>
+                                            setInstalledFilter((prev) => (prev === "on_request" ? "all" : "on_request"))
+                                        }
+                                        title={t("filters.toggleOnRequest")}
+                                        aria-pressed={installedFilter === "on_request"}
+                                    >
+                                        {t("filters.onRequest", { count: installedOnRequestCount })}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className={`installed-filter-pill ${installedFilter === "dependency" ? "active" : ""}`}
+                                        onClick={() =>
+                                            setInstalledFilter((prev) => (prev === "dependency" ? "all" : "dependency"))
+                                        }
+                                        title={t("filters.toggleAsDependency")}
+                                        aria-pressed={installedFilter === "dependency"}
+                                    >
+                                        {t("filters.asDependency", { count: installedDependencyCount })}
+                                    </button>
                                 </div>
-                                <div className="package-footer">{t("footers.installedFormulas")}</div>
-                            </div>
-                        </>
+                            }
+                            errors={[error]}
+                            content={
+                                <PackageTable
+                                    ref={view === "installed" ? packageTableRef : null}
+                                    packages={filteredPackages}
+                                    onToggleFavorite={handleToggleFavorite}
+                                    onTogglePin={handleTogglePin}
+                                    sortFavoritesToTop={sortFavoritesToTop}
+                                    selectedPackage={selectedPackage}
+                                    loading={loading}
+                                    onSelect={handleSelect}
+                                    columns={columnsInstalled}
+                                    onUninstall={handleUninstallPackage}
+                                    onShowInfo={handleShowPackageInfo}
+                                />
+                            }
+                            infoFooter={renderInfoFooter("footers.installedFormulas")}
+                        />
                     )}
                     {view === "casks" && (
-                        <>
-                            <HeaderRow
-                                title={t("headers.installedCasks", { count: casks.length })}
-                                actions={
-                                    <>
-                                        <button
-                                            type="button"
-                                            className={`refresh-button ${showFavoritesOnly ? "active" : ""}`}
-                                            onClick={() => setShowFavoritesOnly((prev) => !prev)}
-                                            title={t("buttons.toggleFavoritesOnly")}
-                                            aria-label={t("buttons.toggleFavoritesOnly")}
-                                            aria-pressed={showFavoritesOnly}
-                                        >
-                                            <Star size={18} fill={showFavoritesOnly ? "currentColor" : "none"} />
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className={`refresh-button ${showPinnedOnly ? "active" : ""}`}
-                                            onClick={() => setShowPinnedOnly((prev) => !prev)}
-                                            title={t("buttons.togglePinnedOnly")}
-                                            aria-label={t("buttons.togglePinnedOnly")}
-                                            aria-pressed={showPinnedOnly}
-                                        >
-                                            <Pin size={18} fill={showPinnedOnly ? "currentColor" : "none"} />
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className="refresh-button"
-                                            onClick={handleRefreshPackages}
-                                            disabled={loading}
-                                            title={t("buttons.refresh")}
-                                            aria-label={t("buttons.refresh")}
-                                        >
-                                            <RefreshCw size={18} />
-                                        </button>
-                                    </>
-                                }
-                                searchQuery={searchQuery}
-                                onSearchChange={setSearchQuery}
-                                onClearSearch={() => setSearchQuery("")}
-                            />
-                            {error && <div className="result error">{error}</div>}
-                            <PackageTable
-                                ref={view === "casks" ? packageTableRef : null}
-                                packages={filteredPackages}
-                                onToggleFavorite={handleToggleFavorite}
-                                onTogglePin={handleTogglePin}
-                                sortFavoritesToTop={sortFavoritesToTop}
-                                selectedPackage={selectedPackage}
-                                loading={loading}
-                                onSelect={handleSelect}
-                                columns={columnsInstalled}
-                                onUninstall={handleUninstallPackage}
-                                onShowInfo={handleShowPackageInfo}
-                            />
-                            <div className="info-footer-container">
-                                <div className="package-info">
-                                    <PackageInfo
-                                        packageEntry={selectedPackage}
-                                        loadingDetailsFor={loadingDetailsFor}
-                                        view={view}
-                                        onSelectDependency={handleSelectDependency}
-                                        vulnerabilities={openVulnerabilities(vulnerabilityReport, selectedPackage)}
+                        <PackageListLayout
+                            title={t("headers.installedCasks", { count: casks.length })}
+                            actions={
+                                <>
+                                    <FavoritesFilterButton
+                                        active={showFavoritesOnly}
+                                        onToggle={() => setShowFavoritesOnly((prev) => !prev)}
                                     />
-                                </div>
-                                <div className="package-footer">{t("footers.installedCasks")}</div>
-                            </div>
-                        </>
+                                    <PinnedFilterButton
+                                        active={showPinnedOnly}
+                                        onToggle={() => setShowPinnedOnly((prev) => !prev)}
+                                    />
+                                    <RefreshButton onClick={handleRefreshPackages} disabled={loading} />
+                                </>
+                            }
+                            searchQuery={searchQuery}
+                            onSearchChange={setSearchQuery}
+                            errors={[error]}
+                            content={
+                                <PackageTable
+                                    ref={view === "casks" ? packageTableRef : null}
+                                    packages={filteredPackages}
+                                    onToggleFavorite={handleToggleFavorite}
+                                    onTogglePin={handleTogglePin}
+                                    sortFavoritesToTop={sortFavoritesToTop}
+                                    selectedPackage={selectedPackage}
+                                    loading={loading}
+                                    onSelect={handleSelect}
+                                    columns={columnsInstalled}
+                                    onUninstall={handleUninstallPackage}
+                                    onShowInfo={handleShowPackageInfo}
+                                />
+                            }
+                            infoFooter={renderInfoFooter("footers.installedCasks")}
+                        />
                     )}
                     {view === "updatable" && (
-                        <>
-                            <HeaderRow
-                                title={t("headers.outdatedFormulas", { count: updatablePackages.length })}
-                                actions={
-                                    <>
-                                        <button
-                                            type="button"
-                                            className={`refresh-button ${showFavoritesOnly ? "active" : ""}`}
-                                            onClick={() => setShowFavoritesOnly((prev) => !prev)}
-                                            title={t("buttons.toggleFavoritesOnly")}
-                                            aria-label={t("buttons.toggleFavoritesOnly")}
-                                            aria-pressed={showFavoritesOnly}
-                                        >
-                                            <Star size={18} fill={showFavoritesOnly ? "currentColor" : "none"} />
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className="refresh-button"
-                                            onClick={handleRefreshPackages}
-                                            disabled={loading || switchingOutdatedMode}
-                                            title={t("buttons.refresh")}
-                                            aria-label={t("buttons.refresh")}
-                                        >
-                                            <RefreshCw size={18} />
-                                        </button>
-                                        {updatablePackages.length > 0 &&
-                                            !switchingOutdatedMode &&
-                                            (selectedTargets.length > 0 ? (
-                                                <button
-                                                    type="button"
-                                                    className="update-selected-button"
-                                                    onClick={handleUpdateSelected}
-                                                    title={t("buttons.updateSelected", {
-                                                        count: selectedTargets.length,
+                        <PackageListLayout
+                            title={t("headers.outdatedFormulas", { count: updatablePackages.length })}
+                            actions={
+                                <>
+                                    <FavoritesFilterButton
+                                        active={showFavoritesOnly}
+                                        onToggle={() => setShowFavoritesOnly((prev) => !prev)}
+                                    />
+                                    <RefreshButton
+                                        onClick={handleRefreshPackages}
+                                        disabled={loading || switchingOutdatedMode}
+                                    />
+                                    {updatablePackages.length > 0 &&
+                                        !switchingOutdatedMode &&
+                                        (selectedTargets.length > 0 ? (
+                                            <button
+                                                type="button"
+                                                className="update-selected-button"
+                                                onClick={handleUpdateSelected}
+                                                title={t("buttons.updateSelected", { count: selectedTargets.length })}
+                                            >
+                                                {t("buttons.updateSelected", { count: selectedTargets.length })}
+                                            </button>
+                                        ) : (
+                                            <button
+                                                type="button"
+                                                className="update-all-button"
+                                                onClick={handleUpdateAll}
+                                                title={t("buttons.updateAll")}
+                                            >
+                                                {t("buttons.updateAll")}
+                                            </button>
+                                        ))}
+                                </>
+                            }
+                            searchQuery={searchQuery}
+                            onSearchChange={setSearchQuery}
+                            toolbar={
+                                (showUpdateModeFilter || showPackageTypeFilter) && (
+                                    <div className="update-filters-row">
+                                        {showUpdateModeFilter && (
+                                            <label className="update-filter-field">
+                                                <span>{t("filters.updateMode")}</span>
+                                                <select
+                                                    value={outdatedMode}
+                                                    disabled={switchingOutdatedMode}
+                                                    onChange={(event) =>
+                                                        void switchOutdatedMode(
+                                                            event.target.value as typeof outdatedMode,
+                                                        )
+                                                    }
+                                                >
+                                                    {(
+                                                        [
+                                                            ["none", "none"],
+                                                            ["greedy", "greedy"],
+                                                            ["greedy-auto-updates", "greedyAutoUpdates"],
+                                                        ] as const
+                                                    ).map(([mode, label]) => {
+                                                        const count = outdatedCounts[mode];
+                                                        return (
+                                                            <option key={mode} value={mode}>
+                                                                {t(`settings.outdatedFlag.options.${label}`)} (
+                                                                {count === undefined || count < 0 ? "—" : count})
+                                                            </option>
+                                                        );
                                                     })}
+                                                </select>
+                                            </label>
+                                        )}
+                                        {showPackageTypeFilter && (
+                                            <label className="update-filter-field">
+                                                <span>{t("filters.packageType")}</span>
+                                                <select
+                                                    value={updatableTypeFilter}
+                                                    onChange={(event) =>
+                                                        setUpdatableTypeFilter(
+                                                            event.target.value as typeof updatableTypeFilter,
+                                                        )
+                                                    }
                                                 >
-                                                    {t("buttons.updateSelected", { count: selectedTargets.length })}
-                                                </button>
-                                            ) : (
-                                                <button
-                                                    type="button"
-                                                    className="update-all-button"
-                                                    onClick={handleUpdateAll}
-                                                    title={t("buttons.updateAll")}
-                                                >
-                                                    {t("buttons.updateAll")}
-                                                </button>
-                                            ))}
-                                    </>
-                                }
-                                searchQuery={searchQuery}
-                                onSearchChange={setSearchQuery}
-                                onClearSearch={() => setSearchQuery("")}
-                            />
-                            {(showUpdateModeFilter || showPackageTypeFilter) && (
-                                <div className="update-filters-row">
-                                    {showUpdateModeFilter && (
-                                        <label className="update-filter-field">
-                                            <span>{t("filters.updateMode")}</span>
-                                            <select
-                                                value={outdatedMode}
-                                                disabled={switchingOutdatedMode}
-                                                onChange={(event) =>
-                                                    void switchOutdatedMode(event.target.value as typeof outdatedMode)
-                                                }
-                                            >
-                                                {(
-                                                    [
-                                                        ["none", "none"],
-                                                        ["greedy", "greedy"],
-                                                        ["greedy-auto-updates", "greedyAutoUpdates"],
-                                                    ] as const
-                                                ).map(([mode, label]) => {
-                                                    const count = outdatedCounts[mode];
-                                                    return (
-                                                        <option key={mode} value={mode}>
-                                                            {t(`settings.outdatedFlag.options.${label}`)} (
-                                                            {count === undefined || count < 0 ? "—" : count})
-                                                        </option>
-                                                    );
-                                                })}
-                                            </select>
-                                        </label>
-                                    )}
-                                    {showPackageTypeFilter && (
-                                        <label className="update-filter-field">
-                                            <span>{t("filters.packageType")}</span>
-                                            <select
-                                                value={updatableTypeFilter}
-                                                onChange={(event) =>
-                                                    setUpdatableTypeFilter(
-                                                        event.target.value as typeof updatableTypeFilter,
-                                                    )
-                                                }
-                                            >
-                                                {(["all", "formulae", "casks"] as const).map((type) => {
-                                                    const count =
-                                                        type === "all"
-                                                            ? updatablePackages.length
-                                                            : updatablePackages.filter((pkg) =>
-                                                                  type === "casks" ? pkg.isCask : !pkg.isCask,
-                                                              ).length;
-                                                    return (
-                                                        <option key={type} value={type}>
-                                                            {t(`filters.${type}`)} ({count})
-                                                        </option>
-                                                    );
-                                                })}
-                                            </select>
-                                        </label>
-                                    )}
-                                </div>
-                            )}
-                            {error && <div className="result error">{error}</div>}
-                            {updatableError && <div className="result error">{updatableError}</div>}
-                            {updatablePackages.length === 0 && !loading && !switchingOutdatedMode && !updatableError ? (
-                                <div className="all-up-to-date">
-                                    <PartyPopper size={48} strokeWidth={1.5} />
-                                    <p>{t("table.allUpToDate")}</p>
-                                </div>
-                            ) : (
+                                                    {(["all", "formulae", "casks"] as const).map((type) => {
+                                                        const count =
+                                                            type === "all"
+                                                                ? updatablePackages.length
+                                                                : updatablePackages.filter((pkg) =>
+                                                                      type === "casks" ? pkg.isCask : !pkg.isCask,
+                                                                  ).length;
+                                                        return (
+                                                            <option key={type} value={type}>
+                                                                {t(`filters.${type}`)} ({count})
+                                                            </option>
+                                                        );
+                                                    })}
+                                                </select>
+                                            </label>
+                                        )}
+                                    </div>
+                                )
+                            }
+                            errors={[error, updatableError]}
+                            content={
+                                updatablePackages.length === 0 &&
+                                !loading &&
+                                !switchingOutdatedMode &&
+                                !updatableError ? (
+                                    <div className="all-up-to-date">
+                                        <PartyPopper size={48} strokeWidth={1.5} />
+                                        <p>{t("table.allUpToDate")}</p>
+                                    </div>
+                                ) : (
+                                    <PackageTable
+                                        ref={view === "updatable" ? packageTableRef : null}
+                                        packages={filteredPackages}
+                                        onToggleFavorite={handleToggleFavorite}
+                                        sortFavoritesToTop={sortFavoritesToTop}
+                                        selectedPackage={selectedPackage}
+                                        loading={loading || switchingOutdatedMode}
+                                        onSelect={handleSelect}
+                                        columns={columnsUpdatable}
+                                        onUninstall={handleUninstallPackage}
+                                        onShowInfo={handleShowInfoLogs}
+                                        onUpdate={handleUpdate}
+                                        multiSelectMode={true}
+                                        selectedPackages={selectedPackages}
+                                        onTogglePackageSelect={togglePackageSelection}
+                                        onSelectAllPackages={selectAllPackages}
+                                        onDeselectAllPackages={deselectAllPackages}
+                                    />
+                                )
+                            }
+                            infoFooter={
+                                updatablePackages.length > 0 ? renderInfoFooter("footers.outdatedFormulas") : undefined
+                            }
+                        />
+                    )}
+                    {view === "all" && (
+                        <PackageListLayout
+                            title={t("headers.allFormulas", { count: allPackages.length })}
+                            actions={
+                                <>
+                                    <FavoritesFilterButton
+                                        active={showFavoritesOnly}
+                                        onToggle={() => setShowFavoritesOnly((prev) => !prev)}
+                                    />
+                                    <RefreshButton
+                                        onClick={loadAllPackages}
+                                        disabled={loadingAllPackages}
+                                        spinning={loadingAllPackages}
+                                    />
+                                </>
+                            }
+                            searchQuery={searchQuery}
+                            onSearchChange={setSearchQuery}
+                            errors={[error]}
+                            notices={<UntrustedTapsBanner taps={untrustedTaps} onTrust={handleTrustUntrustedTap} />}
+                            content={
                                 <PackageTable
-                                    ref={view === "updatable" ? packageTableRef : null}
+                                    ref={view === "all" ? packageTableRef : null}
                                     packages={filteredPackages}
                                     onToggleFavorite={handleToggleFavorite}
                                     sortFavoritesToTop={sortFavoritesToTop}
                                     selectedPackage={selectedPackage}
-                                    loading={loading || switchingOutdatedMode}
+                                    loading={loading || loadingAllPackages}
                                     onSelect={handleSelect}
-                                    columns={columnsUpdatable}
-                                    onUninstall={handleUninstallPackage}
+                                    columns={columnsAll}
                                     onShowInfo={handleShowInfoLogs}
-                                    onUpdate={handleUpdate}
-                                    multiSelectMode={true}
-                                    selectedPackages={selectedPackages}
-                                    onTogglePackageSelect={togglePackageSelection}
-                                    onSelectAllPackages={selectAllPackages}
-                                    onDeselectAllPackages={deselectAllPackages}
+                                    onInstall={handleInstallPackage}
                                 />
-                            )}
-                            {updatablePackages.length > 0 && (
-                                <div className="info-footer-container">
-                                    <div className="package-info">
-                                        <PackageInfo
-                                            packageEntry={selectedPackage}
-                                            loadingDetailsFor={loadingDetailsFor}
-                                            view={view}
-                                            onSelectDependency={handleSelectDependency}
-                                            vulnerabilities={openVulnerabilities(vulnerabilityReport, selectedPackage)}
-                                        />
-                                    </div>
-                                    <div className="package-footer">{t("footers.outdatedFormulas")}</div>
-                                </div>
-                            )}
-                        </>
-                    )}
-                    {view === "all" && (
-                        <>
-                            <HeaderRow
-                                title={t("headers.allFormulas", { count: allPackages.length })}
-                                actions={
-                                    <>
-                                        <button
-                                            type="button"
-                                            className={`refresh-button ${showFavoritesOnly ? "active" : ""}`}
-                                            onClick={() => setShowFavoritesOnly((prev) => !prev)}
-                                            title={t("buttons.toggleFavoritesOnly")}
-                                            aria-label={t("buttons.toggleFavoritesOnly")}
-                                            aria-pressed={showFavoritesOnly}
-                                        >
-                                            <Star size={18} fill={showFavoritesOnly ? "currentColor" : "none"} />
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className="refresh-button"
-                                            onClick={loadAllPackages}
-                                            disabled={loadingAllPackages}
-                                            title={t("buttons.refresh")}
-                                            aria-label={t("buttons.refresh")}
-                                        >
-                                            <RefreshCw size={18} className={loadingAllPackages ? "spinning" : ""} />
-                                        </button>
-                                    </>
-                                }
-                                searchQuery={searchQuery}
-                                onSearchChange={setSearchQuery}
-                                onClearSearch={() => setSearchQuery("")}
-                            />
-                            {error && <div className="result error">{error}</div>}
-                            <UntrustedTapsBanner taps={untrustedTaps} onTrust={handleTrustUntrustedTap} />
-                            <PackageTable
-                                ref={view === "all" ? packageTableRef : null}
-                                packages={filteredPackages}
-                                onToggleFavorite={handleToggleFavorite}
-                                sortFavoritesToTop={sortFavoritesToTop}
-                                selectedPackage={selectedPackage}
-                                loading={loading || loadingAllPackages}
-                                onSelect={handleSelect}
-                                columns={columnsAll}
-                                onShowInfo={handleShowInfoLogs}
-                                onInstall={handleInstallPackage}
-                            />
-                            <div className="info-footer-container">
-                                <div className="package-info">
-                                    <PackageInfo
-                                        packageEntry={selectedPackage}
-                                        loadingDetailsFor={loadingDetailsFor}
-                                        view={view}
-                                        onSelectDependency={handleSelectDependency}
-                                        vulnerabilities={openVulnerabilities(vulnerabilityReport, selectedPackage)}
-                                    />
-                                </div>
-                                <div className="package-footer">{t("footers.allFormulas")}</div>
-                            </div>
-                        </>
+                            }
+                            infoFooter={renderInfoFooter("footers.allFormulas")}
+                        />
                     )}
                     {view === "allCasks" && (
-                        <>
-                            <HeaderRow
-                                title={t("headers.allCasks", { count: allCasksAll.length })}
-                                actions={
-                                    <>
-                                        <button
-                                            type="button"
-                                            className={`refresh-button ${showFavoritesOnly ? "active" : ""}`}
-                                            onClick={() => setShowFavoritesOnly((prev) => !prev)}
-                                            title={t("buttons.toggleFavoritesOnly")}
-                                            aria-label={t("buttons.toggleFavoritesOnly")}
-                                            aria-pressed={showFavoritesOnly}
-                                        >
-                                            <Star size={18} fill={showFavoritesOnly ? "currentColor" : "none"} />
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className="refresh-button"
-                                            onClick={loadAllCasks}
-                                            disabled={loadingAllCasks}
-                                            title={t("buttons.refresh")}
-                                            aria-label={t("buttons.refresh")}
-                                        >
-                                            <RefreshCw size={18} className={loadingAllCasks ? "spinning" : ""} />
-                                        </button>
-                                    </>
-                                }
-                                searchQuery={searchQuery}
-                                onSearchChange={setSearchQuery}
-                                onClearSearch={() => setSearchQuery("")}
-                            />
-                            {error && <div className="result error">{error}</div>}
-                            <UntrustedTapsBanner taps={untrustedTaps} onTrust={handleTrustUntrustedTap} />
-                            <PackageTable
-                                ref={view === "allCasks" ? packageTableRef : null}
-                                packages={filteredPackages}
-                                onToggleFavorite={handleToggleFavorite}
-                                sortFavoritesToTop={sortFavoritesToTop}
-                                selectedPackage={selectedPackage}
-                                loading={loading || loadingAllCasks}
-                                onSelect={handleSelect}
-                                columns={columnsAll}
-                                onShowInfo={handleShowInfoLogs}
-                                onInstall={handleInstallPackage}
-                            />
-                            <div className="info-footer-container">
-                                <div className="package-info">
-                                    <PackageInfo
-                                        packageEntry={selectedPackage}
-                                        loadingDetailsFor={loadingDetailsFor}
-                                        view={view}
-                                        onSelectDependency={handleSelectDependency}
-                                        vulnerabilities={openVulnerabilities(vulnerabilityReport, selectedPackage)}
+                        <PackageListLayout
+                            title={t("headers.allCasks", { count: allCasksAll.length })}
+                            actions={
+                                <>
+                                    <FavoritesFilterButton
+                                        active={showFavoritesOnly}
+                                        onToggle={() => setShowFavoritesOnly((prev) => !prev)}
                                     />
-                                </div>
-                                <div className="package-footer">{t("footers.allCasks")}</div>
-                            </div>
-                        </>
+                                    <RefreshButton
+                                        onClick={loadAllCasks}
+                                        disabled={loadingAllCasks}
+                                        spinning={loadingAllCasks}
+                                    />
+                                </>
+                            }
+                            searchQuery={searchQuery}
+                            onSearchChange={setSearchQuery}
+                            errors={[error]}
+                            notices={<UntrustedTapsBanner taps={untrustedTaps} onTrust={handleTrustUntrustedTap} />}
+                            content={
+                                <PackageTable
+                                    ref={view === "allCasks" ? packageTableRef : null}
+                                    packages={filteredPackages}
+                                    onToggleFavorite={handleToggleFavorite}
+                                    sortFavoritesToTop={sortFavoritesToTop}
+                                    selectedPackage={selectedPackage}
+                                    loading={loading || loadingAllCasks}
+                                    onSelect={handleSelect}
+                                    columns={columnsAll}
+                                    onShowInfo={handleShowInfoLogs}
+                                    onInstall={handleInstallPackage}
+                                />
+                            }
+                            infoFooter={renderInfoFooter("footers.allCasks")}
+                        />
                     )}
                     {view === "leaves" && (
-                        <>
-                            <HeaderRow
-                                title={t("headers.leaves", { count: leavesPackages.length })}
-                                actions={
-                                    <button
-                                        type="button"
-                                        className={`refresh-button ${showFavoritesOnly ? "active" : ""}`}
-                                        onClick={() => setShowFavoritesOnly((prev) => !prev)}
-                                        title={t("buttons.toggleFavoritesOnly")}
-                                        aria-label={t("buttons.toggleFavoritesOnly")}
-                                        aria-pressed={showFavoritesOnly}
-                                    >
-                                        <Star size={18} fill={showFavoritesOnly ? "currentColor" : "none"} />
-                                    </button>
-                                }
-                                searchQuery={searchQuery}
-                                onSearchChange={setSearchQuery}
-                                onClearSearch={() => setSearchQuery("")}
-                            />
-                            {error && <div className="result error">{error}</div>}
-                            {leavesError && <div className="result error">{leavesError}</div>}
-                            <PackageTable
-                                ref={view === "leaves" ? packageTableRef : null}
-                                packages={filteredPackages}
-                                onToggleFavorite={handleToggleFavorite}
-                                sortFavoritesToTop={sortFavoritesToTop}
-                                selectedPackage={selectedPackage}
-                                loading={loading}
-                                onSelect={handleSelect}
-                                columns={columnsLeaves}
-                                onUninstall={handleUninstallPackage}
-                                onShowInfo={handleShowInfoLogs}
-                            />
-                            <div className="info-footer-container">
-                                <div className="package-info">
-                                    <PackageInfo
-                                        packageEntry={selectedPackage}
-                                        loadingDetailsFor={loadingDetailsFor}
-                                        view={view}
-                                        onSelectDependency={handleSelectDependency}
-                                        vulnerabilities={openVulnerabilities(vulnerabilityReport, selectedPackage)}
-                                    />
-                                </div>
-                                <div className="package-footer">{t("footers.leaves")}</div>
-                            </div>
-                        </>
+                        <PackageListLayout
+                            title={t("headers.leaves", { count: leavesPackages.length })}
+                            actions={
+                                <FavoritesFilterButton
+                                    active={showFavoritesOnly}
+                                    onToggle={() => setShowFavoritesOnly((prev) => !prev)}
+                                />
+                            }
+                            searchQuery={searchQuery}
+                            onSearchChange={setSearchQuery}
+                            errors={[error, leavesError]}
+                            content={
+                                <PackageTable
+                                    ref={view === "leaves" ? packageTableRef : null}
+                                    packages={filteredPackages}
+                                    onToggleFavorite={handleToggleFavorite}
+                                    sortFavoritesToTop={sortFavoritesToTop}
+                                    selectedPackage={selectedPackage}
+                                    loading={loading}
+                                    onSelect={handleSelect}
+                                    columns={columnsLeaves}
+                                    onUninstall={handleUninstallPackage}
+                                    onShowInfo={handleShowInfoLogs}
+                                />
+                            }
+                            infoFooter={renderInfoFooter("footers.leaves")}
+                        />
                     )}
                     {view === "repositories" && (
-                        <>
-                            <HeaderRow
-                                title={t("headers.repositories", { count: repositories.length })}
-                                searchQuery={searchQuery}
-                                onSearchChange={setSearchQuery}
-                                onClearSearch={() => setSearchQuery("")}
-                                actions={
-                                    <button type="button" className="doctor-button" onClick={openTapInput}>
-                                        {t("buttons.tap")}
-                                    </button>
-                                }
-                            />
-                            {error && <div className="result error">{error}</div>}
-                            <RepositoryTable
-                                repositories={filteredRepositories}
-                                selectedRepository={selectedRepository}
-                                loading={loading}
-                                onSelect={handleRepositorySelect}
-                                onUntap={requestUntap}
-                                onShowInfo={handleShowRepositoryInfo}
-                                onTrust={requestTrustForRepository}
-                            />
-                            <div className="info-footer-container">
-                                <div className="package-info">
+                        <PackageListLayout
+                            title={t("headers.repositories", { count: repositories.length })}
+                            actions={
+                                <button type="button" className="doctor-button" onClick={openTapInput}>
+                                    {t("buttons.tap")}
+                                </button>
+                            }
+                            searchQuery={searchQuery}
+                            onSearchChange={setSearchQuery}
+                            errors={[error]}
+                            content={
+                                <RepositoryTable
+                                    repositories={filteredRepositories}
+                                    selectedRepository={selectedRepository}
+                                    loading={loading}
+                                    onSelect={handleRepositorySelect}
+                                    onUntap={requestUntap}
+                                    onShowInfo={handleShowRepositoryInfo}
+                                    onTrust={requestTrustForRepository}
+                                />
+                            }
+                            infoFooter={
+                                <InfoFooter footer={t("footers.repositories")}>
                                     <RepositoryInfo repository={selectedRepository} />
-                                </div>
-                                <div className="package-footer">{t("footers.repositories")}</div>
-                            </div>
-                        </>
+                                </InfoFooter>
+                            }
+                        />
                     )}
                     {view === "services" && (
-                        <>
-                            <HeaderRow
-                                title={t("headers.services", { count: services.length })}
-                                searchQuery={searchQuery}
-                                onSearchChange={setSearchQuery}
-                                onClearSearch={() => setSearchQuery("")}
-                                actions={
-                                    <button type="button" className="doctor-button" onClick={refreshServices}>
-                                        {t("buttons.refresh")}
-                                    </button>
-                                }
-                            />
-                            {error && <div className="result error">{error}</div>}
-                            <ServicesTable
-                                services={filteredServices}
-                                selectedService={selectedService}
-                                loading={loadingServices}
-                                onSelect={handleServiceSelect}
-                                onStart={handleStartService}
-                                onStop={handleStopService}
-                                onRestart={handleRestartService}
-                                onRun={handleRunService}
-                                onShowInfo={handleShowServiceInfo}
-                            />
-                            <div className="info-footer-container">
-                                <div className="package-info">
+                        <PackageListLayout
+                            title={t("headers.services", { count: services.length })}
+                            actions={
+                                <button type="button" className="doctor-button" onClick={refreshServices}>
+                                    {t("buttons.refresh")}
+                                </button>
+                            }
+                            searchQuery={searchQuery}
+                            onSearchChange={setSearchQuery}
+                            errors={[error]}
+                            content={
+                                <ServicesTable
+                                    services={filteredServices}
+                                    selectedService={selectedService}
+                                    loading={loadingServices}
+                                    onSelect={handleServiceSelect}
+                                    onStart={handleStartService}
+                                    onStop={handleStopService}
+                                    onRestart={handleRestartService}
+                                    onRun={handleRunService}
+                                    onShowInfo={handleShowServiceInfo}
+                                />
+                            }
+                            infoFooter={
+                                <InfoFooter footer={t("footers.services")}>
                                     <ServiceInfo service={selectedService} />
-                                </div>
-                                <div className="package-footer">{t("footers.services")}</div>
-                            </div>
-                        </>
+                                </InfoFooter>
+                            }
+                        />
                     )}
                     {view === "homebrew" && (
                         <HomebrewView
                             homebrewLog={homebrewLog}
                             homebrewVersion={homebrewVersion}
-                            isUpToDate={homebrewUpdateStatus.isUpToDate}
-                            latestVersion={homebrewUpdateStatus.latestVersion}
-                            onClearLog={() => setHomebrewLog("")}
-                            onUpdateHomebrew={async () => {
-                                setHomebrewLog(t("dialogs.runningHomebrewUpdate"));
-
-                                // Set up event listeners for live progress
-                                const progressListener = onEvent("homebrewUpdateProgress", (progress: string) => {
-                                    setHomebrewLog((prevLogs) => {
-                                        if (!prevLogs) {
-                                            return `${t("dialogs.homebrewUpdateLogs")}\n${progress}`;
-                                        }
-                                        return `${prevLogs}\n${progress}`;
-                                    });
-                                });
-
-                                const completeListener = onEvent(
-                                    "homebrewUpdateComplete",
-                                    async (finalMessage: string) => {
-                                        setHomebrewLog((prevLogs) => `${prevLogs}\n${finalMessage}`);
-
-                                        // Refresh version after update
-                                        try {
-                                            const newVersion = await GetHomebrewVersion();
-                                            setHomebrewVersion(newVersion);
-                                            const updateInfo = await CheckHomebrewUpdate();
-                                            if (updateInfo) {
-                                                setHomebrewUpdateStatus({
-                                                    isUpToDate: updateInfo.isUpToDate as boolean,
-                                                    latestVersion: updateInfo.latestVersion as string,
-                                                });
-                                            }
-                                        } catch (error) {
-                                            console.error("Failed to refresh Homebrew version:", error);
-                                        }
-
-                                        // Clean up event listeners
-                                        progressListener();
-                                        completeListener();
-                                    },
-                                );
-
-                                // Start the update process
-                                await UpdateHomebrew();
-                            }}
+                            isUpToDate={isUpToDate}
+                            latestVersion={latestVersion}
+                            onClearLog={clearHomebrewLog}
+                            onUpdateHomebrew={updateHomebrew}
                         />
                     )}
                     {view === "adoptable" && (
@@ -1835,38 +1330,9 @@ const WailBrewApp = () => {
                             selectedDeprecatedPackage={selectedDeprecatedPackage}
                             loadingDetailsFor={loadingDetailsFor}
                             runningCommand={runningDoctorCommand}
-                            onClearLog={() => {
-                                setDoctorLog("");
-                                setDeprecatedFormulae([]);
-                                setSelectedDeprecatedPackage(null);
-                            }}
-                            onRunDoctor={async () => {
-                                setDoctorLog(t("dialogs.runningDoctor"));
-                                setDeprecatedFormulae([]);
-                                setSelectedDeprecatedPackage(null);
-                                const result = await RunBrewDoctor();
-                                setDoctorLog(result);
-                                // Parse deprecated formulae from the output
-                                const deprecated = await GetDeprecatedFormulae(result);
-                                setDeprecatedFormulae(deprecated || []);
-                            }}
-                            onRunCommand={async (command: string) => {
-                                setRunningDoctorCommand(command);
-                                try {
-                                    const commandResult = await ExecuteBrewDoctorCommand(command);
-                                    const doctorResult = await RunBrewDoctor();
-                                    setDoctorLog(
-                                        `$ ${command}\n${commandResult}\n\n${t("dialogs.doctorAfterCommand")}\n${doctorResult}`,
-                                    );
-                                    const deprecated = await GetDeprecatedFormulae(doctorResult);
-                                    setDeprecatedFormulae(deprecated || []);
-                                    await handleRefreshPackages();
-                                } catch (error) {
-                                    toast.error(t("dialogs.doctorCommandFailed", { error: String(error) }));
-                                } finally {
-                                    setRunningDoctorCommand(null);
-                                }
-                            }}
+                            onClearLog={clearDoctor}
+                            onRunDoctor={runDoctor}
+                            onRunCommand={runDoctorCommand}
                             onSelectDeprecated={handleSelectDeprecatedFormula}
                             onSelectDependency={handleSelectDependency}
                             onUninstallDeprecated={requestFormulaUninstall}
@@ -1876,51 +1342,12 @@ const WailBrewApp = () => {
                         <CleanupView
                             cleanupLog={cleanupLog}
                             cleanupEstimate={cleanupEstimate}
-                            onClearLog={() => setCleanupLog("")}
-                            onRunDryRun={async () => {
-                                setCleanupLog(t("dialogs.runningDryRun"));
-                                const result = await RunBrewCleanupDryRun();
-                                setCleanupLog(result);
-                                // Refresh estimate after dry run
-                                try {
-                                    const estimate = await GetBrewCleanupDryRun();
-                                    setCleanupEstimate(estimate);
-                                } catch (error) {
-                                    console.error("Failed to get cleanup estimate:", error);
-                                }
-                            }}
-                            onRunCleanup={async () => {
-                                setCleanupLog(t("dialogs.runningCleanup"));
-                                const result = await RunBrewCleanup();
-                                setCleanupLog(result);
-                                // Clear estimate while recalculating
-                                setCleanupEstimate("");
-                                try {
-                                    const estimate = await GetBrewCleanupDryRun();
-                                    setCleanupEstimate(estimate);
-                                } catch (error) {
-                                    console.error("Failed to get cleanup estimate:", error);
-                                }
-                            }}
-                            onRunAutoremoveDryRun={async () => {
-                                setCleanupLog(t("dialogs.runningAutoremoveDryRun"));
-                                setCleanupLog(await RunBrewAutoremoveDryRun());
-                            }}
-                            onRunAutoremove={async () => {
-                                setCleanupLog(t("dialogs.runningAutoremove"));
-                                setCleanupLog(await RunBrewAutoremove());
-                                // Autoremove uninstalls formulae, so the installed list is stale now
-                                await handleRefreshPackages();
-                            }}
-                            onCheckEstimate={async () => {
-                                try {
-                                    const estimate = await GetBrewCleanupDryRun();
-                                    setCleanupEstimate(estimate);
-                                } catch (error) {
-                                    console.error("Failed to get cleanup estimate:", error);
-                                    setCleanupEstimate("");
-                                }
-                            }}
+                            onClearLog={clearCleanupLog}
+                            onRunDryRun={runDryRun}
+                            onRunCleanup={runCleanup}
+                            onRunAutoremoveDryRun={runAutoremoveDryRun}
+                            onRunAutoremove={runAutoremove}
+                            onCheckEstimate={checkEstimate}
                         />
                     )}
                     {view === "dashboard" && (
@@ -2183,10 +1610,7 @@ const WailBrewApp = () => {
                         log={sessionLogs.join("\n")}
                         entries={sessionLogs}
                         appVersion={appVersion}
-                        onClose={() => {
-                            setShowSessionLogs(false);
-                            setSessionLogs([]);
-                        }}
+                        onClose={closeSessionLogs}
                     />
                     <AboutDialog open={showAbout} onClose={() => setShowAbout(false)} appVersion={appVersion} />
                     <UpdateDialog
@@ -2201,7 +1625,7 @@ const WailBrewApp = () => {
                         updatedCount={sponsorPrompt.updatedCount}
                         onClose={sponsorPrompt.dismiss}
                     />
-                    <ShortcutsDialog open={showShortcuts} onClose={() => setShowShortcuts(false)} />
+                    <ShortcutsDialog open={showShortcuts} onClose={closeShortcuts} />
                     <Toaster
                         position="bottom-center"
                         reverseOrder={false}
