@@ -87,8 +87,10 @@ import { useDebouncedValue } from "./hooks/useDebouncedValue";
 import { useHideableOperation } from "./hooks/useHideableOperation";
 import { useOperationListeners } from "./hooks/useOperationListeners";
 import { useSponsorPrompt } from "./hooks/useSponsorPrompt";
+import { useStartupData } from "./hooks/useStartupData";
 import { useXcodeLicenseError } from "./hooks/useXcodeLicenseError";
 import { onEvent } from "./utils/events";
+import { loadSizesInBackground } from "./utils/packageSizes";
 import {
     carryOverSizes,
     installedCaskEntries,
@@ -332,7 +334,6 @@ const WailBrewApp = () => {
     const updateCheckDone = useRef<boolean>(false);
     const lastSyncedLanguage = useRef<string>("en");
     const isInitialLoad = useRef<boolean>(true);
-    const startupDataPromise = useRef<ReturnType<typeof GetStartupDataWithUpdate> | null>(null);
 
     // Fingerprint of the installed Homebrew state that the lists on screen
     // reflect. When the window regains focus and the fingerprint differs,
@@ -495,202 +496,31 @@ const WailBrewApp = () => {
             .catch((err) => {
                 console.error("Failed to get app version:", err);
             });
-
-        setLoading(true);
-        // Start loading timer (DEV only)
-        setLoadingStartTime(Date.now());
-
-        // Use single optimized startup call with database update for fresh outdated packages
-        // Database update runs in parallel with other fetches to minimize startup time
-        // React Strict Mode re-runs effects in development. Reuse the same
-        // request so the second setup subscribes to the existing startup work
-        // instead of launching another complete set of Homebrew commands.
-        startupDataPromise.current ??= GetStartupDataWithUpdate();
-        rememberInstalledState();
-        let cancelled = false;
-
-        startupDataPromise.current
-            .then((startupData) => {
-                if (cancelled) return;
-                // Check after startup's Homebrew database refresh. Checking on
-                // mount can read the previous cask metadata and miss a newly
-                // available WailBrew update until the next app launch.
-                void refreshAppUpdateInfo();
-                // Ensure all responses are arrays, default to empty arrays if null/undefined
-                const safeInstalled = startupData?.packages || [];
-                const safeInstalledCasks = startupData?.casks || [];
-                const safeUpdatable = startupData?.updatable || [];
-                const safeLeaves = startupData?.leaves || [];
-                const safeRepos = startupData?.taps || [];
-
-                // Check for errors in the responses
-                if (safeInstalled.length === 1 && safeInstalled[0][0] === "Error") {
-                    throw new Error(`${t("errors.failedInstalledPackages")}: ${safeInstalled[0][1]}`);
-                }
-                if (safeInstalledCasks.length === 1 && safeInstalledCasks[0][0] === "Error") {
-                    throw new Error(`${t("errors.failedInstalledCasks")}: ${safeInstalledCasks[0][1]}`);
-                }
-                const updatableErrorMessage =
-                    safeUpdatable.length === 1 && safeUpdatable[0][0] === "Error"
-                        ? `${t("errors.failedUpdatablePackages")}: ${safeUpdatable[0][1]}`
-                        : "";
-                const leavesErrorMessage =
-                    safeLeaves.length === 1 && safeLeaves[0]?.startsWith("Error: ")
-                        ? `${t("errors.failedLeaves")}: ${safeLeaves[0]}`
-                        : "";
-                if (safeRepos.length === 1 && safeRepos[0][0] === "Error") {
-                    throw new Error(`${t("errors.failedRepositories")}: ${safeRepos[0][1]}`);
-                }
-
-                const installedFormatted = installedFormulaEntries(safeInstalled);
-                const casksFormatted = installedCaskEntries(safeInstalledCasks);
-                const updatableFormatted = updatableErrorMessage ? [] : updatablePackageEntries(safeUpdatable);
-                // Format leaves packages with their versions and sizes from installed packages
-                const installedMap = new Map(
-                    installedFormatted.map((pkg) => [
-                        pkg.name,
-                        { installedVersion: pkg.installedVersion, size: pkg.size },
-                    ]),
-                );
-                const leavesFormatted = leavesErrorMessage
-                    ? []
-                    : safeLeaves.map((name) => {
-                          const data = installedMap.get(name);
-                          return {
-                              name,
-                              installedVersion: data?.installedVersion || t("common.notAvailable"),
-                              size: data?.size,
-                              isInstalled: true,
-                          };
-                      });
-
-                // Format repositories
-                const reposFormatted = safeRepos.map(([name, status, trusted]) => ({
-                    name,
-                    status,
-                    desc: t("common.notAvailable"),
-                    trusted: trusted === "true" ? true : trusted === "false" ? false : undefined,
-                }));
-
-                setPackages(installedFormatted);
-                setCasks(casksFormatted);
-                setUpdatablePackages(updatableFormatted);
-                setUpdatableError(updatableErrorMessage);
-                setLeavesError(leavesErrorMessage);
-                setLeavesPackages(leavesFormatted);
-                setRepositories(reposFormatted);
-                // Note: allPackages are loaded lazily when user switches to "all" view
-
-                // If nothing is installed, verify brew isn't actually somewhere else
-                if (installedFormatted.length === 0 && casksFormatted.length === 0) {
-                    checkBrewLocation();
-                } else {
-                    setBrewLocationSuggestion(null);
-                }
-
-                setLoading(false);
-
-                // Keep timer visible for 5 seconds after loading completes
-                setTimeout(() => {
-                    setLoadingStartTime(null);
-                }, 5000);
-
-                // Initialize last known outdated count
-                background.noteOutdatedCount(updatableFormatted.length);
-
-                // Mark initial load as complete after a short delay to allow backend events to fire
-                setTimeout(() => {
-                    isInitialLoad.current = false;
-                }, 3000);
-
-                // Lazy load sizes in the background
-                if (installedFormatted.length > 0) {
-                    const packageNames = installedFormatted.map((pkg) => pkg.name);
-                    GetBrewPackageSizes(packageNames)
-                        .then((sizes: Record<string, string | undefined>) => {
-                            setPackages((prevPackages) =>
-                                prevPackages.map((pkg) => ({
-                                    ...pkg,
-                                    size: sizes[pkg.name] || pkg.size || "",
-                                })),
-                            );
-                            // Update leaves packages if they include this package
-                            setLeavesPackages((prevLeaves) =>
-                                prevLeaves.map((pkg) => {
-                                    if (sizes[pkg.name]) {
-                                        return { ...pkg, size: sizes[pkg.name] };
-                                    }
-                                    return pkg;
-                                }),
-                            );
-                        })
-                        .catch((err: unknown) => {
-                            console.error("Error loading package sizes:", err);
-                        });
-                }
-
-                if (casksFormatted.length > 0) {
-                    const caskNames = casksFormatted.map((cask) => cask.name);
-                    GetBrewCaskSizes(caskNames)
-                        .then((sizes: Record<string, string | undefined>) => {
-                            setCasks((prevCasks) =>
-                                prevCasks.map((cask) => ({
-                                    ...cask,
-                                    size: sizes[cask.name] || cask.size || "",
-                                })),
-                            );
-                        })
-                        .catch((err: unknown) => {
-                            console.error("Error loading cask sizes:", err);
-                        });
-                }
-            })
-            .catch((err) => {
-                if (cancelled) return;
-                console.error("Error loading packages:", err);
-                // Set empty arrays for all package types to show empty tables instead of crashing
-                setPackages([]);
-                setUpdatablePackages([]);
-                setAllPackages([]);
-                setLeavesPackages([]);
-                setRepositories([]);
-
-                let errorMessage = `${t("errors.loadingFormulas")}: ${err.message || err}`;
-
-                // Provide helpful error message for common issues on fresh installations
-                if (errorMessage.includes("validation failed") || errorMessage.includes("not found")) {
-                    errorMessage +=
-                        "\n\n💡 This commonly happens on fresh Homebrew installations. Please:\n" +
-                        "• Make sure Homebrew is properly installed\n" +
-                        "• Try running 'brew doctor' in Terminal to check for issues\n" +
-                        "• Wait a few minutes for Homebrew to finish setting up, then refresh\n" +
-                        "• On first use, Homebrew may need to download formula data which can take time";
-                }
-
-                setError(errorMessage);
-
-                // Brew validation failed — check whether it lives elsewhere
-                checkBrewLocation();
-
-                setLoading(false);
-
-                // Keep timer visible for 5 seconds after error
-                setTimeout(() => {
-                    setLoadingStartTime(null);
-                }, 5000);
-            })
-            .finally(() => {
-                if (!cancelled) {
-                    background.start();
-                }
-            });
-
-        // Cleanup on unmount
-        return () => {
-            cancelled = true;
-            background.stop();
-        };
     }, []);
+
+    useStartupData({
+        setPackages,
+        setCasks,
+        setUpdatablePackages,
+        setAllPackages,
+        setLeavesPackages,
+        setRepositories,
+        setUpdatableError,
+        setLeavesError,
+        setError,
+        setLoading,
+        setLoadingStartTime,
+        clearBrewLocationSuggestion: () => setBrewLocationSuggestion(null),
+        checkBrewLocation: () => void checkBrewLocation(),
+        rememberInstalledState: () => rememberInstalledState(),
+        refreshAppUpdateInfo: () => void refreshAppUpdateInfo(),
+        noteOutdatedCount: background.noteOutdatedCount,
+        startBackgroundChecks: background.start,
+        stopBackgroundChecks: background.stop,
+        markInitialLoadDone: () => {
+            isInitialLoad.current = false;
+        },
+    });
 
     useEffect(() => {
         const normalizedLanguage = mapToSupportedLanguage(i18n.resolvedLanguage ?? i18n.language);
@@ -2542,30 +2372,13 @@ const WailBrewApp = () => {
                 setPackages(formatted);
 
                 // Lazy load package sizes in the background
-                if (formatted.length > 0) {
-                    const packageNames = formatted.map((pkg) => pkg.name);
-                    GetBrewPackageSizes(packageNames)
-                        .then((sizes: Record<string, string | undefined>) => {
-                            setPackages((prevPackages) =>
-                                prevPackages.map((pkg) => ({
-                                    ...pkg,
-                                    size: sizes[pkg.name] || pkg.size || "",
-                                })),
-                            );
-                            // Update leaves packages if they include this package
-                            setLeavesPackages((prevLeaves) =>
-                                prevLeaves.map((pkg) => {
-                                    if (sizes[pkg.name]) {
-                                        return { ...pkg, size: sizes[pkg.name] };
-                                    }
-                                    return pkg;
-                                }),
-                            );
-                        })
-                        .catch((err: unknown) => {
-                            console.error("Error loading package sizes:", err);
-                        });
-                }
+                loadSizesInBackground({
+                    packages: formatted,
+                    casks: [],
+                    setPackages,
+                    setLeavesPackages,
+                    setCasks,
+                });
             }
 
             let casksFormatted: PackageEntry[] = [];
@@ -2576,21 +2389,13 @@ const WailBrewApp = () => {
                 setCasks(casksFormatted);
 
                 // Lazy load cask sizes in the background
-                if (casksFormatted.length > 0) {
-                    const caskNames = casksFormatted.map((cask) => cask.name);
-                    GetBrewCaskSizes(caskNames)
-                        .then((sizes: Record<string, string | undefined>) => {
-                            setCasks((prevCasks) =>
-                                prevCasks.map((cask) => ({
-                                    ...cask,
-                                    size: sizes[cask.name] || cask.size || "",
-                                })),
-                            );
-                        })
-                        .catch((err: unknown) => {
-                            console.error("Error loading cask sizes:", err);
-                        });
-                }
+                loadSizesInBackground({
+                    packages: [],
+                    casks: casksFormatted,
+                    setPackages,
+                    setLeavesPackages,
+                    setCasks,
+                });
             }
 
             if (safeUpdatable.length === 1 && safeUpdatable[0][0] === "Error") {
