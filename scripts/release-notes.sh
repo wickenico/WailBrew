@@ -93,8 +93,11 @@ if [[ -n "$DEPENDENCIES" ]]; then
   details "$(count "$DEPENDENCIES") dependency updates" "$DEP_LINES"$'\n'
 fi
 
-echo "## Support WailBrew"
+echo "## Feedback & Support"
 echo
-echo "WailBrew is free, open source and built in my spare time. If it saves you time, please consider [sponsoring on GitHub](https://github.com/sponsors/wickenico) or [buying me a coffee](https://ko-fi.com/wickenico). Thank you! ❤️"
+echo "- **Questions, ideas, troubleshooting:** [r/WailBrew](https://www.reddit.com/r/WailBrew)"
+echo "- **Found a bug?** [Open an issue](${REPO_URL}/issues/new/choose)"
+echo "- **Like WailBrew?** A [star on GitHub](${REPO_URL}) helps others find it."
+echo "- **Support development:** WailBrew is free, open source and built in my spare time. Please consider [sponsoring on GitHub](https://github.com/sponsors/wickenico) or [buying me a coffee](https://ko-fi.com/wickenico). Thank you! ❤️"
 echo
 echo "**Full Changelog**: ${REPO_URL}/compare/${PREV_TAG}...v${VERSION}"
