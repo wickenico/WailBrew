@@ -7,9 +7,16 @@ import type { PackageEntry } from "../types";
 
 /**
  * Once the outdated list is known, toasts whether WailBrew itself is outdated.
- * Uses the updatable list instead of a separate backend call.
+ * Uses the updatable list instead of a separate backend call. When the
+ * outdated check failed, the empty list means "unknown", not "up to date", so
+ * no toast is shown and the list view shows the error instead (#597).
  */
-export function useStartupUpdateToast(updatablePackages: PackageEntry[], loading: boolean, onUpdateNow: () => void) {
+export function useStartupUpdateToast(
+    updatablePackages: PackageEntry[],
+    loading: boolean,
+    checkFailed: boolean,
+    onUpdateNow: () => void,
+) {
     const { t } = useTranslation();
     const done = useRef(false);
     const onUpdateNowRef = useRef(onUpdateNow);
@@ -19,6 +26,7 @@ export function useStartupUpdateToast(updatablePackages: PackageEntry[], loading
     useEffect(() => {
         if (done.current || (updatablePackages.length === 0 && loading)) return;
         done.current = true;
+        if (checkFailed) return;
 
         const wailbrewPackage = updatablePackages.find((pkg) => pkg.name.toLowerCase() === "wailbrew");
 
@@ -48,5 +56,5 @@ export function useStartupUpdateToast(updatablePackages: PackageEntry[], loading
                 />
             ));
         }
-    }, [updatablePackages, loading]);
+    }, [updatablePackages, loading, checkFailed]);
 }

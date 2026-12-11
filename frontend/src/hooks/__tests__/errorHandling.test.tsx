@@ -1,0 +1,86 @@
+import { act, renderHook, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+    GetAllBrewPackages,
+    GetBrewPackages,
+    GetUntrustedTaps,
+    RunBrewCleanupDryRun,
+    RunBrewDoctor,
+    UpdateHomebrew,
+} from "../../../bindings/WailBrew/app";
+import { emit, listenerCount, resetEventBus } from "../../test/eventBus";
+import { errorMessage } from "../../utils/errors";
+import { useCatalogs } from "../useCatalogs";
+import { useCleanup } from "../useCleanup";
+import { useDoctor } from "../useDoctor";
+import { useHomebrewUpdate } from "../useHomebrewUpdate";
+
+vi.mock("../../../bindings/WailBrew/app");
+vi.mock("../../utils/events", async () => await import("../../test/eventBus"));
+
+// Every failure must end in a message, never a hang or a stuck "Running…" (#597).
+describe("error handling", () => {
+    beforeEach(() => {
+        resetEventBus();
+        vi.resetAllMocks();
+    });
+
+    it("reads the message of rejected binding calls", () => {
+        expect(errorMessage(new Error("boom"))).toBe("boom");
+        expect(errorMessage({ message: "from Go" })).toBe("from Go");
+        expect(errorMessage("plain")).toBe("plain");
+    });
+
+    it("shows a cleanup error instead of the running text", async () => {
+        vi.mocked(RunBrewCleanupDryRun).mockRejectedValue(new Error("brew not found"));
+        const { result } = renderHook(() => useCleanup(vi.fn().mockResolvedValue(undefined)));
+        await act(() => result.current.runDryRun());
+        expect(result.current.cleanupLog).toBe("❌ brew not found");
+    });
+
+    it("shows a doctor error instead of the running text", async () => {
+        vi.mocked(RunBrewDoctor).mockRejectedValue(new Error("timed out"));
+        const { result } = renderHook(() =>
+            useDoctor({ setSelectedDeprecatedPackage: vi.fn(), refreshPackages: vi.fn() } as never),
+        );
+        await act(() => result.current.runDoctor());
+        expect(result.current.doctorLog).toBe("❌ timed out");
+    });
+
+    it("runs one Homebrew update at a time and recovers from a failed start", async () => {
+        let finish: (value: string) => void = () => {};
+        vi.mocked(UpdateHomebrew).mockReturnValue(new Promise((resolve) => (finish = resolve)) as never);
+        const { result } = renderHook(() => useHomebrewUpdate(false));
+
+        act(() => void result.current.updateHomebrew());
+        await waitFor(() => expect(result.current.isUpdatingHomebrew).toBe(true));
+        act(() => void result.current.updateHomebrew());
+        expect(UpdateHomebrew).toHaveBeenCalledTimes(1);
+        expect(listenerCount("homebrewUpdateProgress")).toBe(1);
+
+        await act(async () => {
+            await emit("homebrewUpdateComplete", "done");
+            finish("done");
+        });
+        expect(result.current.isUpdatingHomebrew).toBe(false);
+
+        vi.mocked(UpdateHomebrew).mockRejectedValue(new Error("cannot start brew"));
+        await act(() => result.current.updateHomebrew());
+        expect(result.current.isUpdatingHomebrew).toBe(false);
+        expect(result.current.homebrewLog).toContain("cannot start brew");
+        expect(listenerCount("homebrewUpdateProgress")).toBe(0);
+    });
+
+    it("does not reload a failed catalog in a loop", async () => {
+        vi.mocked(GetAllBrewPackages).mockRejectedValue(new Error("offline"));
+        vi.mocked(GetBrewPackages).mockResolvedValue([]);
+        vi.mocked(GetUntrustedTaps).mockResolvedValue([]);
+        const setError = vi.fn();
+        renderHook(() => useCatalogs({ view: "all", startupLoading: false, setError }));
+
+        await waitFor(() => expect(setError).toHaveBeenCalled());
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        expect(GetAllBrewPackages).toHaveBeenCalledTimes(1);
+        expect(setError.mock.calls[0][0]).toContain("offline");
+    });
+});

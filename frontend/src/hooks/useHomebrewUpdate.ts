@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CheckHomebrewUpdate, GetHomebrewVersion, UpdateHomebrew } from "../../bindings/WailBrew/app";
+import { errorMessage } from "../utils/errors";
 import { onEvent } from "../utils/events";
 
 /** Homebrew itself: installed version, whether an update exists (checked when the view opens), and `brew update` output. */
@@ -8,6 +9,7 @@ export function useHomebrewUpdate(active: boolean) {
     const { t } = useTranslation();
     const [homebrewLog, setHomebrewLog] = useState("");
     const [homebrewVersion, setHomebrewVersion] = useState("");
+    const [isUpdatingHomebrew, setIsUpdatingHomebrew] = useState(false);
     const [homebrewUpdateStatus, setHomebrewUpdateStatus] = useState<{
         isUpToDate: boolean | null;
         latestVersion: string | null;
@@ -44,6 +46,10 @@ export function useHomebrewUpdate(active: boolean) {
     }, [active, t]);
 
     const updateHomebrew = async () => {
+        // One `brew update` at a time; a second click would only add listeners
+        // and duplicate every log line (#597).
+        if (isUpdatingHomebrew) return;
+        setIsUpdatingHomebrew(true);
         setHomebrewLog(t("dialogs.runningHomebrewUpdate"));
 
         const progressListener = onEvent("homebrewUpdateProgress", (progress: string) => {
@@ -65,14 +71,23 @@ export function useHomebrewUpdate(active: boolean) {
 
             progressListener();
             completeListener();
+            setIsUpdatingHomebrew(false);
         });
 
-        await UpdateHomebrew();
+        try {
+            await UpdateHomebrew();
+        } catch (error) {
+            progressListener();
+            completeListener();
+            setHomebrewLog((prevLogs) => `${prevLogs}\n❌ ${errorMessage(error)}`);
+            setIsUpdatingHomebrew(false);
+        }
     };
 
     return {
         homebrewLog,
         homebrewVersion,
+        isUpdatingHomebrew,
         isUpToDate: homebrewUpdateStatus.isUpToDate,
         latestVersion: homebrewUpdateStatus.latestVersion,
         clearHomebrewLog: () => setHomebrewLog(""),

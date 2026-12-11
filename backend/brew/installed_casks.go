@@ -15,16 +15,18 @@ type installedCask struct {
 
 func loadInstalledCasks(executor commandRunner) ([]installedCask, error) {
 	output, err := loadInstalledInfo(executor, "--cask")
-	if err != nil {
+	if err != nil && !isPartialResult(err) {
 		return nil, err
 	}
 	var result struct {
 		Casks []installedCask `json:"casks"`
 	}
-	if err := json.Unmarshal(output, &result); err != nil {
-		return nil, err
+	if jsonErr := json.Unmarshal(output, &result); jsonErr != nil {
+		return nil, jsonErr
 	}
-	return result.Casks, nil
+	// err is nil or a partialResultError: the casks brew could load, plus
+	// the diagnostic for the rest.
+	return result.Casks, err
 }
 
 func caskToken(name string) string {

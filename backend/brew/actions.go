@@ -260,7 +260,7 @@ func (s *ActionsService) runInstall(packageName string, args []string, messages 
 		if onRunError != nil {
 			onRunError(stderrStr)
 		}
-		errorMsg := s.getBackendMsg(messages.failed, map[string]string{"name": packageName, "error": err.Error()})
+		errorMsg := s.getBackendMsg(messages.failed, map[string]string{"name": packageName, "error": s.runErrorDetail(stderrStr, err)})
 		s.eventEmitter.Emit("packageInstallProgress", errorMsg)
 		s.eventEmitter.Emit("packageInstallComplete", errorMsg)
 		return errorMsg
@@ -294,7 +294,7 @@ func (s *ActionsService) RemoveBrewPackage(ctx context.Context, packageName stri
 	cmd := system.Command(s.brewPath, args...)
 	system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
 
-	phase, _, err := runStreamingCommandLogged(s.logCallback, cmd,
+	phase, stderrStr, err := runStreamingCommandLogged(s.logCallback, cmd,
 		func(line string) { s.eventEmitter.Emit("packageUninstallProgress", fmt.Sprintf("🗑️ %s", line)) },
 		func(line string) { s.eventEmitter.Emit("packageUninstallProgress", fmt.Sprintf("⚠️ %s", line)) },
 	)
@@ -316,7 +316,7 @@ func (s *ActionsService) RemoveBrewPackage(ctx context.Context, packageName stri
 		s.eventEmitter.Emit("packageUninstallComplete", errorMsg)
 		return errorMsg
 	case phaseRun:
-		errorMsg := s.getBackendMsg("backend.uninstall.failed", map[string]string{"name": packageName, "error": err.Error()})
+		errorMsg := s.getBackendMsg("backend.uninstall.failed", map[string]string{"name": packageName, "error": s.runErrorDetail(stderrStr, err)})
 		s.eventEmitter.Emit("packageUninstallProgress", errorMsg)
 		s.eventEmitter.Emit("packageUninstallComplete", errorMsg)
 		return errorMsg
@@ -358,10 +358,10 @@ func (s *ActionsService) RunUpdateCommand(packageName string, isCask, useForce b
 		return errorMsg, false, false
 	case phaseRun:
 		// Check if this is the "app already exists" error and we haven't tried --force yet
-		if !useForce && s.isAppExistsError(stderrStr) {
+		if !useForce && isCask && s.isAppExistsError(stderrStr) {
 			return "", false, true
 		}
-		finalMessage = s.getBackendMsg("backend.update.failed", map[string]string{"name": packageName, "error": err.Error()})
+		finalMessage = s.getBackendMsg("backend.update.failed", map[string]string{"name": packageName, "error": s.runErrorDetail(stderrStr, err)})
 		s.eventEmitter.Emit("packageUpdateProgress", finalMessage)
 		return finalMessage, false, false
 	}
@@ -503,11 +503,21 @@ func (s *ActionsService) upgradeSelectedBatch(names []string, isCask bool) (errM
 		if isCask && s.isAppExistsError(stderrStr) {
 			if failedCasks := s.extractFailed(stderrStr); len(failedCasks) > 0 {
 				s.eventEmitter.Emit("packageUpdateProgress", s.getBackendMsg("backend.update.retryingFailedCasks", map[string]string{"count": fmt.Sprintf("%d", len(failedCasks))}))
+				// Each retry reports its own outcome; the batch only counts as
+				// successful when every retry succeeded (#597).
+				var stillFailed []string
 				for _, pkg := range failedCasks {
 					s.eventEmitter.Emit("packageUpdateProgress", s.getBackendMsg("backend.update.retryingWithForce", map[string]string{"name": pkg}))
-					if _, updated, _ := s.RunUpdateCommand(pkg, true, true); updated {
+					message, updated, _ := s.RunUpdateCommand(pkg, true, true)
+					if updated {
 						wailbrewUpdated = true
 					}
+					if message != s.getBackendMsg("backend.update.success", map[string]string{"name": pkg}) {
+						stillFailed = append(stillFailed, pkg)
+					}
+				}
+				if len(stillFailed) > 0 {
+					return fmt.Sprintf("❌ Update failed for: %s", strings.Join(stillFailed, ", ")), false, wailbrewUpdated
 				}
 				s.eventEmitter.Emit("packageUpdateProgress", fmt.Sprintf("✅ Retried %d failed cask(s) with --force", len(failedCasks)))
 				return "", false, wailbrewUpdated
@@ -542,7 +552,7 @@ func (s *ActionsService) UpdateAllBrewPackages(ctx context.Context, packageType 
 	// Track which packages are being updated
 	updatedPackages := make(map[string]bool)
 
-	phase, _, err := runStreamingCommandLogged(s.logCallback, cmd,
+	phase, stderrStr, err := runStreamingCommandLogged(s.logCallback, cmd,
 		func(line string) {
 			s.eventEmitter.Emit("packageUpdateProgress", fmt.Sprintf("📦 %s", line))
 			if detectWailbrewSelfUpdate(line) {
@@ -572,7 +582,7 @@ func (s *ActionsService) UpdateAllBrewPackages(ctx context.Context, packageType 
 
 	var finalMessage string
 	if phase == phaseRun {
-		finalMessage = s.getBackendMsg("backend.updateAll.failed", map[string]string{"error": err.Error()})
+		finalMessage = s.getBackendMsg("backend.updateAll.failed", map[string]string{"error": s.runErrorDetail(stderrStr, err)})
 		s.eventEmitter.Emit("packageUpdateProgress", finalMessage)
 	} else {
 		finalMessage = s.getBackendMsg("backend.updateAll.success", map[string]string{})
@@ -588,4 +598,23 @@ func (s *ActionsService) UpdateAllBrewPackages(ctx context.Context, packageType 
 	}
 
 	return finalMessage
+}
+
+// runErrorDetail explains a failed brew run. A cancelled or refused admin
+// password prompt otherwise only shows up as "exit status 1" (#597).
+func (s *ActionsService) runErrorDetail(stderr string, err error) string {
+	if IsAdminPasswordError(stderr) {
+		return s.getBackendMsg("backend.errors.adminPasswordMissing", nil)
+	}
+	return err.Error()
+}
+
+// IsAdminPasswordError reports whether sudo gave up because no (correct)
+// password was entered in the askpass dialog.
+func IsAdminPasswordError(stderr string) bool {
+	lower := strings.ToLower(stderr)
+	return strings.Contains(lower, "no password was provided") ||
+		strings.Contains(lower, "incorrect password attempt") ||
+		strings.Contains(lower, "a password is required") ||
+		strings.Contains(lower, "a terminal is required to read the password")
 }

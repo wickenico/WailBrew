@@ -1,10 +1,12 @@
 package brew
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"strings"
 	"sync"
+	"time"
 )
 
 // OutdatedService provides outdated package checking functionality
@@ -57,9 +59,14 @@ func (s *OutdatedService) GetBrewUpdatablePackages() [][]string {
 	outdatedFlag := s.getOutdatedFlag()
 	args := s.outdatedArgs(outdatedFlag)
 
-	output, err := s.executor.Run(args...)
-	if err != nil {
+	output, err := s.executor.RunWithTimeout(outdatedTimeout, args...)
+	if err != nil && !hasJSONReport(output) {
 		return [][]string{{"Error", fmt.Sprintf("Failed to check for updates: %v", err)}}
+	}
+	if err != nil && s.logFunc != nil {
+		// brew outdated exits non-zero when it cannot load some packages, but
+		// still reports the rest; showing those beats an empty list (#597).
+		s.logFunc(fmt.Sprintf("brew outdated exited with an error but returned a report: %v", err))
 	}
 
 	outputStr := strings.TrimSpace(string(output))
@@ -109,9 +116,11 @@ func (s *OutdatedService) GetBrewUpdatablePackages() [][]string {
 	var caskNames []string
 	installedCasks := make(map[string]installedCask)
 	if len(brewOutdated.Casks) > 0 {
+		// Installed cask details only add the full name and the auto-update
+		// hint, so failing to load them must not hide every update (#597).
 		casks, err := loadInstalledCasks(s.executor)
-		if err != nil {
-			return [][]string{{"Error", fmt.Sprintf("Failed to fetch installed casks: %v", err)}}
+		if err != nil && s.logFunc != nil {
+			s.logFunc(fmt.Sprintf("Could not load installed cask details for outdated casks: %v", err))
 		}
 		for _, cask := range casks {
 			installedCasks[cask.Token] = cask
@@ -163,7 +172,7 @@ func (s *OutdatedService) GetBrewUpdatablePackages() [][]string {
 		}
 		installed, ok := installedCasks[caskToken(cask.Name)]
 		if !ok {
-			return [][]string{{"Error", fmt.Sprintf("Installed cask %s not found", cask.Name)}}
+			installed = installedCask{Token: caskToken(cask.Name), FullToken: cask.Name}
 		}
 
 		installedVersion := "unknown"
@@ -249,9 +258,19 @@ func (s *OutdatedService) GetOutdatedCounts() map[string]int {
 	return counts
 }
 
+// outdatedTimeout bounds `brew outdated`, which refreshes API metadata first
+// and can take well over the default 30s on large or greedy installs.
+const outdatedTimeout = 2 * time.Minute
+
+// hasJSONReport reports whether a failed command still printed a JSON report.
+func hasJSONReport(output []byte) bool {
+	trimmed := bytes.TrimSpace(output)
+	return bytes.Contains(trimmed, []byte("{")) || bytes.Equal(trimmed, []byte("[]"))
+}
+
 func (s *OutdatedService) outdatedCount(mode string) int {
-	output, err := s.executor.Run(s.outdatedArgs(mode)...)
-	if err != nil {
+	output, err := s.executor.RunWithTimeout(outdatedTimeout, s.outdatedArgs(mode)...)
+	if err != nil && !hasJSONReport(output) {
 		return -1
 	}
 	trimmed := strings.TrimSpace(string(output))

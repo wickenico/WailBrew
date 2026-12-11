@@ -3830,6 +3830,13 @@ body {
   padding: 0.1rem 0.2rem;
 }
 
+.installed-dep-error {
+  font-size: 0.6875rem;
+  color: var(--error-color);
+  padding: 0.1rem 0.2rem;
+  word-break: break-word;
+}
+
 /* Light theme overrides */
 [data-theme='light'] .installed-deps-list {
   background: rgba(255, 255, 255, 0.97);

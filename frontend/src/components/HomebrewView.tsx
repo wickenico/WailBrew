@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 interface HomebrewViewProps {
     homebrewLog: string;
     homebrewVersion: string;
+    isUpdating: boolean;
     isUpToDate: boolean | null;
     latestVersion: string | null;
     onClearLog: () => void;
@@ -13,6 +14,7 @@ interface HomebrewViewProps {
 const HomebrewView: React.FC<HomebrewViewProps> = ({
     homebrewLog,
     homebrewVersion,
+    isUpdating,
     isUpToDate,
     latestVersion,
     onClearLog,
@@ -44,7 +46,7 @@ const HomebrewView: React.FC<HomebrewViewProps> = ({
                     <button type="button" className="doctor-button" onClick={onClearLog}>
                         {t("buttons.clearLog")}
                     </button>
-                    <button type="button" className="doctor-button" onClick={onUpdateHomebrew}>
+                    <button type="button" className="doctor-button" onClick={onUpdateHomebrew} disabled={isUpdating}>
                         {t("buttons.updateHomebrew")}
                     </button>
                 </div>

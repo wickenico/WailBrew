@@ -10,7 +10,8 @@ import (
 
 // fakeRunner mimics *Executor's two capture modes: Run merges stderr into the
 // returned bytes (CombinedOutput), RunStdoutOnly does not. Keyed by the joined
-// argument list.
+// argument list. Like *Executor, a failing command still returns whatever it
+// printed, so partial results can be tested.
 type fakeRunner struct {
 	stdout map[string]string
 	stderr map[string]string
@@ -21,18 +22,12 @@ func argKey(args ...string) string { return strings.Join(args, " ") }
 
 func (f *fakeRunner) Run(args ...string) ([]byte, error) {
 	k := argKey(args...)
-	if err := f.errs[k]; err != nil {
-		return nil, err
-	}
-	return []byte(f.stderr[k] + f.stdout[k]), nil
+	return []byte(f.stderr[k] + f.stdout[k]), f.errs[k]
 }
 
 func (f *fakeRunner) RunStdoutOnly(args ...string) ([]byte, error) {
 	k := argKey(args...)
-	if err := f.errs[k]; err != nil {
-		return nil, err
-	}
-	return []byte(f.stdout[k]), nil
+	return []byte(f.stdout[k]), f.errs[k]
 }
 
 func (f *fakeRunner) RunNoCacheStdoutOnly(args ...string) ([]byte, error) {
@@ -273,4 +268,8 @@ func TestGetUntrustedTaps(t *testing.T) {
 	if got := s.GetUntrustedTaps(); !reflect.DeepEqual(got, want) {
 		t.Errorf("got %v, want %v", got, want)
 	}
+}
+
+func (f *fakeRunner) RunWithTimeout(_ time.Duration, args ...string) ([]byte, error) {
+	return f.Run(args...)
 }

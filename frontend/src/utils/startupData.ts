@@ -22,7 +22,9 @@ export interface ParsedStartupData {
 }
 
 /** The backend reports a failed list as a single `["Error", message]` row. */
-const isErrorRows = (rows: string[][]) => rows.length === 1 && rows[0][0] === "Error";
+/** Backend list calls report a failure as a single ["Error", message] row. */
+export const isErrorRows = (rows: string[][] | null | undefined): boolean =>
+    !!rows && rows.length === 1 && rows[0][0] === "Error";
 
 /**
  * Turns the raw startup rows into the entries the UI shows.

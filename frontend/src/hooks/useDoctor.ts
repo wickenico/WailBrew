@@ -3,6 +3,7 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { ExecuteBrewDoctorCommand, GetDeprecatedFormulae, RunBrewDoctor } from "../../bindings/WailBrew/app";
 import type { PackageEntry } from "../types";
+import { errorMessage } from "../utils/errors";
 
 interface DoctorOptions {
     setSelectedDeprecatedPackage: Dispatch<SetStateAction<PackageEntry | null>>;
@@ -29,10 +30,14 @@ export function useDoctor(options: DoctorOptions) {
         setDoctorLog(t("dialogs.runningDoctor"));
         setDeprecatedFormulae([]);
         optionsRef.current.setSelectedDeprecatedPackage(null);
-        const result = await RunBrewDoctor();
-        setDoctorLog(result);
-        const deprecated = await GetDeprecatedFormulae(result);
-        setDeprecatedFormulae(deprecated || []);
+        try {
+            const result = await RunBrewDoctor();
+            setDoctorLog(result);
+            const deprecated = await GetDeprecatedFormulae(result);
+            setDeprecatedFormulae(deprecated || []);
+        } catch (error) {
+            setDoctorLog(`❌ ${errorMessage(error)}`);
+        }
     };
 
     const runDoctorCommand = async (command: string) => {
@@ -45,7 +50,7 @@ export function useDoctor(options: DoctorOptions) {
             setDeprecatedFormulae(deprecated || []);
             await optionsRef.current.refreshPackages();
         } catch (error) {
-            toast.error(t("dialogs.doctorCommandFailed", { error: String(error) }));
+            toast.error(t("dialogs.doctorCommandFailed", { error: errorMessage(error) }));
         } finally {
             setRunningDoctorCommand(null);
         }
@@ -54,7 +59,11 @@ export function useDoctor(options: DoctorOptions) {
     /** Re-parses the deprecated formulae from the last output, e.g. after one was uninstalled. */
     const refreshDeprecated = async () => {
         if (!doctorLog) return;
-        setDeprecatedFormulae((await GetDeprecatedFormulae(doctorLog)) || []);
+        try {
+            setDeprecatedFormulae((await GetDeprecatedFormulae(doctorLog)) || []);
+        } catch (error) {
+            console.error("Refreshing deprecated formulae failed:", error);
+        }
     };
 
     return {

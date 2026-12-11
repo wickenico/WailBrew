@@ -112,8 +112,12 @@ export function useTaps(options: TapsOptions) {
         setTappingRepository(tapName);
         setTapLogs(t("dialogs.tapping", { name: tapName }));
 
-        // Remember what exists before tapping, to announce what the tap added
-        const [oldAllPackages, oldCasks] = await Promise.all([GetAllBrewPackages(), GetBrewCasks()]);
+        // Remember what exists before tapping, to announce what the tap added.
+        // Best effort: if the lists cannot be read, the tap still runs and
+        // only the "new packages" summary is skipped (#597).
+        const [oldAllPackages, oldCasks] = await Promise.all([GetAllBrewPackages(), GetBrewCasks()]).catch(
+            () => [[], []] as string[][][],
+        );
         const oldFormulaNames = new Set(oldAllPackages.map(([name]: string[]) => name));
         const oldCaskNames = new Set(oldCasks.map(([name]: string[]) => name));
 

@@ -7,6 +7,7 @@ import {
     RunBrewCleanup,
     RunBrewCleanupDryRun,
 } from "../../bindings/WailBrew/app";
+import { errorMessage } from "../utils/errors";
 
 /** `brew cleanup` and `brew autoremove`: dry runs, real runs and the reclaimable-space estimate. */
 export function useCleanup(refreshPackages: () => Promise<void>) {
@@ -23,31 +24,32 @@ export function useCleanup(refreshPackages: () => Promise<void>) {
         }
     };
 
-    const runDryRun = async () => {
-        setCleanupLog(t("dialogs.runningDryRun"));
-        setCleanupLog(await RunBrewCleanupDryRun());
-        await loadEstimate();
+    // Runs one cleanup command and shows its output, or the error instead of
+    // leaving the "Running…" text in place (#597).
+    const run = async (runningText: string, command: () => Promise<string>, after?: () => Promise<void>) => {
+        setCleanupLog(runningText);
+        try {
+            setCleanupLog(await command());
+        } catch (error) {
+            setCleanupLog(`❌ ${errorMessage(error)}`);
+            return;
+        }
+        await after?.();
     };
 
-    const runCleanup = async () => {
-        setCleanupLog(t("dialogs.runningCleanup"));
-        setCleanupLog(await RunBrewCleanup());
-        // Clear estimate while recalculating
-        setCleanupEstimate("");
-        await loadEstimate();
-    };
+    const runDryRun = () => run(t("dialogs.runningDryRun"), RunBrewCleanupDryRun, () => loadEstimate());
 
-    const runAutoremoveDryRun = async () => {
-        setCleanupLog(t("dialogs.runningAutoremoveDryRun"));
-        setCleanupLog(await RunBrewAutoremoveDryRun());
-    };
+    const runCleanup = () =>
+        run(t("dialogs.runningCleanup"), RunBrewCleanup, async () => {
+            // Clear estimate while recalculating
+            setCleanupEstimate("");
+            await loadEstimate();
+        });
 
-    const runAutoremove = async () => {
-        setCleanupLog(t("dialogs.runningAutoremove"));
-        setCleanupLog(await RunBrewAutoremove());
-        // Autoremove uninstalls formulae, so the installed list is stale now
-        await refreshPackages();
-    };
+    const runAutoremoveDryRun = () => run(t("dialogs.runningAutoremoveDryRun"), RunBrewAutoremoveDryRun);
+
+    // Autoremove uninstalls formulae, so the installed list is stale afterwards
+    const runAutoremove = () => run(t("dialogs.runningAutoremove"), RunBrewAutoremove, async () => refreshPackages());
 
     return {
         cleanupLog,

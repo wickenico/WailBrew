@@ -683,7 +683,8 @@ func (a *App) UntapBrewRepository(repositoryName string) string {
 }
 
 // TrustBrewTap trusts a non-official tap so Homebrew 6 will load/install from it.
-func (a *App) TrustBrewTap(tapName string) string {
+// A failed trust is returned as an error, which rejects the frontend promise.
+func (a *App) TrustBrewTap(tapName string) (string, error) {
 	return a.brewService.TrustBrewTap(a.ctx, tapName)
 }
 
@@ -804,11 +805,11 @@ func (a *App) GetBrewPackageFiles(packageName string, isCask bool) string {
 	return a.brewService.GetBrewPackageFiles(packageName, isCask)
 }
 
-func (a *App) GetInstalledDependencies(packageName string) []string {
+func (a *App) GetInstalledDependencies(packageName string) ([]string, error) {
 	return a.brewService.GetInstalledDependencies(packageName)
 }
 
-func (a *App) GetInstalledDependents(packageName string) []string {
+func (a *App) GetInstalledDependents(packageName string) ([]string, error) {
 	return a.brewService.GetInstalledDependents(packageName)
 }
 
@@ -1585,11 +1586,9 @@ func (a *App) CheckForUpdates() (*UpdateInfo, error) {
 
 	caskInfo, err := a.brewService.GetWailbrewCaskInfo()
 	if err != nil {
-		return &UpdateInfo{
-			Available:      false,
-			CurrentVersion: currentVersion,
-			LatestVersion:  currentVersion,
-		}, nil
+		// Reported instead of "no update": offline or a broken tap must not
+		// read as "you're on the latest version" (#597).
+		return nil, fmt.Errorf("could not check for WailBrew updates: %w", err)
 	}
 
 	currentVersionClean := strings.TrimPrefix(currentVersion, "v")

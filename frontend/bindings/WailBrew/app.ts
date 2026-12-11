@@ -770,6 +770,7 @@ export function ToggleFavorite(name: string): $CancellablePromise<void> {
 
 /**
  * TrustBrewTap trusts a non-official tap so Homebrew 6 will load/install from it.
+ * A failed trust is returned as an error, which rejects the frontend promise.
  */
 export function TrustBrewTap(tapName: string): $CancellablePromise<string> {
     return $Call.ByID(2484526618, tapName);

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { GetInstalledDependencies, GetInstalledDependents } from "../../bindings/WailBrew/app";
 import type { PackageEntry, Vulnerability } from "../types";
+import { errorMessage } from "../utils/errors";
 import { packageTarget } from "../utils/packages";
 import { osvUrl } from "../utils/vulnerabilities";
 
@@ -44,6 +45,9 @@ const PackageInfo: React.FC<PackageInfoProps> = ({
     const [brewPageUrl, setBrewPageUrl] = useState<string | null>(null);
     const [showInstalledDeps, setShowInstalledDeps] = useState(false);
     const [installedDeps, setInstalledDeps] = useState<string[]>([]);
+    // Shown instead of "none" when brew could not list them (#597).
+    const [installedDepsError, setInstalledDepsError] = useState("");
+    const [installedDependentsError, setInstalledDependentsError] = useState("");
     const [loadingInstalledDeps, setLoadingInstalledDeps] = useState(false);
     const [showInstalledDependents, setShowInstalledDependents] = useState(false);
     const [installedDependents, setInstalledDependents] = useState<string[]>([]);
@@ -168,9 +172,13 @@ const PackageInfo: React.FC<PackageInfoProps> = ({
     useEffect(() => {
         if (!showInstalledDeps || !packageEntry?.name) return;
         setLoadingInstalledDeps(true);
+        setInstalledDepsError("");
         GetInstalledDependencies(packageTarget(packageEntry))
             .then((deps) => setInstalledDeps(deps ?? []))
-            .catch(() => setInstalledDeps([]))
+            .catch((error) => {
+                setInstalledDeps([]);
+                setInstalledDepsError(errorMessage(error));
+            })
             .finally(() => setLoadingInstalledDeps(false));
     }, [showInstalledDeps, packageEntry?.name, packageEntry?.fullName]);
 
@@ -178,9 +186,13 @@ const PackageInfo: React.FC<PackageInfoProps> = ({
     useEffect(() => {
         if (!showInstalledDependents || !packageEntry?.name) return;
         setLoadingInstalledDependents(true);
+        setInstalledDependentsError("");
         GetInstalledDependents(packageTarget(packageEntry))
             .then((deps) => setInstalledDependents(deps ?? []))
-            .catch(() => setInstalledDependents([]))
+            .catch((error) => {
+                setInstalledDependents([]);
+                setInstalledDependentsError(errorMessage(error));
+            })
             .finally(() => setLoadingInstalledDependents(false));
     }, [showInstalledDependents, packageEntry?.name, packageEntry?.fullName]);
 
@@ -420,6 +432,10 @@ const PackageInfo: React.FC<PackageInfoProps> = ({
                                 <div className="installed-deps-list">
                                     {loadingInstalledDeps ? (
                                         <span className="installed-dep-loading">{t("common.loading")}</span>
+                                    ) : installedDepsError ? (
+                                        <span className="installed-dep-error">
+                                            {t("packageInfo.installedDepsError", { error: installedDepsError })}
+                                        </span>
                                     ) : installedDeps.length === 0 ? (
                                         <span className="installed-dep-none">{t("packageInfo.installedDepsNone")}</span>
                                     ) : (
@@ -464,6 +480,12 @@ const PackageInfo: React.FC<PackageInfoProps> = ({
                                 <div className="installed-deps-list">
                                     {loadingInstalledDependents ? (
                                         <span className="installed-dep-loading">{t("common.loading")}</span>
+                                    ) : installedDependentsError ? (
+                                        <span className="installed-dep-error">
+                                            {t("packageInfo.installedDependentsError", {
+                                                error: installedDependentsError,
+                                            })}
+                                        </span>
                                     ) : installedDependents.length === 0 ? (
                                         <span className="installed-dep-none">
                                             {t("packageInfo.installedDependentsNone")}
