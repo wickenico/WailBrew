@@ -9,12 +9,7 @@ import {
     CheckForUpdates,
     CheckHomebrewUpdate,
     ClearBrewCache,
-    CreateSnapshot,
-    DeleteSnapshot,
     ExecuteBrewDoctorCommand,
-    GetAdoptableApps,
-    GetAllBrewCasks,
-    GetAllBrewPackages,
     GetAppVersion,
     GetBrewCaskSizes,
     GetBrewCasks,
@@ -25,7 +20,6 @@ import {
     GetBrewPackageSizes,
     GetBrewPackages,
     GetBrewUpdatablePackages,
-    GetBrewVulnerabilities,
     GetDeprecatedFormulae,
     GetFavorites,
     GetHomebrewVersion,
@@ -36,12 +30,8 @@ import {
     GetSessionLogEntries,
     GetSortFavoritesToTop,
     GetStartupDataWithUpdate,
-    GetUntrustedTaps,
-    ListSnapshots,
     OpenAppManagementSettings,
     PinBrewPackage,
-    RestoreSnapshot,
-    RevealSnapshot,
     RunBrewAutoremove,
     RunBrewAutoremoveDryRun,
     RunBrewCleanup,
@@ -61,16 +51,20 @@ import {
 } from "../bindings/WailBrew/app";
 import type * as main from "../bindings/WailBrew/models";
 import { NewPackagesToast, showAppToast, ToastCard } from "./components/AppToast";
+import { useAdoptableScan } from "./hooks/useAdoptableScan";
 import { useBackgroundUpdates } from "./hooks/useBackgroundUpdates";
+import { useCatalogs } from "./hooks/useCatalogs";
 import { useDebouncedValue } from "./hooks/useDebouncedValue";
 import type { useHideableOperation } from "./hooks/useHideableOperation";
 import { useInstallOperation } from "./hooks/useInstallOperation";
 import { useServices } from "./hooks/useServices";
+import { useSnapshots } from "./hooks/useSnapshots";
 import { useSponsorPrompt } from "./hooks/useSponsorPrompt";
 import { useStartupData } from "./hooks/useStartupData";
 import { useTaps } from "./hooks/useTaps";
 import { useUninstallOperation } from "./hooks/useUninstallOperation";
 import { useUpdateOperations } from "./hooks/useUpdateOperations";
+import { useVulnerabilityScan } from "./hooks/useVulnerabilityScan";
 import { useXcodeLicenseError } from "./hooks/useXcodeLicenseError";
 import { onEvent } from "./utils/events";
 import { loadSizesInBackground } from "./utils/packageSizes";
@@ -125,15 +119,7 @@ import UntrustedTapsBanner from "./components/UntrustedTapsBanner";
 import UpdateDialog from "./components/UpdateDialog";
 import XcodeLicenseBanner from "./components/XcodeLicenseBanner";
 import { mapToSupportedLanguage } from "./i18n/languageUtils";
-import type {
-    AdoptScanResult,
-    PackageDetails,
-    PackageEntry,
-    RepositoryEntry,
-    SnapshotEntry,
-    View,
-    VulnerabilityReport,
-} from "./types";
+import type { PackageDetails, PackageEntry, RepositoryEntry, View } from "./types";
 import { type DeepLink, resolveDeepLinkPackage } from "./utils/deepLink";
 import { installedNameSet } from "./utils/trending";
 import { isXcodeLicenseError } from "./utils/xcodeLicense";
@@ -149,24 +135,8 @@ const WailBrewApp = () => {
     const [outdatedMode, setOutdatedMode] = useState<"none" | "greedy" | "greedy-auto-updates">("greedy-auto-updates");
     const [outdatedCounts, setOutdatedCounts] = useState<Record<string, number | undefined>>({});
     const [switchingOutdatedMode, setSwitchingOutdatedMode] = useState(false);
-    const [allPackages, setAllPackages] = useState<PackageEntry[]>([]);
-    const [allPackagesLoaded, setAllPackagesLoaded] = useState<boolean>(false);
-    const [loadingAllPackages, setLoadingAllPackages] = useState<boolean>(false);
-    const [allCasksAll, setAllCasksAll] = useState<PackageEntry[]>([]);
-    const [allCasksLoaded, setAllCasksLoaded] = useState<boolean>(false);
-    // Taps whose packages Homebrew leaves out of the catalog views until trusted.
-    const [untrustedTaps, setUntrustedTaps] = useState<string[]>([]);
-    const [loadingAllCasks, setLoadingAllCasks] = useState<boolean>(false);
     const [leavesPackages, setLeavesPackages] = useState<PackageEntry[]>([]);
     const [repositories, setRepositories] = useState<RepositoryEntry[]>([]);
-    const [snapshots, setSnapshots] = useState<SnapshotEntry[]>([]);
-    const [snapshotsLoaded, setSnapshotsLoaded] = useState<boolean>(false);
-    const [loadingSnapshots, setLoadingSnapshots] = useState<boolean>(false);
-    const [creatingSnapshot, setCreatingSnapshot] = useState<boolean>(false);
-    const [showSnapshotNameDialog, setShowSnapshotNameDialog] = useState<boolean>(false);
-    const [snapshotToRestore, setSnapshotToRestore] = useState<SnapshotEntry | null>(null);
-    const [snapshotToDelete, setSnapshotToDelete] = useState<SnapshotEntry | null>(null);
-    const [restoreCleanup, setRestoreCleanup] = useState<boolean>(false);
     const [loading, setLoading] = useState<boolean>(true);
     const [pendingDeepLink, setPendingDeepLink] = useState<DeepLink | null>(null);
     const [error, setError] = useState<string>("");
@@ -176,6 +146,20 @@ const WailBrewApp = () => {
     );
     const [switchingBrewPath, setSwitchingBrewPath] = useState<boolean>(false);
     const [view, setView] = useState<View>("installed");
+    const {
+        allPackages,
+        setAllPackages,
+        allPackagesLoaded,
+        loadingAllPackages,
+        allCasksAll,
+        setAllCasksAll,
+        allCasksLoaded,
+        loadingAllCasks,
+        untrustedTaps,
+        loadAllPackages,
+        loadAllCasks,
+        resetCatalogs,
+    } = useCatalogs({ view, startupLoading: loading, setError });
     const [selectedPackage, setSelectedPackage] = useState<PackageEntry | null>(null);
     const [loadingDetailsFor, setLoadingDetailsFor] = useState<string | null>(null);
     const [packageCache, setPackageCache] = useState<Map<string, PackageDetails>>(new Map());
@@ -189,13 +173,9 @@ const WailBrewApp = () => {
     const [selectedPackages, setSelectedPackages] = useState<Set<string>>(new Set());
     const [infoPackage, setInfoPackage] = useState<PackageEntry | null>(null);
     const [doctorLog, setDoctorLog] = useState<string>("");
-    const [vulnerabilityReport, setVulnerabilityReport] = useState<VulnerabilityReport | null>(null);
-    const [vulnerabilityError, setVulnerabilityError] = useState<string | null>(null);
-    const [scanningVulnerabilities, setScanningVulnerabilities] = useState(false);
-    const [adoptResult, setAdoptResult] = useState<AdoptScanResult | null>(null);
-    const [adoptError, setAdoptError] = useState<string | null>(null);
-    const [scanningAdoptable, setScanningAdoptable] = useState(false);
-    const adoptScanRequestedRef = useRef(false);
+    const { vulnerabilityReport, vulnerabilityError, scanningVulnerabilities, scanVulnerabilities } =
+        useVulnerabilityScan();
+    const { adoptResult, adoptError, scanningAdoptable, scanAdoptableApps } = useAdoptableScan(view === "adoptable");
     const [runningDoctorCommand, setRunningDoctorCommand] = useState<string | null>(null);
     const [deprecatedFormulae, setDeprecatedFormulae] = useState<string[]>([]);
     const [selectedDeprecatedPackage, setSelectedDeprecatedPackage] = useState<PackageEntry | null>(null);
@@ -453,17 +433,6 @@ const WailBrewApp = () => {
         };
     }, [i18n.language, i18n.resolvedLanguage]);
 
-    // Load all packages when user switches to "all" view.
-    // Wait for the initial startup (which runs brew update) to complete before
-    // calling brew formulae - otherwise the API cache may not be populated yet
-    // on a fresh Homebrew installation, resulting in an empty package list.
-    useEffect(() => {
-        if (view === "all" && !loading && !allPackagesLoaded && !loadingAllPackages) {
-            loadAllPackages();
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [view, loading, allPackagesLoaded, loadingAllPackages]);
-
     // Homebrew-managed services (list loads lazily when the view opens)
     const {
         services,
@@ -600,13 +569,29 @@ const WailBrewApp = () => {
         revealIfRunning,
     });
 
-    // Load Brewfile snapshots when user switches to "snapshots" view.
-    useEffect(() => {
-        if (view === "snapshots" && !loading && !snapshotsLoaded && !loadingSnapshots) {
-            loadSnapshots();
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [view, loading, snapshotsLoaded, loadingSnapshots]);
+    const {
+        snapshots,
+        loadingSnapshots,
+        creatingSnapshot,
+        showSnapshotNameDialog,
+        snapshotToRestore,
+        snapshotToDelete,
+        restoreCleanup,
+        setRestoreCleanup,
+        handleNewSnapshot,
+        handleConfirmNewSnapshot,
+        handleRestoreSnapshot,
+        handleConfirmRestoreSnapshot,
+        handleDeleteSnapshot,
+        handleConfirmDeleteSnapshot,
+        handleRevealSnapshot,
+        cancelNewSnapshot,
+        cancelRestoreSnapshot,
+        cancelDeleteSnapshot,
+    } = useSnapshots({
+        active: view === "snapshots" && !loading,
+        refreshPackages: () => handleRefreshPackages(),
+    });
 
     // Apply pending dependency selection once allPackages has finished loading
     useEffect(() => {
@@ -623,15 +608,6 @@ const WailBrewApp = () => {
         setTimeout(() => handleSelect(pkg), 50);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [allPackagesLoaded, allPackages]);
-
-    // Load all casks when user switches to "allCasks" view.
-    // Same guard as above: wait for initial startup to finish first.
-    useEffect(() => {
-        if (view === "allCasks" && !loading && !allCasksLoaded && !loadingAllCasks) {
-            loadAllCasks();
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [view, loading, allCasksLoaded, loadingAllCasks]);
 
     // Update Dock badge when updatable packages count changes
     useEffect(() => {
@@ -1262,31 +1238,8 @@ const WailBrewApp = () => {
         // as these are long-running operations that users may want to monitor
     };
 
-    // Scan for adoptable apps the first time the view is opened; later scans
-    // are triggered by the rescan button or after an adoption.
-    // biome-ignore lint/correctness/useExhaustiveDependencies: run only when the view changes
-    useEffect(() => {
-        if (view === "adoptable" && !adoptScanRequestedRef.current) {
-            void scanAdoptableApps();
-        }
-    }, [view]);
-
     const installedFormulaNames = useMemo(() => installedNameSet(packages), [packages]);
     const installedCaskNames = useMemo(() => installedNameSet(casks), [casks]);
-
-    const scanAdoptableApps = async () => {
-        adoptScanRequestedRef.current = true;
-        setScanningAdoptable(true);
-        setAdoptError(null);
-        try {
-            // The generated binding types the status fields as plain strings.
-            setAdoptResult((await GetAdoptableApps()) as AdoptScanResult);
-        } catch (err) {
-            setAdoptError(String(err));
-        } finally {
-            setScanningAdoptable(false);
-        }
-    };
 
     const handleTrustConfirmed = async () => {
         if (!trustPrompt) return;
@@ -1355,176 +1308,8 @@ const WailBrewApp = () => {
         handleShowInfoLogs(pkg);
     }, [pendingDeepLink, loading]);
 
-    // Load saved Brewfile snapshots (lazy loaded when the view opens).
-    const loadSnapshots = async () => {
-        if (loadingSnapshots) return;
-        setLoadingSnapshots(true);
-        try {
-            const rows = await ListSnapshots();
-            setSnapshots((rows || []) as SnapshotEntry[]);
-            setSnapshotsLoaded(true);
-        } catch (err) {
-            console.error("Error loading snapshots:", err);
-            toast.error(t("snapshots.loadFailed", { error: String(err) }));
-        } finally {
-            setLoadingSnapshots(false);
-        }
-    };
-
-    const handleNewSnapshot = () => setShowSnapshotNameDialog(true);
-
-    const handleConfirmNewSnapshot = async (label: string) => {
-        if (creatingSnapshot) return;
-        setShowSnapshotNameDialog(false);
-        setCreatingSnapshot(true);
-        try {
-            await CreateSnapshot(label);
-            toast.success(t("snapshots.createSuccess"));
-            setSnapshotsLoaded(false);
-            await loadSnapshots();
-        } catch (err) {
-            toast.error(t("snapshots.createFailed", { error: String(err) }));
-        } finally {
-            setCreatingSnapshot(false);
-        }
-    };
-
-    const handleRestoreSnapshot = (snapshot: SnapshotEntry) => {
-        setRestoreCleanup(false);
-        setSnapshotToRestore(snapshot);
-    };
-
-    const handleConfirmRestoreSnapshot = async () => {
-        if (!snapshotToRestore) return;
-        const snapshot = snapshotToRestore;
-        setSnapshotToRestore(null);
-        try {
-            await RestoreSnapshot(snapshot.fileName, restoreCleanup);
-            toast.success(t("snapshots.restoreSuccess", { name: snapshot.label || snapshot.fileName }));
-            await handleRefreshPackages();
-        } catch (err) {
-            toast.error(t("snapshots.restoreFailed", { error: String(err) }));
-        }
-    };
-
-    const handleDeleteSnapshot = (snapshot: SnapshotEntry) => setSnapshotToDelete(snapshot);
-
-    const handleConfirmDeleteSnapshot = async () => {
-        if (!snapshotToDelete) return;
-        const snapshot = snapshotToDelete;
-        setSnapshotToDelete(null);
-        try {
-            await DeleteSnapshot(snapshot.fileName);
-            toast.success(t("snapshots.deleteSuccess", { name: snapshot.label || snapshot.fileName }));
-            setSnapshotsLoaded(false);
-            await loadSnapshots();
-        } catch (err) {
-            toast.error(t("snapshots.deleteFailed", { error: String(err) }));
-        }
-    };
-
-    const handleRevealSnapshot = async (snapshot: SnapshotEntry) => {
-        try {
-            await RevealSnapshot(snapshot.fileName);
-        } catch (err) {
-            toast.error(t("snapshots.revealFailed", { error: String(err) }));
-        }
-    };
-
-    // Best effort: without trust information the catalog views simply show no notice.
-    const loadUntrustedTaps = async () => {
-        try {
-            setUntrustedTaps((await GetUntrustedTaps()) || []);
-        } catch {
-            setUntrustedTaps([]);
-        }
-    };
-
     const handleTrustUntrustedTap = (tap: string) => {
         setTrustPrompt({ tap, retry: () => handleRefreshPackages() });
-    };
-
-    // Function to load all packages (lazy loaded)
-    const loadAllPackages = async () => {
-        if (loadingAllPackages) return; // Prevent duplicate loads
-
-        setLoadingAllPackages(true);
-        try {
-            // Fetch both all available and currently installed packages from backend
-            const [all, installed] = await Promise.all([GetAllBrewPackages(), GetBrewPackages(), loadUntrustedTaps()]);
-            const safeAll = all || [];
-
-            if (safeAll.length === 1 && safeAll[0][0] === "Error") {
-                setError(`${t("errors.failedAllPackages")}: ${safeAll[0][1]}`);
-                setAllPackages([]);
-                setAllPackagesLoaded(false);
-            } else if (safeAll.length === 0) {
-                setError(t("errors.failedAllPackages"));
-                setAllPackages([]);
-                setAllPackagesLoaded(false);
-            } else {
-                const installedNames = new Set(
-                    (installed || []).filter((pkg) => pkg.length > 0 && pkg[0] !== "Error").map((pkg) => pkg[0]),
-                );
-                const formatted = safeAll.map(([name, desc, size]) => ({
-                    name,
-                    installedVersion: "",
-                    desc,
-                    size,
-                    isInstalled: installedNames.has(name),
-                }));
-                setAllPackages(formatted);
-                setAllPackagesLoaded(true);
-            }
-        } catch (err) {
-            console.error("Error loading all packages:", err);
-            setAllPackages([]);
-            setAllPackagesLoaded(false);
-        } finally {
-            setLoadingAllPackages(false);
-        }
-    };
-
-    // Function to load all casks (lazy loaded)
-    const loadAllCasks = async () => {
-        if (loadingAllCasks) return; // Prevent duplicate loads
-
-        setLoadingAllCasks(true);
-        try {
-            // Fetch both all available and currently installed casks from backend
-            const [all, installed] = await Promise.all([GetAllBrewCasks(), GetBrewCasks(), loadUntrustedTaps()]);
-            const safeAll = all || [];
-
-            if (safeAll.length === 1 && safeAll[0][0] === "Error") {
-                setError(`${t("errors.failedAllCasks")}: ${safeAll[0][1]}`);
-                setAllCasksAll([]);
-                setAllCasksLoaded(false);
-            } else if (safeAll.length === 0) {
-                setError(t("errors.failedAllCasks"));
-                setAllCasksAll([]);
-                setAllCasksLoaded(false);
-            } else {
-                const installedNames = new Set(
-                    (installed || []).filter((pkg) => pkg.length > 0 && pkg[0] !== "Error").map((pkg) => pkg[4]),
-                );
-                const formatted = safeAll.map(([name, desc, size]) => ({
-                    name,
-                    installedVersion: "",
-                    desc,
-                    size,
-                    isInstalled: installedNames.has(name),
-                    isCask: true,
-                }));
-                setAllCasksAll(formatted);
-                setAllCasksLoaded(true);
-            }
-        } catch (err) {
-            console.error("Error loading all casks:", err);
-            setAllCasksAll([]);
-            setAllCasksLoaded(false);
-        } finally {
-            setLoadingAllCasks(false);
-        }
     };
 
     // Detect whether a working Homebrew exists at a different location than the
@@ -1574,10 +1359,7 @@ const WailBrewApp = () => {
         setPackages([]);
         setCasks([]);
         setUpdatablePackages([]);
-        setAllPackages([]);
-        setAllPackagesLoaded(false);
-        setAllCasksAll([]);
-        setAllCasksLoaded(false);
+        resetCatalogs();
         setLeavesPackages([]);
         setRepositories([]);
         resetServices();
@@ -2554,18 +2336,7 @@ const WailBrewApp = () => {
                             report={vulnerabilityReport}
                             error={vulnerabilityError}
                             scanning={scanningVulnerabilities}
-                            onScan={async () => {
-                                setScanningVulnerabilities(true);
-                                setVulnerabilityError(null);
-                                try {
-                                    const report = await GetBrewVulnerabilities();
-                                    setVulnerabilityReport(report);
-                                } catch (err) {
-                                    setVulnerabilityError(String(err));
-                                } finally {
-                                    setScanningVulnerabilities(false);
-                                }
-                            }}
+                            onScan={scanVulnerabilities}
                             onOpenFormula={(name) => {
                                 const pkg = packages.find((item) => item.name === name) ?? {
                                     name,
@@ -2816,7 +2587,7 @@ const WailBrewApp = () => {
                     <SnapshotNameDialog
                         open={showSnapshotNameDialog}
                         onConfirm={handleConfirmNewSnapshot}
-                        onCancel={() => setShowSnapshotNameDialog(false)}
+                        onCancel={cancelNewSnapshot}
                     />
                     <ConfirmDialog
                         open={snapshotToRestore !== null}
@@ -2824,7 +2595,7 @@ const WailBrewApp = () => {
                             name: snapshotToRestore?.label || snapshotToRestore?.fileName,
                         })}
                         onConfirm={handleConfirmRestoreSnapshot}
-                        onCancel={() => setSnapshotToRestore(null)}
+                        onCancel={cancelRestoreSnapshot}
                         confirmLabel={t("snapshots.buttons.restoreConfirm")}
                         checkboxLabel={t("snapshots.removeExtra")}
                         checkboxHint={t("snapshots.removeExtraHint")}
@@ -2837,7 +2608,7 @@ const WailBrewApp = () => {
                             name: snapshotToDelete?.label || snapshotToDelete?.fileName,
                         })}
                         onConfirm={handleConfirmDeleteSnapshot}
-                        onCancel={() => setSnapshotToDelete(null)}
+                        onCancel={cancelDeleteSnapshot}
                         confirmLabel={t("snapshots.buttons.deleteConfirm")}
                         destructive={true}
                     />
