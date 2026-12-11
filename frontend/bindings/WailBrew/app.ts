@@ -744,6 +744,14 @@ export function StopBrewService(name: string): $CancellablePromise<string> {
 }
 
 /**
+ * TakeMissingBrewPathNotice returns the configured Homebrew path that no
+ * longer existed at startup (WailBrew then used the detected one), once.
+ */
+export function TakeMissingBrewPathNotice(): $CancellablePromise<string> {
+    return $Call.ByID(1409636789);
+}
+
+/**
  * TakePendingDeepLink returns the link that opened or was sent to the app, at
  * most once, or nil when there is none.
  */

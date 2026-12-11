@@ -17,7 +17,12 @@
     "switch": "Cambiar y recargar",
     "switching": "Cambiando…",
     "dismiss": "Descartar",
-    "switchFailed": "No se pudo cambiar la ruta de Homebrew"
+    "switchFailed": "No se pudo cambiar la ruta de Homebrew",
+    "notInstalledTitle": "Homebrew no está instalado",
+    "notInstalledMessage": "WailBrew no encontró Homebrew en este Mac. Instálalo desde brew.sh y vuelve a intentarlo.",
+    "openBrewSh": "Abrir brew.sh",
+    "retry": "Reintentar",
+    "configuredMissing": "El Homebrew configurado en \"{{path}}\" ya no existe. WailBrew usa ahora el Homebrew detectado; revisa la ruta en Ajustes."
   },
   "sidebar": {
     "packages": "Paquetes",

@@ -80,6 +80,7 @@ type App struct {
 	wailsApp          *application.App
 	mainWindow        *application.WebviewWindow
 	brewPath          string
+	missingBrewPath   string // configured path that was gone at startup, for the UI
 	currentLanguage   string
 	config            *config.Config
 	askpassManager    *system.Manager
@@ -189,10 +190,35 @@ func NewApp() *App {
 	return app
 }
 
+// brewEnvPathFor puts the bin and sbin directories of a Homebrew in a custom
+// prefix in front of the standard PATH, so brew finds its own tools there too
+// (#597).
+func brewEnvPathFor(brewPath string) string {
+	standard := strings.TrimPrefix(brewEnvPath, "PATH=")
+	known := map[string]bool{}
+	for _, dir := range strings.Split(standard, ":") {
+		known[dir] = true
+	}
+	var extra []string
+	if brewPath != "" && filepath.IsAbs(brewPath) {
+		bin := filepath.Dir(brewPath)
+		for _, dir := range []string{filepath.Join(filepath.Dir(bin), "sbin"), bin} {
+			if !known[dir] {
+				extra = append(extra, dir)
+				known[dir] = true
+			}
+		}
+	}
+	if len(extra) == 0 {
+		return brewEnvPath
+	}
+	return "PATH=" + strings.Join(extra, ":") + ":" + standard
+}
+
 // getBrewEnv returns the standard brew environment variables
 func (a *App) getBrewEnv() []string {
 	env := []string{
-		brewEnvPath,
+		brewEnvPathFor(a.brewPath),
 		brewEnvLang,
 		brewEnvLCAll,
 		brewEnvNoAutoUpdate,
@@ -305,8 +331,10 @@ func (a *App) ServiceStartup(ctx context.Context, _ application.ServiceOptions) 
 		if _, err := os.Stat(a.config.BrewPath); err == nil {
 			a.brewPath = a.config.BrewPath
 		} else {
-			// Config path doesn't exist, fall back to detected path
+			// Config path doesn't exist, fall back to detected path. The UI
+			// tells the user, who may now see a different Homebrew (#597).
 			fmt.Fprintf(os.Stderr, "Warning: configured brew path %s does not exist, using detected path %s\n", a.config.BrewPath, a.brewPath)
+			a.missingBrewPath = a.config.BrewPath
 		}
 	}
 
@@ -1463,6 +1491,8 @@ type BrewLocationSuggestion struct {
 	CurrentPath   string `json:"currentPath"`
 	SuggestedPath string `json:"suggestedPath"`
 	HasSuggestion bool   `json:"hasSuggestion"`
+	// NotInstalled: no working Homebrew at the current path nor anywhere else.
+	NotInstalled bool `json:"notInstalled"`
 }
 
 // CheckBrewLocation looks for a working Homebrew installation (via the user's
@@ -1473,14 +1503,17 @@ func (a *App) CheckBrewLocation() BrewLocationSuggestion {
 	current := a.brewPath
 	suggestion := BrewLocationSuggestion{CurrentPath: current}
 
-	discovered := brew.DiscoverBrewPath()
-	if discovered == "" {
-		return suggestion
-	}
-
 	currentBroken := false
 	if a.brewExecutor != nil {
 		currentBroken = a.brewExecutor.ValidateInstallation() != nil
+	}
+
+	discovered := brew.DiscoverBrewPath()
+	if discovered == "" {
+		// Nothing to switch to: say that Homebrew is missing instead of
+		// leaving only generic tips (#597).
+		suggestion.NotInstalled = currentBroken
+		return suggestion
 	}
 
 	if discovered != current || currentBroken {
@@ -1489,6 +1522,14 @@ func (a *App) CheckBrewLocation() BrewLocationSuggestion {
 	}
 
 	return suggestion
+}
+
+// TakeMissingBrewPathNotice returns the configured Homebrew path that no
+// longer existed at startup (WailBrew then used the detected one), once.
+func (a *App) TakeMissingBrewPathNotice() string {
+	notice := a.missingBrewPath
+	a.missingBrewPath = ""
+	return notice
 }
 
 func (a *App) GetBrewPath() string {

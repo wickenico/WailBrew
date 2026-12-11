@@ -1,7 +1,7 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
-import { CheckBrewLocation, SetBrewPath } from "../../bindings/WailBrew/app";
+import { CheckBrewLocation, SetBrewPath, TakeMissingBrewPathNotice } from "../../bindings/WailBrew/app";
 
 interface BrewLocationOptions {
     setError: (message: string) => void;
@@ -22,11 +22,25 @@ export function useBrewLocation(options: BrewLocationOptions) {
         suggested: string;
     } | null>(null);
     const [switchingBrewPath, setSwitchingBrewPath] = useState(false);
+    // No working Homebrew anywhere: the UI explains how to install it (#597).
+    const [brewNotInstalled, setBrewNotInstalled] = useState(false);
+
+    // The configured Homebrew was gone at startup and another one is used:
+    // say so, the lists may now come from a different installation (#597).
+    // biome-ignore lint/correctness/useExhaustiveDependencies: once at startup
+    useEffect(() => {
+        TakeMissingBrewPathNotice()
+            .then((missing) => {
+                if (missing) toast.error(t("brewLocation.configuredMissing", { path: missing }), { duration: 10000 });
+            })
+            .catch(() => {});
+    }, []);
 
     // Only suggests when a different, working path is found.
     const checkBrewLocation = async () => {
         try {
             const suggestion = await CheckBrewLocation();
+            setBrewNotInstalled(!!suggestion?.notInstalled);
             if (suggestion?.hasSuggestion && suggestion.suggestedPath) {
                 setBrewLocationSuggestion({
                     current: suggestion.currentPath,
@@ -58,6 +72,7 @@ export function useBrewLocation(options: BrewLocationOptions) {
 
     return {
         brewLocationSuggestion,
+        brewNotInstalled,
         switchingBrewPath,
         checkBrewLocation,
         handleSwitchBrewPath,

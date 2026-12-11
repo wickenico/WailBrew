@@ -17,7 +17,12 @@
     "switch": "Wechseln & neu laden",
     "switching": "Wird gewechselt…",
     "dismiss": "Verwerfen",
-    "switchFailed": "Homebrew-Pfad konnte nicht gewechselt werden"
+    "switchFailed": "Homebrew-Pfad konnte nicht gewechselt werden",
+    "notInstalledTitle": "Homebrew ist nicht installiert",
+    "notInstalledMessage": "WailBrew hat auf diesem Mac kein Homebrew gefunden. Installiere es über brew.sh und versuche es dann erneut.",
+    "openBrewSh": "brew.sh öffnen",
+    "retry": "Erneut versuchen",
+    "configuredMissing": "Das eingestellte Homebrew unter \"{{path}}\" existiert nicht mehr. WailBrew nutzt stattdessen das erkannte Homebrew; prüfe den Pfad in den Einstellungen."
   },
   "sidebar": {
     "packages": "Pakete",
