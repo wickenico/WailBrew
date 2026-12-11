@@ -1,28 +1,13 @@
-import { Window } from "@wailsio/runtime";
-import { AlertTriangle, CheckSquare, CircleArrowUp, PartyPopper, Sparkles } from "lucide-react";
+import { PartyPopper } from "lucide-react";
 import type React from "react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import { useTranslation } from "react-i18next";
-import {
-    CheckForUpdates,
-    GetAppVersion,
-    GetBrewUpdatablePackages,
-    GetLandingTab,
-    GetOutdatedCounts,
-    GetOutdatedFlag,
-    GetSessionLogEntries,
-    OpenAppManagementSettings,
-    SaveWindowGeometry,
-    SetDockBadgeCount,
-    SetDockBadgeCountSync,
-    SetLanguage,
-    SetOutdatedFlag,
-    TrustBrewTap,
-} from "../bindings/WailBrew/app";
+import { CheckForUpdates, GetLandingTab, OpenAppManagementSettings, TrustBrewTap } from "../bindings/WailBrew/app";
 import type * as main from "../bindings/WailBrew/models";
-import { NewPackagesToast, showAppToast, ToastCard } from "./components/AppToast";
 import { useAdoptableScan } from "./hooks/useAdoptableScan";
+import { useAppShell } from "./hooks/useAppShell";
+import { useBackendEvents } from "./hooks/useBackendEvents";
 import { useBackgroundUpdates } from "./hooks/useBackgroundUpdates";
 import { useBrewLocation } from "./hooks/useBrewLocation";
 import { useCatalogs } from "./hooks/useCatalogs";
@@ -34,6 +19,8 @@ import { useFavoritesAndPins } from "./hooks/useFavoritesAndPins";
 import type { useHideableOperation } from "./hooks/useHideableOperation";
 import { useHomebrewUpdate } from "./hooks/useHomebrewUpdate";
 import { useInstallOperation } from "./hooks/useInstallOperation";
+import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
+import { useOutdatedMode } from "./hooks/useOutdatedMode";
 import { usePackageDetails } from "./hooks/usePackageDetails";
 import { usePackageInfo } from "./hooks/usePackageInfo";
 import { usePackageRefresh } from "./hooks/usePackageRefresh";
@@ -42,13 +29,13 @@ import { useSidebar } from "./hooks/useSidebar";
 import { useSnapshots } from "./hooks/useSnapshots";
 import { useSponsorPrompt } from "./hooks/useSponsorPrompt";
 import { useStartupData } from "./hooks/useStartupData";
+import { useStartupUpdateToast } from "./hooks/useStartupUpdateToast";
 import { useTaps } from "./hooks/useTaps";
 import { useUninstallOperation } from "./hooks/useUninstallOperation";
 import { useUpdateOperations } from "./hooks/useUpdateOperations";
 import { useVulnerabilityScan } from "./hooks/useVulnerabilityScan";
 import { useXcodeLicenseError } from "./hooks/useXcodeLicenseError";
-import { onEvent } from "./utils/events";
-import { packageTarget, updatablePackageEntries } from "./utils/packages";
+import { packageTarget } from "./utils/packages";
 import {
     ALL_PACKAGES_COLUMNS,
     INSTALLED_COLUMNS,
@@ -95,10 +82,8 @@ import TrendingView from "./components/TrendingView";
 import UntrustedTapsBanner from "./components/UntrustedTapsBanner";
 import UpdateDialog from "./components/UpdateDialog";
 import XcodeLicenseBanner from "./components/XcodeLicenseBanner";
-import { mapToSupportedLanguage } from "./i18n/languageUtils";
 import type { PackageEntry, RepositoryEntry, View } from "./types";
 import { installedNameSet } from "./utils/trending";
-import { isXcodeLicenseError } from "./utils/xcodeLicense";
 
 // recharts is large and only the dashboard needs it, so it loads on demand.
 const DashboardView = lazy(() => import("./components/DashboardView"));
@@ -108,9 +93,6 @@ const WailBrewApp = () => {
     const [packages, setPackages] = useState<PackageEntry[]>([]);
     const [casks, setCasks] = useState<PackageEntry[]>([]);
     const [updatablePackages, setUpdatablePackages] = useState<PackageEntry[]>([]);
-    const [outdatedMode, setOutdatedMode] = useState<"none" | "greedy" | "greedy-auto-updates">("greedy-auto-updates");
-    const [outdatedCounts, setOutdatedCounts] = useState<Record<string, number | undefined>>({});
-    const [switchingOutdatedMode, setSwitchingOutdatedMode] = useState(false);
     const [leavesPackages, setLeavesPackages] = useState<PackageEntry[]>([]);
     const [repositories, setRepositories] = useState<RepositoryEntry[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
@@ -156,7 +138,6 @@ const WailBrewApp = () => {
     const [trustPrompt, setTrustPrompt] = useState<{ tap: string; retry: () => void | Promise<void> } | null>(null);
     const { infoLogs, infoPackage, isInfoRunning, handleShowInfoLogs, closePackageInfo, resetPackageInfo } =
         usePackageInfo();
-    const [showShortcuts, setShowShortcuts] = useState<boolean>(false);
     const [selectedPackages, setSelectedPackages] = useState<Set<string>>(new Set());
     const { vulnerabilityReport, vulnerabilityError, scanningVulnerabilities, scanVulnerabilities } =
         useVulnerabilityScan();
@@ -213,11 +194,6 @@ const WailBrewApp = () => {
     const [showAbout, setShowAbout] = useState<boolean>(false);
     const [showUpdate, setShowUpdate] = useState<boolean>(false);
     const [showRestart, setShowRestart] = useState<boolean>(false);
-    const [showSessionLogs, setShowSessionLogs] = useState<boolean>(false);
-    const [sessionLogs, setSessionLogs] = useState<string[]>([]);
-    const [appVersion, setAppVersion] = useState<string>("0.5.0");
-    const updateCheckDone = useRef<boolean>(false);
-    const lastSyncedLanguage = useRef<string>("en");
     const isInitialLoad = useRef<boolean>(true);
 
     // Loading timer for development (DEV only — isolated to LoadingTimer component)
@@ -233,62 +209,12 @@ const WailBrewApp = () => {
         handleResizeStart,
     } = useSidebar();
 
-    const openSessionLogs = async () => {
-        try {
-            const logs = await GetSessionLogEntries();
-            setSessionLogs(logs || []);
-            setShowSessionLogs(true);
-        } catch (error) {
-            console.error("Failed to get session logs:", error);
-            setSessionLogs(["Failed to load session logs."]);
-            setShowSessionLogs(true);
-        }
-    };
-
     useEffect(() => {
         GetLandingTab()
             .then((tab) => {
                 if (tab) setView(tab as typeof view);
             })
             .catch(() => {});
-    }, []);
-
-    // Persist window geometry on resize/move so it survives force-quits and
-    // crashes (where the Go shutdown hook may not run). Debounced to avoid
-    // flooding the config writer during a drag.
-    useEffect(() => {
-        let timer: ReturnType<typeof setTimeout> | null = null;
-        const persist = () => {
-            if (timer) clearTimeout(timer);
-            timer = setTimeout(async () => {
-                try {
-                    const [size, pos, maximised] = await Promise.all([
-                        Window.Size(),
-                        Window.Position(),
-                        Window.IsMaximised(),
-                    ]);
-                    await SaveWindowGeometry(size.width, size.height, pos.x, pos.y, maximised);
-                } catch (err) {
-                    console.error("Failed to persist window geometry:", err);
-                }
-            }, 500);
-        };
-        window.addEventListener("resize", persist);
-        return () => {
-            window.removeEventListener("resize", persist);
-            if (timer) clearTimeout(timer);
-        };
-    }, []);
-
-    useEffect(() => {
-        // Get app version from backend
-        GetAppVersion()
-            .then((version) => {
-                setAppVersion(version);
-            })
-            .catch((err) => {
-                console.error("Failed to get app version:", err);
-            });
     }, []);
 
     useStartupData({
@@ -314,30 +240,6 @@ const WailBrewApp = () => {
             isInitialLoad.current = false;
         },
     });
-
-    useEffect(() => {
-        const normalizedLanguage = mapToSupportedLanguage(i18n.resolvedLanguage ?? i18n.language);
-        if (lastSyncedLanguage.current === normalizedLanguage) {
-            return;
-        }
-
-        let cancelled = false;
-        const syncLanguage = async () => {
-            try {
-                await SetLanguage(normalizedLanguage);
-                if (!cancelled) {
-                    lastSyncedLanguage.current = normalizedLanguage;
-                }
-            } catch (err) {
-                console.error("Failed to sync backend language:", err);
-            }
-        };
-
-        void syncLanguage();
-        return () => {
-            cancelled = true;
-        };
-    }, [i18n.language, i18n.resolvedLanguage]);
 
     // Homebrew-managed services (list loads lazily when the view opens)
     const {
@@ -507,245 +409,46 @@ const WailBrewApp = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [allPackagesLoaded, allPackages]);
 
-    // Update Dock badge when updatable packages count changes
-    useEffect(() => {
-        const updateBadge = async () => {
-            const count = updatablePackages.length;
-            console.log(`[WailBrew] Updating dock badge to: ${count}`);
-
-            try {
-                // Try async version first
-                await SetDockBadgeCount(count);
-                console.log(`[WailBrew] Dock badge set successfully (async)`);
-            } catch (err) {
-                console.error("[WailBrew] Failed to update dock badge (async):", err);
-
-                // Try sync version as fallback
-                try {
-                    await SetDockBadgeCountSync(count);
-                    console.log(`[WailBrew] Dock badge set successfully (sync fallback)`);
-                } catch (error_) {
-                    console.error("[WailBrew] Failed to update dock badge (sync):", error_);
-                }
-            }
-        };
-
-        updateBadge();
-    }, [updatablePackages.length]);
-
-    // Check if WailBrew itself is outdated by looking at the updatable packages list.
-    // This runs reactively once updatablePackages are loaded, avoiding a separate backend call.
-    useEffect(() => {
-        if (updateCheckDone.current || (updatablePackages.length === 0 && loading)) return;
-        updateCheckDone.current = true;
-
-        const wailbrewPackage = updatablePackages.find((pkg) => pkg.name.toLowerCase() === "wailbrew");
-
-        if (wailbrewPackage) {
-            toast.dismiss("startup-up-to-date");
-            showAppToast("startup-wailbrew-update", 6000, (toastId) => (
-                <ToastCard
-                    toastId={toastId}
-                    icon={<Sparkles size={20} color="#FFD700" />}
-                    title={t("toast.updateAvailable")}
-                    subtitle={t("toast.versionReady", { version: wailbrewPackage.latestVersion })}
-                    action={{
-                        label: t("updateDialog.updateNow"),
-                        onClick: () => setShowUpdate(true),
-                        variant: "update",
-                        icon: <CircleArrowUp size={16} />,
-                    }}
-                />
-            ));
-        } else {
-            toast.dismiss("startup-wailbrew-update");
-            showAppToast("startup-up-to-date", 4000, (toastId) => (
-                <ToastCard
-                    toastId={toastId}
-                    icon={<CheckSquare size={20} color="#4CAF50" />}
-                    title={t("toast.upToDate")}
-                />
-            ));
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [updatablePackages, loading]);
-
     // Refs for PackageTable components to focus on Cmd+T
     const packageTableRef = useRef<import("./components/PackageTable").PackageTableRef | null>(null);
 
     // Pending dependency selection: set when allPackages isn't loaded yet
     const pendingDependencyRef = useRef<string | null>(null);
 
-    // Global keyboard shortcuts
-    useEffect(() => {
-        const handleKeyDown = (event: KeyboardEvent) => {
-            // Check for Cmd+Shift+S (Mac) or Ctrl+Shift+S (Windows/Linux) - Shortcuts
-            if ((event.metaKey || event.ctrlKey) && event.shiftKey && event.key === "S") {
-                event.preventDefault();
-                setShowShortcuts((prev) => !prev);
-            }
-            // Check for Cmd+T (Mac) or Ctrl+T (Windows/Linux) - Focus table
-            if ((event.metaKey || event.ctrlKey) && event.key === "t") {
-                // Don't trigger if user is typing in an input field
-                const target = event.target as HTMLElement;
-                if (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable) {
-                    return;
-                }
-                event.preventDefault();
-                if (packageTableRef.current) {
-                    packageTableRef.current.focus();
-                }
-            }
-        };
-
-        window.addEventListener("keydown", handleKeyDown);
-        return () => {
-            window.removeEventListener("keydown", handleKeyDown);
-        };
-    }, []);
-
-    useEffect(() => {
-        const unlisten = onEvent("setView", (data: string) => {
-            setView(data as View);
-            clearSelection();
-        });
-        const unlistenRefresh = onEvent("refreshPackages", () => {
-            window.location.reload();
-        });
-        const unlistenRefreshPackages = onEvent("refreshPackagesData", () => {
-            handleRefreshPackages();
-        });
-        // Homebrew 5.1.15+: a list failed because a tap is not trusted. The
-        // backend only emits this when `brew trust` actually exists, so the
-        // prompt is never offered where it could not be carried out.
-        const unlistenListTrust = onEvent("packageListTrustRequired", (payload: string) => {
-            let tap = "";
-            try {
-                tap = (JSON.parse(payload) as { tap?: string }).tap || "";
-            } catch {
-                tap = "";
-            }
-            if (tap) {
-                setTrustPrompt({
-                    tap,
-                    retry: () => handleRefreshPackages(),
-                });
-            }
-        });
-        const unlistenAbout = onEvent("showAbout", () => {
-            setShowAbout(true);
-        });
-        const unlistenUpdate = onEvent("checkForUpdates", () => {
-            setShowUpdate(true);
-        });
-        const unlistenWailbrewUpdated = onEvent("wailbrewUpdated", () => {
-            setShowRestart(true);
-        });
-        const unlistenShortcuts = onEvent("showShortcuts", () => {
-            setShowShortcuts((prev) => !prev);
-        });
-        const unlistenSessionLogs = onEvent("showSessionLogs", openSessionLogs);
-        const unlistenSessionLogError = onEvent("sessionLogError", (entry: string) => {
-            if (isXcodeLicenseError(entry)) return;
-            showAppToast("session-log-error", 8000, (toastId) => (
-                <ToastCard
-                    toastId={toastId}
-                    icon={<AlertTriangle size={20} color="#ef5350" />}
-                    title={t("toast.sessionLogError")}
-                    action={{ label: t("toast.viewSessionLogs"), onClick: openSessionLogs }}
-                />
-            ));
-        });
-        const unlistenNewPackages = onEvent("newPackagesDiscovered", (data: string) => {
-            try {
-                const packageInfo = JSON.parse(data);
-                const { newFormulae = [], newCasks = [] } = packageInfo;
-                const totalNew = newFormulae.length + newCasks.length;
-
-                // Only show toast on initial app load, not on manual refresh
-                if (totalNew > 0 && isInitialLoad.current) {
-                    // Dismiss any existing new packages toast to prevent duplicates
-                    toast.dismiss("newPackagesDiscovered");
-
-                    showAppToast("newPackagesDiscovered", 10000, (toastId) => (
-                        <NewPackagesToast
-                            toastId={toastId}
-                            newFormulae={newFormulae}
-                            newCasks={newCasks}
-                            onViewAll={() => setView("all")}
-                        />
-                    ));
-                }
-            } catch (error) {
-                console.error("Failed to parse new packages data:", error);
-            }
-        });
-        return () => {
-            unlisten();
-            unlistenRefresh();
-            unlistenRefreshPackages();
-            unlistenListTrust();
-            unlistenAbout();
-            unlistenUpdate();
-            unlistenWailbrewUpdated();
-            unlistenShortcuts();
-            unlistenSessionLogs();
-            unlistenSessionLogError();
-            unlistenNewPackages();
-        };
-    }, []);
+    const { showShortcuts, toggleShortcuts, closeShortcuts } = useKeyboardShortcuts(packageTableRef);
+    const { appVersion, showSessionLogs, sessionLogs, openSessionLogs, closeSessionLogs } = useAppShell(
+        updatablePackages.length,
+    );
+    useStartupUpdateToast(updatablePackages, loading, () => setShowUpdate(true));
+    useBackendEvents({
+        setView: (next) => setView(next as View),
+        clearSelection: () => clearSelection(),
+        refreshPackages: () => handleRefreshPackages(),
+        requestTrust: (tap, retry) => setTrustPrompt({ tap, retry }),
+        showAbout: () => setShowAbout(true),
+        showUpdate: () => setShowUpdate(true),
+        showRestart: () => setShowRestart(true),
+        toggleShortcuts,
+        openSessionLogs,
+        isInitialLoad: () => isInitialLoad.current,
+    });
 
     // Clear search query when view changes
     useEffect(() => {
         setSearchQuery("");
     }, [view]);
 
-    useEffect(() => {
-        if (view !== "updatable") return;
-        GetOutdatedFlag()
-            .then((mode) => {
-                if (mode === "none" || mode === "greedy" || mode === "greedy-auto-updates") {
-                    setOutdatedMode(mode);
-                }
-            })
-            .catch((error) => console.error("Failed to load outdated mode:", error));
-    }, [view]);
-
-    useEffect(() => {
-        if (view !== "updatable" || loading) return;
-        let cancelled = false;
-        GetOutdatedCounts()
-            .then((counts) => {
-                if (!cancelled) setOutdatedCounts(counts);
-            })
-            .catch((error) => console.error("Failed to load outdated counts:", error));
-        return () => {
-            cancelled = true;
-        };
-    }, [view, loading, updatablePackages]);
-
-    const switchOutdatedMode = async (mode: "none" | "greedy" | "greedy-auto-updates") => {
-        if (mode === outdatedMode || switchingOutdatedMode) return;
-        setSwitchingOutdatedMode(true);
-        setUpdatableError("");
-        try {
-            await SetOutdatedFlag(mode);
-            setOutdatedMode(mode);
+    const { outdatedMode, outdatedCounts, switchingOutdatedMode, switchOutdatedMode } = useOutdatedMode({
+        active: view === "updatable",
+        loading,
+        updatablePackages,
+        setUpdatablePackages,
+        setUpdatableError,
+        clearSelection: () => {
             setSelectedPackages(new Set());
             setSelectedPackage(null);
-            const rows = await GetBrewUpdatablePackages();
-            if (rows.length === 1 && rows[0][0] === "Error") {
-                setUpdatablePackages([]);
-                setUpdatableError(`${t("errors.failedUpdatablePackages")}: ${rows[0][1]}`);
-                return;
-            }
-            setUpdatablePackages(updatablePackageEntries(rows));
-        } catch (error) {
-            setUpdatableError(`${t("errors.failedUpdatablePackages")}: ${String(error)}`);
-        } finally {
-            setSwitchingOutdatedMode(false);
-        }
-    };
+        },
+    });
 
     const getActivePackages = () => {
         switch (view) {
@@ -1907,10 +1610,7 @@ const WailBrewApp = () => {
                         log={sessionLogs.join("\n")}
                         entries={sessionLogs}
                         appVersion={appVersion}
-                        onClose={() => {
-                            setShowSessionLogs(false);
-                            setSessionLogs([]);
-                        }}
+                        onClose={closeSessionLogs}
                     />
                     <AboutDialog open={showAbout} onClose={() => setShowAbout(false)} appVersion={appVersion} />
                     <UpdateDialog
@@ -1925,7 +1625,7 @@ const WailBrewApp = () => {
                         updatedCount={sponsorPrompt.updatedCount}
                         onClose={sponsorPrompt.dismiss}
                     />
-                    <ShortcutsDialog open={showShortcuts} onClose={() => setShowShortcuts(false)} />
+                    <ShortcutsDialog open={showShortcuts} onClose={closeShortcuts} />
                     <Toaster
                         position="bottom-center"
                         reverseOrder={false}
