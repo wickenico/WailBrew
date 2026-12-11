@@ -191,7 +191,9 @@
     "copyFailed": "Échec de la copie des logs",
     "copyEntry": "Copier cette entrée",
     "noLogs": "Aucun log disponible.",
-    "reportBug": "Signaler un bug"
+    "reportBug": "Signaler un bug",
+    "cancel": "Annuler l’opération",
+    "cancelling": "Annulation…"
   },
   "packageInfo": {
     "loading": "(Chargement…)",
@@ -700,7 +702,6 @@
       "caskAppDirUpdated": "Paramètre du répertoire d'applications Cask mis à jour avec succès !",
       "customCaskOptsUpdated": "Options Cask personnalisées mises à jour avec succès !",
       "customOutdatedArgsUpdated": "Arguments outdated personnalisés mis à jour avec succès !",
-      "adminUsernameUpdated": "Nom d'utilisateur administrateur mis à jour avec succès !",
       "proxyUpdated": "Paramètres du proxy mis à jour avec succès !",
       "proxyTestSuccess": "Test de connexion du proxy réussi !",
       "landingTabUpdated": "Onglet de démarrage mis à jour avec succès !",
@@ -717,7 +718,6 @@
       "failedToSelectDirectory": "Échec de la sélection du répertoire.",
       "failedToSetCustomCaskOpts": "Échec de la configuration des options Cask personnalisées. Veuillez vérifier votre saisie.",
       "failedToSetCustomOutdatedArgs": "Échec de la configuration des arguments outdated personnalisés. Veuillez vérifier votre saisie.",
-      "failedToSetAdminUsername": "Échec de la mise à jour du nom d'utilisateur administrateur",
       "failedToSetProxy": "Échec de la configuration du proxy. Veuillez vérifier votre saisie.",
       "emptyTestUrl": "Veuillez entrer une URL de test.",
       "emptyProxyForTest": "Veuillez entrer une URL de proxy à tester.",
@@ -764,14 +764,6 @@
       "selectDirectory": "Sélectionner un répertoire",
       "newDirectory": "Nouveau répertoire",
       "note": "Note : Changer ce paramètre affectera l'emplacement des nouvelles installations et mises à jour de casks. Les installations existantes ne sont pas déplacées automatiquement."
-    },
-    "adminUsername": {
-      "title": "Nom d'utilisateur administrateur",
-      "description": "Spécifier un compte administrateur alternatif pour les opérations privilégiées",
-      "label": "Nom d'utilisateur administrateur",
-      "placeholder": "Entrer le nom d'utilisateur administrateur",
-      "currentUser": "Utilisateur actuel",
-      "info": "Ce nom d'utilisateur sera utilisé lorsque les opérations Homebrew nécessitent des privilèges administrateur. Laisser vide pour utiliser votre compte utilisateur actuel."
     },
     "proxy": {
       "title": "Paramètres du proxy",
@@ -892,7 +884,9 @@
       "startingTrust": "❌ Erreur lors du démarrage de l'approbation : {{error}}",
       "adminPasswordMissing": "la demande du mot de passe administrateur a été annulée, est restée sans réponse pendant deux minutes ou le mot de passe était incorrect",
       "startingHomebrewUpdate": "❌ Erreur lors du démarrage de la mise à jour Homebrew : {{error}}",
-      "startingService": "❌ Erreur lors du démarrage de l'action du service : {{error}}"
+      "startingService": "❌ Erreur lors du démarrage de l'action du service : {{error}}",
+      "cancelled": "annulée par vous",
+      "cancelledOperation": "❌ Opération annulée."
     },
     "outdated": {
       "autoUpdateCask": "Cette application à mise à jour automatique est peut-être déjà à jour. La version d'installation enregistrée par Homebrew peut être en retard sur la version réelle de l'application."

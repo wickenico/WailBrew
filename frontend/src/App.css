@@ -2323,6 +2323,16 @@ body {
   color: var(--accent) !important;
 }
 
+.log-dialog-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.log-dialog-btn--cancel:hover:not(:disabled) {
+  border-color: var(--error-color, #ef4444) !important;
+  color: var(--error-color, #ef4444) !important;
+}
+
 [data-theme='light'] .sidebar {
   border-right-color: rgba(0, 0, 0, 0.1) !important;
 }

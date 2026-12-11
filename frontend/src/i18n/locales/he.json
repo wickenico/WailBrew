@@ -191,7 +191,9 @@
     "copyFailed": "העתקת היומן נכשלה",
     "copyEntry": "העתק רשומה זו",
     "noLogs": "אין יומנים זמינים.",
-    "reportBug": "דווח על באג"
+    "reportBug": "דווח על באג",
+    "cancel": "בטל פעולה",
+    "cancelling": "מבטל…"
   },
   "packageInfo": {
     "loading": "(טוען…)",
@@ -700,7 +702,6 @@
       "caskAppDirUpdated": "תיקיית יישומי Cask עודכנה בהצלחה!",
       "customCaskOptsUpdated": "אפשרויות cask מותאמות עודכנו בהצלחה!",
       "customOutdatedArgsUpdated": "ארגומנטים מותאמים למיושנים עודכנו בהצלחה!",
-      "adminUsernameUpdated": "שם משתמש מנהל עודכן בהצלחה!",
       "proxyUpdated": "הגדרות הפרוקסי עודכנו בהצלחה!",
       "proxyTestSuccess": "בדיקת חיבור הפרוקסי הצליחה!",
       "landingTabUpdated": "לשונית הפתיחה עודכנה בהצלחה!",
@@ -717,7 +718,6 @@
       "failedToSelectDirectory": "נכשל בבחירת תיקייה.",
       "failedToSetCustomCaskOpts": "נכשל בהגדרת אפשרויות cask מותאמות. אנא בדוק את הקלט.",
       "failedToSetCustomOutdatedArgs": "נכשל בהגדרת ארגומנטים מותאמים למיושנים. אנא בדוק את הקלט.",
-      "failedToSetAdminUsername": "נכשל בעדכון שם משתמש מנהל",
       "failedToSetProxy": "נכשל בהגדרת חיבור הפרוקסי. אנא בדוק את הקלט.",
       "emptyTestUrl": "אנא הזן כתובת URL לבדיקה.",
       "emptyProxyForTest": "אנא הזן כתובת URL של פרוקסי לבדיקה.",
@@ -764,14 +764,6 @@
       "selectDirectory": "בחר תיקייה",
       "newDirectory": "תיקייה חדשה",
       "note": "הערה: שינוי הגדרה זו ישפיע על המקום בו התקנות ושדרוגי cask חדשים ימוקמו. התקנות קיימות לא מועברות אוטומטית."
-    },
-    "adminUsername": {
-      "title": "שם משתמש מנהל",
-      "description": "ציין חשבון מנהל חלופי לפעולות מורשות",
-      "label": "שם משתמש מנהל",
-      "placeholder": "הזן שם משתמש מנהל",
-      "currentUser": "משתמש נוכחי",
-      "info": "שם משתמש זה ישמש כאשר פעולות Homebrew דורשות הרשאות מנהל. השאר ריק כדי להשתמש בחשבון המשתמש הנוכחי שלך."
     },
     "proxy": {
       "title": "הגדרות פרוקסי",
@@ -892,7 +884,9 @@
       "startingTrust": "❌ שגיאה בהפעלת מתן האמון: {{error}}",
       "adminPasswordMissing": "בקשת סיסמת המנהל בוטלה, לא נענתה תוך שתי דקות או שהסיסמה שגויה",
       "startingHomebrewUpdate": "❌ שגיאה בהתחלת עדכון Homebrew: {{error}}",
-      "startingService": "❌ שגיאה בהפעלת פעולת השירות: {{error}}"
+      "startingService": "❌ שגיאה בהפעלת פעולת השירות: {{error}}",
+      "cancelled": "בוטלה על ידך",
+      "cancelledOperation": "❌ הפעולה בוטלה."
     },
     "outdated": {
       "autoUpdateCask": "ייתכן שהאפליקציה הזו עם עדכון אוטומטי כבר מעודכנת. גרסת ההתקנה ש-Homebrew מתעד עלולה להישאר מאחורי גרסת האפליקציה בפועל."

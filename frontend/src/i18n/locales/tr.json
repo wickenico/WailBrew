@@ -191,7 +191,9 @@
     "copyFailed": "Günlükler kopyalanamadı",
     "copyEntry": "Bu girişi kopyala",
     "noLogs": "Kullanılabilir günlük yok.",
-    "reportBug": "Hata bildir"
+    "reportBug": "Hata bildir",
+    "cancel": "İşlemi iptal et",
+    "cancelling": "İptal ediliyor…"
   },
   "packageInfo": {
     "loading": "(Yükleniyor...)",
@@ -700,7 +702,6 @@
       "caskAppDirUpdated": "Cask uygulama dizini ayarı başarıyla güncellendi!",
       "customCaskOptsUpdated": "Özel Cask seçenekleri başarıyla güncellendi!",
       "customOutdatedArgsUpdated": "Özel outdated argümanları başarıyla güncellendi!",
-      "adminUsernameUpdated": "Yönetici kullanıcı adı başarıyla güncellendi!",
       "proxyUpdated": "Proxy ayarları başarıyla güncellendi!",
       "proxyTestSuccess": "Proxy bağlantı testi başarılı!",
       "landingTabUpdated": "Başlangıç sekmesi başarıyla güncellendi!",
@@ -717,7 +718,6 @@
       "failedToSelectDirectory": "Dizin seçilemedi.",
       "failedToSetCustomCaskOpts": "Özel Cask seçenekleri ayarlanamadı. Lütfen girişinizi kontrol edin.",
       "failedToSetCustomOutdatedArgs": "Özel outdated argümanları ayarlanamadı. Lütfen girişinizi kontrol edin.",
-      "failedToSetAdminUsername": "Yönetici kullanıcı adı güncellenemedi",
       "failedToSetProxy": "Proxy bağlantısı ayarlanamadı. Lütfen girişinizi kontrol edin.",
       "emptyTestUrl": "Lütfen bir test URL'si girin.",
       "emptyProxyForTest": "Lütfen test etmek için bir proxy URL'si girin.",
@@ -764,14 +764,6 @@
       "selectDirectory": "Dizin seç",
       "newDirectory": "Yeni dizin",
       "note": "Not: Bu ayarı değiştirmek, yeni cask kurulumlarının ve güncellemelerinin yerleştirildiği yeri etkileyecektir. Mevcut kurulumlar otomatik olarak taşınmaz."
-    },
-    "adminUsername": {
-      "title": "Yönetici Kullanıcı Adı",
-      "description": "Ayrıcalıklı işlemler için alternatif bir yönetici hesabı belirtin",
-      "label": "Yönetici Kullanıcı Adı",
-      "placeholder": "Yönetici kullanıcı adını girin",
-      "currentUser": "Mevcut kullanıcı",
-      "info": "Homebrew işlemleri yönetici ayrıcalıkları gerektirdiğinde bu kullanıcı adı kullanılacaktır. Mevcut kullanıcı hesabınızı kullanmak için boş bırakın."
     },
     "proxy": {
       "title": "Proxy Ayarları",
@@ -892,7 +884,9 @@
       "startingTrust": "❌ Güvenme başlatılırken hata: {{error}}",
       "adminPasswordMissing": "yönetici parolası istemi iptal edildi, iki dakika içinde yanıtlanmadı veya parola yanlıştı",
       "startingHomebrewUpdate": "❌ Homebrew güncelleme başlatılırken hata: {{error}}",
-      "startingService": "❌ Hizmet eylemi başlatılırken hata: {{error}}"
+      "startingService": "❌ Hizmet eylemi başlatılırken hata: {{error}}",
+      "cancelled": "sizin tarafınızdan iptal edildi",
+      "cancelledOperation": "❌ İşlem iptal edildi."
     },
     "outdated": {
       "autoUpdateCask": "Bu otomatik güncellenen uygulama zaten güncel olabilir. Homebrew'un kayıtlı kurulum sürümü gerçek uygulama sürümünün gerisinde kalabilir."

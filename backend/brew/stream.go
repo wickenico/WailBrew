@@ -2,6 +2,7 @@ package brew
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
 	"io"
 	"os/exec"
@@ -31,6 +32,9 @@ const (
 	phaseRun
 )
 
+// ErrCancelled is the error of a streaming command the user aborted.
+var ErrCancelled = errors.New("cancelled")
+
 // runStreamingCommand starts cmd and streams its stdout/stderr line-by-line to
 // onStdout/onStderr (invoked with trimmed, non-empty lines) until the command
 // exits and all output has been drained. The scanner goroutines are always
@@ -53,7 +57,7 @@ func runStreamingCommand(cmd *exec.Cmd, onStdout, onStderr func(line string)) (p
 		return phaseStderrPipe, "", err
 	}
 
-	release, err := system.Start(cmd)
+	release, err := system.StartCancellable(cmd)
 	if err != nil {
 		return phaseStart, "", err
 	}
@@ -100,6 +104,9 @@ func runStreamingCommand(cmd *exec.Cmd, onStdout, onStderr func(line string)) (p
 	// Wait for scanners to drain before calling cmd.Wait().
 	wg.Wait()
 	if waitErr := cmd.Wait(); waitErr != nil {
+		if system.Cancelled(cmd) {
+			waitErr = ErrCancelled
+		}
 		return phaseRun, stderrOutput.String(), waitErr
 	}
 	return phaseNone, stderrOutput.String(), nil

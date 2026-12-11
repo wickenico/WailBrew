@@ -107,6 +107,47 @@ describe("LogDialog", () => {
         expect(screen.getAllByText("Completed").length).toBeGreaterThan(0);
     });
 
+    it("offers to cancel a running operation once", async () => {
+        const onCancel = vi.fn();
+        const { rerender } = render(
+            <LogDialog
+                open
+                title="Install wget"
+                log="==> Downloading"
+                isRunning
+                onCancel={onCancel}
+                onClose={vi.fn()}
+            />,
+        );
+
+        const cancel = screen.getByRole("button", { name: "Cancel operation" });
+        await userEvent.click(cancel);
+        expect(onCancel).toHaveBeenCalledTimes(1);
+        expect(screen.getByRole("button", { name: "Cancelling…" })).toBeDisabled();
+
+        rerender(
+            <LogDialog
+                open
+                title="Install wget"
+                log="❌ cancelled"
+                isRunning={false}
+                onCancel={onCancel}
+                onClose={vi.fn()}
+            />,
+        );
+        expect(screen.queryByRole("button", { name: /Cancel/ })).not.toBeInTheDocument();
+    });
+
+    it("shows no cancel button without onCancel or when nothing is running", () => {
+        const { rerender } = render(
+            <LogDialog open title="Install wget" log="==> Downloading" isRunning onClose={vi.fn()} />,
+        );
+        expect(screen.queryByRole("button", { name: "Cancel operation" })).not.toBeInTheDocument();
+
+        rerender(<LogDialog open title="Install wget" log="done" onCancel={vi.fn()} onClose={vi.fn()} />);
+        expect(screen.queryByRole("button", { name: "Cancel operation" })).not.toBeInTheDocument();
+    });
+
     it("shows an error line from a failed operation", () => {
         render(<LogDialog open title="Install wget" log="❌ Operation failed: Error: boom" onClose={vi.fn()} />);
         expect(screen.getByText(/Operation failed: Error: boom/)).toBeInTheDocument();

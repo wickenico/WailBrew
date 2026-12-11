@@ -36,6 +36,15 @@ export function CanModifyApp(appPath: string): $CancellablePromise<boolean> {
 }
 
 /**
+ * CancelRunningOperations aborts the install, upgrade, uninstall and similar
+ * operations that are currently running and returns how many brew processes
+ * were signalled. Each operation reports itself as cancelled to the UI.
+ */
+export function CancelRunningOperations(): $CancellablePromise<number> {
+    return $Call.ByID(794073516);
+}
+
+/**
  * CheckBrewLocation looks for a working Homebrew installation (via the user's
  * login shell and known locations) and reports it when it differs from the path
  * WailBrew is currently using, or when the current path is not actually working.
@@ -99,10 +108,6 @@ export function ExecuteBrewDoctorCommand(command: string): $CancellablePromise<s
 
 export function ExportBrewfile(filePath: string): $CancellablePromise<void> {
     return $Call.ByID(1629045337, filePath);
-}
-
-export function GetAdminUsername(): $CancellablePromise<string> {
-    return $Call.ByID(2385722442);
 }
 
 /**
@@ -625,10 +630,6 @@ export function SelectCaskAppDir(): $CancellablePromise<string> {
 
 export function SelectConfigDirectory(): $CancellablePromise<string> {
     return $Call.ByID(296141502);
-}
-
-export function SetAdminUsername(username: string): $CancellablePromise<void> {
-    return $Call.ByID(1357389646, username);
 }
 
 export function SetAutoCleanupAfterUpgrade(val: boolean): $CancellablePromise<void> {

@@ -3,7 +3,6 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
     CheckBrewLocation,
-    GetAdminUsername,
     GetAutoCleanupAfterUpgrade,
     GetAutoRelaunch,
     GetBrewPath,
@@ -32,7 +31,6 @@ vi.mock("../../../bindings/WailBrew/app");
 function mockDefaultSettings() {
     resolveAllBindings();
     for (const read of [
-        GetAdminUsername,
         GetBrewPath,
         GetCaskAppDir,
         GetCustomCaskOpts,

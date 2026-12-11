@@ -4,7 +4,13 @@ import type React from "react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import { useTranslation } from "react-i18next";
-import { CheckForUpdates, GetLandingTab, OpenAppManagementSettings, TrustBrewTap } from "../bindings/WailBrew/app";
+import {
+    CancelRunningOperations,
+    CheckForUpdates,
+    GetLandingTab,
+    OpenAppManagementSettings,
+    TrustBrewTap,
+} from "../bindings/WailBrew/app";
 import type * as main from "../bindings/WailBrew/models";
 import { useAdoptableScan } from "./hooks/useAdoptableScan";
 import { useAppShell } from "./hooks/useAppShell";
@@ -93,6 +99,11 @@ const DashboardView = lazy(() => import("./components/DashboardView"));
 
 // How long after trusting a tap a new trust request for it counts as a loop.
 const TRUST_RETRY_WINDOW_MS = 60_000;
+
+/** Aborts the running install, upgrade or uninstall; the backend reports it as cancelled through the usual events. */
+const cancelRunningOperations = () => {
+    CancelRunningOperations().catch((error) => console.error("Failed to cancel operation:", error));
+};
 
 const WailBrewApp = () => {
     const { t, i18n } = useTranslation();
@@ -1585,6 +1596,7 @@ const WailBrewApp = () => {
                         title={getUpdateLogTitle()}
                         log={updateLogs}
                         isRunning={isUpdateRunning}
+                        onCancel={cancelRunningOperations}
                         onClose={closeUpdateLogs}
                     />
                     <LogDialog
@@ -1592,6 +1604,7 @@ const WailBrewApp = () => {
                         title={installLogTitle ?? t("dialogs.installLogs")}
                         log={installLogs}
                         isRunning={isInstallRunning}
+                        onCancel={cancelRunningOperations}
                         onClose={closeInstallLogs}
                     />
                     <LogDialog
@@ -1599,6 +1612,7 @@ const WailBrewApp = () => {
                         title={uninstallLogTitle ?? t("dialogs.uninstallLogs")}
                         log={uninstallLogs}
                         isRunning={isUninstallRunning}
+                        onCancel={cancelRunningOperations}
                         onClose={closeUninstallLogs}
                     />
                     <LogDialog

@@ -191,7 +191,9 @@
     "copyFailed": "复制日志失败",
     "copyEntry": "复制此条目",
     "noLogs": "暂无日志。",
-    "reportBug": "报告错误"
+    "reportBug": "报告错误",
+    "cancel": "取消操作",
+    "cancelling": "正在取消…"
   },
   "packageInfo": {
     "loading": "(正在获取…)",
@@ -700,7 +702,6 @@
       "caskAppDirUpdated": "Cask 应用程序目录设置更新成功！",
       "customCaskOptsUpdated": "自定义 Cask 选项更新成功！",
       "customOutdatedArgsUpdated": "自定义 outdated 参数更新成功！",
-      "adminUsernameUpdated": "Admin username updated successfully!",
       "proxyUpdated": "代理设置更新成功！",
       "proxyTestSuccess": "代理连接测试成功！",
       "landingTabUpdated": "启动标签页更新成功！",
@@ -717,7 +718,6 @@
       "failedToSelectDirectory": "选择目录失败。",
       "failedToSetCustomCaskOpts": "设置自定义 Cask 选项失败。请检查您的输入。",
       "failedToSetCustomOutdatedArgs": "设置自定义 outdated 参数失败。请检查您的输入。",
-      "failedToSetAdminUsername": "更新管理员用户名失败",
       "failedToSetProxy": "代理设置失败，请检查输入。",
       "emptyTestUrl": "请输入用于测试的目标 URL。",
       "emptyProxyForTest": "请输入要测试的代理地址。",
@@ -764,14 +764,6 @@
       "selectDirectory": "选择目录",
       "newDirectory": "新目录",
       "note": "注意：更改此设置将影响新 cask 安装和升级的放置位置。现有安装不会自动移动。"
-    },
-    "adminUsername": {
-      "title": "管理员用户名",
-      "description": "为特权操作指定备用管理员账户",
-      "label": "管理员用户名",
-      "placeholder": "输入管理员用户名",
-      "currentUser": "当前用户",
-      "info": "当 Homebrew 操作需要管理员权限时，将使用此用户名。留空则使用您当前的用户账户。"
     },
     "proxy": {
       "title": "代理设置",
@@ -892,7 +884,9 @@
       "startingTrust": "❌ 启动信任时出错：{{error}}",
       "adminPasswordMissing": "管理员密码提示已取消、两分钟内未作答，或密码错误",
       "startingHomebrewUpdate": "❌ 启动 Homebrew 更新时出错：{{error}}",
-      "startingService": "❌ 启动服务操作时出错：{{error}}"
+      "startingService": "❌ 启动服务操作时出错：{{error}}",
+      "cancelled": "已被你取消",
+      "cancelledOperation": "❌ 操作已取消。"
     },
     "outdated": {
       "autoUpdateCask": "此自动更新应用可能已是最新版本。Homebrew 记录的安装版本可能落后于应用的实际版本。"

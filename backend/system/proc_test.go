@@ -120,3 +120,57 @@ func TestStartDetachedReaps(t *testing.T) {
 		t.Fatal("detached process was not reaped/unregistered")
 	}
 }
+
+func TestCancelOperationsKillsTreeAndMarksCancelled(t *testing.T) {
+	pidFile := filepath.Join(t.TempDir(), "child.pid")
+	cmd := Command("/bin/sh", "-c", "sleep 60 & echo $! > "+pidFile+"; wait")
+	release, err := StartCancellable(cmd)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer release()
+	done := make(chan error, 1)
+	go func() { done <- cmd.Wait() }()
+
+	var childPid int
+	deadline := time.Now().Add(5 * time.Second)
+	for time.Now().Before(deadline) && childPid == 0 {
+		if b, err := os.ReadFile(pidFile); err == nil && strings.TrimSpace(string(b)) != "" {
+			childPid, _ = strconv.Atoi(strings.TrimSpace(string(b)))
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	if childPid == 0 {
+		t.Fatal("child pid was never written")
+	}
+
+	epoch := CancelEpoch()
+	if n := CancelOperations(); n != 1 {
+		t.Fatalf("CancelOperations signalled %d processes, want 1", n)
+	}
+	if CancelEpoch() == epoch {
+		t.Fatal("CancelEpoch did not change")
+	}
+	select {
+	case <-done:
+	case <-time.After(5 * time.Second):
+		t.Fatal("cancelled command did not exit")
+	}
+	if !Cancelled(cmd) {
+		t.Fatal("Cancelled(cmd) = false after CancelOperations")
+	}
+	waitDead(t, childPid)
+}
+
+func TestCancelOperationsIgnoresUntrackedProcesses(t *testing.T) {
+	cmd := Command("/bin/sleep", "0.2")
+	if err := Run(cmd); err != nil {
+		t.Fatal(err)
+	}
+	if n := CancelOperations(); n != 0 {
+		t.Fatalf("CancelOperations signalled %d processes, want 0", n)
+	}
+	if Cancelled(cmd) {
+		t.Fatal("a plain Run command must not be marked cancelled")
+	}
+}

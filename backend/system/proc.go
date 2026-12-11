@@ -21,6 +21,16 @@ var registry = struct {
 	shutdown bool
 }{cmds: map[*exec.Cmd]struct{}{}}
 
+// cancellable tracks the processes of user-started operations (install,
+// upgrade, uninstall, ...) so the user can abort them from the UI. The value
+// reports whether the process was cancelled; epoch counts CancelOperations
+// calls so multi-step operations can notice a cancel between their steps.
+var cancellable = struct {
+	sync.Mutex
+	cmds  map[*exec.Cmd]bool
+	epoch uint64
+}{cmds: map[*exec.Cmd]bool{}}
+
 // Command is exec.Command whose process runs in its own process group, so the
 // whole tree (brew spawns git, curl, ruby, ...) can be signalled at once.
 func Command(name string, arg ...string) *exec.Cmd {
@@ -59,6 +69,59 @@ func Start(cmd *exec.Cmd) (release func(), err error) {
 		delete(registry.cmds, cmd)
 		registry.Unlock()
 	}, nil
+}
+
+// StartCancellable is Start for a user-started operation: the process can also
+// be aborted with CancelOperations. release must be called after cmd.Wait().
+func StartCancellable(cmd *exec.Cmd) (release func(), err error) {
+	releaseTracked, err := Start(cmd)
+	if err != nil {
+		return releaseTracked, err
+	}
+	cancellable.Lock()
+	cancellable.cmds[cmd] = false
+	cancellable.Unlock()
+	return func() {
+		cancellable.Lock()
+		delete(cancellable.cmds, cmd)
+		cancellable.Unlock()
+		releaseTracked()
+	}, nil
+}
+
+// CancelOperations aborts every running cancellable process: its process group
+// gets SIGTERM, then SIGKILL after a short grace. It returns how many
+// processes were signalled.
+func CancelOperations() int {
+	cancellable.Lock()
+	cancellable.epoch++
+	cmds := make([]*exec.Cmd, 0, len(cancellable.cmds))
+	for cmd := range cancellable.cmds {
+		cancellable.cmds[cmd] = true
+		cmds = append(cmds, cmd)
+	}
+	cancellable.Unlock()
+
+	for _, cmd := range cmds {
+		_ = terminateGroup(cmd)
+	}
+	return len(cmds)
+}
+
+// Cancelled reports whether cmd was aborted by CancelOperations. It stays valid
+// until the release function of StartCancellable has been called.
+func Cancelled(cmd *exec.Cmd) bool {
+	cancellable.Lock()
+	defer cancellable.Unlock()
+	return cancellable.cmds[cmd]
+}
+
+// CancelEpoch changes every time CancelOperations is called. A multi-step
+// operation reads it at the start and stops when it differs between steps.
+func CancelEpoch() uint64 {
+	cancellable.Lock()
+	defer cancellable.Unlock()
+	return cancellable.epoch
 }
 
 // Run starts cmd, waits for it and always reaps it.

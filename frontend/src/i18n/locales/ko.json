@@ -191,7 +191,9 @@
     "copyFailed": "로그 복사 실패",
     "copyEntry": "이 항목 복사",
     "noLogs": "사용 가능한 로그가 없습니다.",
-    "reportBug": "버그 신고"
+    "reportBug": "버그 신고",
+    "cancel": "작업 취소",
+    "cancelling": "취소 중…"
   },
   "packageInfo": {
     "loading": "(로딩 중…)",
@@ -700,7 +702,6 @@
       "caskAppDirUpdated": "Cask 애플리케이션 디렉토리 설정이 성공적으로 업데이트되었습니다!",
       "customCaskOptsUpdated": "사용자 정의 Cask 옵션이 성공적으로 업데이트되었습니다!",
       "customOutdatedArgsUpdated": "사용자 정의 outdated 인수가 성공적으로 업데이트되었습니다!",
-      "adminUsernameUpdated": "관리자 사용자 이름이 성공적으로 업데이트되었습니다!",
       "proxyUpdated": "프록시 설정이 성공적으로 업데이트되었습니다!",
       "proxyTestSuccess": "프록시 연결 테스트에 성공했습니다!",
       "landingTabUpdated": "시작 탭이 성공적으로 업데이트되었습니다!",
@@ -717,7 +718,6 @@
       "failedToSelectDirectory": "디렉토리 선택에 실패했습니다.",
       "failedToSetCustomCaskOpts": "사용자 정의 Cask 옵션 설정에 실패했습니다. 입력을 확인해 주세요.",
       "failedToSetCustomOutdatedArgs": "사용자 정의 outdated 인수 설정에 실패했습니다. 입력을 확인해 주세요.",
-      "failedToSetAdminUsername": "관리자 사용자 이름 업데이트에 실패했습니다",
       "failedToSetProxy": "프록시 연결 설정에 실패했습니다. 입력을 확인해 주세요.",
       "emptyTestUrl": "테스트 URL을 입력해 주세요.",
       "emptyProxyForTest": "테스트할 프록시 URL을 입력해 주세요.",
@@ -764,14 +764,6 @@
       "selectDirectory": "디렉토리 선택",
       "newDirectory": "새 디렉토리",
       "note": "참고: 이 설정을 변경하면 새로운 캐스크 설치 및 업그레이드가 배치되는 위치에 영향을 미칩니다. 기존 설치물은 자동으로 이동되지 않습니다."
-    },
-    "adminUsername": {
-      "title": "관리자 사용자 이름",
-      "description": "권한 있는 작업을 위한 대체 관리자 계정 지정",
-      "label": "관리자 사용자 이름",
-      "placeholder": "관리자 사용자 이름 입력",
-      "currentUser": "현재 사용자",
-      "info": "Homebrew 작업에 관리자 권한이 필요할 때 이 사용자 이름이 사용됩니다. 현재 사용자 계정을 사용하려면 비워 두세요."
     },
     "proxy": {
       "title": "프록시 설정",
@@ -892,7 +884,9 @@
       "startingTrust": "❌ 신뢰 시작 오류: {{error}}",
       "adminPasswordMissing": "관리자 암호 요청이 취소되었거나 2분 안에 응답하지 않았거나 암호가 틀렸습니다",
       "startingHomebrewUpdate": "❌ Homebrew 업데이트 시작 오류: {{error}}",
-      "startingService": "❌ 서비스 작업 시작 오류: {{error}}"
+      "startingService": "❌ 서비스 작업 시작 오류: {{error}}",
+      "cancelled": "사용자가 취소함",
+      "cancelledOperation": "❌ 작업이 취소되었습니다."
     },
     "outdated": {
       "autoUpdateCask": "이 자동 업데이트 앱은 이미 최신 상태일 수 있습니다. Homebrew에 기록된 설치 버전이 실제 앱 버전보다 늦을 수 있습니다."

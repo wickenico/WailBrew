@@ -191,7 +191,9 @@
     "copyFailed": "Kopieren der Logs fehlgeschlagen",
     "copyEntry": "Diesen Eintrag kopieren",
     "noLogs": "Keine Logs verfügbar.",
-    "reportBug": "Fehler melden"
+    "reportBug": "Fehler melden",
+    "cancel": "Vorgang abbrechen",
+    "cancelling": "Wird abgebrochen…"
   },
   "packageInfo": {
     "loading": "(Lade…)",
@@ -700,7 +702,6 @@
       "caskAppDirUpdated": "Einstellung für Cask-Anwendungsverzeichnis erfolgreich aktualisiert!",
       "customCaskOptsUpdated": "Benutzerdefinierte Cask-Optionen erfolgreich aktualisiert!",
       "customOutdatedArgsUpdated": "Benutzerdefinierte Outdated-Argumente erfolgreich aktualisiert!",
-      "adminUsernameUpdated": "Administrator-Benutzername erfolgreich aktualisiert!",
       "proxyUpdated": "Proxy-Einstellungen erfolgreich aktualisiert!",
       "proxyTestSuccess": "Proxy-Verbindungstest erfolgreich!",
       "landingTabUpdated": "Start-Tab erfolgreich aktualisiert!",
@@ -717,7 +718,6 @@
       "failedToSelectDirectory": "Verzeichnisauswahl fehlgeschlagen.",
       "failedToSetCustomCaskOpts": "Benutzerdefinierte Cask-Optionen konnten nicht gesetzt werden. Bitte überprüfen Sie Ihre Eingabe.",
       "failedToSetCustomOutdatedArgs": "Benutzerdefinierte Outdated-Argumente konnten nicht gesetzt werden. Bitte überprüfen Sie Ihre Eingabe.",
-      "failedToSetAdminUsername": "Administrator-Benutzername konnte nicht aktualisiert werden",
       "failedToSetProxy": "Proxy-Verbindung konnte nicht gesetzt werden. Bitte überprüfen Sie Ihre Eingabe.",
       "emptyTestUrl": "Bitte geben Sie eine Test-URL ein.",
       "emptyProxyForTest": "Bitte geben Sie eine Proxy-URL zum Testen ein.",
@@ -764,14 +764,6 @@
       "selectDirectory": "Verzeichnis auswählen",
       "newDirectory": "Neues Verzeichnis",
       "note": "Hinweis: Das Ändern dieser Einstellung wirkt sich darauf aus, wo neue Cask-Installationen und -Aktualisierungen platziert werden. Bestehende Installationen werden nicht automatisch verschoben."
-    },
-    "adminUsername": {
-      "title": "Administrator-Benutzername",
-      "description": "Alternatives Administrator-Konto für privilegierte Operationen angeben",
-      "label": "Administrator-Benutzername",
-      "placeholder": "Administrator-Benutzername eingeben",
-      "currentUser": "Aktueller Benutzer",
-      "info": "Dieser Benutzername wird verwendet, wenn Homebrew-Operationen Administratorrechte erfordern. Leer lassen, um Ihr aktuelles Benutzerkonto zu verwenden."
     },
     "proxy": {
       "title": "Proxy-Einstellungen",
@@ -892,7 +884,9 @@
       "startingTrust": "❌ Fehler beim Starten des Vertrauens: {{error}}",
       "adminPasswordMissing": "die Abfrage des Administratorpassworts wurde abgebrochen, nicht innerhalb von zwei Minuten beantwortet oder das Passwort war falsch",
       "startingHomebrewUpdate": "❌ Fehler beim Starten der Homebrew-Aktualisierung: {{error}}",
-      "startingService": "❌ Fehler beim Starten der Dienst-Aktion: {{error}}"
+      "startingService": "❌ Fehler beim Starten der Dienst-Aktion: {{error}}",
+      "cancelled": "von dir abgebrochen",
+      "cancelledOperation": "❌ Vorgang abgebrochen."
     },
     "outdated": {
       "autoUpdateCask": "Diese App aktualisiert sich selbst und ist möglicherweise bereits aktuell. Die von Homebrew gespeicherte Installationsversion kann hinter der tatsächlichen App-Version zurückbleiben."

@@ -3,6 +3,7 @@ package brew
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"regexp"
 	"strings"
@@ -439,11 +440,19 @@ func (s *ActionsService) UpdateSelectedBrewPackages(ctx context.Context, formula
 
 	wailbrewUpdated := false
 	var failures []string
+	epoch := system.CancelEpoch()
 	for _, batch := range batches {
 		if len(batch.names) == 0 {
 			continue
 		}
 		errMsg, aborted, updated := s.upgradeSelectedBatch(batch.names, batch.isCask)
+		if system.CancelEpoch() != epoch {
+			// The user cancelled: do not start the next batch.
+			aborted = true
+			if errMsg == "" {
+				errMsg = s.getBackendMsg("backend.errors.cancelledOperation", nil)
+			}
+		}
 		wailbrewUpdated = wailbrewUpdated || updated
 		if aborted {
 			s.eventEmitter.Emit("packageUpdateProgress", errMsg)
@@ -500,13 +509,20 @@ func (s *ActionsService) upgradeSelectedBatch(names []string, isCask bool) (errM
 	case phaseStart:
 		return fmt.Sprintf("❌ Error starting update: %v", err), true, wailbrewUpdated
 	case phaseRun:
+		if errors.Is(err, ErrCancelled) {
+			return s.getBackendMsg("backend.errors.cancelledOperation", nil), true, wailbrewUpdated
+		}
 		if isCask && s.isAppExistsError(stderrStr) {
 			if failedCasks := s.extractFailed(stderrStr); len(failedCasks) > 0 {
 				s.eventEmitter.Emit("packageUpdateProgress", s.getBackendMsg("backend.update.retryingFailedCasks", map[string]string{"count": fmt.Sprintf("%d", len(failedCasks))}))
 				// Each retry reports its own outcome; the batch only counts as
 				// successful when every retry succeeded (#597).
 				var stillFailed []string
+				epoch := system.CancelEpoch()
 				for _, pkg := range failedCasks {
+					if system.CancelEpoch() != epoch {
+						return s.getBackendMsg("backend.errors.cancelledOperation", nil), true, wailbrewUpdated
+					}
 					s.eventEmitter.Emit("packageUpdateProgress", s.getBackendMsg("backend.update.retryingWithForce", map[string]string{"name": pkg}))
 					message, updated, _ := s.RunUpdateCommand(pkg, true, true)
 					if updated {
@@ -603,6 +619,9 @@ func (s *ActionsService) UpdateAllBrewPackages(ctx context.Context, packageType 
 // runErrorDetail explains a failed brew run. A cancelled or refused admin
 // password prompt otherwise only shows up as "exit status 1" (#597).
 func (s *ActionsService) runErrorDetail(stderr string, err error) string {
+	if errors.Is(err, ErrCancelled) {
+		return s.getBackendMsg("backend.errors.cancelled", nil)
+	}
 	if IsAdminPasswordError(stderr) {
 		return s.getBackendMsg("backend.errors.adminPasswordMissing", nil)
 	}

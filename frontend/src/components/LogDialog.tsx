@@ -24,6 +24,8 @@ interface LogDialogProps {
     log: string | null;
     onClose: () => void;
     isRunning?: boolean;
+    /** Shown as a "Cancel operation" button while `isRunning`; aborts the running command. */
+    onCancel?: () => void;
     clickablePackages?: string[];
     onPackageClick?: (packageName: string) => void;
     /** When provided, each entry is rendered in its own hoverable, individually copyable row. */
@@ -48,6 +50,7 @@ const LogDialog: React.FC<LogDialogProps> = ({
     log,
     onClose,
     isRunning = false,
+    onCancel,
     clickablePackages = [],
     onPackageClick,
     entries,
@@ -58,6 +61,12 @@ const LogDialog: React.FC<LogDialogProps> = ({
     const boxRef = useRef<HTMLDivElement>(null);
     const [copiedEntryIndex, setCopiedEntryIndex] = useState<number | null>(null);
     const [copiedLogs, setCopiedLogs] = useState(false);
+    const [cancelling, setCancelling] = useState(false);
+
+    // A new run starts with an enabled button again.
+    useEffect(() => {
+        if (!isRunning) setCancelling(false);
+    }, [isRunning]);
 
     useModalA11y(open, onClose, boxRef);
 
@@ -323,6 +332,19 @@ const LogDialog: React.FC<LogDialogProps> = ({
 
                 {/* OK button centered */}
                 <div className="confirm-actions log-dialog-actions">
+                    {isRunning && onCancel && (
+                        <button
+                            type="button"
+                            className="log-dialog-btn log-dialog-btn--cancel"
+                            disabled={cancelling}
+                            onClick={() => {
+                                setCancelling(true);
+                                onCancel();
+                            }}
+                        >
+                            {cancelling ? t("logDialog.cancelling") : t("logDialog.cancel")}
+                        </button>
+                    )}
                     <button type="button" onClick={onClose} className="log-dialog-btn">
                         {t("buttons.ok")}
                     </button>

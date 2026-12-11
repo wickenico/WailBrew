@@ -1,9 +1,12 @@
 package brew
 
 import (
+	"errors"
 	"os/exec"
 	"testing"
 	"time"
+
+	"WailBrew/backend/system"
 )
 
 func TestRunStreamingCommand_Success(t *testing.T) {
@@ -79,5 +82,44 @@ func TestRunStreamingCommand_OversizedLineDoesNotHang(t *testing.T) {
 	case <-finished:
 	case <-time.After(15 * time.Second):
 		t.Fatal("runStreamingCommand hung on an oversized line")
+	}
+}
+
+func TestRunStreamingCommand_UserCancel(t *testing.T) {
+	cmd := system.Command("/bin/sh", "-c", "echo started; sleep 60")
+
+	started := make(chan struct{}, 1)
+	type result struct {
+		phase streamPhase
+		err   error
+	}
+	done := make(chan result, 1)
+	go func() {
+		phase, _, err := runStreamingCommand(cmd, func(string) {
+			select {
+			case started <- struct{}{}:
+			default:
+			}
+		}, nil)
+		done <- result{phase, err}
+	}()
+
+	select {
+	case <-started:
+	case <-time.After(5 * time.Second):
+		t.Fatal("command never produced output")
+	}
+	system.CancelOperations()
+
+	select {
+	case r := <-done:
+		if r.phase != phaseRun {
+			t.Fatalf("expected phaseRun, got %v", r.phase)
+		}
+		if !errors.Is(r.err, ErrCancelled) {
+			t.Fatalf("expected ErrCancelled, got %v", r.err)
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("cancelled command did not return")
 	}
 }

@@ -191,7 +191,9 @@
     "copyFailed": "Failed to copy logs",
     "copyEntry": "Copy this entry",
     "noLogs": "No logs available.",
-    "reportBug": "Report Bug"
+    "reportBug": "Report Bug",
+    "cancel": "Cancel operation",
+    "cancelling": "Cancelling…"
   },
   "packageInfo": {
     "loading": "(Loading…)",
@@ -769,7 +771,6 @@
       "caskAppDirUpdated": "Cask app directory setting updated successfully!",
       "customCaskOptsUpdated": "Custom cask options updated successfully!",
       "customOutdatedArgsUpdated": "Custom outdated arguments updated successfully!",
-      "adminUsernameUpdated": "Admin username updated successfully!",
       "proxyUpdated": "Proxy settings updated successfully!",
       "proxyTestSuccess": "Proxy connection test successful!",
       "landingTabUpdated": "Landing tab updated successfully!",
@@ -786,7 +787,6 @@
       "failedToSelectDirectory": "Failed to select directory.",
       "failedToSetCustomCaskOpts": "Failed to set custom cask options. Please check your input.",
       "failedToSetCustomOutdatedArgs": "Failed to set custom outdated arguments. Please check your input.",
-      "failedToSetAdminUsername": "Failed to update admin username",
       "failedToSetProxy": "Failed to set proxy connection. Please check your input.",
       "emptyTestUrl": "Please enter a test URL.",
       "emptyProxyForTest": "Please enter a proxy URL to test.",
@@ -833,14 +833,6 @@
       "selectDirectory": "Select directory",
       "newDirectory": "New directory",
       "note": "Note: Changing this setting will affect where new cask installations and upgrades are placed. Existing installations are not moved automatically."
-    },
-    "adminUsername": {
-      "title": "Admin Username",
-      "description": "Specify an alternative admin account for privileged operations",
-      "label": "Admin Username",
-      "placeholder": "Enter admin username",
-      "currentUser": "Current user",
-      "info": "This username will be used when Homebrew operations require administrator privileges. Leave empty to use your current user account."
     },
     "proxy": {
       "title": "Proxy Settings",
@@ -950,7 +942,9 @@
       "startingTrust": "❌ Error starting trust: {{error}}",
       "adminPasswordMissing": "the administrator password prompt was cancelled, not answered within two minutes, or the password was wrong",
       "startingService": "❌ Error starting service action: {{error}}",
-      "startingHomebrewUpdate": "❌ Error starting Homebrew update: {{error}}"
+      "startingHomebrewUpdate": "❌ Error starting Homebrew update: {{error}}",
+      "cancelled": "cancelled by you",
+      "cancelledOperation": "❌ Operation cancelled."
     },
     "outdated": {
       "autoUpdateCask": "This auto-updating app may already be up to date. Homebrew's recorded install version can lag behind the actual app version."

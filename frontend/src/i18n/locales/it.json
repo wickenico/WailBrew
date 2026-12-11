@@ -191,7 +191,9 @@
     "copyFailed": "Impossibile copiare i registri",
     "copyEntry": "Copia questa voce",
     "noLogs": "Nessun registro disponibile.",
-    "reportBug": "Segnala un bug"
+    "reportBug": "Segnala un bug",
+    "cancel": "Annulla operazione",
+    "cancelling": "Annullamento…"
   },
   "packageInfo": {
     "loading": "(Caricamento…)",
@@ -769,7 +771,6 @@
       "caskAppDirUpdated": "Cartella delle applicazioni cask aggiornata!",
       "customCaskOptsUpdated": "Opzioni cask personalizzate aggiornate!",
       "customOutdatedArgsUpdated": "Argomenti personalizzati per i pacchetti obsoleti aggiornati!",
-      "adminUsernameUpdated": "Nome utente amministratore aggiornato!",
       "proxyUpdated": "Impostazioni proxy aggiornate!",
       "proxyTestSuccess": "Test della connessione proxy riuscito!",
       "landingTabUpdated": "Scheda iniziale aggiornata!",
@@ -786,7 +787,6 @@
       "failedToSelectDirectory": "Impossibile selezionare la cartella.",
       "failedToSetCustomCaskOpts": "Impossibile impostare le opzioni cask personalizzate. Controlla i dati inseriti.",
       "failedToSetCustomOutdatedArgs": "Impossibile impostare gli argomenti personalizzati per i pacchetti obsoleti. Controlla i dati inseriti.",
-      "failedToSetAdminUsername": "Impossibile aggiornare il nome utente amministratore",
       "failedToSetProxy": "Impossibile impostare la connessione proxy. Controlla i dati inseriti.",
       "emptyTestUrl": "Inserisci un URL di test.",
       "emptyProxyForTest": "Inserisci l’URL del proxy da testare.",
@@ -833,14 +833,6 @@
       "selectDirectory": "Seleziona cartella",
       "newDirectory": "Nuova cartella",
       "note": "Nota: modificare questa impostazione cambia la destinazione delle nuove installazioni e degli aggiornamenti cask. Le applicazioni già installate non vengono spostate automaticamente."
-    },
-    "adminUsername": {
-      "title": "Nome utente amministratore",
-      "description": "Specifica un altro account amministratore per le operazioni che richiedono privilegi elevati",
-      "label": "Nome utente amministratore",
-      "placeholder": "Inserisci il nome utente amministratore",
-      "currentUser": "Utente attuale",
-      "info": "Questo nome utente verrà usato quando le operazioni Homebrew richiedono privilegi di amministratore. Lascia il campo vuoto per usare l’account attuale."
     },
     "proxy": {
       "title": "Impostazioni proxy",
@@ -950,7 +942,9 @@
       "startingTrust": "❌ Errore durante l’impostazione dell’attendibilità: {{error}}",
       "adminPasswordMissing": "la richiesta della password di amministratore è stata annullata, non ha ricevuto risposta entro due minuti o la password era errata",
       "startingService": "❌ Errore durante l’avvio dell’azione sul servizio: {{error}}",
-      "startingHomebrewUpdate": "❌ Errore durante l’avvio dell’aggiornamento di Homebrew: {{error}}"
+      "startingHomebrewUpdate": "❌ Errore durante l’avvio dell’aggiornamento di Homebrew: {{error}}",
+      "cancelled": "annullata da te",
+      "cancelledOperation": "❌ Operazione annullata."
     },
     "outdated": {
       "autoUpdateCask": "Questa app ad aggiornamento automatico potrebbe essere già aggiornata. La versione installata registrata da Homebrew potrebbe non essere allineata con quella effettiva dell’app."
