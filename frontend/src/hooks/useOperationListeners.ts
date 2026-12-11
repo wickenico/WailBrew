@@ -23,10 +23,13 @@ export function useOperationListeners() {
             onProgress: (progress: string) => void,
             completeEvent: string,
             onComplete: (finalMessage: string) => void | Promise<void>,
+            /** Further events that live exactly as long as the operation (e.g. "trust required"). */
+            extraEvents: Record<string, (data: string) => void> = {},
         ) => {
             stop();
             unsubscribers.current = [
                 onEvent(progressEvent, onProgress),
+                ...Object.entries(extraEvents).map(([event, handler]) => onEvent(event, handler)),
                 onEvent(completeEvent, async (finalMessage: string) => {
                     try {
                         await onComplete(finalMessage);
