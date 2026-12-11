@@ -5,14 +5,11 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import {
-    CheckBrewLocation,
     CheckForUpdates,
     CheckHomebrewUpdate,
     ExecuteBrewDoctorCommand,
     GetAppVersion,
     GetBrewCleanupDryRun,
-    GetBrewPackageInfo,
-    GetBrewPackageInfoAsJson,
     GetBrewUpdatablePackages,
     GetDeprecatedFormulae,
     GetHomebrewVersion,
@@ -27,7 +24,6 @@ import {
     RunBrewCleanupDryRun,
     RunBrewDoctor,
     SaveWindowGeometry,
-    SetBrewPath,
     SetDockBadgeCount,
     SetDockBadgeCountSync,
     SetLanguage,
@@ -39,12 +35,15 @@ import type * as main from "../bindings/WailBrew/models";
 import { NewPackagesToast, showAppToast, ToastCard } from "./components/AppToast";
 import { useAdoptableScan } from "./hooks/useAdoptableScan";
 import { useBackgroundUpdates } from "./hooks/useBackgroundUpdates";
+import { useBrewLocation } from "./hooks/useBrewLocation";
 import { useCatalogs } from "./hooks/useCatalogs";
 import { useDebouncedValue } from "./hooks/useDebouncedValue";
 import { useDeepLinks } from "./hooks/useDeepLinks";
 import { useFavoritesAndPins } from "./hooks/useFavoritesAndPins";
 import type { useHideableOperation } from "./hooks/useHideableOperation";
 import { useInstallOperation } from "./hooks/useInstallOperation";
+import { usePackageDetails } from "./hooks/usePackageDetails";
+import { usePackageInfo } from "./hooks/usePackageInfo";
 import { usePackageRefresh } from "./hooks/usePackageRefresh";
 import { useServices } from "./hooks/useServices";
 import { useSidebar } from "./hooks/useSidebar";
@@ -57,7 +56,7 @@ import { useUpdateOperations } from "./hooks/useUpdateOperations";
 import { useVulnerabilityScan } from "./hooks/useVulnerabilityScan";
 import { useXcodeLicenseError } from "./hooks/useXcodeLicenseError";
 import { onEvent } from "./utils/events";
-import { packageDetails, packageTarget, updatablePackageEntries } from "./utils/packages";
+import { packageTarget, updatablePackageEntries } from "./utils/packages";
 import {
     ALL_PACKAGES_COLUMNS,
     INSTALLED_COLUMNS,
@@ -100,7 +99,7 @@ import UntrustedTapsBanner from "./components/UntrustedTapsBanner";
 import UpdateDialog from "./components/UpdateDialog";
 import XcodeLicenseBanner from "./components/XcodeLicenseBanner";
 import { mapToSupportedLanguage } from "./i18n/languageUtils";
-import type { PackageDetails, PackageEntry, RepositoryEntry, View } from "./types";
+import type { PackageEntry, RepositoryEntry, View } from "./types";
 import { installedNameSet } from "./utils/trending";
 import { isXcodeLicenseError } from "./utils/xcodeLicense";
 
@@ -120,11 +119,14 @@ const WailBrewApp = () => {
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string>("");
     const { hasXcodeLicenseError, clearXcodeLicenseError } = useXcodeLicenseError();
-    const [brewLocationSuggestion, setBrewLocationSuggestion] = useState<{ current: string; suggested: string } | null>(
-        null,
-    );
-    const [switchingBrewPath, setSwitchingBrewPath] = useState<boolean>(false);
     const [view, setView] = useState<View>("installed");
+    const {
+        brewLocationSuggestion,
+        switchingBrewPath,
+        checkBrewLocation,
+        handleSwitchBrewPath,
+        dismissBrewLocationSuggestion,
+    } = useBrewLocation({ setError, refreshPackages: () => handleRefreshPackages() });
     const {
         allPackages,
         setAllPackages,
@@ -151,17 +153,14 @@ const WailBrewApp = () => {
         handleTogglePin,
     } = useFavoritesAndPins({ setPackages, setCasks, setUpdatablePackages });
     const [selectedPackage, setSelectedPackage] = useState<PackageEntry | null>(null);
-    const [loadingDetailsFor, setLoadingDetailsFor] = useState<string | null>(null);
-    const [packageCache, setPackageCache] = useState<Map<string, PackageDetails>>(new Map());
     const [searchQuery, setSearchQuery] = useState<string>("");
     // Homebrew 6 tap trust: when a tap/install is blocked because the tap is not
     // trusted, we prompt the user to trust it and then retry the original action.
     const [trustPrompt, setTrustPrompt] = useState<{ tap: string; retry: () => void | Promise<void> } | null>(null);
-    const [infoLogs, setInfoLogs] = useState<string | null>(null);
-    const [isInfoRunning, setIsInfoRunning] = useState<boolean>(false);
+    const { infoLogs, infoPackage, isInfoRunning, handleShowInfoLogs, closePackageInfo, resetPackageInfo } =
+        usePackageInfo();
     const [showShortcuts, setShowShortcuts] = useState<boolean>(false);
     const [selectedPackages, setSelectedPackages] = useState<Set<string>>(new Set());
-    const [infoPackage, setInfoPackage] = useState<PackageEntry | null>(null);
     const [doctorLog, setDoctorLog] = useState<string>("");
     const { vulnerabilityReport, vulnerabilityError, scanningVulnerabilities, scanVulnerabilities } =
         useVulnerabilityScan();
@@ -216,9 +215,6 @@ const WailBrewApp = () => {
 
     // Loading timer for development (DEV only — isolated to LoadingTimer component)
     const [loadingStartTime, setLoadingStartTime] = useState<number | null>(null);
-
-    // Track info request to prevent reopening dialog after close
-    const infoRequestIdRef = useRef<number>(0);
 
     // Sidebar resize state
     const {
@@ -300,7 +296,7 @@ const WailBrewApp = () => {
         setError,
         setLoading,
         setLoadingStartTime,
-        clearBrewLocationSuggestion: () => setBrewLocationSuggestion(null),
+        clearBrewLocationSuggestion: dismissBrewLocationSuggestion,
         checkBrewLocation: () => void checkBrewLocation(),
         rememberInstalledState: () => rememberInstalledState(),
         refreshAppUpdateInfo: () => void refreshAppUpdateInfo(),
@@ -431,13 +427,7 @@ const WailBrewApp = () => {
             // Clear stale selection and cached details for the removed package
             setSelectedPackage((prev) => (prev && packageTarget(prev) === packageName ? null : prev));
             setSelectedDeprecatedPackage((prev) => (prev && packageTarget(prev) === packageName ? null : prev));
-            setPackageCache((prev) => {
-                if (!prev.has(packageName)) return prev;
-                const next = new Map(prev);
-                next.delete(packageName);
-                return next;
-            });
-            setLoadingDetailsFor((prev) => (prev === packageName ? null : prev));
+            forgetDetails(packageName);
 
             // If we're on the doctor view, refresh deprecated formulae
             if (view === "doctor" && doctorLog) {
@@ -905,67 +895,21 @@ const WailBrewApp = () => {
     const installedOnRequestCount = packages.filter((pkg) => pkg.installReason === "on_request").length;
     const installedDependencyCount = packages.filter((pkg) => pkg.installReason === "dependency").length;
 
-    const handleSelect = async (pkg: PackageEntry) => {
-        setSelectedPackage(pkg);
-        clearSelectedRepository();
-
-        const target = packageTarget(pkg);
-        const cached = packageCache.get(target);
-        if (cached) {
-            setSelectedPackage({ ...pkg, ...cached });
-            return;
-        }
-
-        setLoadingDetailsFor(target);
-        const info = await GetBrewPackageInfoAsJson(target);
-
-        const details = packageDetails(info, t("common.notAvailable"));
-        setPackageCache((prev) => new Map(prev).set(target, details));
-        setSelectedPackage({ ...pkg, ...details });
-        setLoadingDetailsFor(null);
-    };
+    const { loadingDetailsFor, handleSelect, handleSelectDeprecatedFormula, forgetDetails } = usePackageDetails({
+        setSelectedPackage,
+        clearSelectedRepository,
+        selectedDeprecatedPackage,
+        setSelectedDeprecatedPackage,
+        findKnownPackage: (name) =>
+            packages.find((p) => p.name === name) ||
+            updatablePackages.find((p) => p.name === name) ||
+            leavesPackages.find((p) => p.name === name) ||
+            allPackages.find((p) => p.name === name),
+    });
 
     const handleRepositorySelect = (repo: RepositoryEntry) => {
         selectRepository(repo);
         setSelectedPackage(null);
-    };
-
-    const handleSelectDeprecatedFormula = async (formula: string) => {
-        if (selectedDeprecatedPackage?.name === formula) {
-            setSelectedDeprecatedPackage(null);
-            return;
-        }
-
-        const knownPackage =
-            packages.find((p) => p.name === formula) ||
-            updatablePackages.find((p) => p.name === formula) ||
-            leavesPackages.find((p) => p.name === formula) ||
-            allPackages.find((p) => p.name === formula);
-
-        const basePackage: PackageEntry = knownPackage || {
-            name: formula,
-            installedVersion: "",
-            isInstalled: true,
-            isCask: false,
-        };
-
-        const cached = packageCache.get(formula);
-        if (cached) {
-            setSelectedDeprecatedPackage({ ...basePackage, ...cached, isCask: false });
-            return;
-        }
-
-        setSelectedDeprecatedPackage(basePackage);
-        setLoadingDetailsFor(formula);
-
-        try {
-            const info = await GetBrewPackageInfoAsJson(formula);
-            const details = packageDetails(info, t("common.notAvailable"));
-            setPackageCache((prev) => new Map(prev).set(formula, details));
-            setSelectedDeprecatedPackage({ ...basePackage, ...details, isCask: false });
-        } finally {
-            setLoadingDetailsFor(null);
-        }
     };
 
     const handleSelectDependency = async (dependencyName: string) => {
@@ -1036,31 +980,6 @@ const WailBrewApp = () => {
         startPackageUpdate(wailbrewUpdate ?? { name: "wailbrew", installedVersion: "", isCask: true });
     };
 
-    const handleShowInfoLogs = async (pkg: PackageEntry) => {
-        if (!pkg) return;
-
-        // Increment request ID to track this specific request
-        const currentRequestId = ++infoRequestIdRef.current;
-
-        setInfoPackage(pkg);
-        setIsInfoRunning(true);
-        setInfoLogs(t("dialogs.gettingInfo", { name: pkg.name }));
-
-        try {
-            const info = await GetBrewPackageInfo(packageTarget(pkg));
-            // Only update if this request is still the current one (dialog wasn't closed)
-            if (currentRequestId === infoRequestIdRef.current) {
-                setInfoLogs(info);
-                setIsInfoRunning(false);
-            }
-        } catch (error) {
-            if (currentRequestId === infoRequestIdRef.current) {
-                setInfoLogs(`❌ Failed to load package info: ${String(error)}`);
-                setIsInfoRunning(false);
-            }
-        }
-    };
-
     const togglePackageSelection = (packageName: string) => {
         const newSelected = new Set(selectedPackages);
         if (newSelected.has(packageName)) {
@@ -1088,8 +1007,7 @@ const WailBrewApp = () => {
 
         // Close contextual dialogs when navigating to a different view
         // Info logs are specific to a package in a view, so close them
-        setInfoLogs(null);
-        setInfoPackage(null);
+        resetPackageInfo();
 
         // Close confirmation dialogs as they're contextual to the current view
         hideUninstallConfirm();
@@ -1143,41 +1061,6 @@ const WailBrewApp = () => {
         setTrustPrompt({ tap, retry: () => handleRefreshPackages() });
     };
 
-    // Detect whether a working Homebrew exists at a different location than the
-    // one WailBrew is using (a common cause of "no packages shown"), and surface
-    // a suggestion banner. Only shows when a different, working path is found.
-    const checkBrewLocation = async () => {
-        try {
-            const suggestion = await CheckBrewLocation();
-            if (suggestion?.hasSuggestion && suggestion.suggestedPath) {
-                setBrewLocationSuggestion({
-                    current: suggestion.currentPath,
-                    suggested: suggestion.suggestedPath,
-                });
-            } else {
-                setBrewLocationSuggestion(null);
-            }
-        } catch (err) {
-            console.error("Error checking brew location:", err);
-        }
-    };
-
-    const handleSwitchBrewPath = async () => {
-        if (!brewLocationSuggestion) return;
-        try {
-            setSwitchingBrewPath(true);
-            await SetBrewPath(brewLocationSuggestion.suggested);
-            setBrewLocationSuggestion(null);
-            setError("");
-            await handleRefreshPackages();
-        } catch (err) {
-            console.error("Error switching brew path:", err);
-            toast.error(t("brewLocation.switchFailed"));
-        } finally {
-            setSwitchingBrewPath(false);
-        }
-    };
-
     const { handleRefreshPackages, rememberInstalledState } = usePackageRefresh({
         loading,
         operationRunning: isUpdateRunning || isInstallRunning || isUninstallRunning,
@@ -1189,7 +1072,7 @@ const WailBrewApp = () => {
         setError,
         setUpdatableError,
         setLeavesError,
-        clearBrewLocationSuggestion: () => setBrewLocationSuggestion(null),
+        clearBrewLocationSuggestion: dismissBrewLocationSuggestion,
         setPackages,
         setCasks,
         setUpdatablePackages,
@@ -1298,7 +1181,7 @@ const WailBrewApp = () => {
                                 <button
                                     type="button"
                                     className="brew-location-dismiss-btn"
-                                    onClick={() => setBrewLocationSuggestion(null)}
+                                    onClick={dismissBrewLocationSuggestion}
                                     disabled={switchingBrewPath}
                                 >
                                     {t("brewLocation.dismiss")}
@@ -2260,26 +2143,14 @@ const WailBrewApp = () => {
                         log={infoLogs}
                         isRunning={isInfoRunning}
                         onNavigateToOutdated={() => {
-                            infoRequestIdRef.current++;
-                            setInfoLogs(null);
-                            setInfoPackage(null);
-                            setIsInfoRunning(false);
+                            closePackageInfo();
                             setView("updatable");
                         }}
                         onSelectDependency={(dependencyName) => {
-                            infoRequestIdRef.current++;
-                            setInfoLogs(null);
-                            setInfoPackage(null);
-                            setIsInfoRunning(false);
+                            closePackageInfo();
                             handleSelectDependency(dependencyName);
                         }}
-                        onClose={() => {
-                            // Invalidate any pending info request (prevents dialog from reopening)
-                            infoRequestIdRef.current++;
-                            setInfoLogs(null);
-                            setInfoPackage(null);
-                            setIsInfoRunning(false);
-                        }}
+                        onClose={closePackageInfo}
                     />
                     <LogDialog
                         open={infoRepository !== null}
