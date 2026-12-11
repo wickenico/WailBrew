@@ -1,4 +1,4 @@
-import { System, Window } from "@wailsio/runtime";
+import { Window } from "@wailsio/runtime";
 import { AlertTriangle, CheckSquare, CircleArrowUp, PartyPopper, Pin, RefreshCw, Sparkles, Star } from "lucide-react";
 import type React from "react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
@@ -21,17 +21,14 @@ import {
     GetBrewPackages,
     GetBrewUpdatablePackages,
     GetDeprecatedFormulae,
-    GetFavorites,
     GetHomebrewVersion,
     GetInstalledStateFingerprint,
     GetLandingTab,
     GetOutdatedCounts,
     GetOutdatedFlag,
     GetSessionLogEntries,
-    GetSortFavoritesToTop,
     GetStartupDataWithUpdate,
     OpenAppManagementSettings,
-    PinBrewPackage,
     RunBrewAutoremove,
     RunBrewAutoremoveDryRun,
     RunBrewCleanup,
@@ -43,10 +40,7 @@ import {
     SetDockBadgeCountSync,
     SetLanguage,
     SetOutdatedFlag,
-    TakePendingDeepLink,
-    ToggleFavorite,
     TrustBrewTap,
-    UnpinBrewPackage,
     UpdateHomebrew,
 } from "../bindings/WailBrew/app";
 import type * as main from "../bindings/WailBrew/models";
@@ -55,9 +49,12 @@ import { useAdoptableScan } from "./hooks/useAdoptableScan";
 import { useBackgroundUpdates } from "./hooks/useBackgroundUpdates";
 import { useCatalogs } from "./hooks/useCatalogs";
 import { useDebouncedValue } from "./hooks/useDebouncedValue";
+import { useDeepLinks } from "./hooks/useDeepLinks";
+import { useFavoritesAndPins } from "./hooks/useFavoritesAndPins";
 import type { useHideableOperation } from "./hooks/useHideableOperation";
 import { useInstallOperation } from "./hooks/useInstallOperation";
 import { useServices } from "./hooks/useServices";
+import { useSidebar } from "./hooks/useSidebar";
 import { useSnapshots } from "./hooks/useSnapshots";
 import { useSponsorPrompt } from "./hooks/useSponsorPrompt";
 import { useStartupData } from "./hooks/useStartupData";
@@ -120,7 +117,6 @@ import UpdateDialog from "./components/UpdateDialog";
 import XcodeLicenseBanner from "./components/XcodeLicenseBanner";
 import { mapToSupportedLanguage } from "./i18n/languageUtils";
 import type { PackageDetails, PackageEntry, RepositoryEntry, View } from "./types";
-import { type DeepLink, resolveDeepLinkPackage } from "./utils/deepLink";
 import { installedNameSet } from "./utils/trending";
 import { isXcodeLicenseError } from "./utils/xcodeLicense";
 
@@ -138,7 +134,6 @@ const WailBrewApp = () => {
     const [leavesPackages, setLeavesPackages] = useState<PackageEntry[]>([]);
     const [repositories, setRepositories] = useState<RepositoryEntry[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
-    const [pendingDeepLink, setPendingDeepLink] = useState<DeepLink | null>(null);
     const [error, setError] = useState<string>("");
     const { hasXcodeLicenseError, clearXcodeLicenseError } = useXcodeLicenseError();
     const [brewLocationSuggestion, setBrewLocationSuggestion] = useState<{ current: string; suggested: string } | null>(
@@ -160,6 +155,17 @@ const WailBrewApp = () => {
         loadAllCasks,
         resetCatalogs,
     } = useCatalogs({ view, startupLoading: loading, setError });
+    const {
+        favorites,
+        sortFavoritesToTop,
+        setSortFavoritesToTop,
+        showFavoritesOnly,
+        setShowFavoritesOnly,
+        showPinnedOnly,
+        setShowPinnedOnly,
+        handleToggleFavorite,
+        handleTogglePin,
+    } = useFavoritesAndPins({ setPackages, setCasks, setUpdatablePackages });
     const [selectedPackage, setSelectedPackage] = useState<PackageEntry | null>(null);
     const [loadingDetailsFor, setLoadingDetailsFor] = useState<string | null>(null);
     const [packageCache, setPackageCache] = useState<Map<string, PackageDetails>>(new Map());
@@ -183,10 +189,6 @@ const WailBrewApp = () => {
     const [leavesError, setLeavesError] = useState<string>("");
     const [installedFilter, setInstalledFilter] = useState<"all" | "on_request" | "dependency">("all");
     const [updatableTypeFilter, setUpdatableTypeFilter] = useState<"all" | "formulae" | "casks">("all");
-    const [favorites, setFavorites] = useState<Set<string>>(new Set());
-    const [sortFavoritesToTop, setSortFavoritesToTop] = useState<boolean>(false);
-    const [showFavoritesOnly, setShowFavoritesOnly] = useState<boolean>(false);
-    const [showPinnedOnly, setShowPinnedOnly] = useState<boolean>(false);
     const [homebrewLog, setHomebrewLog] = useState<string>("");
     const [homebrewVersion, setHomebrewVersion] = useState<string>("");
     const [homebrewUpdateStatus, setHomebrewUpdateStatus] = useState<{
@@ -242,35 +244,14 @@ const WailBrewApp = () => {
     const infoRequestIdRef = useRef<number>(0);
 
     // Sidebar resize state
-    const [sidebarWidth, setSidebarWidth] = useState<number>(() => {
-        const saved = localStorage.getItem("sidebarWidth");
-        return saved ? parseInt(saved, 10) : 220;
-    });
-    const [isResizing, setIsResizing] = useState<boolean>(false);
-    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
-        return localStorage.getItem("sidebarCollapsed") === "true";
-    });
-
-    const toggleSidebarCollapsed = () => {
-        setIsSidebarCollapsed((prev) => {
-            const next = !prev;
-            localStorage.setItem("sidebarCollapsed", next.toString());
-            return next;
-        });
-    };
-
-    // macOS uses an inset, transparent title bar so the sidebar's collapse
-    // toggle can sit next to the traffic lights; other platforms keep their
-    // normal title bar and don't need the extra top clearance.
-    const [isMacInsetTitleBar, setIsMacInsetTitleBar] = useState(false);
-    useEffect(() => {
-        System.Environment()
-            .then((env) => {
-                if (env.OS === "darwin") setIsMacInsetTitleBar(true);
-            })
-            .catch(() => {});
-    }, []);
-    const sidebarRef = useRef<HTMLElement>(null);
+    const {
+        sidebarWidth,
+        sidebarRef,
+        isSidebarCollapsed,
+        toggleSidebarCollapsed,
+        isMacInsetTitleBar,
+        handleResizeStart,
+    } = useSidebar();
 
     const openSessionLogs = async () => {
         try {
@@ -291,61 +272,6 @@ const WailBrewApp = () => {
             })
             .catch(() => {});
     }, []);
-
-    useEffect(() => {
-        GetFavorites()
-            .then((names) => setFavorites(new Set(names)))
-            .catch(() => {});
-        GetSortFavoritesToTop()
-            .then(setSortFavoritesToTop)
-            .catch(() => {});
-    }, []);
-
-    const handleToggleFavorite = async (pkg: PackageEntry) => {
-        try {
-            await ToggleFavorite(pkg.name);
-            setFavorites((prev) => {
-                const next = new Set(prev);
-                if (next.has(pkg.name)) {
-                    next.delete(pkg.name);
-                } else {
-                    next.add(pkg.name);
-                }
-                return next;
-            });
-        } catch (error) {
-            console.error("Failed to toggle favorite:", error);
-            toast.error(String(error));
-        }
-    };
-
-    const handleTogglePin = async (pkg: PackageEntry) => {
-        const nextPinned = !pkg.isPinned;
-        try {
-            // Pin/Unpin return a result message rather than throwing, matching the
-            // other brew-action bindings (Install/Update/Remove), so failures must
-            // be detected from the message text instead of a rejected promise.
-            const message = nextPinned
-                ? await PinBrewPackage(packageTarget(pkg))
-                : await UnpinBrewPackage(packageTarget(pkg));
-            if (message.includes("❌")) {
-                toast.error(message);
-                return;
-            }
-            const applyPinned = (list: PackageEntry[]) =>
-                list.map((p) => (p.name === pkg.name ? { ...p, isPinned: nextPinned } : p));
-            setPackages(applyPinned);
-            setCasks(applyPinned);
-            // Pinning is the mechanism that hides a package from the Updatable view
-            // (mirrors brew itself), so drop it immediately for responsive feedback.
-            if (nextPinned) {
-                setUpdatablePackages((prev) => prev.filter((p) => p.name !== pkg.name));
-            }
-        } catch (error) {
-            console.error("Failed to toggle pin:", error);
-            toast.error(String(error));
-        }
-    };
 
     // Persist window geometry on resize/move so it survives force-quits and
     // crashes (where the Go shutdown hook may not run). Debounced to avoid
@@ -879,43 +805,6 @@ const WailBrewApp = () => {
         }
     }, [view, t]);
 
-    // Sidebar resize handlers
-    useEffect(() => {
-        const handleMouseMove = (e: MouseEvent) => {
-            if (!isResizing) return;
-
-            const newWidth = e.clientX;
-            if (newWidth >= 180 && newWidth <= 400) {
-                setSidebarWidth(newWidth);
-            }
-        };
-
-        const handleMouseUp = () => {
-            if (isResizing) {
-                setIsResizing(false);
-                localStorage.setItem("sidebarWidth", sidebarWidth.toString());
-            }
-        };
-
-        if (isResizing) {
-            document.addEventListener("mousemove", handleMouseMove);
-            document.addEventListener("mouseup", handleMouseUp);
-            document.body.style.cursor = "col-resize";
-            document.body.style.userSelect = "none";
-        }
-
-        return () => {
-            document.removeEventListener("mousemove", handleMouseMove);
-            document.removeEventListener("mouseup", handleMouseUp);
-            document.body.style.cursor = "";
-            document.body.style.userSelect = "";
-        };
-    }, [isResizing, sidebarWidth]);
-
-    const handleResizeStart = () => {
-        setIsResizing(true);
-    };
-
     const getActivePackages = () => {
         switch (view) {
             case "installed":
@@ -1259,54 +1148,19 @@ const WailBrewApp = () => {
         handleShowInfoLogs(pkg);
     };
 
-    // wailbrew:// links (deeplink.go). The backend keeps the latest link until
-    // it is taken: on start for a link that launched the app, and on
-    // "deepLinkPending" for links sent while it runs.
-    useEffect(() => {
-        const takeLink = async () => {
-            try {
-                const link = await TakePendingDeepLink();
-                if (link) setPendingDeepLink(link);
-            } catch (err) {
-                console.error("Failed to read deep link:", err);
-            }
-        };
-        void takeLink();
-        return onEvent("deepLinkPending", () => {
-            void takeLink();
-        });
-    }, []);
-
-    // Run the link once the installed lists are loaded, so it sees the real
-    // installed state. Install and update only open their confirmation dialogs.
-    // biome-ignore lint/correctness/useExhaustiveDependencies: run once per link, after loading
-    useEffect(() => {
-        if (!pendingDeepLink || loading) return;
-        const link = pendingDeepLink;
-        setPendingDeepLink(null);
-
-        if (link.action === "update") {
+    useDeepLinks({
+        loading,
+        packages,
+        casks,
+        updatableCount: updatablePackages.length,
+        showUpdatable: () => {
             setView("updatable");
             clearSelection();
-            if (updatablePackages.length > 0) {
-                handleUpdateAll();
-            } else {
-                toast.success(t("table.allUpToDate"));
-            }
-            return;
-        }
-
-        const pkg = resolveDeepLinkPackage(link, packages, casks);
-        if (!pkg) return;
-        if (link.action === "install" && !pkg.isInstalled) {
-            handleInstallPackage(pkg);
-            return;
-        }
-        if (link.action === "install") {
-            toast(t("deepLink.alreadyInstalled", { name: pkg.name }));
-        }
-        handleShowInfoLogs(pkg);
-    }, [pendingDeepLink, loading]);
+        },
+        updateAll: handleUpdateAll,
+        install: handleInstallPackage,
+        showInfo: handleShowInfoLogs,
+    });
 
     const handleTrustUntrustedTap = (tap: string) => {
         setTrustPrompt({ tap, retry: () => handleRefreshPackages() });
