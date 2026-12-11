@@ -1,0 +1,98 @@
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import type { PackageEntry } from "../../types";
+import PackageTable from "../PackageTable";
+
+const columns = [
+    { key: "name", label: "Name", sortable: true },
+    { key: "installedVersion", label: "Version", sortable: true },
+    { key: "size", label: "Size", sortable: true },
+];
+
+const packages: PackageEntry[] = [
+    { name: "wget", installedVersion: "1.21", size: "5M", isInstalled: true },
+    { name: "node", installedVersion: "22.1", size: "80M", isInstalled: true },
+    { name: "git", installedVersion: "2.45", size: "50M", isInstalled: true },
+];
+
+function renderTable(props: Partial<React.ComponentProps<typeof PackageTable>> = {}) {
+    const onSelect = vi.fn();
+    const utils = render(
+        <PackageTable
+            packages={packages}
+            selectedPackage={null}
+            loading={false}
+            onSelect={onSelect}
+            columns={columns}
+            {...props}
+        />,
+    );
+    return { onSelect, ...utils };
+}
+
+const rowNames = () =>
+    screen
+        .getAllByRole("row")
+        .slice(1)
+        .map((row) => within(row).getAllByRole("cell")[0]?.textContent ?? "");
+
+vi.mock("@tanstack/react-virtual", async () => await import("../../test/virtualizer"));
+
+describe("PackageTable", () => {
+    it("renders the column headers", () => {
+        renderTable();
+        for (const column of columns) {
+            expect(screen.getByText(column.label)).toBeInTheDocument();
+        }
+    });
+
+    it("selects a package when its row is clicked", async () => {
+        const { onSelect } = renderTable();
+        await userEvent.click(screen.getByText("node"));
+        expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ name: "node" }));
+    });
+
+    it("sorts by name ascending by default and reverses when the Name header is clicked", async () => {
+        renderTable();
+        expect(rowNames().join(",")).toMatch(/git.*node.*wget/);
+        await userEvent.click(screen.getByText("Name"));
+        expect(rowNames().join(",")).toMatch(/wget.*node.*git/);
+        await userEvent.click(screen.getByText("Name"));
+        expect(rowNames().join(",")).toMatch(/git.*node.*wget/);
+    });
+
+    it("sorts sizes by their byte value, not alphabetically", async () => {
+        renderTable();
+        await userEvent.click(screen.getByText("Size"));
+        expect(rowNames().join(",")).toMatch(/wget.*git.*node/);
+    });
+
+    it("keeps favorites on top when that sort option is on", () => {
+        renderTable({
+            sortFavoritesToTop: true,
+            packages: packages.map((pkg) => (pkg.name === "wget" ? { ...pkg, isFavorite: true } : pkg)),
+        });
+        expect(rowNames()[0]).toContain("wget");
+    });
+
+    it("toggles a package in multi-select mode", async () => {
+        const onTogglePackageSelect = vi.fn();
+        const { onSelect } = renderTable({
+            multiSelectMode: true,
+            selectedPackages: new Set(["node"]),
+            onTogglePackageSelect,
+            onSelectAllPackages: vi.fn(),
+            onDeselectAllPackages: vi.fn(),
+        });
+        const nodeRow = screen.getByText("node").closest("tr") as HTMLElement;
+        await userEvent.click(within(nodeRow).getAllByRole("button")[0]);
+        expect(onTogglePackageSelect).toHaveBeenCalledWith("node");
+        expect(onSelect).not.toHaveBeenCalled();
+    });
+
+    it("shows a loading state instead of rows", () => {
+        renderTable({ loading: true, packages: [] });
+        expect(screen.queryByText("wget")).not.toBeInTheDocument();
+    });
+});
