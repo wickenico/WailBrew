@@ -5,8 +5,6 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import {
-    AdoptBrewCask,
-    CanModifyApp,
     CheckBrewLocation,
     CheckForUpdates,
     CheckHomebrewUpdate,
@@ -40,7 +38,6 @@ import {
     GetSortFavoritesToTop,
     GetStartupDataWithUpdate,
     GetUntrustedTaps,
-    InstallBrewPackage,
     ListSnapshots,
     OpenAppManagementSettings,
     PinBrewPackage,
@@ -71,6 +68,7 @@ import { NewPackagesToast, showAppToast, ToastCard } from "./components/AppToast
 import { useBackgroundUpdates } from "./hooks/useBackgroundUpdates";
 import { useDebouncedValue } from "./hooks/useDebouncedValue";
 import { useHideableOperation } from "./hooks/useHideableOperation";
+import { useInstallOperation } from "./hooks/useInstallOperation";
 import { useOperationListeners } from "./hooks/useOperationListeners";
 import { useServices } from "./hooks/useServices";
 import { useSponsorPrompt } from "./hooks/useSponsorPrompt";
@@ -132,8 +130,6 @@ import UpdateDialog from "./components/UpdateDialog";
 import XcodeLicenseBanner from "./components/XcodeLicenseBanner";
 import { mapToSupportedLanguage } from "./i18n/languageUtils";
 import type {
-    AdoptableApp,
-    AdoptCandidate,
     AdoptScanResult,
     PackageDetails,
     PackageEntry,
@@ -142,7 +138,6 @@ import type {
     View,
     VulnerabilityReport,
 } from "./types";
-import { displayCaskVersion } from "./utils/adopt";
 import { type DeepLink, resolveDeepLinkPackage } from "./utils/deepLink";
 import { installedNameSet } from "./utils/trending";
 import { isXcodeLicenseError } from "./utils/xcodeLicense";
@@ -189,13 +184,11 @@ const WailBrewApp = () => {
     const [loadingDetailsFor, setLoadingDetailsFor] = useState<string | null>(null);
     const [packageCache, setPackageCache] = useState<Map<string, PackageDetails>>(new Map());
     const [searchQuery, setSearchQuery] = useState<string>("");
-    const [showInstallConfirm, setShowInstallConfirm] = useState<boolean>(false);
     const [showUpdateConfirm, setShowUpdateConfirm] = useState<boolean>(false);
     const [showUpdateAllConfirm, setShowUpdateAllConfirm] = useState<boolean>(false);
     const [updateLogs, setUpdateLogs] = useState<string | null>(null);
     const [isUpdateAllOperation, setIsUpdateAllOperation] = useState<boolean>(false);
     const [currentlyUpdatingPackage, setCurrentlyUpdatingPackage] = useState<string | null>(null);
-    const [installLogs, setInstallLogs] = useState<string | null>(null);
     // Homebrew 6 tap trust: when a tap/install is blocked because the tap is not
     // trusted, we prompt the user to trust it and then retry the original action.
     const [trustPrompt, setTrustPrompt] = useState<{ tap: string; retry: () => void | Promise<void> } | null>(null);
@@ -212,14 +205,7 @@ const WailBrewApp = () => {
     const [adoptResult, setAdoptResult] = useState<AdoptScanResult | null>(null);
     const [adoptError, setAdoptError] = useState<string | null>(null);
     const [scanningAdoptable, setScanningAdoptable] = useState(false);
-    const [adoptPrompt, setAdoptPrompt] = useState<{
-        app: AdoptableApp;
-        candidate: AdoptCandidate;
-        replace: boolean;
-    } | null>(null);
     const adoptScanRequestedRef = useRef(false);
-    // Name of the app macOS' App Management protection blocked, if any.
-    const [appManagementBlockedApp, setAppManagementBlockedApp] = useState<string | null>(null);
     const [runningDoctorCommand, setRunningDoctorCommand] = useState<string | null>(null);
     const [deprecatedFormulae, setDeprecatedFormulae] = useState<string[]>([]);
     const [selectedDeprecatedPackage, setSelectedDeprecatedPackage] = useState<PackageEntry | null>(null);
@@ -238,11 +224,9 @@ const WailBrewApp = () => {
         latestVersion: string | null;
     }>({ isUpToDate: null, latestVersion: null });
     const [isUpdateRunning, setIsUpdateRunning] = useState<boolean>(false);
-    const [isInstallRunning, setIsInstallRunning] = useState<boolean>(false);
     // Log dialog titles are fixed when an operation starts, so selecting another
     // package while it runs doesn't relabel the dialog.
     const [updateLogTitle, setUpdateLogTitle] = useState<string | null>(null);
-    const [installLogTitle, setInstallLogTitle] = useState<string | null>(null);
     // Closing an operation's log dialog while it runs only hides it: the operation
     // keeps its listeners, logs and running state until brew is done, and the
     // title bar offers a way back to it (#542).
@@ -256,13 +240,6 @@ const WailBrewApp = () => {
     const recordIfSucceeded = (finalMessage: string, count: number) => {
         if (finalMessage.startsWith("✅")) sponsorPrompt.recordUpdates(count);
     };
-    const installOp = useHideableOperation(isInstallRunning, () => {
-        setInstallLogs(null);
-        setInstallLogTitle(null);
-    });
-    // Identifies the current install so a superseded one (e.g. replaced by the
-    // retry after trusting a tap) can't mark the new one as finished.
-    const installRunIdRef = useRef<number>(0);
 
     // Whether a newer WailBrew exists. Same check as the Update dialog (running
     // version vs. the wailbrew cask), so the title bar button and the dialog
@@ -624,6 +601,32 @@ const WailBrewApp = () => {
                 setDeprecatedFormulae((await GetDeprecatedFormulae(doctorLog)) || []);
             }
         },
+    });
+
+    const {
+        showInstallConfirm,
+        installLogs,
+        installLogTitle,
+        isInstallRunning,
+        installOp,
+        adoptPrompt,
+        appManagementBlockedApp,
+        handleInstallPackage,
+        handleInstallConfirmed,
+        handleAdoptApp,
+        handleAdoptConfirmed,
+        adoptPromptMessage,
+        closeInstallLogs,
+        hideInstallConfirm,
+        dismissAdoptPrompt,
+        dismissAppManagementBlocked,
+    } = useInstallOperation({
+        selectedPackage,
+        selectPackage: setSelectedPackage,
+        refreshPackages: () => handleRefreshPackages(),
+        rescanAdoptable: () => void scanAdoptableApps(),
+        requestTrust: (tap, retry) => setTrustPrompt({ tap, retry }),
+        revealIfRunning,
     });
 
     // Load Brewfile snapshots when user switches to "snapshots" view.
@@ -1176,7 +1179,6 @@ const WailBrewApp = () => {
     };
 
     const revealRunningUpdate = () => revealIfRunning(isUpdateRunning, updateOp, "dialogs.updateAlreadyRunning");
-    const revealRunningInstall = () => revealIfRunning(isInstallRunning, installOp, "dialogs.installAlreadyRunning");
 
     const handleUpdate = (pkg: PackageEntry) => {
         if (revealRunningUpdate()) return;
@@ -1464,7 +1466,7 @@ const WailBrewApp = () => {
 
         // Close confirmation dialogs as they're contextual to the current view
         hideUninstallConfirm();
-        setShowInstallConfirm(false);
+        hideInstallConfirm();
         setShowUpdateConfirm(false);
 
         // Clear selected package set when changing views
@@ -1495,84 +1497,6 @@ const WailBrewApp = () => {
     const installedFormulaNames = useMemo(() => installedNameSet(packages), [packages]);
     const installedCaskNames = useMemo(() => installedNameSet(casks), [casks]);
 
-    const handleInstallPackage = (pkg: PackageEntry) => {
-        if (revealRunningInstall()) return;
-        setSelectedPackage(pkg);
-        setShowInstallConfirm(true);
-    };
-
-    // isTrustRetry: re-run after trusting a tap. The blocked install may still be
-    // finishing up (refreshing lists), so it doesn't count as a running install.
-    const handleInstallConfirmed = async (isTrustRetry = false) => {
-        if (!selectedPackage) return;
-        setShowInstallConfirm(false);
-        if (!isTrustRetry && revealRunningInstall()) return;
-        const packageName = selectedPackage.name;
-        const runId = ++installRunIdRef.current;
-        setInstallLogTitle(t("dialogs.installLogs", { name: packageName }));
-        installOp.setIsHidden(false);
-        installOp.resultRef.current = null;
-        setInstallLogs(t("dialogs.installing", { name: packageName }));
-        setIsInstallRunning(true);
-
-        // Set up event listeners for live progress
-        const progressListener = onEvent("packageInstallProgress", (progress: string) => {
-            setInstallLogs((prevLogs) => {
-                if (!prevLogs) {
-                    return `${t("dialogs.installLogs", { name: packageName })}\n${progress}`;
-                }
-                return `${prevLogs}\n${progress}`;
-            });
-        });
-
-        // Homebrew 6: install blocked because the package's tap is not trusted
-        const trustListener = onEvent("packageInstallTrustRequired", (payload: string) => {
-            let tap = "";
-            try {
-                tap = (JSON.parse(payload) as { tap?: string }).tap || "";
-            } catch {
-                tap = "";
-            }
-            if (tap) {
-                setTrustPrompt({
-                    tap,
-                    retry: () => handleInstallConfirmed(true),
-                });
-            }
-        });
-
-        const completeListener = onEvent("packageInstallComplete", async (finalMessage: string) => {
-            // Unsubscribe first so a trust retry started during the refresh below
-            // doesn't feed its events into this install
-            progressListener();
-            completeListener();
-            trustListener();
-            if (runId !== installRunIdRef.current) return;
-            installOp.resultRef.current = finalMessage;
-
-            // Update the package list after successful install
-            await handleRefreshPackages();
-
-            if (runId === installRunIdRef.current) {
-                setIsInstallRunning(false);
-            }
-        });
-
-        // Start the install process
-        try {
-            await InstallBrewPackage(packageName, selectedPackage.isCask ?? false);
-        } catch (error) {
-            progressListener();
-            completeListener();
-            trustListener();
-            if (runId !== installRunIdRef.current) return;
-            const errorMsg = `❌ Operation failed: ${String(error)}`;
-            installOp.resultRef.current = errorMsg;
-            setInstallLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
-            setIsInstallRunning(false);
-        }
-    };
-
     const scanAdoptableApps = async () => {
         adoptScanRequestedRef.current = true;
         setScanningAdoptable(true);
@@ -1585,97 +1509,6 @@ const WailBrewApp = () => {
         } finally {
             setScanningAdoptable(false);
         }
-    };
-
-    const handleAdoptApp = async (app: AdoptableApp, candidate: AdoptCandidate) => {
-        if (revealRunningInstall()) return;
-        // Homebrew changes the app's permissions after adopting it. Without the
-        // App Management permission macOS blocks that and brew rolls back, so
-        // check up front instead of letting the user wait for the download.
-        if (!(await CanModifyApp(app.path))) {
-            setAppManagementBlockedApp(app.appName);
-            return;
-        }
-        setAdoptPrompt({ app, candidate, replace: false });
-    };
-
-    // Runs `brew install --cask --adopt` (or --force when replace is set) through
-    // the install log dialog. If Homebrew refuses to adopt because the existing
-    // app differs from the cask, the replace confirmation is offered afterwards.
-    const handleAdoptConfirmed = async () => {
-        if (!adoptPrompt) return;
-        const { app, candidate, replace } = adoptPrompt;
-        setAdoptPrompt(null);
-        if (revealRunningInstall()) return;
-        const token = candidate.token;
-        const runId = ++installRunIdRef.current;
-        let mismatch = false;
-        let appManagementBlocked = false;
-        setInstallLogTitle(t("dialogs.adoptLogs", { name: app.appName }));
-        installOp.setIsHidden(false);
-        installOp.resultRef.current = null;
-        setInstallLogs(t("dialogs.adopting", { app: app.appName, name: token }));
-        setIsInstallRunning(true);
-
-        const progressListener = onEvent("packageInstallProgress", (progress: string) => {
-            setInstallLogs((prevLogs) => (prevLogs ? `${prevLogs}\n${progress}` : progress));
-        });
-        const mismatchListener = onEvent("packageAdoptMismatch", () => {
-            mismatch = true;
-        });
-        const appManagementListener = onEvent("packageAppManagementRequired", () => {
-            appManagementBlocked = true;
-        });
-        const completeListener = onEvent("packageInstallComplete", async (finalMessage: string) => {
-            progressListener();
-            completeListener();
-            mismatchListener();
-            appManagementListener();
-            if (runId !== installRunIdRef.current) return;
-            installOp.resultRef.current = finalMessage;
-
-            await handleRefreshPackages();
-            void scanAdoptableApps();
-
-            if (runId === installRunIdRef.current) {
-                setIsInstallRunning(false);
-            }
-            if (appManagementBlocked) {
-                setAppManagementBlockedApp(app.appName);
-            } else if (mismatch) {
-                setAdoptPrompt({ app, candidate, replace: true });
-            }
-        });
-
-        try {
-            await AdoptBrewCask(token, replace);
-        } catch (error) {
-            progressListener();
-            completeListener();
-            mismatchListener();
-            appManagementListener();
-            if (runId !== installRunIdRef.current) return;
-            const errorMsg = `❌ Operation failed: ${String(error)}`;
-            installOp.resultRef.current = errorMsg;
-            setInstallLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
-            setIsInstallRunning(false);
-        }
-    };
-
-    const adoptPromptMessage = (): string => {
-        if (!adoptPrompt) return "";
-        const { app, candidate, replace } = adoptPrompt;
-        const params = {
-            app: app.appName,
-            name: candidate.token,
-            installed: app.version || "?",
-            version: displayCaskVersion(candidate.version),
-        };
-        if (replace) return t("dialogs.confirmAdoptReplace", params);
-        if (candidate.matchKind === "name") return t("dialogs.confirmAdoptUncertain", params);
-        if (!candidate.autoUpdates && candidate.versionStatus !== "same")
-            return t("dialogs.confirmAdoptMismatch", params);
-        return t("dialogs.confirmAdopt", params);
     };
 
     const handleTrustConfirmed = async () => {
@@ -3117,7 +2950,7 @@ const WailBrewApp = () => {
                         open={showInstallConfirm}
                         message={t("dialogs.confirmInstall", { name: selectedPackage?.name })}
                         onConfirm={() => handleInstallConfirmed()}
-                        onCancel={() => setShowInstallConfirm(false)}
+                        onCancel={hideInstallConfirm}
                         confirmLabel={t("buttons.yesInstall")}
                         commandSpec={{
                             action: "install",
@@ -3184,17 +3017,17 @@ const WailBrewApp = () => {
                         open={appManagementBlockedApp !== null}
                         message={t("dialogs.appManagementRequired", { app: appManagementBlockedApp })}
                         onConfirm={() => {
-                            setAppManagementBlockedApp(null);
+                            dismissAppManagementBlocked();
                             void OpenAppManagementSettings();
                         }}
-                        onCancel={() => setAppManagementBlockedApp(null)}
+                        onCancel={dismissAppManagementBlocked}
                         confirmLabel={t("buttons.openSystemSettings")}
                     />
                     <ConfirmDialog
                         open={adoptPrompt !== null}
                         message={adoptPromptMessage()}
                         onConfirm={() => void handleAdoptConfirmed()}
-                        onCancel={() => setAdoptPrompt(null)}
+                        onCancel={dismissAdoptPrompt}
                         confirmLabel={adoptPrompt?.replace ? t("buttons.yesReplace") : t("buttons.yesAdopt")}
                         destructive={adoptPrompt?.replace}
                         commandSpec={{
@@ -3263,15 +3096,7 @@ const WailBrewApp = () => {
                         title={installLogTitle ?? t("dialogs.installLogs")}
                         log={installLogs}
                         isRunning={isInstallRunning}
-                        onClose={() => {
-                            // While brew is still running, only hide the dialog (#542)
-                            if (isInstallRunning) {
-                                installOp.setIsHidden(true);
-                                return;
-                            }
-                            setInstallLogs(null);
-                            setInstallLogTitle(null);
-                        }}
+                        onClose={closeInstallLogs}
                     />
                     <LogDialog
                         open={uninstallLogs !== null && !uninstallOp.isHidden}
