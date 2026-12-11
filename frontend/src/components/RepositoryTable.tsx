@@ -1,7 +1,8 @@
 import { ArrowDown, ArrowUp, CircleCheckBig, CircleX, Info, ShieldAlert, ShieldCheck } from "lucide-react";
 import type React from "react";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useColumnResize } from "../hooks/useColumnResize";
 import type { RepositoryEntry } from "../types";
 import { compareSortValues, getFieldValue, toSortValue } from "../utils/tableSort";
 
@@ -47,66 +48,11 @@ const RepositoryTable: React.FC<RepositoryTableProps> = ({
         return "auto";
     };
 
-    // Column resizing
-    const resizingRef = useRef<{ colKey: string; startX: number; startWidth: number } | null>(null);
-    const didDragRef = useRef<boolean>(false);
-    const suppressNextClickRef = useRef<boolean>(false);
-    const [columnWidths, setColumnWidths] = useState<Record<string, string>>(() => {
-        const widths: Record<string, string> = {};
-        columns.forEach((col) => {
-            widths[col.key] = getColumnWidth(col.key);
-        });
-        return widths;
+    // Column resizing (a border drag moves width between its two neighbours)
+    const { columnWidths, handleResizeMouseDown, handleResizeKeyDown, suppressNextClickRef } = useColumnResize({
+        columnKeys: columns.map((col) => col.key),
+        getDefaultWidth: getColumnWidth,
     });
-
-    const handleResizeMouseDown = useCallback((e: React.MouseEvent, colKey: string) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const th = (e.currentTarget as HTMLElement).parentElement as HTMLElement;
-        const startWidth = th.getBoundingClientRect().width;
-        resizingRef.current = { colKey, startX: e.clientX, startWidth };
-
-        const onMouseMove = (moveEvent: MouseEvent) => {
-            const resizing = resizingRef.current;
-            if (!resizing) return;
-            const delta = moveEvent.clientX - resizing.startX;
-            if (Math.abs(delta) > 2) didDragRef.current = true;
-            const newWidth = Math.max(60, resizing.startWidth + delta);
-            setColumnWidths((prev) => ({ ...prev, [resizing.colKey]: `${newWidth}px` }));
-        };
-
-        const onMouseUp = () => {
-            const dragged = didDragRef.current;
-            resizingRef.current = null;
-            didDragRef.current = false;
-            document.removeEventListener("mousemove", onMouseMove);
-            document.removeEventListener("mouseup", onMouseUp);
-            document.body.style.cursor = "";
-            document.body.style.userSelect = "";
-            if (dragged) {
-                suppressNextClickRef.current = true;
-                setTimeout(() => {
-                    suppressNextClickRef.current = false;
-                }, 0);
-            }
-        };
-
-        document.body.style.cursor = "col-resize";
-        document.body.style.userSelect = "none";
-        document.addEventListener("mousemove", onMouseMove);
-        document.addEventListener("mouseup", onMouseUp);
-    }, []);
-
-    const handleResizeKeyDown = useCallback((e: React.KeyboardEvent, colKey: string) => {
-        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-        e.preventDefault();
-        const step = e.key === "ArrowRight" ? 10 : -10;
-        setColumnWidths((prev) => {
-            const current = prev[colKey] ?? getColumnWidth(colKey);
-            const currentPx = current.endsWith("px") ? Number.parseFloat(current) : 150;
-            return { ...prev, [colKey]: `${Math.max(60, currentPx + step)}px` };
-        });
-    }, []);
 
     // Handle arrow key navigation between rows
     const handleArrowKeyNavigation = (currentIndex: number, direction: "up" | "down") => {

@@ -1,15 +1,5 @@
 import { System, Window } from "@wailsio/runtime";
-import {
-    AlertTriangle,
-    CheckSquare,
-    CircleArrowUp,
-    PartyPopper,
-    Pin,
-    RefreshCw,
-    Sparkles,
-    Star,
-    X,
-} from "lucide-react";
+import { AlertTriangle, CheckSquare, CircleArrowUp, PartyPopper, Pin, RefreshCw, Sparkles, Star } from "lucide-react";
 import type React from "react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
@@ -42,7 +32,6 @@ import {
     GetBrewServices,
     GetBrewTapInfo,
     GetBrewUpdatablePackages,
-    GetBrewUpdatablePackagesWithUpdate,
     GetBrewVulnerabilities,
     GetDeprecatedFormulae,
     GetFavorites,
@@ -92,8 +81,11 @@ import {
     UpdateSelectedBrewPackages,
 } from "../bindings/WailBrew/app";
 import type * as main from "../bindings/WailBrew/models";
+import { NewPackagesToast, showAppToast, ToastCard } from "./components/AppToast";
+import { useBackgroundUpdates } from "./hooks/useBackgroundUpdates";
 import { useDebouncedValue } from "./hooks/useDebouncedValue";
 import { useHideableOperation } from "./hooks/useHideableOperation";
+import { useOperationListeners } from "./hooks/useOperationListeners";
 import { useSponsorPrompt } from "./hooks/useSponsorPrompt";
 import { useXcodeLicenseError } from "./hooks/useXcodeLicenseError";
 import { onEvent } from "./utils/events";
@@ -106,6 +98,13 @@ import {
     packageTarget,
     updatablePackageEntries,
 } from "./utils/packages";
+import {
+    ALL_PACKAGES_COLUMNS,
+    INSTALLED_COLUMNS,
+    LEAVES_COLUMNS,
+    translateColumns,
+    UPDATABLE_COLUMNS,
+} from "./utils/tableColumns";
 import { annotatePackage, openVulnerabilities } from "./utils/vulnerabilities";
 import "./App.css";
 import "./style.css";
@@ -314,6 +313,14 @@ const WailBrewApp = () => {
             console.error("WailBrew update check failed:", error);
         }
     };
+
+    // Periodic `brew update` + outdated refresh (paused while the window is hidden)
+    const background = useBackgroundUpdates({
+        setUpdatablePackages,
+        setUpdatableError,
+        onViewOutdated: () => setView("updatable"),
+        onCheckFinished: () => void refreshAppUpdateInfo(),
+    });
     const [cleanupLog, setCleanupLog] = useState<string>("");
     const [cleanupEstimate, setCleanupEstimate] = useState<string>("");
     const [showAbout, setShowAbout] = useState<boolean>(false);
@@ -338,17 +345,9 @@ const WailBrewApp = () => {
     const [loadingStartTime, setLoadingStartTime] = useState<number | null>(null);
 
     // Background update checking state
-    const [isBackgroundCheckRunning, setIsBackgroundCheckRunning] = useState<boolean>(false);
-    const backgroundCheckRunning = useRef<boolean>(false);
-    const lastKnownOutdatedCount = useRef<number>(0);
-    const backgroundCheckInterval = useRef<ReturnType<typeof setInterval> | null>(null);
-    const nextCheckTime = useRef<number>(Date.now() + 15 * 60 * 1000); // 15 minutes from now
 
-    // Track update event listeners for cleanup (prevents duplicate listeners bug)
-    const updateListenersRef = useRef<{ progress: (() => void) | null; complete: (() => void) | null }>({
-        progress: null,
-        complete: null,
-    });
+    // Progress/complete subscriptions for update operations (never duplicated)
+    const listeners = useOperationListeners();
 
     // Track info request to prevent reopening dialog after close
     const infoRequestIdRef = useRef<number>(0);
@@ -396,13 +395,6 @@ const WailBrewApp = () => {
             setShowSessionLogs(true);
         }
     };
-
-    const customToastStyle = {
-        background: "transparent",
-        border: "none",
-        boxShadow: "none",
-        padding: 0,
-    } as const;
 
     useEffect(() => {
         GetLandingTab()
@@ -604,7 +596,7 @@ const WailBrewApp = () => {
                 }, 5000);
 
                 // Initialize last known outdated count
-                lastKnownOutdatedCount.current = updatableFormatted.length;
+                background.noteOutdatedCount(updatableFormatted.length);
 
                 // Mark initial load as complete after a short delay to allow backend events to fire
                 setTimeout(() => {
@@ -688,18 +680,15 @@ const WailBrewApp = () => {
                 }, 5000);
             })
             .finally(() => {
-                if (!cancelled && backgroundCheckInterval.current === null) {
-                    startBackgroundUpdateCheck();
+                if (!cancelled) {
+                    background.start();
                 }
             });
 
         // Cleanup on unmount
         return () => {
             cancelled = true;
-            if (backgroundCheckInterval.current) {
-                clearInterval(backgroundCheckInterval.current);
-                backgroundCheckInterval.current = null;
-            }
+            background.stop();
         };
     }, []);
 
@@ -805,121 +794,6 @@ const WailBrewApp = () => {
         updateBadge();
     }, [updatablePackages.length]);
 
-    // Background update checking function
-    const performBackgroundUpdateCheck = async () => {
-        if (backgroundCheckRunning.current) return;
-
-        backgroundCheckRunning.current = true;
-        setIsBackgroundCheckRunning(true);
-        try {
-            // Use the "with update" version to ensure fresh data for background checks
-            const updatable = await GetBrewUpdatablePackagesWithUpdate();
-
-            // Check for errors
-            if (updatable.length === 1 && updatable[0][0] === "Error") {
-                console.error("Background check failed:", updatable[0][1]);
-                setUpdatableError(`${t("errors.failedUpdatablePackages")}: ${updatable[0][1]}`);
-                return;
-            }
-
-            const currentCount = updatable.length;
-            const previousCount = lastKnownOutdatedCount.current;
-            const countChanged = currentCount !== previousCount;
-
-            if (countChanged) {
-                const formatted = updatablePackageEntries(updatable);
-                setUpdatablePackages(formatted);
-                setUpdatableError("");
-            }
-
-            // Show toast only when new outdated packages are discovered
-            if (currentCount > previousCount) {
-                const newPackagesCount = currentCount - previousCount;
-
-                // Show toast notification
-                toast(
-                    (t_obj) => (
-                        <div className="toast-notification">
-                            <div className="toast-leading-icon">
-                                <RefreshCw size={20} color="var(--accent)" />
-                            </div>
-                            <div style={{ flex: 1 }}>
-                                <div style={{ fontWeight: 600, marginBottom: "0.5rem" }}>
-                                    {newPackagesCount === 1
-                                        ? t("toast.newOutdatedPackages_one", { count: newPackagesCount })
-                                        : t("toast.newOutdatedPackages_other", { count: newPackagesCount })}
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setView("updatable");
-                                        toast.dismiss(t_obj.id);
-                                    }}
-                                    className="toast-action-btn"
-                                >
-                                    {t("toast.viewOutdated")}
-                                </button>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={() => toast.dismiss(t_obj.id)}
-                                className="toast-dismiss-btn"
-                                title={t("common.dismiss")}
-                                aria-label={t("common.dismiss")}
-                            >
-                                <X size={18} />
-                            </button>
-                        </div>
-                    ),
-                    {
-                        id: "startup-outdated-discovered",
-                        duration: 8000,
-                        position: "bottom-center",
-                        style: customToastStyle,
-                    },
-                );
-            }
-
-            // Update last known count
-            lastKnownOutdatedCount.current = currentCount;
-        } catch (error) {
-            console.error("Background update check error:", error);
-        } finally {
-            backgroundCheckRunning.current = false;
-            setIsBackgroundCheckRunning(false);
-            // The check ran `brew update`, so the wailbrew cask version is fresh too
-            refreshAppUpdateInfo();
-            // Update next check time
-            nextCheckTime.current = Date.now() + 15 * 60 * 1000;
-        }
-    };
-
-    // Start background update checking
-    const startBackgroundUpdateCheck = () => {
-        // Startup already refreshes the database and outdated list. The first
-        // background refresh is therefore due after the normal 15-minute interval.
-        backgroundCheckInterval.current = setInterval(
-            () => {
-                // Don't run `brew update` for a window nobody can see (minimized,
-                // other Space, hidden). The overdue check runs on next activation.
-                if (document.visibilityState !== "visible") return;
-                void performBackgroundUpdateCheckRef.current();
-            },
-            15 * 60 * 1000,
-        ); // 15 minutes
-    };
-
-    // The interval and focus listeners are registered once, so they call through
-    // a ref to see the current render's closure.
-    const performBackgroundUpdateCheckRef = useRef(performBackgroundUpdateCheck);
-    performBackgroundUpdateCheckRef.current = performBackgroundUpdateCheck;
-
-    // Get seconds until next background check (computed on demand, no re-renders)
-    const getSecondsUntilNextCheck = (): number => {
-        const timeRemaining = Math.max(0, nextCheckTime.current - Date.now());
-        return Math.floor(timeRemaining / 1000);
-    };
-
     // Check if WailBrew itself is outdated by looking at the updatable packages list.
     // This runs reactively once updatablePackages are loaded, avoiding a separate backend call.
     useEffect(() => {
@@ -930,140 +804,29 @@ const WailBrewApp = () => {
 
         if (wailbrewPackage) {
             toast.dismiss("startup-up-to-date");
-            toast(
-                (t_obj) => {
-                    const handleOpenUpdateDialog = () => {
-                        setShowUpdate(true);
-                        toast.dismiss(t_obj.id);
-                    };
-
-                    return (
-                        <div className="toast-notification">
-                            <div className="toast-leading-icon">
-                                <Sparkles size={20} color="#FFD700" />
-                            </div>
-                            <div style={{ flex: 1 }}>
-                                <div style={{ fontWeight: 600 }}>{t("toast.updateAvailable")}</div>
-                                <div style={{ fontSize: "0.85rem", opacity: 0.8, marginBottom: "0.5rem" }}>
-                                    {t("toast.versionReady", { version: wailbrewPackage.latestVersion })}
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleOpenUpdateDialog();
-                                    }}
-                                    style={{
-                                        marginTop: "0.75rem",
-                                        padding: "0.5rem 1rem",
-                                        background: "rgba(80, 180, 255, 0.2)",
-                                        border: "1px solid rgba(80, 180, 255, 0.4)",
-                                        borderRadius: "6px",
-                                        color: "var(--accent)",
-                                        cursor: "pointer",
-                                        fontSize: "0.85rem",
-                                        fontWeight: 500,
-                                        transition: "all 0.2s",
-                                        width: "100%",
-                                        display: "flex",
-                                        alignItems: "center",
-                                        justifyContent: "center",
-                                        gap: "0.5rem",
-                                    }}
-                                    onMouseEnter={(e) => {
-                                        e.currentTarget.style.background = "rgba(80, 180, 255, 0.3)";
-                                        e.currentTarget.style.borderColor = "rgba(80, 180, 255, 0.6)";
-                                    }}
-                                    onMouseLeave={(e) => {
-                                        e.currentTarget.style.background = "rgba(80, 180, 255, 0.2)";
-                                        e.currentTarget.style.borderColor = "rgba(80, 180, 255, 0.4)";
-                                    }}
-                                >
-                                    <CircleArrowUp size={16} />
-                                    {t("updateDialog.updateNow")}
-                                </button>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={() => toast.dismiss(t_obj.id)}
-                                style={{
-                                    background: "transparent",
-                                    border: "none",
-                                    color: "rgba(255, 255, 255, 0.6)",
-                                    cursor: "pointer",
-                                    padding: "0.25rem",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                    transition: "color 0.2s",
-                                    flexShrink: 0,
-                                }}
-                                onMouseEnter={(e) => {
-                                    e.currentTarget.style.color = "rgba(255, 255, 255, 1)";
-                                }}
-                                onMouseLeave={(e) => {
-                                    e.currentTarget.style.color = "rgba(255, 255, 255, 0.6)";
-                                }}
-                                title={t("common.dismiss")}
-                                aria-label={t("common.dismiss")}
-                            >
-                                <X size={18} />
-                            </button>
-                        </div>
-                    );
-                },
-                {
-                    id: "startup-wailbrew-update",
-                    duration: 6000,
-                    position: "bottom-center",
-                    style: customToastStyle,
-                },
-            );
+            showAppToast("startup-wailbrew-update", 6000, (toastId) => (
+                <ToastCard
+                    toastId={toastId}
+                    icon={<Sparkles size={20} color="#FFD700" />}
+                    title={t("toast.updateAvailable")}
+                    subtitle={t("toast.versionReady", { version: wailbrewPackage.latestVersion })}
+                    action={{
+                        label: t("updateDialog.updateNow"),
+                        onClick: () => setShowUpdate(true),
+                        variant: "update",
+                        icon: <CircleArrowUp size={16} />,
+                    }}
+                />
+            ));
         } else {
             toast.dismiss("startup-wailbrew-update");
-            toast(
-                (t_obj) => (
-                    <div className="toast-notification">
-                        <div className="toast-leading-icon">
-                            <CheckSquare size={20} color="#4CAF50" />
-                        </div>
-                        <span style={{ flex: 1 }}>{t("toast.upToDate")}</span>
-                        <button
-                            type="button"
-                            onClick={() => toast.dismiss(t_obj.id)}
-                            style={{
-                                background: "transparent",
-                                border: "none",
-                                color: "rgba(255, 255, 255, 0.6)",
-                                cursor: "pointer",
-                                padding: "0.25rem",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                transition: "color 0.2s",
-                                flexShrink: 0,
-                                marginLeft: "auto",
-                            }}
-                            onMouseEnter={(e) => {
-                                e.currentTarget.style.color = "rgba(255, 255, 255, 1)";
-                            }}
-                            onMouseLeave={(e) => {
-                                e.currentTarget.style.color = "rgba(255, 255, 255, 0.6)";
-                            }}
-                            title={t("common.dismiss")}
-                            aria-label={t("common.dismiss")}
-                        >
-                            <X size={18} />
-                        </button>
-                    </div>
-                ),
-                {
-                    id: "startup-up-to-date",
-                    duration: 4000,
-                    position: "bottom-center",
-                    style: customToastStyle,
-                },
-            );
+            showAppToast("startup-up-to-date", 4000, (toastId) => (
+                <ToastCard
+                    toastId={toastId}
+                    icon={<CheckSquare size={20} color="#4CAF50" />}
+                    title={t("toast.upToDate")}
+                />
+            ));
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [updatablePackages, loading]);
@@ -1145,43 +908,14 @@ const WailBrewApp = () => {
         const unlistenSessionLogs = onEvent("showSessionLogs", openSessionLogs);
         const unlistenSessionLogError = onEvent("sessionLogError", (entry: string) => {
             if (isXcodeLicenseError(entry)) return;
-            toast(
-                (t_obj) => (
-                    <div className="toast-notification">
-                        <div className="toast-leading-icon">
-                            <AlertTriangle size={20} color="#ef5350" />
-                        </div>
-                        <div style={{ flex: 1 }}>
-                            <div style={{ fontWeight: 600, marginBottom: "0.5rem" }}>{t("toast.sessionLogError")}</div>
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    toast.dismiss(t_obj.id);
-                                    openSessionLogs();
-                                }}
-                                className="toast-action-btn"
-                            >
-                                {t("toast.viewSessionLogs")}
-                            </button>
-                        </div>
-                        <button
-                            type="button"
-                            onClick={() => toast.dismiss(t_obj.id)}
-                            className="toast-dismiss-btn"
-                            title={t("common.dismiss")}
-                            aria-label={t("common.dismiss")}
-                        >
-                            <X size={18} />
-                        </button>
-                    </div>
-                ),
-                {
-                    id: "session-log-error",
-                    duration: 8000,
-                    position: "bottom-center",
-                    style: customToastStyle,
-                },
-            );
+            showAppToast("session-log-error", 8000, (toastId) => (
+                <ToastCard
+                    toastId={toastId}
+                    icon={<AlertTriangle size={20} color="#ef5350" />}
+                    title={t("toast.sessionLogError")}
+                    action={{ label: t("toast.viewSessionLogs"), onClick: openSessionLogs }}
+                />
+            ));
         });
         const unlistenNewPackages = onEvent("newPackagesDiscovered", (data: string) => {
             try {
@@ -1194,116 +928,14 @@ const WailBrewApp = () => {
                     // Dismiss any existing new packages toast to prevent duplicates
                     toast.dismiss("newPackagesDiscovered");
 
-                    const formulaeText =
-                        newFormulae.length > 0
-                            ? `${newFormulae.length} ${t("toast.newFormula", { count: newFormulae.length })}`
-                            : "";
-                    const casksText =
-                        newCasks.length > 0
-                            ? `${newCasks.length} ${t("toast.newCask", { count: newCasks.length })}`
-                            : "";
-                    const message = [formulaeText, casksText].filter(Boolean).join(t("toast.and"));
-
-                    toast(
-                        (t_obj) => (
-                            <div className="toast-notification">
-                                <div className="toast-leading-icon">
-                                    <Sparkles size={20} color="#22C55E" />
-                                </div>
-                                <div style={{ flex: 1 }}>
-                                    <div style={{ fontWeight: 600, marginBottom: "0.5rem" }}>
-                                        {t("toast.newPackagesDiscovered", { count: totalNew, message })}
-                                    </div>
-                                    {(newFormulae.length > 0 || newCasks.length > 0) && (
-                                        <div
-                                            style={{
-                                                fontSize: "0.8rem",
-                                                opacity: 0.9,
-                                                marginBottom: "0.5rem",
-                                                maxHeight: "100px",
-                                                overflowY: "auto",
-                                            }}
-                                        >
-                                            {newFormulae.length > 0 && (
-                                                <div style={{ marginBottom: "0.25rem" }}>
-                                                    <strong>{t("toast.newFormulaeLabel")}</strong>{" "}
-                                                    {newFormulae.slice(0, 5).join(", ")}
-                                                    {newFormulae.length > 5 &&
-                                                        ` ${t("toast.andMore", { count: newFormulae.length - 5 })}`}
-                                                </div>
-                                            )}
-                                            {newCasks.length > 0 && (
-                                                <div>
-                                                    <strong>{t("toast.newCasksLabel")}</strong>{" "}
-                                                    {newCasks.slice(0, 5).join(", ")}
-                                                    {newCasks.length > 5 &&
-                                                        ` ${t("toast.andMore", { count: newCasks.length - 5 })}`}
-                                                </div>
-                                            )}
-                                        </div>
-                                    )}
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setView("all");
-                                            toast.dismiss(t_obj.id);
-                                        }}
-                                        style={{
-                                            padding: "0.5rem 1rem",
-                                            background: "rgba(34, 197, 94, 0.8)",
-                                            border: "none",
-                                            borderRadius: "6px",
-                                            color: "#fff",
-                                            cursor: "pointer",
-                                            fontSize: "0.875rem",
-                                            fontWeight: 500,
-                                            transition: "background 0.2s",
-                                        }}
-                                        onMouseEnter={(e) => {
-                                            e.currentTarget.style.background = "rgba(34, 197, 94, 1)";
-                                        }}
-                                        onMouseLeave={(e) => {
-                                            e.currentTarget.style.background = "rgba(34, 197, 94, 0.8)";
-                                        }}
-                                    >
-                                        {t("toast.viewAllPackages")}
-                                    </button>
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={() => toast.dismiss(t_obj.id)}
-                                    style={{
-                                        background: "transparent",
-                                        border: "none",
-                                        color: "rgba(255, 255, 255, 0.6)",
-                                        cursor: "pointer",
-                                        padding: "0.25rem",
-                                        display: "flex",
-                                        alignItems: "center",
-                                        justifyContent: "center",
-                                        transition: "color 0.2s",
-                                        flexShrink: 0,
-                                    }}
-                                    onMouseEnter={(e) => {
-                                        e.currentTarget.style.color = "rgba(255, 255, 255, 1)";
-                                    }}
-                                    onMouseLeave={(e) => {
-                                        e.currentTarget.style.color = "rgba(255, 255, 255, 0.6)";
-                                    }}
-                                    title={t("common.dismiss")}
-                                    aria-label={t("common.dismiss")}
-                                >
-                                    <X size={18} />
-                                </button>
-                            </div>
-                        ),
-                        {
-                            id: "newPackagesDiscovered",
-                            duration: 10000,
-                            position: "bottom-center",
-                            style: customToastStyle,
-                        },
-                    );
+                    showAppToast("newPackagesDiscovered", 10000, (toastId) => (
+                        <NewPackagesToast
+                            toastId={toastId}
+                            newFormulae={newFormulae}
+                            newCasks={newCasks}
+                            onViewAll={() => setView("all")}
+                        />
+                    ));
                 }
             } catch (error) {
                 console.error("Failed to parse new packages data:", error);
@@ -1782,10 +1414,6 @@ const WailBrewApp = () => {
         if (revealRunningUpdate()) return;
         const packageName = packageTarget(pkg);
 
-        // Clean up any existing listeners first (prevents duplicate listeners bug)
-        if (updateListenersRef.current.progress) updateListenersRef.current.progress();
-        if (updateListenersRef.current.complete) updateListenersRef.current.complete();
-
         setIsUpdateAllOperation(false);
         setCurrentlyUpdatingPackage(null);
         setUpdateLogTitle(t("dialogs.updateLogs", { name: pkg.name }));
@@ -1795,40 +1423,35 @@ const WailBrewApp = () => {
         setIsUpdateRunning(true);
 
         // Set up event listeners for live progress
-        const progressListener = onEvent("packageUpdateProgress", (progress: string) => {
-            setUpdateLogs((prevLogs) => {
-                if (!prevLogs) {
-                    return `${t("dialogs.updateLogs", { name: packageName })}\n${progress}`;
+        listeners.listen(
+            "packageUpdateProgress",
+            (progress: string) => {
+                setUpdateLogs((prevLogs) => {
+                    if (!prevLogs) {
+                        return `${t("dialogs.updateLogs", { name: packageName })}\n${progress}`;
+                    }
+                    return `${prevLogs}\n${progress}`;
+                });
+            },
+            "packageUpdateComplete",
+            async (finalMessage: string) => {
+                updateOp.resultRef.current = finalMessage;
+                recordIfSucceeded(finalMessage, 1);
+                // Clear cache and update the package lists after successful update
+                await ClearBrewCache();
+                const [updated, installedCasks] = await Promise.all([GetBrewUpdatablePackages(), GetBrewCasks()]);
+                const formatted = updatablePackageEntries(updated);
+                setUpdatablePackages(formatted);
+
+                if (!(installedCasks.length === 1 && installedCasks[0][0] === "Error")) {
+                    setCasks(installedCaskEntries(installedCasks));
                 }
-                return `${prevLogs}\n${progress}`;
-            });
-        });
 
-        const completeListener = onEvent("packageUpdateComplete", async (finalMessage: string) => {
-            updateOp.resultRef.current = finalMessage;
-            recordIfSucceeded(finalMessage, 1);
-            // Clear cache and update the package lists after successful update
-            await ClearBrewCache();
-            const [updated, installedCasks] = await Promise.all([GetBrewUpdatablePackages(), GetBrewCasks()]);
-            const formatted = updatablePackageEntries(updated);
-            setUpdatablePackages(formatted);
+                await runAutoCleanupIfEnabled();
 
-            if (!(installedCasks.length === 1 && installedCasks[0][0] === "Error")) {
-                setCasks(installedCaskEntries(installedCasks));
-            }
-
-            await runAutoCleanupIfEnabled();
-
-            setIsUpdateRunning(false);
-
-            // Clean up event listeners
-            updateListenersRef.current.progress?.();
-            updateListenersRef.current.complete?.();
-            updateListenersRef.current = { progress: null, complete: null };
-        });
-
-        // Store cleanup functions in ref for cleanup on dialog close
-        updateListenersRef.current = { progress: progressListener, complete: completeListener };
+                setIsUpdateRunning(false);
+            },
+        );
 
         // Start the update process
         try {
@@ -1838,9 +1461,7 @@ const WailBrewApp = () => {
             updateOp.resultRef.current = errorMsg;
             setUpdateLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
             setIsUpdateRunning(false);
-            updateListenersRef.current.progress?.();
-            updateListenersRef.current.complete?.();
-            updateListenersRef.current = { progress: null, complete: null };
+            listeners.stop();
         }
     };
 
@@ -1857,10 +1478,6 @@ const WailBrewApp = () => {
             (pkg) => typeFilter === "all" || (typeFilter === "casks") === !!pkg.isCask,
         ).length;
 
-        // Clean up any existing listeners first (prevents duplicate listeners bug)
-        if (updateListenersRef.current.progress) updateListenersRef.current.progress();
-        if (updateListenersRef.current.complete) updateListenersRef.current.complete();
-
         setIsUpdateAllOperation(true);
         setCurrentlyUpdatingPackage(null);
         setUpdateLogTitle(t("dialogs.updateAllLogs"));
@@ -1870,42 +1487,37 @@ const WailBrewApp = () => {
         setIsUpdateRunning(true);
 
         // Set up event listeners for live progress
-        const progressListener = onEvent("packageUpdateProgress", (progress: string) => {
-            // Parse the progress message to detect which package is being updated
-            // Brew typically outputs lines like "==> Upgrading <package>" or "==> Downloading <package>"
-            const upgradingRegex = /==> (?:Upgrading|Pouring|Installing|Downloading) ([^\s]+)/;
-            const upgradingMatch = upgradingRegex.exec(progress);
-            const packageNameWithVersion = upgradingMatch?.[1];
-            if (packageNameWithVersion) {
-                const packageName = packageNameWithVersion.split(/[@\s]/)[0]; // Remove version info if present
-                setCurrentlyUpdatingPackage(packageName);
-            }
-
-            setUpdateLogs((prevLogs) => {
-                if (!prevLogs) {
-                    return `${t("dialogs.updateAllLogs")}\n${progress}`;
+        listeners.listen(
+            "packageUpdateProgress",
+            (progress: string) => {
+                // Parse the progress message to detect which package is being updated
+                // Brew typically outputs lines like "==> Upgrading <package>" or "==> Downloading <package>"
+                const upgradingRegex = /==> (?:Upgrading|Pouring|Installing|Downloading) ([^\s]+)/;
+                const upgradingMatch = upgradingRegex.exec(progress);
+                const packageNameWithVersion = upgradingMatch?.[1];
+                if (packageNameWithVersion) {
+                    const packageName = packageNameWithVersion.split(/[@\s]/)[0]; // Remove version info if present
+                    setCurrentlyUpdatingPackage(packageName);
                 }
-                return `${prevLogs}\n${progress}`;
-            });
-        });
 
-        const completeListener = onEvent("packageUpdateComplete", async (finalMessage: string) => {
-            updateOp.resultRef.current = finalMessage;
-            recordIfSucceeded(finalMessage, outdatedCount);
-            // Update all package lists after successful update
-            await handleRefreshPackages();
-            await runAutoCleanupIfEnabled();
-            setIsUpdateRunning(false);
-            setCurrentlyUpdatingPackage(null);
-
-            // Clean up event listeners
-            updateListenersRef.current.progress?.();
-            updateListenersRef.current.complete?.();
-            updateListenersRef.current = { progress: null, complete: null };
-        });
-
-        // Store cleanup functions in ref for cleanup on dialog close
-        updateListenersRef.current = { progress: progressListener, complete: completeListener };
+                setUpdateLogs((prevLogs) => {
+                    if (!prevLogs) {
+                        return `${t("dialogs.updateAllLogs")}\n${progress}`;
+                    }
+                    return `${prevLogs}\n${progress}`;
+                });
+            },
+            "packageUpdateComplete",
+            async (finalMessage: string) => {
+                updateOp.resultRef.current = finalMessage;
+                recordIfSucceeded(finalMessage, outdatedCount);
+                // Update all package lists after successful update
+                await handleRefreshPackages();
+                await runAutoCleanupIfEnabled();
+                setIsUpdateRunning(false);
+                setCurrentlyUpdatingPackage(null);
+            },
+        );
 
         // Start the update all process
         try {
@@ -1922,9 +1534,7 @@ const WailBrewApp = () => {
             setUpdateLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
             setIsUpdateRunning(false);
             setCurrentlyUpdatingPackage(null);
-            updateListenersRef.current.progress?.();
-            updateListenersRef.current.complete?.();
-            updateListenersRef.current = { progress: null, complete: null };
+            listeners.stop();
         }
     };
 
@@ -1982,10 +1592,6 @@ const WailBrewApp = () => {
         setShowUpdateSelectedConfirm(false);
         if (revealRunningUpdate()) return;
 
-        // Clean up any existing listeners first (prevents duplicate listeners bug)
-        if (updateListenersRef.current.progress) updateListenersRef.current.progress();
-        if (updateListenersRef.current.complete) updateListenersRef.current.complete();
-
         setIsUpdateAllOperation(true);
         setCurrentlyUpdatingPackage(null);
 
@@ -1997,36 +1603,31 @@ const WailBrewApp = () => {
         setIsUpdateRunning(true);
 
         // Set up event listeners for live progress
-        const progressListener = onEvent("packageUpdateProgress", (progress: string) => {
-            setUpdateLogs((prevLogs) => {
-                if (!prevLogs) {
-                    return progress;
-                }
-                return `${prevLogs}\n${progress}`;
-            });
-        });
+        listeners.listen(
+            "packageUpdateProgress",
+            (progress: string) => {
+                setUpdateLogs((prevLogs) => {
+                    if (!prevLogs) {
+                        return progress;
+                    }
+                    return `${prevLogs}\n${progress}`;
+                });
+            },
+            "packageUpdateComplete",
+            async (finalMessage: string) => {
+                updateOp.resultRef.current = finalMessage;
+                recordIfSucceeded(finalMessage, packageNames.length);
+                // Update the package list after successful update
+                await handleRefreshPackages();
 
-        const completeListener = onEvent("packageUpdateComplete", async (finalMessage: string) => {
-            updateOp.resultRef.current = finalMessage;
-            recordIfSucceeded(finalMessage, packageNames.length);
-            // Update the package list after successful update
-            await handleRefreshPackages();
+                await runAutoCleanupIfEnabled();
 
-            await runAutoCleanupIfEnabled();
+                setIsUpdateRunning(false);
 
-            setIsUpdateRunning(false);
-
-            // Clear selections after successful update
-            setSelectedPackages(new Set());
-
-            // Clean up event listeners
-            updateListenersRef.current.progress?.();
-            updateListenersRef.current.complete?.();
-            updateListenersRef.current = { progress: null, complete: null };
-        });
-
-        // Store cleanup functions in ref for cleanup on dialog close
-        updateListenersRef.current = { progress: progressListener, complete: completeListener };
+                // Clear selections after successful update
+                setSelectedPackages(new Set());
+            },
+        );
 
         // Start the update process for selected packages
         try {
@@ -2036,9 +1637,7 @@ const WailBrewApp = () => {
             updateOp.resultRef.current = errorMsg;
             setUpdateLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
             setIsUpdateRunning(false);
-            updateListenersRef.current.progress?.();
-            updateListenersRef.current.complete?.();
-            updateListenersRef.current = { progress: null, complete: null };
+            listeners.stop();
         }
     };
 
@@ -2297,116 +1896,14 @@ const WailBrewApp = () => {
                 if (totalNew > 0) {
                     toast.dismiss("newPackagesDiscovered");
 
-                    const formulaeText =
-                        newFormulae.length > 0
-                            ? `${newFormulae.length} ${t("toast.newFormula", { count: newFormulae.length })}`
-                            : "";
-                    const casksText =
-                        newCasksList.length > 0
-                            ? `${newCasksList.length} ${t("toast.newCask", { count: newCasksList.length })}`
-                            : "";
-                    const message = [formulaeText, casksText].filter(Boolean).join(t("toast.and"));
-
-                    toast(
-                        (t_obj) => (
-                            <div className="toast-notification">
-                                <div className="toast-leading-icon">
-                                    <Sparkles size={20} color="#22C55E" />
-                                </div>
-                                <div style={{ flex: 1 }}>
-                                    <div style={{ fontWeight: 600, marginBottom: "0.5rem" }}>
-                                        {t("toast.newPackagesDiscovered", { count: totalNew, message })}
-                                    </div>
-                                    {(newFormulae.length > 0 || newCasksList.length > 0) && (
-                                        <div
-                                            style={{
-                                                fontSize: "0.8rem",
-                                                opacity: 0.9,
-                                                marginBottom: "0.5rem",
-                                                maxHeight: "100px",
-                                                overflowY: "auto",
-                                            }}
-                                        >
-                                            {newFormulae.length > 0 && (
-                                                <div style={{ marginBottom: "0.25rem" }}>
-                                                    <strong>{t("toast.newFormulaeLabel")}</strong>{" "}
-                                                    {newFormulae.slice(0, 5).join(", ")}
-                                                    {newFormulae.length > 5 &&
-                                                        ` ${t("toast.andMore", { count: newFormulae.length - 5 })}`}
-                                                </div>
-                                            )}
-                                            {newCasksList.length > 0 && (
-                                                <div>
-                                                    <strong>{t("toast.newCasksLabel")}</strong>{" "}
-                                                    {newCasksList.slice(0, 5).join(", ")}
-                                                    {newCasksList.length > 5 &&
-                                                        ` ${t("toast.andMore", { count: newCasksList.length - 5 })}`}
-                                                </div>
-                                            )}
-                                        </div>
-                                    )}
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setView("all");
-                                            toast.dismiss(t_obj.id);
-                                        }}
-                                        style={{
-                                            padding: "0.5rem 1rem",
-                                            background: "rgba(34, 197, 94, 0.8)",
-                                            border: "none",
-                                            borderRadius: "6px",
-                                            color: "#fff",
-                                            cursor: "pointer",
-                                            fontSize: "0.875rem",
-                                            fontWeight: 500,
-                                            transition: "background 0.2s",
-                                        }}
-                                        onMouseEnter={(e) => {
-                                            e.currentTarget.style.background = "rgba(34, 197, 94, 1)";
-                                        }}
-                                        onMouseLeave={(e) => {
-                                            e.currentTarget.style.background = "rgba(34, 197, 94, 0.8)";
-                                        }}
-                                    >
-                                        {t("toast.viewAllPackages")}
-                                    </button>
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={() => toast.dismiss(t_obj.id)}
-                                    style={{
-                                        background: "transparent",
-                                        border: "none",
-                                        color: "rgba(255, 255, 255, 0.6)",
-                                        cursor: "pointer",
-                                        padding: "0.25rem",
-                                        display: "flex",
-                                        alignItems: "center",
-                                        justifyContent: "center",
-                                        transition: "color 0.2s",
-                                        flexShrink: 0,
-                                    }}
-                                    onMouseEnter={(e) => {
-                                        e.currentTarget.style.color = "rgba(255, 255, 255, 1)";
-                                    }}
-                                    onMouseLeave={(e) => {
-                                        e.currentTarget.style.color = "rgba(255, 255, 255, 0.6)";
-                                    }}
-                                    title={t("common.dismiss")}
-                                    aria-label={t("common.dismiss")}
-                                >
-                                    <X size={18} />
-                                </button>
-                            </div>
-                        ),
-                        {
-                            id: "newPackagesDiscovered",
-                            duration: 10000,
-                            position: "bottom-center",
-                            style: customToastStyle,
-                        },
-                    );
+                    showAppToast("newPackagesDiscovered", 10000, (toastId) => (
+                        <NewPackagesToast
+                            toastId={toastId}
+                            newFormulae={newFormulae}
+                            newCasks={newCasksList}
+                            onViewAll={() => setView("all")}
+                        />
+                    ));
                 }
             }
 
@@ -3245,7 +2742,7 @@ const WailBrewApp = () => {
                 setUpdatablePackages(formatted);
                 setUpdatableError("");
                 // Not "new outdated packages" for the background check's toast.
-                lastKnownOutdatedCount.current = formatted.length;
+                background.noteOutdatedCount(formatted.length);
             }
 
             if (!(safeLeaves.length === 1 && safeLeaves[0]?.startsWith("Error: "))) {
@@ -3279,9 +2776,7 @@ const WailBrewApp = () => {
             if (document.visibilityState === "visible") {
                 void syncInstalledStateRef.current();
                 // Catch up on a background check that was skipped while hidden.
-                if (Date.now() >= nextCheckTime.current) {
-                    void performBackgroundUpdateCheckRef.current();
-                }
+                background.runIfOverdue();
             }
         };
         window.addEventListener("focus", onActivate);
@@ -3292,29 +2787,11 @@ const WailBrewApp = () => {
         };
     }, []);
 
-    // Table columns config
-    const columnsInstalled = [
-        { key: "favorite", label: "", sortable: false },
-        { key: "name", label: t("tableColumns.name"), sortable: true },
-        { key: "installedVersion", label: t("tableColumns.version"), sortable: false },
-        { key: "size", label: t("tableColumns.size"), sortable: true },
-        { key: "actions", label: t("tableColumns.actions"), sortable: false },
-    ];
-    const columnsUpdatable = [
-        { key: "favorite", label: "", sortable: false },
-        { key: "name", label: t("tableColumns.name"), sortable: true },
-        { key: "installedVersion", label: t("tableColumns.version"), sortable: false },
-        { key: "latestVersion", label: t("tableColumns.latestVersion"), sortable: false },
-        { key: "size", label: t("tableColumns.size"), sortable: true },
-        { key: "actions", label: t("tableColumns.actions"), sortable: false },
-    ];
-    const columnsAll = [
-        { key: "favorite", label: "", sortable: false },
-        { key: "name", label: t("tableColumns.name"), sortable: true },
-        { key: "isInstalled", label: t("tableColumns.status"), sortable: true },
-        { key: "actions", label: t("tableColumns.actions"), sortable: false },
-    ];
-    const columnsLeaves = columnsInstalled;
+    // Table columns config (definitions live in utils/tableColumns)
+    const columnsInstalled = translateColumns(INSTALLED_COLUMNS, t);
+    const columnsUpdatable = translateColumns(UPDATABLE_COLUMNS, t);
+    const columnsAll = translateColumns(ALL_PACKAGES_COLUMNS, t);
+    const columnsLeaves = translateColumns(LEAVES_COLUMNS, t);
 
     // Hide the outdated filters when there is nothing to filter. Keep the mode
     // picker while another mode (e.g. greedy) still reports outdated packages,
@@ -3329,8 +2806,8 @@ const WailBrewApp = () => {
                 setView={setView}
                 isSidebarCollapsed={isSidebarCollapsed}
                 onToggleSidebarCollapsed={toggleSidebarCollapsed}
-                isBackgroundCheckRunning={isBackgroundCheckRunning}
-                getSecondsUntilNextCheck={getSecondsUntilNextCheck}
+                isBackgroundCheckRunning={background.isRunning}
+                getSecondsUntilNextCheck={background.getSecondsUntilNextCheck}
                 appUpdateVersion={
                     appUpdateInfo?.available && !isUpdateRunning ? appUpdateInfo.latestVersion : undefined
                 }
@@ -4360,9 +3837,7 @@ const WailBrewApp = () => {
                             }
 
                             // Clean up any pending event listeners (prevents duplicate listeners bug)
-                            if (updateListenersRef.current.progress) updateListenersRef.current.progress();
-                            if (updateListenersRef.current.complete) updateListenersRef.current.complete();
-                            updateListenersRef.current = { progress: null, complete: null };
+                            listeners.stop();
 
                             setUpdateLogs(null);
                             setUpdateLogTitle(null);
