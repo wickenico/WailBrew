@@ -1,0 +1,120 @@
+import { Pin, RefreshCw, Star } from "lucide-react";
+import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import HeaderRow from "./HeaderRow";
+
+interface PackageListLayoutProps {
+    title: string;
+    /** Buttons next to the search field. */
+    actions?: ReactNode;
+    searchQuery: string;
+    onSearchChange: (value: string) => void;
+    /** Filters between the header and the error messages. */
+    toolbar?: ReactNode;
+    /** Error messages, shown in order. */
+    errors?: Array<string | null | undefined>;
+    /** Banners below the errors. */
+    notices?: ReactNode;
+    /** The table, or an empty state. */
+    content: ReactNode;
+    /** The details panel and footer below the table. */
+    infoFooter?: ReactNode;
+}
+
+/** Header, filters, errors, table and details footer shared by all package list views. */
+export function PackageListLayout({
+    title,
+    actions,
+    searchQuery,
+    onSearchChange,
+    toolbar,
+    errors = [],
+    notices,
+    content,
+    infoFooter,
+}: PackageListLayoutProps) {
+    return (
+        <>
+            <HeaderRow
+                title={title}
+                actions={actions}
+                searchQuery={searchQuery}
+                onSearchChange={onSearchChange}
+                onClearSearch={() => onSearchChange("")}
+            />
+            {toolbar}
+            {errors.map(
+                (message, index) =>
+                    message && (
+                        <div key={`${index}-${message}`} className="result error">
+                            {message}
+                        </div>
+                    ),
+            )}
+            {notices}
+            {content}
+            {infoFooter}
+        </>
+    );
+}
+
+interface ToggleButtonProps {
+    active: boolean;
+    onToggle: () => void;
+}
+
+export function FavoritesFilterButton({ active, onToggle }: ToggleButtonProps) {
+    const { t } = useTranslation();
+    return (
+        <button
+            type="button"
+            className={`refresh-button ${active ? "active" : ""}`}
+            onClick={onToggle}
+            title={t("buttons.toggleFavoritesOnly")}
+            aria-label={t("buttons.toggleFavoritesOnly")}
+            aria-pressed={active}
+        >
+            <Star size={18} fill={active ? "currentColor" : "none"} />
+        </button>
+    );
+}
+
+export function PinnedFilterButton({ active, onToggle }: ToggleButtonProps) {
+    const { t } = useTranslation();
+    return (
+        <button
+            type="button"
+            className={`refresh-button ${active ? "active" : ""}`}
+            onClick={onToggle}
+            title={t("buttons.togglePinnedOnly")}
+            aria-label={t("buttons.togglePinnedOnly")}
+            aria-pressed={active}
+        >
+            <Pin size={18} fill={active ? "currentColor" : "none"} />
+        </button>
+    );
+}
+
+export function RefreshButton({
+    onClick,
+    disabled,
+    spinning,
+}: {
+    onClick: () => void;
+    disabled?: boolean;
+    spinning?: boolean;
+}) {
+    const { t } = useTranslation();
+    return (
+        <button
+            type="button"
+            className="refresh-button"
+            onClick={onClick}
+            disabled={disabled}
+            title={t("buttons.refresh")}
+            aria-label={t("buttons.refresh")}
+        >
+            <RefreshCw size={18} className={spinning ? "spinning" : ""} />
+        </button>
+    );
+}

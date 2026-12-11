@@ -1,5 +1,5 @@
 import { Window } from "@wailsio/runtime";
-import { AlertTriangle, CheckSquare, CircleArrowUp, PartyPopper, Pin, RefreshCw, Sparkles, Star } from "lucide-react";
+import { AlertTriangle, CheckSquare, CircleArrowUp, PartyPopper, Sparkles } from "lucide-react";
 import type React from "react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
@@ -77,8 +77,14 @@ import HeaderRow from "./components/HeaderRow";
 import HomebrewView from "./components/HomebrewView";
 import { LoadingTimer } from "./components/LoadingTimer";
 import LogDialog from "./components/LogDialog";
-import PackageInfo from "./components/PackageInfo";
 import PackageInfoDialog from "./components/PackageInfoDialog";
+import PackageInfoFooter from "./components/PackageInfoFooter";
+import {
+    FavoritesFilterButton,
+    PackageListLayout,
+    PinnedFilterButton,
+    RefreshButton,
+} from "./components/PackageListLayout";
 import PackageTable from "./components/PackageTable";
 import RepositoryInfo from "./components/RepositoryInfo";
 import RepositoryTable from "./components/RepositoryTable";
@@ -1101,6 +1107,17 @@ const WailBrewApp = () => {
     const showUpdateModeFilter = !nothingOutdated || Object.values(outdatedCounts).some((count) => (count ?? 0) > 0);
     const showPackageTypeFilter = !nothingOutdated;
 
+    const renderInfoFooter = (footerKey: string) => (
+        <PackageInfoFooter
+            footer={t(footerKey)}
+            packageEntry={selectedPackage}
+            loadingDetailsFor={loadingDetailsFor}
+            view={view}
+            onSelectDependency={handleSelectDependency}
+            vulnerabilities={openVulnerabilities(vulnerabilityReport, selectedPackage)}
+        />
+    );
+
     return (
         <div style={{ display: "flex", flexDirection: "column", height: "100vh", width: "100vw" }}>
             <TitleBar
@@ -1190,493 +1207,344 @@ const WailBrewApp = () => {
                         </div>
                     )}
                     {view === "installed" && (
-                        <>
-                            <HeaderRow
-                                title={t("headers.installedFormulas", { count: packages.length })}
-                                actions={
-                                    <>
-                                        <button
-                                            type="button"
-                                            className={`refresh-button ${showFavoritesOnly ? "active" : ""}`}
-                                            onClick={() => setShowFavoritesOnly((prev) => !prev)}
-                                            title={t("buttons.toggleFavoritesOnly")}
-                                            aria-label={t("buttons.toggleFavoritesOnly")}
-                                            aria-pressed={showFavoritesOnly}
-                                        >
-                                            <Star size={18} fill={showFavoritesOnly ? "currentColor" : "none"} />
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className={`refresh-button ${showPinnedOnly ? "active" : ""}`}
-                                            onClick={() => setShowPinnedOnly((prev) => !prev)}
-                                            title={t("buttons.togglePinnedOnly")}
-                                            aria-label={t("buttons.togglePinnedOnly")}
-                                            aria-pressed={showPinnedOnly}
-                                        >
-                                            <Pin size={18} fill={showPinnedOnly ? "currentColor" : "none"} />
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className="refresh-button"
-                                            onClick={handleRefreshPackages}
-                                            disabled={loading}
-                                            title={t("buttons.refresh")}
-                                            aria-label={t("buttons.refresh")}
-                                        >
-                                            <RefreshCw size={18} />
-                                        </button>
-                                    </>
-                                }
-                                searchQuery={searchQuery}
-                                onSearchChange={setSearchQuery}
-                                onClearSearch={() => setSearchQuery("")}
-                            />
-                            <div className="installed-filter-pills-row">
-                                <button
-                                    type="button"
-                                    className={`installed-filter-pill ${installedFilter === "on_request" ? "active" : ""}`}
-                                    onClick={() =>
-                                        setInstalledFilter((prev) => (prev === "on_request" ? "all" : "on_request"))
-                                    }
-                                    title={t("filters.toggleOnRequest")}
-                                    aria-pressed={installedFilter === "on_request"}
-                                >
-                                    {t("filters.onRequest", { count: installedOnRequestCount })}
-                                </button>
-                                <button
-                                    type="button"
-                                    className={`installed-filter-pill ${installedFilter === "dependency" ? "active" : ""}`}
-                                    onClick={() =>
-                                        setInstalledFilter((prev) => (prev === "dependency" ? "all" : "dependency"))
-                                    }
-                                    title={t("filters.toggleAsDependency")}
-                                    aria-pressed={installedFilter === "dependency"}
-                                >
-                                    {t("filters.asDependency", { count: installedDependencyCount })}
-                                </button>
-                            </div>
-                            {error && <div className="result error">{error}</div>}
-                            <PackageTable
-                                ref={view === "installed" ? packageTableRef : null}
-                                packages={filteredPackages}
-                                onToggleFavorite={handleToggleFavorite}
-                                onTogglePin={handleTogglePin}
-                                sortFavoritesToTop={sortFavoritesToTop}
-                                selectedPackage={selectedPackage}
-                                loading={loading}
-                                onSelect={handleSelect}
-                                columns={columnsInstalled}
-                                onUninstall={handleUninstallPackage}
-                                onShowInfo={handleShowPackageInfo}
-                            />
-                            <div className="info-footer-container">
-                                <div className="package-info">
-                                    <PackageInfo
-                                        packageEntry={selectedPackage}
-                                        loadingDetailsFor={loadingDetailsFor}
-                                        view={view}
-                                        onSelectDependency={handleSelectDependency}
-                                        vulnerabilities={openVulnerabilities(vulnerabilityReport, selectedPackage)}
+                        <PackageListLayout
+                            title={t("headers.installedFormulas", { count: packages.length })}
+                            actions={
+                                <>
+                                    <FavoritesFilterButton
+                                        active={showFavoritesOnly}
+                                        onToggle={() => setShowFavoritesOnly((prev) => !prev)}
                                     />
+                                    <PinnedFilterButton
+                                        active={showPinnedOnly}
+                                        onToggle={() => setShowPinnedOnly((prev) => !prev)}
+                                    />
+                                    <RefreshButton onClick={handleRefreshPackages} disabled={loading} />
+                                </>
+                            }
+                            searchQuery={searchQuery}
+                            onSearchChange={setSearchQuery}
+                            toolbar={
+                                <div className="installed-filter-pills-row">
+                                    <button
+                                        type="button"
+                                        className={`installed-filter-pill ${installedFilter === "on_request" ? "active" : ""}`}
+                                        onClick={() =>
+                                            setInstalledFilter((prev) => (prev === "on_request" ? "all" : "on_request"))
+                                        }
+                                        title={t("filters.toggleOnRequest")}
+                                        aria-pressed={installedFilter === "on_request"}
+                                    >
+                                        {t("filters.onRequest", { count: installedOnRequestCount })}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className={`installed-filter-pill ${installedFilter === "dependency" ? "active" : ""}`}
+                                        onClick={() =>
+                                            setInstalledFilter((prev) => (prev === "dependency" ? "all" : "dependency"))
+                                        }
+                                        title={t("filters.toggleAsDependency")}
+                                        aria-pressed={installedFilter === "dependency"}
+                                    >
+                                        {t("filters.asDependency", { count: installedDependencyCount })}
+                                    </button>
                                 </div>
-                                <div className="package-footer">{t("footers.installedFormulas")}</div>
-                            </div>
-                        </>
+                            }
+                            errors={[error]}
+                            content={
+                                <PackageTable
+                                    ref={view === "installed" ? packageTableRef : null}
+                                    packages={filteredPackages}
+                                    onToggleFavorite={handleToggleFavorite}
+                                    onTogglePin={handleTogglePin}
+                                    sortFavoritesToTop={sortFavoritesToTop}
+                                    selectedPackage={selectedPackage}
+                                    loading={loading}
+                                    onSelect={handleSelect}
+                                    columns={columnsInstalled}
+                                    onUninstall={handleUninstallPackage}
+                                    onShowInfo={handleShowPackageInfo}
+                                />
+                            }
+                            infoFooter={renderInfoFooter("footers.installedFormulas")}
+                        />
                     )}
                     {view === "casks" && (
-                        <>
-                            <HeaderRow
-                                title={t("headers.installedCasks", { count: casks.length })}
-                                actions={
-                                    <>
-                                        <button
-                                            type="button"
-                                            className={`refresh-button ${showFavoritesOnly ? "active" : ""}`}
-                                            onClick={() => setShowFavoritesOnly((prev) => !prev)}
-                                            title={t("buttons.toggleFavoritesOnly")}
-                                            aria-label={t("buttons.toggleFavoritesOnly")}
-                                            aria-pressed={showFavoritesOnly}
-                                        >
-                                            <Star size={18} fill={showFavoritesOnly ? "currentColor" : "none"} />
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className={`refresh-button ${showPinnedOnly ? "active" : ""}`}
-                                            onClick={() => setShowPinnedOnly((prev) => !prev)}
-                                            title={t("buttons.togglePinnedOnly")}
-                                            aria-label={t("buttons.togglePinnedOnly")}
-                                            aria-pressed={showPinnedOnly}
-                                        >
-                                            <Pin size={18} fill={showPinnedOnly ? "currentColor" : "none"} />
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className="refresh-button"
-                                            onClick={handleRefreshPackages}
-                                            disabled={loading}
-                                            title={t("buttons.refresh")}
-                                            aria-label={t("buttons.refresh")}
-                                        >
-                                            <RefreshCw size={18} />
-                                        </button>
-                                    </>
-                                }
-                                searchQuery={searchQuery}
-                                onSearchChange={setSearchQuery}
-                                onClearSearch={() => setSearchQuery("")}
-                            />
-                            {error && <div className="result error">{error}</div>}
-                            <PackageTable
-                                ref={view === "casks" ? packageTableRef : null}
-                                packages={filteredPackages}
-                                onToggleFavorite={handleToggleFavorite}
-                                onTogglePin={handleTogglePin}
-                                sortFavoritesToTop={sortFavoritesToTop}
-                                selectedPackage={selectedPackage}
-                                loading={loading}
-                                onSelect={handleSelect}
-                                columns={columnsInstalled}
-                                onUninstall={handleUninstallPackage}
-                                onShowInfo={handleShowPackageInfo}
-                            />
-                            <div className="info-footer-container">
-                                <div className="package-info">
-                                    <PackageInfo
-                                        packageEntry={selectedPackage}
-                                        loadingDetailsFor={loadingDetailsFor}
-                                        view={view}
-                                        onSelectDependency={handleSelectDependency}
-                                        vulnerabilities={openVulnerabilities(vulnerabilityReport, selectedPackage)}
+                        <PackageListLayout
+                            title={t("headers.installedCasks", { count: casks.length })}
+                            actions={
+                                <>
+                                    <FavoritesFilterButton
+                                        active={showFavoritesOnly}
+                                        onToggle={() => setShowFavoritesOnly((prev) => !prev)}
                                     />
-                                </div>
-                                <div className="package-footer">{t("footers.installedCasks")}</div>
-                            </div>
-                        </>
+                                    <PinnedFilterButton
+                                        active={showPinnedOnly}
+                                        onToggle={() => setShowPinnedOnly((prev) => !prev)}
+                                    />
+                                    <RefreshButton onClick={handleRefreshPackages} disabled={loading} />
+                                </>
+                            }
+                            searchQuery={searchQuery}
+                            onSearchChange={setSearchQuery}
+                            errors={[error]}
+                            content={
+                                <PackageTable
+                                    ref={view === "casks" ? packageTableRef : null}
+                                    packages={filteredPackages}
+                                    onToggleFavorite={handleToggleFavorite}
+                                    onTogglePin={handleTogglePin}
+                                    sortFavoritesToTop={sortFavoritesToTop}
+                                    selectedPackage={selectedPackage}
+                                    loading={loading}
+                                    onSelect={handleSelect}
+                                    columns={columnsInstalled}
+                                    onUninstall={handleUninstallPackage}
+                                    onShowInfo={handleShowPackageInfo}
+                                />
+                            }
+                            infoFooter={renderInfoFooter("footers.installedCasks")}
+                        />
                     )}
                     {view === "updatable" && (
-                        <>
-                            <HeaderRow
-                                title={t("headers.outdatedFormulas", { count: updatablePackages.length })}
-                                actions={
-                                    <>
-                                        <button
-                                            type="button"
-                                            className={`refresh-button ${showFavoritesOnly ? "active" : ""}`}
-                                            onClick={() => setShowFavoritesOnly((prev) => !prev)}
-                                            title={t("buttons.toggleFavoritesOnly")}
-                                            aria-label={t("buttons.toggleFavoritesOnly")}
-                                            aria-pressed={showFavoritesOnly}
-                                        >
-                                            <Star size={18} fill={showFavoritesOnly ? "currentColor" : "none"} />
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className="refresh-button"
-                                            onClick={handleRefreshPackages}
-                                            disabled={loading || switchingOutdatedMode}
-                                            title={t("buttons.refresh")}
-                                            aria-label={t("buttons.refresh")}
-                                        >
-                                            <RefreshCw size={18} />
-                                        </button>
-                                        {updatablePackages.length > 0 &&
-                                            !switchingOutdatedMode &&
-                                            (selectedTargets.length > 0 ? (
-                                                <button
-                                                    type="button"
-                                                    className="update-selected-button"
-                                                    onClick={handleUpdateSelected}
-                                                    title={t("buttons.updateSelected", {
-                                                        count: selectedTargets.length,
+                        <PackageListLayout
+                            title={t("headers.outdatedFormulas", { count: updatablePackages.length })}
+                            actions={
+                                <>
+                                    <FavoritesFilterButton
+                                        active={showFavoritesOnly}
+                                        onToggle={() => setShowFavoritesOnly((prev) => !prev)}
+                                    />
+                                    <RefreshButton
+                                        onClick={handleRefreshPackages}
+                                        disabled={loading || switchingOutdatedMode}
+                                    />
+                                    {updatablePackages.length > 0 &&
+                                        !switchingOutdatedMode &&
+                                        (selectedTargets.length > 0 ? (
+                                            <button
+                                                type="button"
+                                                className="update-selected-button"
+                                                onClick={handleUpdateSelected}
+                                                title={t("buttons.updateSelected", { count: selectedTargets.length })}
+                                            >
+                                                {t("buttons.updateSelected", { count: selectedTargets.length })}
+                                            </button>
+                                        ) : (
+                                            <button
+                                                type="button"
+                                                className="update-all-button"
+                                                onClick={handleUpdateAll}
+                                                title={t("buttons.updateAll")}
+                                            >
+                                                {t("buttons.updateAll")}
+                                            </button>
+                                        ))}
+                                </>
+                            }
+                            searchQuery={searchQuery}
+                            onSearchChange={setSearchQuery}
+                            toolbar={
+                                (showUpdateModeFilter || showPackageTypeFilter) && (
+                                    <div className="update-filters-row">
+                                        {showUpdateModeFilter && (
+                                            <label className="update-filter-field">
+                                                <span>{t("filters.updateMode")}</span>
+                                                <select
+                                                    value={outdatedMode}
+                                                    disabled={switchingOutdatedMode}
+                                                    onChange={(event) =>
+                                                        void switchOutdatedMode(
+                                                            event.target.value as typeof outdatedMode,
+                                                        )
+                                                    }
+                                                >
+                                                    {(
+                                                        [
+                                                            ["none", "none"],
+                                                            ["greedy", "greedy"],
+                                                            ["greedy-auto-updates", "greedyAutoUpdates"],
+                                                        ] as const
+                                                    ).map(([mode, label]) => {
+                                                        const count = outdatedCounts[mode];
+                                                        return (
+                                                            <option key={mode} value={mode}>
+                                                                {t(`settings.outdatedFlag.options.${label}`)} (
+                                                                {count === undefined || count < 0 ? "—" : count})
+                                                            </option>
+                                                        );
                                                     })}
+                                                </select>
+                                            </label>
+                                        )}
+                                        {showPackageTypeFilter && (
+                                            <label className="update-filter-field">
+                                                <span>{t("filters.packageType")}</span>
+                                                <select
+                                                    value={updatableTypeFilter}
+                                                    onChange={(event) =>
+                                                        setUpdatableTypeFilter(
+                                                            event.target.value as typeof updatableTypeFilter,
+                                                        )
+                                                    }
                                                 >
-                                                    {t("buttons.updateSelected", { count: selectedTargets.length })}
-                                                </button>
-                                            ) : (
-                                                <button
-                                                    type="button"
-                                                    className="update-all-button"
-                                                    onClick={handleUpdateAll}
-                                                    title={t("buttons.updateAll")}
-                                                >
-                                                    {t("buttons.updateAll")}
-                                                </button>
-                                            ))}
-                                    </>
-                                }
-                                searchQuery={searchQuery}
-                                onSearchChange={setSearchQuery}
-                                onClearSearch={() => setSearchQuery("")}
-                            />
-                            {(showUpdateModeFilter || showPackageTypeFilter) && (
-                                <div className="update-filters-row">
-                                    {showUpdateModeFilter && (
-                                        <label className="update-filter-field">
-                                            <span>{t("filters.updateMode")}</span>
-                                            <select
-                                                value={outdatedMode}
-                                                disabled={switchingOutdatedMode}
-                                                onChange={(event) =>
-                                                    void switchOutdatedMode(event.target.value as typeof outdatedMode)
-                                                }
-                                            >
-                                                {(
-                                                    [
-                                                        ["none", "none"],
-                                                        ["greedy", "greedy"],
-                                                        ["greedy-auto-updates", "greedyAutoUpdates"],
-                                                    ] as const
-                                                ).map(([mode, label]) => {
-                                                    const count = outdatedCounts[mode];
-                                                    return (
-                                                        <option key={mode} value={mode}>
-                                                            {t(`settings.outdatedFlag.options.${label}`)} (
-                                                            {count === undefined || count < 0 ? "—" : count})
-                                                        </option>
-                                                    );
-                                                })}
-                                            </select>
-                                        </label>
-                                    )}
-                                    {showPackageTypeFilter && (
-                                        <label className="update-filter-field">
-                                            <span>{t("filters.packageType")}</span>
-                                            <select
-                                                value={updatableTypeFilter}
-                                                onChange={(event) =>
-                                                    setUpdatableTypeFilter(
-                                                        event.target.value as typeof updatableTypeFilter,
-                                                    )
-                                                }
-                                            >
-                                                {(["all", "formulae", "casks"] as const).map((type) => {
-                                                    const count =
-                                                        type === "all"
-                                                            ? updatablePackages.length
-                                                            : updatablePackages.filter((pkg) =>
-                                                                  type === "casks" ? pkg.isCask : !pkg.isCask,
-                                                              ).length;
-                                                    return (
-                                                        <option key={type} value={type}>
-                                                            {t(`filters.${type}`)} ({count})
-                                                        </option>
-                                                    );
-                                                })}
-                                            </select>
-                                        </label>
-                                    )}
-                                </div>
-                            )}
-                            {error && <div className="result error">{error}</div>}
-                            {updatableError && <div className="result error">{updatableError}</div>}
-                            {updatablePackages.length === 0 && !loading && !switchingOutdatedMode && !updatableError ? (
-                                <div className="all-up-to-date">
-                                    <PartyPopper size={48} strokeWidth={1.5} />
-                                    <p>{t("table.allUpToDate")}</p>
-                                </div>
-                            ) : (
+                                                    {(["all", "formulae", "casks"] as const).map((type) => {
+                                                        const count =
+                                                            type === "all"
+                                                                ? updatablePackages.length
+                                                                : updatablePackages.filter((pkg) =>
+                                                                      type === "casks" ? pkg.isCask : !pkg.isCask,
+                                                                  ).length;
+                                                        return (
+                                                            <option key={type} value={type}>
+                                                                {t(`filters.${type}`)} ({count})
+                                                            </option>
+                                                        );
+                                                    })}
+                                                </select>
+                                            </label>
+                                        )}
+                                    </div>
+                                )
+                            }
+                            errors={[error, updatableError]}
+                            content={
+                                updatablePackages.length === 0 &&
+                                !loading &&
+                                !switchingOutdatedMode &&
+                                !updatableError ? (
+                                    <div className="all-up-to-date">
+                                        <PartyPopper size={48} strokeWidth={1.5} />
+                                        <p>{t("table.allUpToDate")}</p>
+                                    </div>
+                                ) : (
+                                    <PackageTable
+                                        ref={view === "updatable" ? packageTableRef : null}
+                                        packages={filteredPackages}
+                                        onToggleFavorite={handleToggleFavorite}
+                                        sortFavoritesToTop={sortFavoritesToTop}
+                                        selectedPackage={selectedPackage}
+                                        loading={loading || switchingOutdatedMode}
+                                        onSelect={handleSelect}
+                                        columns={columnsUpdatable}
+                                        onUninstall={handleUninstallPackage}
+                                        onShowInfo={handleShowInfoLogs}
+                                        onUpdate={handleUpdate}
+                                        multiSelectMode={true}
+                                        selectedPackages={selectedPackages}
+                                        onTogglePackageSelect={togglePackageSelection}
+                                        onSelectAllPackages={selectAllPackages}
+                                        onDeselectAllPackages={deselectAllPackages}
+                                    />
+                                )
+                            }
+                            infoFooter={
+                                updatablePackages.length > 0 ? renderInfoFooter("footers.outdatedFormulas") : undefined
+                            }
+                        />
+                    )}
+                    {view === "all" && (
+                        <PackageListLayout
+                            title={t("headers.allFormulas", { count: allPackages.length })}
+                            actions={
+                                <>
+                                    <FavoritesFilterButton
+                                        active={showFavoritesOnly}
+                                        onToggle={() => setShowFavoritesOnly((prev) => !prev)}
+                                    />
+                                    <RefreshButton
+                                        onClick={loadAllPackages}
+                                        disabled={loadingAllPackages}
+                                        spinning={loadingAllPackages}
+                                    />
+                                </>
+                            }
+                            searchQuery={searchQuery}
+                            onSearchChange={setSearchQuery}
+                            errors={[error]}
+                            notices={<UntrustedTapsBanner taps={untrustedTaps} onTrust={handleTrustUntrustedTap} />}
+                            content={
                                 <PackageTable
-                                    ref={view === "updatable" ? packageTableRef : null}
+                                    ref={view === "all" ? packageTableRef : null}
                                     packages={filteredPackages}
                                     onToggleFavorite={handleToggleFavorite}
                                     sortFavoritesToTop={sortFavoritesToTop}
                                     selectedPackage={selectedPackage}
-                                    loading={loading || switchingOutdatedMode}
+                                    loading={loading || loadingAllPackages}
                                     onSelect={handleSelect}
-                                    columns={columnsUpdatable}
-                                    onUninstall={handleUninstallPackage}
+                                    columns={columnsAll}
                                     onShowInfo={handleShowInfoLogs}
-                                    onUpdate={handleUpdate}
-                                    multiSelectMode={true}
-                                    selectedPackages={selectedPackages}
-                                    onTogglePackageSelect={togglePackageSelection}
-                                    onSelectAllPackages={selectAllPackages}
-                                    onDeselectAllPackages={deselectAllPackages}
+                                    onInstall={handleInstallPackage}
                                 />
-                            )}
-                            {updatablePackages.length > 0 && (
-                                <div className="info-footer-container">
-                                    <div className="package-info">
-                                        <PackageInfo
-                                            packageEntry={selectedPackage}
-                                            loadingDetailsFor={loadingDetailsFor}
-                                            view={view}
-                                            onSelectDependency={handleSelectDependency}
-                                            vulnerabilities={openVulnerabilities(vulnerabilityReport, selectedPackage)}
-                                        />
-                                    </div>
-                                    <div className="package-footer">{t("footers.outdatedFormulas")}</div>
-                                </div>
-                            )}
-                        </>
-                    )}
-                    {view === "all" && (
-                        <>
-                            <HeaderRow
-                                title={t("headers.allFormulas", { count: allPackages.length })}
-                                actions={
-                                    <>
-                                        <button
-                                            type="button"
-                                            className={`refresh-button ${showFavoritesOnly ? "active" : ""}`}
-                                            onClick={() => setShowFavoritesOnly((prev) => !prev)}
-                                            title={t("buttons.toggleFavoritesOnly")}
-                                            aria-label={t("buttons.toggleFavoritesOnly")}
-                                            aria-pressed={showFavoritesOnly}
-                                        >
-                                            <Star size={18} fill={showFavoritesOnly ? "currentColor" : "none"} />
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className="refresh-button"
-                                            onClick={loadAllPackages}
-                                            disabled={loadingAllPackages}
-                                            title={t("buttons.refresh")}
-                                            aria-label={t("buttons.refresh")}
-                                        >
-                                            <RefreshCw size={18} className={loadingAllPackages ? "spinning" : ""} />
-                                        </button>
-                                    </>
-                                }
-                                searchQuery={searchQuery}
-                                onSearchChange={setSearchQuery}
-                                onClearSearch={() => setSearchQuery("")}
-                            />
-                            {error && <div className="result error">{error}</div>}
-                            <UntrustedTapsBanner taps={untrustedTaps} onTrust={handleTrustUntrustedTap} />
-                            <PackageTable
-                                ref={view === "all" ? packageTableRef : null}
-                                packages={filteredPackages}
-                                onToggleFavorite={handleToggleFavorite}
-                                sortFavoritesToTop={sortFavoritesToTop}
-                                selectedPackage={selectedPackage}
-                                loading={loading || loadingAllPackages}
-                                onSelect={handleSelect}
-                                columns={columnsAll}
-                                onShowInfo={handleShowInfoLogs}
-                                onInstall={handleInstallPackage}
-                            />
-                            <div className="info-footer-container">
-                                <div className="package-info">
-                                    <PackageInfo
-                                        packageEntry={selectedPackage}
-                                        loadingDetailsFor={loadingDetailsFor}
-                                        view={view}
-                                        onSelectDependency={handleSelectDependency}
-                                        vulnerabilities={openVulnerabilities(vulnerabilityReport, selectedPackage)}
-                                    />
-                                </div>
-                                <div className="package-footer">{t("footers.allFormulas")}</div>
-                            </div>
-                        </>
+                            }
+                            infoFooter={renderInfoFooter("footers.allFormulas")}
+                        />
                     )}
                     {view === "allCasks" && (
-                        <>
-                            <HeaderRow
-                                title={t("headers.allCasks", { count: allCasksAll.length })}
-                                actions={
-                                    <>
-                                        <button
-                                            type="button"
-                                            className={`refresh-button ${showFavoritesOnly ? "active" : ""}`}
-                                            onClick={() => setShowFavoritesOnly((prev) => !prev)}
-                                            title={t("buttons.toggleFavoritesOnly")}
-                                            aria-label={t("buttons.toggleFavoritesOnly")}
-                                            aria-pressed={showFavoritesOnly}
-                                        >
-                                            <Star size={18} fill={showFavoritesOnly ? "currentColor" : "none"} />
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className="refresh-button"
-                                            onClick={loadAllCasks}
-                                            disabled={loadingAllCasks}
-                                            title={t("buttons.refresh")}
-                                            aria-label={t("buttons.refresh")}
-                                        >
-                                            <RefreshCw size={18} className={loadingAllCasks ? "spinning" : ""} />
-                                        </button>
-                                    </>
-                                }
-                                searchQuery={searchQuery}
-                                onSearchChange={setSearchQuery}
-                                onClearSearch={() => setSearchQuery("")}
-                            />
-                            {error && <div className="result error">{error}</div>}
-                            <UntrustedTapsBanner taps={untrustedTaps} onTrust={handleTrustUntrustedTap} />
-                            <PackageTable
-                                ref={view === "allCasks" ? packageTableRef : null}
-                                packages={filteredPackages}
-                                onToggleFavorite={handleToggleFavorite}
-                                sortFavoritesToTop={sortFavoritesToTop}
-                                selectedPackage={selectedPackage}
-                                loading={loading || loadingAllCasks}
-                                onSelect={handleSelect}
-                                columns={columnsAll}
-                                onShowInfo={handleShowInfoLogs}
-                                onInstall={handleInstallPackage}
-                            />
-                            <div className="info-footer-container">
-                                <div className="package-info">
-                                    <PackageInfo
-                                        packageEntry={selectedPackage}
-                                        loadingDetailsFor={loadingDetailsFor}
-                                        view={view}
-                                        onSelectDependency={handleSelectDependency}
-                                        vulnerabilities={openVulnerabilities(vulnerabilityReport, selectedPackage)}
+                        <PackageListLayout
+                            title={t("headers.allCasks", { count: allCasksAll.length })}
+                            actions={
+                                <>
+                                    <FavoritesFilterButton
+                                        active={showFavoritesOnly}
+                                        onToggle={() => setShowFavoritesOnly((prev) => !prev)}
                                     />
-                                </div>
-                                <div className="package-footer">{t("footers.allCasks")}</div>
-                            </div>
-                        </>
+                                    <RefreshButton
+                                        onClick={loadAllCasks}
+                                        disabled={loadingAllCasks}
+                                        spinning={loadingAllCasks}
+                                    />
+                                </>
+                            }
+                            searchQuery={searchQuery}
+                            onSearchChange={setSearchQuery}
+                            errors={[error]}
+                            notices={<UntrustedTapsBanner taps={untrustedTaps} onTrust={handleTrustUntrustedTap} />}
+                            content={
+                                <PackageTable
+                                    ref={view === "allCasks" ? packageTableRef : null}
+                                    packages={filteredPackages}
+                                    onToggleFavorite={handleToggleFavorite}
+                                    sortFavoritesToTop={sortFavoritesToTop}
+                                    selectedPackage={selectedPackage}
+                                    loading={loading || loadingAllCasks}
+                                    onSelect={handleSelect}
+                                    columns={columnsAll}
+                                    onShowInfo={handleShowInfoLogs}
+                                    onInstall={handleInstallPackage}
+                                />
+                            }
+                            infoFooter={renderInfoFooter("footers.allCasks")}
+                        />
                     )}
                     {view === "leaves" && (
-                        <>
-                            <HeaderRow
-                                title={t("headers.leaves", { count: leavesPackages.length })}
-                                actions={
-                                    <button
-                                        type="button"
-                                        className={`refresh-button ${showFavoritesOnly ? "active" : ""}`}
-                                        onClick={() => setShowFavoritesOnly((prev) => !prev)}
-                                        title={t("buttons.toggleFavoritesOnly")}
-                                        aria-label={t("buttons.toggleFavoritesOnly")}
-                                        aria-pressed={showFavoritesOnly}
-                                    >
-                                        <Star size={18} fill={showFavoritesOnly ? "currentColor" : "none"} />
-                                    </button>
-                                }
-                                searchQuery={searchQuery}
-                                onSearchChange={setSearchQuery}
-                                onClearSearch={() => setSearchQuery("")}
-                            />
-                            {error && <div className="result error">{error}</div>}
-                            {leavesError && <div className="result error">{leavesError}</div>}
-                            <PackageTable
-                                ref={view === "leaves" ? packageTableRef : null}
-                                packages={filteredPackages}
-                                onToggleFavorite={handleToggleFavorite}
-                                sortFavoritesToTop={sortFavoritesToTop}
-                                selectedPackage={selectedPackage}
-                                loading={loading}
-                                onSelect={handleSelect}
-                                columns={columnsLeaves}
-                                onUninstall={handleUninstallPackage}
-                                onShowInfo={handleShowInfoLogs}
-                            />
-                            <div className="info-footer-container">
-                                <div className="package-info">
-                                    <PackageInfo
-                                        packageEntry={selectedPackage}
-                                        loadingDetailsFor={loadingDetailsFor}
-                                        view={view}
-                                        onSelectDependency={handleSelectDependency}
-                                        vulnerabilities={openVulnerabilities(vulnerabilityReport, selectedPackage)}
-                                    />
-                                </div>
-                                <div className="package-footer">{t("footers.leaves")}</div>
-                            </div>
-                        </>
+                        <PackageListLayout
+                            title={t("headers.leaves", { count: leavesPackages.length })}
+                            actions={
+                                <FavoritesFilterButton
+                                    active={showFavoritesOnly}
+                                    onToggle={() => setShowFavoritesOnly((prev) => !prev)}
+                                />
+                            }
+                            searchQuery={searchQuery}
+                            onSearchChange={setSearchQuery}
+                            errors={[error, leavesError]}
+                            content={
+                                <PackageTable
+                                    ref={view === "leaves" ? packageTableRef : null}
+                                    packages={filteredPackages}
+                                    onToggleFavorite={handleToggleFavorite}
+                                    sortFavoritesToTop={sortFavoritesToTop}
+                                    selectedPackage={selectedPackage}
+                                    loading={loading}
+                                    onSelect={handleSelect}
+                                    columns={columnsLeaves}
+                                    onUninstall={handleUninstallPackage}
+                                    onShowInfo={handleShowInfoLogs}
+                                />
+                            }
+                            infoFooter={renderInfoFooter("footers.leaves")}
+                        />
                     )}
                     {view === "repositories" && (
                         <>
