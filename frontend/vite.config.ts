@@ -7,6 +7,7 @@ import wails from '@wailsio/runtime/plugins/vite'
 export default defineConfig({
 	plugins: [react(), wails('./bindings')],
   test: {
-    environment: 'node',
+    environment: 'jsdom',
+    setupFiles: ['./src/test/setup.ts'],
   },
 })

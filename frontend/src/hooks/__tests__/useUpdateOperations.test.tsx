@@ -1,0 +1,139 @@
+import { act, renderHook } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+    ClearBrewCache,
+    GetAutoCleanupAfterUpgrade,
+    GetBrewCasks,
+    GetBrewUpdatablePackages,
+    RunBrewCleanup,
+    UpdateAllBrewPackages,
+    UpdateBrewPackage,
+    UpdateSelectedBrewPackages,
+} from "../../../bindings/WailBrew/app";
+import { emit, resetEventBus } from "../../test/eventBus";
+import type { PackageEntry } from "../../types";
+import { useUpdateOperations } from "../useUpdateOperations";
+
+vi.mock("../../../bindings/WailBrew/app");
+vi.mock("../../utils/events", async () => await import("../../test/eventBus"));
+
+const node: PackageEntry = { name: "node", installedVersion: "1", isInstalled: true };
+
+function setup(overrides: Partial<Parameters<typeof useUpdateOperations>[0]> = {}) {
+    const options = {
+        selectedPackage: node as PackageEntry | null,
+        selectPackage: vi.fn(),
+        updatablePackages: [node, { ...node, name: "firefox", isCask: true }],
+        setUpdatablePackages: vi.fn(),
+        setCasks: vi.fn(),
+        updateAllFilter: "all" as const,
+        selectedTargets: ["node", "firefox"],
+        selectedFormulaTargets: ["node"],
+        selectedCaskTargets: ["firefox"],
+        clearSelectedPackages: vi.fn(),
+        refreshPackages: vi.fn().mockResolvedValue(undefined),
+        recordUpdates: vi.fn(),
+        revealIfRunning: vi.fn().mockReturnValue(false),
+        ...overrides,
+    };
+    return { options, ...renderHook(() => useUpdateOperations(options)) };
+}
+
+describe("useUpdateOperations", () => {
+    beforeEach(() => {
+        resetEventBus();
+        vi.resetAllMocks();
+        vi.mocked(GetAutoCleanupAfterUpgrade).mockResolvedValue(false);
+    });
+
+    it("update one: streams output, records the success and reloads the outdated list", async () => {
+        vi.mocked(UpdateBrewPackage).mockResolvedValue(undefined as never);
+        vi.mocked(ClearBrewCache).mockResolvedValue(undefined as never);
+        vi.mocked(GetBrewUpdatablePackages).mockResolvedValue([]);
+        vi.mocked(GetBrewCasks).mockResolvedValue([]);
+        const { result, options } = setup();
+
+        act(() => result.current.handleUpdate(node));
+        expect(result.current.showUpdateConfirm).toBe(true);
+        await act(async () => result.current.handleUpdateConfirmed());
+        expect(UpdateBrewPackage).toHaveBeenCalledWith("node", false);
+        expect(result.current.isUpdateRunning).toBe(true);
+
+        await act(() => emit("packageUpdateProgress", "==> Upgrading node"));
+        expect(result.current.updateLogs).toContain("==> Upgrading node");
+        await act(() => emit("packageUpdateComplete", "✅ Updated"));
+
+        expect(options.recordUpdates).toHaveBeenCalledWith(1);
+        expect(options.setUpdatablePackages).toHaveBeenCalled();
+        expect(result.current.isUpdateRunning).toBe(false);
+    });
+
+    it("does not count a failed update for the sponsor prompt", async () => {
+        vi.mocked(UpdateBrewPackage).mockResolvedValue(undefined as never);
+        vi.mocked(ClearBrewCache).mockResolvedValue(undefined as never);
+        vi.mocked(GetBrewUpdatablePackages).mockResolvedValue([]);
+        vi.mocked(GetBrewCasks).mockResolvedValue([]);
+        const { result, options } = setup();
+        await act(async () => result.current.startPackageUpdate(node));
+        await act(() => emit("packageUpdateComplete", "❌ failed"));
+        expect(options.recordUpdates).not.toHaveBeenCalled();
+    });
+
+    it("runs brew cleanup afterwards when the setting is on", async () => {
+        vi.mocked(UpdateBrewPackage).mockResolvedValue(undefined as never);
+        vi.mocked(ClearBrewCache).mockResolvedValue(undefined as never);
+        vi.mocked(GetBrewUpdatablePackages).mockResolvedValue([]);
+        vi.mocked(GetBrewCasks).mockResolvedValue([]);
+        vi.mocked(GetAutoCleanupAfterUpgrade).mockResolvedValue(true);
+        vi.mocked(RunBrewCleanup).mockResolvedValue("Removed 3 old versions");
+        const { result } = setup();
+        await act(async () => result.current.startPackageUpdate(node));
+        await act(() => emit("packageUpdateComplete", "✅ Updated"));
+        expect(result.current.updateLogs).toContain("Removed 3 old versions");
+    });
+
+    it("update all: tracks the package being upgraded and counts outdated packages of the filter", async () => {
+        vi.mocked(UpdateAllBrewPackages).mockResolvedValue(undefined as never);
+        const { result, options } = setup({ updateAllFilter: "casks" });
+        act(() => result.current.handleUpdateAll());
+        expect(result.current.showUpdateAllConfirm).toBe(true);
+        await act(async () => result.current.handleUpdateAllConfirmed());
+        expect(UpdateAllBrewPackages).toHaveBeenCalledWith("cask");
+
+        await act(() => emit("packageUpdateProgress", "==> Upgrading firefox 1 -> 2"));
+        expect(result.current.getUpdateLogTitle()).toContain("firefox");
+
+        await act(() => emit("packageUpdateComplete", "✅ Done"));
+        expect(options.recordUpdates).toHaveBeenCalledWith(1);
+        expect(options.refreshPackages).toHaveBeenCalled();
+    });
+
+    it("update selected: sends formulae and casks separately and clears the selection", async () => {
+        vi.mocked(UpdateSelectedBrewPackages).mockResolvedValue(undefined as never);
+        const { result, options } = setup();
+        await act(async () => result.current.handleUpdateSelectedConfirmed());
+        expect(UpdateSelectedBrewPackages).toHaveBeenCalledWith(["node"], ["firefox"]);
+        await act(() => emit("packageUpdateComplete", "✅ Done"));
+        expect(options.clearSelectedPackages).toHaveBeenCalled();
+        expect(options.recordUpdates).toHaveBeenCalledWith(2);
+    });
+
+    it("shows a backend failure in the log", async () => {
+        vi.mocked(UpdateBrewPackage).mockRejectedValue(new Error("offline"));
+        const { result } = setup();
+        await act(async () => result.current.startPackageUpdate(node));
+        expect(result.current.updateLogs).toContain("❌ Operation failed: Error: offline");
+        expect(result.current.isUpdateRunning).toBe(false);
+    });
+
+    it("closing the log of a finished update-all refreshes the lists", async () => {
+        vi.mocked(UpdateAllBrewPackages).mockResolvedValue(undefined as never);
+        const { result, options } = setup();
+        await act(async () => result.current.handleUpdateAllConfirmed());
+        await act(() => emit("packageUpdateComplete", "✅ Done"));
+        vi.mocked(options.refreshPackages).mockClear();
+        await act(async () => result.current.closeUpdateLogs());
+        expect(options.refreshPackages).toHaveBeenCalledTimes(1);
+        expect(result.current.updateLogs).toBeNull();
+    });
+});
