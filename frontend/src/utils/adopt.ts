@@ -17,12 +17,23 @@ export const ADOPT_STATUS_FILTERS: AdoptStatusFilter[] = ["all", "ready", "versi
  * Mirrors the backend's adoptStatus so the badge follows the cask the user
  * picks in the variant dropdown. `brew install --cask --adopt` keeps the
  * existing app only when its version matches the cask or the cask updates
- * itself (auto_updates); otherwise Homebrew refuses.
+ * itself (auto_updates); otherwise Homebrew refuses. An older app of an
+ * auto_updates cask would be adopted but recorded with the cask's version, so
+ * it stays outdated without Homebrew offering an upgrade (#658).
  */
 export function adoptStatusFor(candidate: AdoptCandidate): AdoptStatus {
     if (candidate.matchKind === "name") return "uncertain";
-    if (candidate.autoUpdates || candidate.versionStatus === "same") return "ready";
+    if (candidate.versionStatus === "same") return "ready";
+    if (candidate.autoUpdates && candidate.versionStatus !== "older") return "ready";
     return "versionMismatch";
+}
+
+/**
+ * Whether adopting would leave an outdated app registered with a newer
+ * version. Homebrew does not refuse here, so the app is replaced right away.
+ */
+export function adoptNeedsReplace(candidate: AdoptCandidate): boolean {
+    return candidate.matchKind !== "name" && candidate.autoUpdates && candidate.versionStatus === "older";
 }
 
 /** The candidate currently chosen for an app, falling back to the recommended one. */

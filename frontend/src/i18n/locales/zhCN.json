@@ -1,7 +1,9 @@
 {
   "untrustedTaps": {
     "title": "来自未信任 tap 的软件包已隐藏",
-    "message": "Homebrew 会跳过尚未信任的 tap 中的 formula 和 cask。信任某个 tap 后，其软件包会显示在这里。"
+    "message": "Homebrew 会跳过尚未信任的 tap 中的 formula 和 cask。信任某个 tap 后，其软件包会显示在这里。",
+    "showMore": "再显示 {{count}} 个",
+    "showLess": "收起"
   },
   "xcodeLicense": {
     "title": "接受 Xcode 许可协议以使用 Homebrew",
@@ -146,6 +148,7 @@
     "yesUntap": "是，取消连接",
     "yesTrust": "是，信任",
     "trustRepository": "信任 “{{name}}”",
+    "trust": "信任",
     "ok": "OK",
     "close": "关闭",
     "updateHomebrew": "更新 Homebrew",
@@ -309,6 +312,7 @@
       "readySame": "与 cask 版本相同（{{version}}），现有应用将保持不变。",
       "readyAutoUpdates": "已安装 {{installed}}，cask 为 {{version}}。该应用会自动更新，因此 Homebrew 会忽略版本差异直接接管。",
       "versionMismatch": "已安装 {{installed}}，cask 为 {{version}}。Homebrew 只接管版本完全相同的应用。如果被拒绝，可以用 cask 版本替换该应用。",
+      "olderAutoUpdates": "已安装 {{installed}}，cask 为 {{version}}。Homebrew 会将应用登记为 {{version}} 而不更新它，因此 WailBrew 会用 cask 版本替换它。",
       "uncertain": "没有完全匹配的 cask，只是名称相似。接管前请确认这个 cask 是同一个应用。"
     },
     "none": "未找到可接管的应用。所有有匹配 cask 的应用都已由 Homebrew 管理。",
@@ -430,6 +434,7 @@
     "confirmAdoptMismatch": "要使用 Homebrew cask \"{{name}}\" 接管 \"{{app}}\" 吗？已安装版本（{{installed}}）与 cask 版本（{{version}}）不同，Homebrew 很可能会拒绝。之后你可以用 cask 版本替换该应用。",
     "confirmAdoptUncertain": "\"{{name}}\" 仅按名称匹配，可能与 \"{{app}}\" 不是同一个应用。仍要接管吗？",
     "confirmAdoptReplace": "由于已安装版本与 cask \"{{name}}\" 不同，Homebrew 未接管 \"{{app}}\"。要用 cask 版本 {{version}} 替换该应用吗？只会替换应用包，你的设置和数据会保留。",
+    "confirmAdoptReplaceOlder": "“{{app}}”（{{installed}}）比 cask “{{name}}”（{{version}}）旧。直接接管会登记 {{version}} 版本，而旧应用仍然保留，Homebrew 也不会提供更新。要用 cask 版本 {{version}} 替换该应用吗？只替换应用包，你的设置和数据会保留。",
     "appManagementRequired": "macOS 不允许 WailBrew 修改 \"{{app}}\"。Homebrew 在接管时会调整应用的权限，因此 WailBrew 需要“App 管理”权限。请在“系统设置 › 隐私与安全性 › App 管理”中允许 WailBrew，然后重新启动 WailBrew 并重试。如果 WailBrew 是从终端或 IDE 启动的，请改为允许该应用并将其重新启动。"
   },
   "errors": {
@@ -561,7 +566,9 @@
     "status": "状态",
     "description": "描述",
     "trusted": "受信任",
+    "trustedHint": "Homebrew 会加载此 tap 中的 formula 和 cask。",
     "untrusted": "不受信任",
+    "untrustedHint": "在你信任此 tap 之前，Homebrew 不会加载其中的 formula 和 cask，因此它们不会出现在列表中，也无法安装。",
     "trustedYes": "是",
     "trustedNo": "否",
     "trustedUnknown": "未知",

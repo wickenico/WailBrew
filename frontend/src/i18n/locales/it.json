@@ -1,7 +1,9 @@
 {
   "untrustedTaps": {
     "title": "I pacchetti dei tap non attendibili sono nascosti",
-    "message": "Homebrew esclude formule e cask dei tap di cui non ti fidi ancora. Considera attendibile un tap per elencarne qui i pacchetti."
+    "message": "Homebrew esclude formule e cask dei tap di cui non ti fidi ancora. Considera attendibile un tap per elencarne qui i pacchetti.",
+    "showMore": "Mostra altri {{count}}",
+    "showLess": "Mostra meno"
   },
   "xcodeLicense": {
     "title": "Accetta la licenza di Xcode per usare Homebrew",
@@ -146,6 +148,7 @@
     "yesUntap": "Sì, rimuovi il tap",
     "yesTrust": "Sì, considera attendibile",
     "trustRepository": "Considera attendibile \"{{name}}\"",
+    "trust": "Considera attendibile",
     "ok": "OK",
     "close": "Chiudi",
     "updateHomebrew": "Aggiorna Homebrew",
@@ -309,6 +312,7 @@
       "readySame": "Stessa versione del cask ({{version}}). L'app esistente viene mantenuta così com'è.",
       "readyAutoUpdates": "Installata {{installed}}, cask {{version}}. L'app si aggiorna da sola, quindi Homebrew la adotta indipendentemente dalla versione.",
       "versionMismatch": "Installata {{installed}}, cask {{version}}. Homebrew adotta solo versioni identiche. Se rifiuta, puoi sostituire l'app con la versione del cask.",
+      "olderAutoUpdates": "Installata {{installed}}, cask {{version}}. Homebrew adotterebbe l'app come {{version}} senza aggiornarla, quindi WailBrew la sostituisce con la versione del cask.",
       "uncertain": "Nessun cask corrisponde esattamente, solo il nome è simile. Verifica che questo cask sia la stessa app prima di adottarla."
     },
     "none": "Nessuna app adottabile trovata. Tutte le app con un cask corrispondente sono già gestite da Homebrew.",
@@ -430,6 +434,7 @@
     "confirmAdoptMismatch": "Adottare \"{{app}}\" con il cask Homebrew \"{{name}}\"? La versione installata ({{installed}}) è diversa da quella del cask ({{version}}), quindi probabilmente Homebrew rifiuterà. Potrai poi sostituire l'app con la versione del cask.",
     "confirmAdoptUncertain": "\"{{name}}\" è stato trovato solo tramite il nome e potrebbe essere un'app diversa da \"{{app}}\". Adottarla comunque?",
     "confirmAdoptReplace": "Homebrew non ha adottato \"{{app}}\" perché la versione installata è diversa dal cask \"{{name}}\". Sostituire l'app con la versione {{version}} del cask? Viene sostituito solo il bundle dell'app, impostazioni e dati vengono mantenuti.",
+    "confirmAdoptReplaceOlder": "\"{{app}}\" è più vecchia ({{installed}}) del cask \"{{name}}\" ({{version}}). Adottarla così com'è registrerebbe la versione {{version}} mentre la vecchia app resta installata, e Homebrew non proporrebbe aggiornamenti. Sostituire l'app con la versione {{version}} del cask? Viene sostituito solo il bundle dell'app, impostazioni e dati restano.",
     "appManagementRequired": "macOS non consente a WailBrew di modificare \"{{app}}\". Homebrew modifica i permessi dell'app durante l'adozione, quindi WailBrew ha bisogno dell'autorizzazione Gestione app. Consenti WailBrew in Impostazioni di Sistema › Privacy e sicurezza › Gestione app, riavvia WailBrew e riprova. Se WailBrew è stato avviato da un terminale o da un IDE, consenti invece quell'app e riavviala."
   },
   "errors": {
@@ -561,7 +566,9 @@
     "status": "Stato",
     "description": "Descrizione",
     "trusted": "Attendibile",
+    "trustedHint": "Homebrew carica formule e cask da questo tap.",
     "untrusted": "Non attendibile",
+    "untrustedHint": "Homebrew non carica formule e cask da questo tap finché non lo consideri attendibile, quindi mancano dagli elenchi e non si possono installare.",
     "trustedYes": "Sì",
     "trustedNo": "No",
     "trustedUnknown": "Sconosciuto",

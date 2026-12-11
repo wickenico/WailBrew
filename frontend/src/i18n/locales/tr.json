@@ -1,7 +1,9 @@
 {
   "untrustedTaps": {
     "title": "Güvenilmeyen tap'lerdeki paketler gizlendi",
-    "message": "Homebrew, henüz güvenmediğiniz tap'lerdeki formülleri ve cask'leri listelemez. Paketlerini burada görmek için bir tap'e güvenin."
+    "message": "Homebrew, henüz güvenmediğiniz tap'lerdeki formülleri ve cask'leri listelemez. Paketlerini burada görmek için bir tap'e güvenin.",
+    "showMore": "{{count}} tane daha göster",
+    "showLess": "Daha az göster"
   },
   "xcodeLicense": {
     "title": "Homebrew’u kullanmak için Xcode lisansını kabul edin",
@@ -146,6 +148,7 @@
     "yesUntap": "Evet, kaldır",
     "yesTrust": "Evet, güven",
     "trustRepository": "\"{{name}}\" güven",
+    "trust": "Güven",
     "ok": "OK",
     "close": "Kapat",
     "updateHomebrew": "Homebrew'i güncelle",
@@ -309,6 +312,7 @@
       "readySame": "Cask ile aynı sürüm ({{version}}). Mevcut uygulama olduğu gibi korunur.",
       "readyAutoUpdates": "Yüklü {{installed}}, cask {{version}}. Uygulama kendini güncellediği için Homebrew onu sürümden bağımsız olarak sahiplenir.",
       "versionMismatch": "Yüklü {{installed}}, cask {{version}}. Homebrew yalnızca aynı sürümleri sahiplenir. Reddederse uygulamayı cask sürümüyle değiştirebilirsiniz.",
+      "olderAutoUpdates": "Kurulu {{installed}}, cask {{version}}. Homebrew uygulamayı güncellemeden {{version}} olarak benimser, bu yüzden WailBrew onu cask sürümüyle değiştirir.",
       "uncertain": "Tam bir cask eşleşmesi yok, yalnızca ad benzer. Sahiplenmeden önce bu cask'in aynı uygulama olduğunu kontrol edin."
     },
     "none": "Sahiplenilebilir uygulama bulunamadı. Eşleşen cask'i olan tüm uygulamalar zaten Homebrew tarafından yönetiliyor.",
@@ -430,6 +434,7 @@
     "confirmAdoptMismatch": "\"{{app}}\" Homebrew cask'i \"{{name}}\" ile sahiplenilsin mi? Yüklü sürüm ({{installed}}) cask sürümünden ({{version}}) farklı olduğu için Homebrew büyük olasılıkla reddedecek. Ardından uygulamayı cask sürümüyle değiştirebilirsiniz.",
     "confirmAdoptUncertain": "\"{{name}}\" yalnızca adıyla eşleşti ve \"{{app}}\" uygulamasından farklı bir uygulama olabilir. Yine de sahiplenilsin mi?",
     "confirmAdoptReplace": "Yüklü sürüm \"{{name}}\" cask'inden farklı olduğu için Homebrew \"{{app}}\" uygulamasını sahiplenmedi. Uygulama {{version}} cask sürümüyle değiştirilsin mi? Yalnızca uygulama paketi değiştirilir, ayarlarınız ve verileriniz korunur.",
+    "confirmAdoptReplaceOlder": "\"{{app}}\" ({{installed}}), \"{{name}}\" cask'inden ({{version}}) daha eski. Olduğu gibi benimsemek eski uygulama kurulu kalırken {{version}} sürümünü kaydeder ve Homebrew güncelleme sunmaz. Uygulama cask sürümü {{version}} ile değiştirilsin mi? Yalnızca uygulama paketi değiştirilir, ayarlarınız ve verileriniz korunur.",
     "appManagementRequired": "macOS, WailBrew'un \"{{app}}\" uygulamasını değiştirmesine izin vermiyor. Homebrew sahiplenme sırasında uygulamanın izinlerini düzenlediği için WailBrew'un Uygulama Yönetimi iznine ihtiyacı var. Sistem Ayarları › Gizlilik ve Güvenlik › Uygulama Yönetimi bölümünde WailBrew'a izin verin, WailBrew'u yeniden başlatın ve tekrar deneyin. WailBrew bir terminalden veya IDE'den başlatıldıysa bunun yerine o uygulamaya izin verin ve yeniden başlatın."
   },
   "errors": {
@@ -561,7 +566,9 @@
     "status": "Durum",
     "description": "Açıklama",
     "trusted": "Güvenilir",
+    "trustedHint": "Homebrew bu tap'teki formülleri ve cask'leri yükler.",
     "untrusted": "Güvenilmeyen",
+    "untrustedHint": "Bu tap'e güvenene kadar Homebrew formüllerini ve cask'lerini yüklemez; bu yüzden listelerde görünmezler ve kurulamazlar.",
     "trustedYes": "Evet",
     "trustedNo": "Hayır",
     "trustedUnknown": "Bilinmiyor",
