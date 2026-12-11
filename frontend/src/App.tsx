@@ -32,7 +32,6 @@ import {
     GetDeprecatedFormulae,
     GetFavorites,
     GetHomebrewVersion,
-    GetInstalledDependents,
     GetInstalledStateFingerprint,
     GetLandingTab,
     GetOutdatedCounts,
@@ -40,13 +39,11 @@ import {
     GetSessionLogEntries,
     GetSortFavoritesToTop,
     GetStartupDataWithUpdate,
-    GetUninstallCaskWithZap,
     GetUntrustedTaps,
     InstallBrewPackage,
     ListSnapshots,
     OpenAppManagementSettings,
     PinBrewPackage,
-    RemoveBrewPackage,
     RestoreSnapshot,
     RevealSnapshot,
     RunBrewAutoremove,
@@ -60,7 +57,6 @@ import {
     SetDockBadgeCountSync,
     SetLanguage,
     SetOutdatedFlag,
-    SetUninstallCaskWithZap,
     TakePendingDeepLink,
     ToggleFavorite,
     TrustBrewTap,
@@ -80,6 +76,7 @@ import { useServices } from "./hooks/useServices";
 import { useSponsorPrompt } from "./hooks/useSponsorPrompt";
 import { useStartupData } from "./hooks/useStartupData";
 import { useTaps } from "./hooks/useTaps";
+import { useUninstallOperation } from "./hooks/useUninstallOperation";
 import { useXcodeLicenseError } from "./hooks/useXcodeLicenseError";
 import { onEvent } from "./utils/events";
 import { loadSizesInBackground } from "./utils/packageSizes";
@@ -192,10 +189,6 @@ const WailBrewApp = () => {
     const [loadingDetailsFor, setLoadingDetailsFor] = useState<string | null>(null);
     const [packageCache, setPackageCache] = useState<Map<string, PackageDetails>>(new Map());
     const [searchQuery, setSearchQuery] = useState<string>("");
-    const [showConfirm, setShowConfirm] = useState<boolean>(false);
-    const [uninstallDependents, setUninstallDependents] = useState<string[]>([]);
-    const [uninstallIsCask, setUninstallIsCask] = useState<boolean>(false);
-    const [zapUninstall, setZapUninstall] = useState<boolean>(false);
     const [showInstallConfirm, setShowInstallConfirm] = useState<boolean>(false);
     const [showUpdateConfirm, setShowUpdateConfirm] = useState<boolean>(false);
     const [showUpdateAllConfirm, setShowUpdateAllConfirm] = useState<boolean>(false);
@@ -203,7 +196,6 @@ const WailBrewApp = () => {
     const [isUpdateAllOperation, setIsUpdateAllOperation] = useState<boolean>(false);
     const [currentlyUpdatingPackage, setCurrentlyUpdatingPackage] = useState<string | null>(null);
     const [installLogs, setInstallLogs] = useState<string | null>(null);
-    const [uninstallLogs, setUninstallLogs] = useState<string | null>(null);
     // Homebrew 6 tap trust: when a tap/install is blocked because the tap is not
     // trusted, we prompt the user to trust it and then retry the original action.
     const [trustPrompt, setTrustPrompt] = useState<{ tap: string; retry: () => void | Promise<void> } | null>(null);
@@ -247,12 +239,10 @@ const WailBrewApp = () => {
     }>({ isUpToDate: null, latestVersion: null });
     const [isUpdateRunning, setIsUpdateRunning] = useState<boolean>(false);
     const [isInstallRunning, setIsInstallRunning] = useState<boolean>(false);
-    const [isUninstallRunning, setIsUninstallRunning] = useState<boolean>(false);
     // Log dialog titles are fixed when an operation starts, so selecting another
     // package while it runs doesn't relabel the dialog.
     const [updateLogTitle, setUpdateLogTitle] = useState<string | null>(null);
     const [installLogTitle, setInstallLogTitle] = useState<string | null>(null);
-    const [uninstallLogTitle, setUninstallLogTitle] = useState<string | null>(null);
     // Closing an operation's log dialog while it runs only hides it: the operation
     // keeps its listeners, logs and running state until brew is done, and the
     // title bar offers a way back to it (#542).
@@ -269,10 +259,6 @@ const WailBrewApp = () => {
     const installOp = useHideableOperation(isInstallRunning, () => {
         setInstallLogs(null);
         setInstallLogTitle(null);
-    });
-    const uninstallOp = useHideableOperation(isUninstallRunning, () => {
-        setUninstallLogs(null);
-        setUninstallLogTitle(null);
     });
     // Identifies the current install so a superseded one (e.g. replaced by the
     // retry after trusting a tap) can't mark the new one as finished.
@@ -581,6 +567,63 @@ const WailBrewApp = () => {
         refreshPackages: () => handleRefreshPackages(),
         requestTrust: (tap, retry) => setTrustPrompt({ tap, retry }),
         onViewAllPackages: () => setView("all"),
+    });
+
+    // Only one operation of a kind runs at a time: e.g. all updates share the
+    // packageUpdateProgress and packageUpdateComplete events, so a second one
+    // would receive the first one's output and completion (#542). Shows the
+    // running operation instead and returns true.
+    const revealIfRunning = (
+        isRunning: boolean,
+        op: ReturnType<typeof useHideableOperation>,
+        messageKey: string,
+    ): boolean => {
+        if (!isRunning) return false;
+        op.setIsHidden(false);
+        toast(t(messageKey), { duration: 3000, position: "bottom-center" });
+        return true;
+    };
+    // Uninstalling formulae and casks
+    const {
+        showConfirm,
+        uninstallDependents,
+        uninstallIsCask,
+        zapUninstall,
+        uninstallLogs,
+        uninstallLogTitle,
+        isUninstallRunning,
+        uninstallOp,
+        revealRunningUninstall,
+        handleUninstallPackage,
+        requestFormulaUninstall,
+        handleToggleZapUninstall,
+        confirmUninstall,
+        cancelUninstall,
+        hideUninstallConfirm,
+        closeUninstallLogs,
+    } = useUninstallOperation({
+        selectedPackage,
+        selectPackage: setSelectedPackage,
+        isCaskView: view === "casks" || view === "allCasks",
+        refreshPackages: () => handleRefreshPackages(),
+        revealIfRunning,
+        onUninstalled: async (packageName) => {
+            // Clear stale selection and cached details for the removed package
+            setSelectedPackage((prev) => (prev && packageTarget(prev) === packageName ? null : prev));
+            setSelectedDeprecatedPackage((prev) => (prev && packageTarget(prev) === packageName ? null : prev));
+            setPackageCache((prev) => {
+                if (!prev.has(packageName)) return prev;
+                const next = new Map(prev);
+                next.delete(packageName);
+                return next;
+            });
+            setLoadingDetailsFor((prev) => (prev === packageName ? null : prev));
+
+            // If we're on the doctor view, refresh deprecated formulae
+            if (view === "doctor" && doctorLog) {
+                setDeprecatedFormulae((await GetDeprecatedFormulae(doctorLog)) || []);
+            }
+        },
     });
 
     // Load Brewfile snapshots when user switches to "snapshots" view.
@@ -1098,70 +1141,6 @@ const WailBrewApp = () => {
         }
     };
 
-    const handleRemoveConfirmed = async () => {
-        if (!selectedPackage) return;
-        setShowConfirm(false);
-        if (revealRunningUninstall()) return;
-        const packageName = packageTarget(selectedPackage);
-        const zap = uninstallIsCask && zapUninstall;
-        setUninstallLogTitle(t("dialogs.uninstallLogs", { name: selectedPackage.name }));
-        uninstallOp.setIsHidden(false);
-        uninstallOp.resultRef.current = null;
-        setUninstallLogs(t("dialogs.uninstalling", { name: packageName }));
-        setIsUninstallRunning(true);
-
-        // Set up event listeners for live progress
-        const progressListener = onEvent("packageUninstallProgress", (progress: string) => {
-            setUninstallLogs((prevLogs) => {
-                if (!prevLogs) {
-                    return `${t("dialogs.uninstallLogs", { name: packageName })}\n${progress}`;
-                }
-                return `${prevLogs}\n${progress}`;
-            });
-        });
-
-        const completeListener = onEvent("packageUninstallComplete", async (finalMessage: string) => {
-            uninstallOp.resultRef.current = finalMessage;
-            // Unsubscribe first so nothing emitted during the refresh below lands here
-            progressListener();
-            completeListener();
-
-            // Update the package list after successful uninstall
-            await handleRefreshPackages();
-
-            // Clear stale selection and cached details for the removed package
-            setSelectedPackage((prev) => (prev && packageTarget(prev) === packageName ? null : prev));
-            setSelectedDeprecatedPackage((prev) => (prev && packageTarget(prev) === packageName ? null : prev));
-            setPackageCache((prev) => {
-                if (!prev.has(packageName)) return prev;
-                const next = new Map(prev);
-                next.delete(packageName);
-                return next;
-            });
-            setLoadingDetailsFor((prev) => (prev === packageName ? null : prev));
-
-            // If we're on the doctor view, refresh deprecated formulae
-            if (view === "doctor" && doctorLog) {
-                const deprecated = await GetDeprecatedFormulae(doctorLog);
-                setDeprecatedFormulae(deprecated || []);
-            }
-
-            setIsUninstallRunning(false);
-        });
-
-        // Start the uninstall process
-        try {
-            await RemoveBrewPackage(packageName, zap, uninstallIsCask);
-        } catch (error) {
-            const errorMsg = `❌ Operation failed: ${String(error)}`;
-            uninstallOp.resultRef.current = errorMsg;
-            setUninstallLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
-            setIsUninstallRunning(false);
-            progressListener();
-            completeListener();
-        }
-    };
-
     const handleUntapPackageClick = async (packageName: string) => {
         // Close the log dialog
         closeUntapLogs();
@@ -1196,24 +1175,8 @@ const WailBrewApp = () => {
         }, 200);
     };
 
-    // Only one operation of a kind runs at a time: e.g. all updates share the
-    // packageUpdateProgress and packageUpdateComplete events, so a second one
-    // would receive the first one's output and completion (#542). Shows the
-    // running operation instead and returns true.
-    const revealIfRunning = (
-        isRunning: boolean,
-        op: ReturnType<typeof useHideableOperation>,
-        messageKey: string,
-    ): boolean => {
-        if (!isRunning) return false;
-        op.setIsHidden(false);
-        toast(t(messageKey), { duration: 3000, position: "bottom-center" });
-        return true;
-    };
     const revealRunningUpdate = () => revealIfRunning(isUpdateRunning, updateOp, "dialogs.updateAlreadyRunning");
     const revealRunningInstall = () => revealIfRunning(isInstallRunning, installOp, "dialogs.installAlreadyRunning");
-    const revealRunningUninstall = () =>
-        revealIfRunning(isUninstallRunning, uninstallOp, "dialogs.uninstallAlreadyRunning");
 
     const handleUpdate = (pkg: PackageEntry) => {
         if (revealRunningUpdate()) return;
@@ -1500,7 +1463,7 @@ const WailBrewApp = () => {
         setInfoPackage(null);
 
         // Close confirmation dialogs as they're contextual to the current view
-        setShowConfirm(false);
+        hideUninstallConfirm();
         setShowInstallConfirm(false);
         setShowUpdateConfirm(false);
 
@@ -1518,37 +1481,6 @@ const WailBrewApp = () => {
             return t("dialogs.updateLogs", { name: currentlyUpdatingPackage });
         }
         return updateLogTitle ?? t("dialogs.updateAllLogs");
-    };
-
-    const handleUninstallPackage = async (pkg: PackageEntry) => {
-        if (revealRunningUninstall()) return;
-        setSelectedPackage(pkg);
-        try {
-            const dependents = await GetInstalledDependents(packageTarget(pkg));
-            setUninstallDependents(dependents ?? []);
-        } catch {
-            setUninstallDependents([]);
-        }
-
-        // Installed casks carry no isCask flag, so fall back to the cask views
-        const isCask = pkg.isCask ?? (view === "casks" || view === "allCasks");
-        setUninstallIsCask(isCask);
-        if (isCask) {
-            try {
-                setZapUninstall(await GetUninstallCaskWithZap());
-            } catch {
-                setZapUninstall(false);
-            }
-        }
-
-        setShowConfirm(true);
-    };
-
-    const handleToggleZapUninstall = (checked: boolean) => {
-        setZapUninstall(checked);
-        SetUninstallCaskWithZap(checked).catch((err) => {
-            console.error("Failed to persist zap uninstall setting:", err);
-        });
     };
 
     // Scan for adoptable apps the first time the view is opened; later scans
@@ -3076,12 +3008,7 @@ const WailBrewApp = () => {
                             }}
                             onSelectDeprecated={handleSelectDeprecatedFormula}
                             onSelectDependency={handleSelectDependency}
-                            onUninstallDeprecated={async (formula: string) => {
-                                if (revealRunningUninstall()) return;
-                                setSelectedPackage({ name: formula, installedVersion: "", isInstalled: true });
-                                setUninstallIsCask(false);
-                                setShowConfirm(true);
-                            }}
+                            onUninstallDeprecated={requestFormulaUninstall}
                         />
                     )}
                     {view === "cleanup" && (
@@ -3170,16 +3097,8 @@ const WailBrewApp = () => {
                     <ConfirmDialog
                         open={showConfirm}
                         message={t("dialogs.confirmUninstall", { name: selectedPackage?.name })}
-                        onConfirm={() => {
-                            setUninstallDependents([]);
-                            handleRemoveConfirmed();
-                            setUninstallIsCask(false);
-                        }}
-                        onCancel={() => {
-                            setShowConfirm(false);
-                            setUninstallDependents([]);
-                            setUninstallIsCask(false);
-                        }}
+                        onConfirm={confirmUninstall}
+                        onCancel={cancelUninstall}
                         confirmLabel={t("buttons.yesUninstall")}
                         destructive={true}
                         dependents={uninstallDependents}
@@ -3359,15 +3278,7 @@ const WailBrewApp = () => {
                         title={uninstallLogTitle ?? t("dialogs.uninstallLogs")}
                         log={uninstallLogs}
                         isRunning={isUninstallRunning}
-                        onClose={() => {
-                            // While brew is still running, only hide the dialog (#542)
-                            if (isUninstallRunning) {
-                                uninstallOp.setIsHidden(true);
-                                return;
-                            }
-                            setUninstallLogs(null);
-                            setUninstallLogTitle(null);
-                        }}
+                        onClose={closeUninstallLogs}
                     />
                     <LogDialog
                         open={untapLogs !== null}
