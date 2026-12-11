@@ -1,7 +1,8 @@
-import { HardDrive } from "lucide-react";
+import { HardDrive, PackageMinus, Sparkles } from "lucide-react";
 import type React from "react";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import "./CleanupView.css";
 
 interface CleanupViewProps {
     cleanupLog: string;
@@ -32,54 +33,68 @@ const CleanupView: React.FC<CleanupViewProps> = ({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    // Format the estimate display
-    const displaySize = cleanupEstimate && cleanupEstimate !== "0B" ? cleanupEstimate : "0 MB";
+    const hasEstimate = !!cleanupEstimate && cleanupEstimate !== "0B";
+    const displaySize = hasEstimate ? cleanupEstimate : "0 MB";
 
     return (
-        <>
-            <div className="header-row">
+        <div className="cleanup-view">
+            <div className="header-row cleanup-header">
                 <div className="header-title">
-                    <h3 style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                        {t("headers.homebrewCleanup")}
-                        <span
-                            style={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: "6px",
-                                fontSize: "14px",
-                                fontWeight: 500,
-                                color: "#EF4444",
-                                marginLeft: "8px",
-                            }}
-                        >
-                            <HardDrive size={16} />
-                            {t("cleanup.spaceToFree", { size: displaySize })}
-                        </span>
-                    </h3>
+                    <h3>{t("headers.homebrewCleanup")}</h3>
                 </div>
-                <div className="header-actions">
-                    <button type="button" className="doctor-button" onClick={onClearLog}>
+                <span className={`cleanup-estimate${hasEstimate ? " has-space" : ""}`}>
+                    <HardDrive size={15} aria-hidden="true" />
+                    {t("cleanup.spaceToFree", { size: displaySize })}
+                </span>
+            </div>
+
+            <div className="cleanup-cards">
+                <section className="cleanup-card" aria-labelledby="cleanup-card-cleanup">
+                    <div className="cleanup-card-head">
+                        <span className="cleanup-card-icon" aria-hidden="true">
+                            <Sparkles size={18} />
+                        </span>
+                        <h4 id="cleanup-card-cleanup">{t("sidebar.cleanup")}</h4>
+                    </div>
+                    <p className="cleanup-card-text">{t("footers.cleanup")}</p>
+                    <div className="cleanup-card-actions">
+                        <button type="button" className="cleanup-btn" onClick={onRunDryRun}>
+                            {t("buttons.runDryRun")}
+                        </button>
+                        <button type="button" className="cleanup-btn cleanup-btn-primary" onClick={onRunCleanup}>
+                            {t("buttons.runCleanup")}
+                        </button>
+                    </div>
+                </section>
+
+                <section className="cleanup-card" aria-labelledby="cleanup-card-autoremove">
+                    <div className="cleanup-card-head">
+                        <span className="cleanup-card-icon" aria-hidden="true">
+                            <PackageMinus size={18} />
+                        </span>
+                        <h4 id="cleanup-card-autoremove">{t("buttons.runAutoremove")}</h4>
+                    </div>
+                    <p className="cleanup-card-text">{t("footers.autoremove")}</p>
+                    <div className="cleanup-card-actions">
+                        <button type="button" className="cleanup-btn" onClick={onRunAutoremoveDryRun}>
+                            {t("buttons.runDryRun")}
+                        </button>
+                        <button type="button" className="cleanup-btn cleanup-btn-primary" onClick={onRunAutoremove}>
+                            {t("buttons.runAutoremove")}
+                        </button>
+                    </div>
+                </section>
+            </div>
+
+            <div className="cleanup-log-wrap">
+                <pre className="doctor-log cleanup-log">{cleanupLog || t("dialogs.noCleanupOutput")}</pre>
+                {cleanupLog && (
+                    <button type="button" className="cleanup-clear" onClick={onClearLog}>
                         {t("buttons.clearLog")}
                     </button>
-                    <button type="button" className="doctor-button" onClick={onRunDryRun}>
-                        {t("buttons.runDryRun")}
-                    </button>
-                    <button type="button" className="doctor-button" onClick={onRunCleanup}>
-                        {t("buttons.runCleanup")}
-                    </button>
-                    <button type="button" className="doctor-button" onClick={onRunAutoremoveDryRun}>
-                        {t("buttons.runAutoremoveDryRun")}
-                    </button>
-                    <button type="button" className="doctor-button" onClick={onRunAutoremove}>
-                        {t("buttons.runAutoremove")}
-                    </button>
-                </div>
+                )}
             </div>
-            <pre className="doctor-log">{cleanupLog || t("dialogs.noCleanupOutput")}</pre>
-            <div className="package-footer">
-                {t("footers.cleanup")} {t("footers.autoremove")}
-            </div>
-        </>
+        </div>
     );
 };
 

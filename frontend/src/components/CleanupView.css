@@ -1,0 +1,154 @@
+/* Cleanup view: two action cards and the command output. */
+.cleanup-view {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.cleanup-header .header-title h3 {
+  white-space: nowrap;
+}
+
+.cleanup-estimate {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--input-bg);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.cleanup-estimate.has-space {
+  border-color: transparent;
+  background: var(--accent-light);
+  color: var(--accent);
+}
+
+.cleanup-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.cleanup-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  background: var(--surface-panel);
+}
+
+.cleanup-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cleanup-card-head h4 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.cleanup-card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--accent-light);
+  color: var(--accent);
+}
+
+.cleanup-card-text {
+  flex: 1;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.cleanup-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.cleanup-btn {
+  flex: 1;
+  padding: 8px 14px;
+  border: 1px solid var(--glass-border-strong);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-main);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.cleanup-btn:hover {
+  background: var(--hover-bg);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.cleanup-btn-primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--text-inverse);
+}
+
+.cleanup-btn-primary:hover {
+  background: var(--accent-hover);
+  border-color: transparent;
+  color: var(--text-inverse);
+}
+
+.cleanup-btn:focus-visible,
+.cleanup-clear:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.cleanup-log-wrap {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.cleanup-log {
+  flex: 1;
+  border-width: 1px;
+}
+
+.cleanup-clear {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  padding: 4px 10px;
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  background: var(--bg-secondary-strong);
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.cleanup-clear:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
