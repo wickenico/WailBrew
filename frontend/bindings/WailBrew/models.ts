@@ -18,6 +18,11 @@ export class BrewLocationSuggestion {
     "suggestedPath": string;
     "hasSuggestion": boolean;
 
+    /**
+     * NotInstalled: no working Homebrew at the current path nor anywhere else.
+     */
+    "notInstalled": boolean;
+
     /** Creates a new BrewLocationSuggestion instance. */
     constructor($$source: Partial<BrewLocationSuggestion> = {}) {
         if (!("currentPath" in $$source)) {
@@ -28,6 +33,9 @@ export class BrewLocationSuggestion {
         }
         if (!("hasSuggestion" in $$source)) {
             this["hasSuggestion"] = false;
+        }
+        if (!("notInstalled" in $$source)) {
+            this["notInstalled"] = false;
         }
 
         Object.assign(this, $$source);

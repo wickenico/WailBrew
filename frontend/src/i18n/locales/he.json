@@ -17,7 +17,12 @@
     "switch": "החלף וטען מחדש",
     "switching": "מחליף…",
     "dismiss": "התעלם",
-    "switchFailed": "החלפת נתיב Homebrew נכשלה"
+    "switchFailed": "החלפת נתיב Homebrew נכשלה",
+    "notInstalledTitle": "Homebrew אינו מותקן",
+    "notInstalledMessage": "WailBrew לא מצא את Homebrew במק הזה. התקן אותו מ-brew.sh ונסה שוב.",
+    "openBrewSh": "פתח את brew.sh",
+    "retry": "נסה שוב",
+    "configuredMissing": "ה-Homebrew שהוגדר ב-\"{{path}}\" כבר לא קיים. WailBrew משתמש כעת ב-Homebrew שזוהה; בדוק את הנתיב בהגדרות."
   },
   "sidebar": {
     "packages": "חבילות",

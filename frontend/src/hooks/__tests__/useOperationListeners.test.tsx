@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { emit, listenerCount, resetEventBus } from "../../test/eventBus";
-import { useOperationListeners } from "../useOperationListeners";
+import { PROGRESS_FLUSH_MS, useOperationListeners } from "../useOperationListeners";
 
 vi.mock("../../utils/events", async () => await import("../../test/eventBus"));
 
@@ -22,6 +22,35 @@ describe("useOperationListeners", () => {
         await emit("p", "late");
         expect(progress).toHaveBeenCalledTimes(1);
         expect(listenerCount("c")).toBe(0);
+    });
+
+    it("batches progress lines and flushes them before completion", async () => {
+        vi.useFakeTimers();
+        try {
+            const { result } = renderHook(() => useOperationListeners());
+            const progress = vi.fn();
+            const complete = vi.fn(() => {
+                // Every line arrived before the complete handler runs
+                expect(progress).toHaveBeenCalledTimes(5);
+            });
+            result.current.listen("p", progress, "c", complete);
+
+            await emit("p", "1");
+            expect(progress).toHaveBeenCalledTimes(1); // first line at once
+            await emit("p", "2");
+            await emit("p", "3");
+            expect(progress).toHaveBeenCalledTimes(1); // the rest is collected
+            vi.advanceTimersByTime(PROGRESS_FLUSH_MS);
+            expect(progress.mock.calls.map(([line]) => line)).toEqual(["1", "2", "3"]);
+
+            await emit("p", "4");
+            await emit("p", "5");
+            await emit("c", "done");
+            expect(progress.mock.calls.map(([line]) => line)).toEqual(["1", "2", "3", "4", "5"]);
+            expect(complete).toHaveBeenCalledWith("done");
+        } finally {
+            vi.useRealTimers();
+        }
     });
 
     it("drops the previous subscription when a new operation starts", async () => {

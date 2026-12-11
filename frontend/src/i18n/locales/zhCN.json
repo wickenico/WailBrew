@@ -17,7 +17,12 @@
     "switch": "切换并重新加载",
     "switching": "正在切换…",
     "dismiss": "忽略",
-    "switchFailed": "切换 Homebrew 路径失败"
+    "switchFailed": "切换 Homebrew 路径失败",
+    "notInstalledTitle": "未安装 Homebrew",
+    "notInstalledMessage": "WailBrew 在这台 Mac 上找不到 Homebrew。请从 brew.sh 安装后重试。",
+    "openBrewSh": "打开 brew.sh",
+    "retry": "重试",
+    "configuredMissing": "配置的 Homebrew 路径“{{path}}”已不存在。WailBrew 现在使用检测到的 Homebrew；请在设置中检查路径。"
   },
   "sidebar": {
     "packages": "软件包",

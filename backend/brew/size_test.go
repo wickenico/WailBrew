@@ -260,3 +260,30 @@ func TestGetPackageSizesKeepsOtherSizesWhenOnePackageCannotBeMeasured(t *testing
 		t.Errorf("size for missing package = %q, want Unknown", got)
 	}
 }
+
+// The Cellar comes from `brew --cellar`, so a custom prefix is measured too.
+func TestCellarPathUsesBrewCellar(t *testing.T) {
+	runner := &fakeRunner{stdout: map[string]string{"--cellar": "/custom/brew/Cellar\n"}}
+	s := NewSizeService(runner)
+	if got := s.cellarPath("wget"); got != "/custom/brew/Cellar/wget" {
+		t.Fatalf("cellarPath = %q", got)
+	}
+}
+
+// The outdated list only takes sizes measured before and never runs du.
+func TestCachedPackageSizes(t *testing.T) {
+	dir := t.TempDir()
+	for _, name := range []string{"measured", "unmeasured"} {
+		if err := os.MkdirAll(filepath.Join(dir, name), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	runner := &fakeRunner{stdout: map[string]string{"--cellar": dir}}
+	s := NewSizeService(runner)
+	s.cache.Load().Store(s.cellarPath("measured"), "12M")
+
+	sizes := s.CachedPackageSizes([]string{"measured", "unmeasured"}, false)
+	if len(sizes) != 1 || sizes["measured"] != "12M" {
+		t.Fatalf("got %v", sizes)
+	}
+}

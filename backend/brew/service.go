@@ -205,8 +205,10 @@ func NewService(
 		logFunc,
 		extractJSON,
 		parseWarnings,
+		// Only sizes measured before: running du for every outdated package
+		// would hold the list back for minutes on large installations.
 		func(names []string, isCask bool) map[string]string {
-			return sizeService.GetPackageSizes(names, isCask)
+			return sizeService.CachedPackageSizes(names, isCask)
 		},
 		getOutdatedFlag,
 		getCustomOutdatedArgs,
@@ -782,6 +784,28 @@ func (s *serviceImpl) GetHomebrewVersion() (string, error) {
 	return outputStr, nil
 }
 
+// homebrewRepository returns Homebrew's own git checkout. It is asked from
+// brew, because it differs from the prefix on Intel (/usr/local/Homebrew)
+// and with custom prefixes; a guessed path silently reported "up to date"
+// (#597). The standard locations are only the fallback.
+func (s *serviceImpl) homebrewRepository() string {
+	if output, err := s.executor.RunStdoutOnly("--repository"); err == nil {
+		if dir := strings.TrimSpace(string(output)); strings.HasPrefix(dir, "/") {
+			return dir
+		}
+	}
+	if runtime.GOOS != "darwin" {
+		return ""
+	}
+	if _, err := os.Stat("/opt/workbrew"); err == nil {
+		return "/opt/workbrew"
+	}
+	if runtime.GOARCH == "arm64" {
+		return "/opt/homebrew"
+	}
+	return "/usr/local/Homebrew"
+}
+
 func (s *serviceImpl) CheckHomebrewUpdate() (map[string]interface{}, error) {
 	currentVersion, err := s.GetHomebrewVersion()
 	if err != nil {
@@ -795,18 +819,7 @@ func (s *serviceImpl) CheckHomebrewUpdate() (map[string]interface{}, error) {
 	}
 
 	// Check Homebrew's git repository status
-	brewDir := ""
-	if runtime.GOOS == "darwin" {
-		// Check for Workbrew first (enterprise users)
-		if _, err := os.Stat("/opt/workbrew"); err == nil {
-			brewDir = "/opt/workbrew"
-		} else if runtime.GOARCH == "arm64" {
-			brewDir = "/opt/homebrew"
-		} else {
-			brewDir = "/usr/local"
-		}
-	}
-
+	brewDir := s.homebrewRepository()
 	if brewDir != "" {
 		gitDir := fmt.Sprintf("%s/.git", brewDir)
 		if _, err := os.Stat(gitDir); err == nil {

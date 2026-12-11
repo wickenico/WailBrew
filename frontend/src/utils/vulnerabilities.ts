@@ -88,12 +88,41 @@ export function filterFindings(
         });
 }
 
+interface FindingIndex {
+    exact: Map<string, FormulaFindings>;
+    /** Tap formulae ("owner/tap/name") by their short name. */
+    byShortName: Map<string, FormulaFindings[]>;
+}
+
+// annotatePackage runs for every row of every list on each filter pass; with
+// thousands of rows a linear search through the findings each time adds up.
+// The index is built once per report (#597).
+const findingIndexes = new WeakMap<VulnerabilityReport, FindingIndex>();
+
+function findingIndex(report: VulnerabilityReport): FindingIndex {
+    let index = findingIndexes.get(report);
+    if (!index) {
+        index = { exact: new Map(), byShortName: new Map() };
+        for (const item of report.findings) {
+            if (!index.exact.has(item.formula)) index.exact.set(item.formula, item);
+            const slash = item.formula.lastIndexOf("/");
+            if (slash >= 0) {
+                const short = item.formula.slice(slash + 1);
+                index.byShortName.set(short, [...(index.byShortName.get(short) ?? []), item]);
+            }
+        }
+        findingIndexes.set(report, index);
+    }
+    return index;
+}
+
 function findingForPackage(report: VulnerabilityReport, name: string): FormulaFindings | undefined {
-    const exact = report.findings.find((item) => item.formula === name);
+    const index = findingIndex(report);
+    const exact = index.exact.get(name);
     if (exact) {
         return exact;
     }
-    const suffix = report.findings.filter((item) => item.formula.endsWith(`/${name}`));
+    const suffix = index.byShortName.get(name) ?? [];
     return suffix.length === 1 ? suffix[0] : undefined;
 }
 

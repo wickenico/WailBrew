@@ -2,7 +2,6 @@ package brew
 
 import (
 	"encoding/json"
-	"fmt"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -156,18 +155,42 @@ func (s *SizeService) CalculateCaskSize(caskName string) string {
 	return s.duSize(s.installedCaskPaths()[caskName]...)
 }
 
-// cellarPath returns the Cellar path for a formula, respecting Workbrew and architecture.
+// cellarPath returns the Cellar path of a formula.
 func (s *SizeService) cellarPath(formulaName string) string {
+	cellar := s.cellarDir()
+	if cellar == "" {
+		return ""
+	}
+	return filepath.Join(cellar, formulaName)
+}
+
+// cellarDir asks Homebrew for its Cellar, so custom prefixes and Intel
+// Homebrew on Apple Silicon are measured too (#597). The executor caches the
+// answer. Without one, it falls back to the standard locations.
+func (s *SizeService) cellarDir() string {
+	if s.executor == nil {
+		return defaultCellarDir()
+	}
+	if output, err := s.executor.RunStdoutOnly("--cellar"); err == nil {
+		if dir := strings.TrimSpace(string(output)); strings.HasPrefix(dir, "/") {
+			return dir
+		}
+	}
+	return defaultCellarDir()
+}
+
+// defaultCellarDir is the standard Cellar for this machine.
+func defaultCellarDir() string {
 	if runtime.GOOS != "darwin" {
 		return ""
 	}
 	if _, err := os.Stat("/opt/workbrew/Cellar"); err == nil {
-		return fmt.Sprintf("/opt/workbrew/Cellar/%s", formulaName)
+		return "/opt/workbrew/Cellar"
 	}
 	if runtime.GOARCH == "arm64" {
-		return fmt.Sprintf("/opt/homebrew/Cellar/%s", formulaName)
+		return "/opt/homebrew/Cellar"
 	}
-	return fmt.Sprintf("/usr/local/Cellar/%s", formulaName)
+	return "/usr/local/Cellar"
 }
 
 // duSize measures each target once without following links inside directories.
@@ -176,34 +199,8 @@ func (s *SizeService) duSize(paths ...string) string {
 	if cached, ok := cache.Load(strings.Join(paths, "\x00")); ok {
 		return cached.(string)
 	}
-	roots := make([]string, 0, len(paths))
-	for _, path := range paths {
-		resolved, err := filepath.EvalSymlinks(path)
-		if path == "" || err != nil {
-			return "Unknown"
-		}
-		resolved, err = filepath.Abs(resolved)
-		if err != nil {
-			return "Unknown"
-		}
-		roots = append(roots, resolved)
-	}
-	slices.Sort(roots)
-	unique := roots[:0]
-	for _, root := range roots {
-		covered := false
-		for _, parent := range unique {
-			if root == parent || strings.HasPrefix(root, parent+string(os.PathSeparator)) {
-				covered = true
-				break
-			}
-		}
-		if !covered {
-			unique = append(unique, root)
-		}
-	}
-	roots = unique
-	if len(roots) == 0 {
+	roots, ok := measureRoots(paths)
+	if !ok {
 		return "Unknown"
 	}
 
@@ -226,6 +223,79 @@ func (s *SizeService) duSize(paths ...string) string {
 	size := parts[0]
 	cache.Store(key, size)
 	return size
+}
+
+// cachedSize returns a size duSize already measured, without running du.
+func (s *SizeService) cachedSize(paths ...string) (string, bool) {
+	cache := s.cache.Load()
+	if cached, ok := cache.Load(strings.Join(paths, "\x00")); ok {
+		return cached.(string), true
+	}
+	roots, ok := measureRoots(paths)
+	if !ok {
+		return "", false
+	}
+	if cached, ok := cache.Load(strings.Join(roots, "\x00")); ok {
+		return cached.(string), true
+	}
+	return "", false
+}
+
+// measureRoots resolves paths to the sorted, de-duplicated directories du
+// measures, dropping any nested inside another. ok is false when a path is
+// empty or cannot be resolved.
+func measureRoots(paths []string) ([]string, bool) {
+	roots := make([]string, 0, len(paths))
+	for _, path := range paths {
+		resolved, err := filepath.EvalSymlinks(path)
+		if path == "" || err != nil {
+			return nil, false
+		}
+		resolved, err = filepath.Abs(resolved)
+		if err != nil {
+			return nil, false
+		}
+		roots = append(roots, resolved)
+	}
+	slices.Sort(roots)
+	unique := roots[:0]
+	for _, root := range roots {
+		covered := false
+		for _, parent := range unique {
+			if root == parent || strings.HasPrefix(root, parent+string(os.PathSeparator)) {
+				covered = true
+				break
+			}
+		}
+		if !covered {
+			unique = append(unique, root)
+		}
+	}
+	return unique, len(unique) > 0
+}
+
+// CachedPackageSizes returns the sizes of packages that were measured before,
+// without running du. The outdated list uses it so disk scans on large
+// installations never delay it; the UI fills the rest in later (#597).
+func (s *SizeService) CachedPackageSizes(packageNames []string, isCask bool) map[string]string {
+	sizes := make(map[string]string, len(packageNames))
+	if len(packageNames) == 0 {
+		return sizes
+	}
+	var caskPaths map[string][]string
+	if isCask {
+		caskPaths = s.installedCaskPaths()
+	}
+	for _, name := range packageNames {
+		paths := []string{s.cellarPath(name)}
+		if isCask {
+			paths = caskPaths[name]
+		}
+		if size, ok := s.cachedSize(paths...); ok {
+			sizes[name] = size
+		}
+	}
+	return sizes
 }
 
 // duTimeout bounds disk-usage scans, which can stall on network volumes.

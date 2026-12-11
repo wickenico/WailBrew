@@ -17,7 +17,12 @@
     "switch": "Переключить и перезагрузить",
     "switching": "Переключение…",
     "dismiss": "Скрыть",
-    "switchFailed": "Не удалось изменить путь к Homebrew"
+    "switchFailed": "Не удалось изменить путь к Homebrew",
+    "notInstalledTitle": "Homebrew не установлен",
+    "notInstalledMessage": "WailBrew не нашёл Homebrew на этом Mac. Установите его с brew.sh и попробуйте снова.",
+    "openBrewSh": "Открыть brew.sh",
+    "retry": "Повторить",
+    "configuredMissing": "Настроенный Homebrew по пути «{{path}}» больше не существует. WailBrew теперь использует обнаруженный Homebrew; проверьте путь в настройках."
   },
   "sidebar": {
     "packages": "Пакеты",

@@ -1,3 +1,4 @@
+import { Browser } from "@wailsio/runtime";
 import { PartyPopper } from "lucide-react";
 import type React from "react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
@@ -32,6 +33,7 @@ import { useStartupData } from "./hooks/useStartupData";
 import { useStartupUpdateToast } from "./hooks/useStartupUpdateToast";
 import { useTaps } from "./hooks/useTaps";
 import { useUninstallOperation } from "./hooks/useUninstallOperation";
+import { useUpdatableSizes } from "./hooks/useUpdatableSizes";
 import { useUpdateOperations } from "./hooks/useUpdateOperations";
 import { useVulnerabilityScan } from "./hooks/useVulnerabilityScan";
 import { useXcodeLicenseError } from "./hooks/useXcodeLicenseError";
@@ -105,6 +107,7 @@ const WailBrewApp = () => {
     const [view, setView] = useState<View>("installed");
     const {
         brewLocationSuggestion,
+        brewNotInstalled,
         switchingBrewPath,
         checkBrewLocation,
         handleSwitchBrewPath,
@@ -443,6 +446,7 @@ const WailBrewApp = () => {
     const { appVersion, showSessionLogs, sessionLogs, openSessionLogs, closeSessionLogs } = useAppShell(
         updatablePackages.length,
     );
+    useUpdatableSizes(updatablePackages, packages, casks, setUpdatablePackages);
     useStartupUpdateToast(updatablePackages, loading, updatableError !== "", () => setShowUpdate(true));
     useBackendEvents({
         setView: (next) => setView(next as View),
@@ -879,6 +883,30 @@ const WailBrewApp = () => {
                     />
                     {/* Loading timer for development only */}
                     {import.meta.env.DEV && loadingStartTime !== null && <LoadingTimer startTime={loadingStartTime} />}
+                    {brewNotInstalled && !brewLocationSuggestion && (
+                        <section className="brew-location-banner" role="alert">
+                            <div className="brew-location-banner-text">
+                                <strong>{t("brewLocation.notInstalledTitle")}</strong>
+                                <span>{t("brewLocation.notInstalledMessage")}</span>
+                            </div>
+                            <div className="brew-location-banner-actions">
+                                <button
+                                    type="button"
+                                    className="brew-location-switch-btn"
+                                    onClick={() => Browser.OpenURL("https://brew.sh")}
+                                >
+                                    {t("brewLocation.openBrewSh")}
+                                </button>
+                                <button
+                                    type="button"
+                                    className="brew-location-dismiss-btn"
+                                    onClick={() => void handleRefreshPackages()}
+                                >
+                                    {t("brewLocation.retry")}
+                                </button>
+                            </div>
+                        </section>
+                    )}
                     {brewLocationSuggestion && (
                         <div className="brew-location-banner">
                             <div className="brew-location-banner-text">

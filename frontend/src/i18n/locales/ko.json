@@ -17,7 +17,12 @@
     "switch": "전환 후 다시 불러오기",
     "switching": "전환 중…",
     "dismiss": "닫기",
-    "switchFailed": "Homebrew 경로 전환에 실패했습니다"
+    "switchFailed": "Homebrew 경로 전환에 실패했습니다",
+    "notInstalledTitle": "Homebrew가 설치되어 있지 않습니다",
+    "notInstalledMessage": "WailBrew가 이 Mac에서 Homebrew를 찾지 못했습니다. brew.sh에서 설치한 후 다시 시도하세요.",
+    "openBrewSh": "brew.sh 열기",
+    "retry": "다시 시도",
+    "configuredMissing": "설정된 Homebrew 경로 \"{{path}}\"가 더 이상 존재하지 않습니다. WailBrew는 이제 감지된 Homebrew를 사용합니다. 설정에서 경로를 확인하세요."
   },
   "sidebar": {
     "packages": "패키지",

@@ -1,4 +1,4 @@
-import { act, renderHook } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { InstallBrewPackage } from "../../../bindings/WailBrew/app";
 import { emit, listenerCount, resetEventBus } from "../../test/eventBus";
@@ -51,7 +51,8 @@ describe("useInstallOperation", () => {
 
         await act(() => emit("packageInstallProgress", "==> Downloading wget"));
         await act(() => emit("packageInstallProgress", "==> Pouring wget"));
-        expect(result.current.installLogs).toContain("==> Downloading wget\n==> Pouring wget");
+        // Lines after the first are batched (useOperationListeners)
+        await waitFor(() => expect(result.current.installLogs).toContain("==> Downloading wget\n==> Pouring wget"));
 
         await act(() => emit("packageInstallComplete", "✅ Installed"));
         expect(options.refreshPackages).toHaveBeenCalledTimes(1);

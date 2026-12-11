@@ -17,7 +17,12 @@
     "switch": "Geç ve yeniden yükle",
     "switching": "Geçiliyor…",
     "dismiss": "Yoksay",
-    "switchFailed": "Homebrew yolu değiştirilemedi"
+    "switchFailed": "Homebrew yolu değiştirilemedi",
+    "notInstalledTitle": "Homebrew kurulu değil",
+    "notInstalledMessage": "WailBrew bu Mac'te Homebrew bulamadı. brew.sh adresinden kurun ve yeniden deneyin.",
+    "openBrewSh": "brew.sh'i aç",
+    "retry": "Yeniden dene",
+    "configuredMissing": "\"{{path}}\" konumunda ayarlanan Homebrew artık yok. WailBrew şimdi algılanan Homebrew'u kullanıyor; yolu Ayarlar'dan kontrol edin."
   },
   "sidebar": {
     "packages": "Paketler",
