@@ -27,9 +27,6 @@ import {
     GetBrewPackageInfoAsJson,
     GetBrewPackageSizes,
     GetBrewPackages,
-    GetBrewServiceInfo,
-    GetBrewServicePid,
-    GetBrewServices,
     GetBrewTapInfo,
     GetBrewUpdatablePackages,
     GetBrewVulnerabilities,
@@ -51,7 +48,6 @@ import {
     OpenAppManagementSettings,
     PinBrewPackage,
     RemoveBrewPackage,
-    RestartBrewService,
     RestoreSnapshot,
     RevealSnapshot,
     RunBrewAutoremove,
@@ -59,7 +55,6 @@ import {
     RunBrewCleanup,
     RunBrewCleanupDryRun,
     RunBrewDoctor,
-    RunBrewService,
     SaveWindowGeometry,
     SetBrewPath,
     SetDockBadgeCount,
@@ -67,8 +62,6 @@ import {
     SetLanguage,
     SetOutdatedFlag,
     SetUninstallCaskWithZap,
-    StartBrewService,
-    StopBrewService,
     TakePendingDeepLink,
     TapBrewRepository,
     ToggleFavorite,
@@ -86,6 +79,7 @@ import { useBackgroundUpdates } from "./hooks/useBackgroundUpdates";
 import { useDebouncedValue } from "./hooks/useDebouncedValue";
 import { useHideableOperation } from "./hooks/useHideableOperation";
 import { useOperationListeners } from "./hooks/useOperationListeners";
+import { useServices } from "./hooks/useServices";
 import { useSponsorPrompt } from "./hooks/useSponsorPrompt";
 import { useXcodeLicenseError } from "./hooks/useXcodeLicenseError";
 import { onEvent } from "./utils/events";
@@ -126,7 +120,7 @@ import RepositoryTable from "./components/RepositoryTable";
 import RestartDialog from "./components/RestartDialog";
 import SecurityView from "./components/SecurityView";
 import ServiceInfo from "./components/ServiceInfo";
-import ServicesTable, { type ServiceEntry } from "./components/ServicesTable";
+import ServicesTable from "./components/ServicesTable";
 import SettingsView from "./components/SettingsView";
 import ShortcutsDialog from "./components/ShortcutsDialog";
 import Sidebar from "./components/Sidebar";
@@ -177,14 +171,6 @@ const WailBrewApp = () => {
     const [loadingAllCasks, setLoadingAllCasks] = useState<boolean>(false);
     const [leavesPackages, setLeavesPackages] = useState<PackageEntry[]>([]);
     const [repositories, setRepositories] = useState<RepositoryEntry[]>([]);
-    const [services, setServices] = useState<ServiceEntry[]>([]);
-    const [servicesLoaded, setServicesLoaded] = useState<boolean>(false);
-    const [loadingServices, setLoadingServices] = useState<boolean>(false);
-    const [selectedService, setSelectedService] = useState<ServiceEntry | null>(null);
-    const [serviceActionLogs, setServiceActionLogs] = useState<string | null>(null);
-    const [isServiceActionRunning, setIsServiceActionRunning] = useState<boolean>(false);
-    const [serviceInfoLogs, setServiceInfoLogs] = useState<string | null>(null);
-    const [showServiceInfo, setShowServiceInfo] = useState<boolean>(false);
     const [snapshots, setSnapshots] = useState<SnapshotEntry[]>([]);
     const [snapshotsLoaded, setSnapshotsLoaded] = useState<boolean>(false);
     const [loadingSnapshots, setLoadingSnapshots] = useState<boolean>(false);
@@ -727,13 +713,27 @@ const WailBrewApp = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [view, loading, allPackagesLoaded, loadingAllPackages]);
 
-    // Load services when user switches to "services" view.
-    useEffect(() => {
-        if (view === "services" && !loading && !servicesLoaded && !loadingServices) {
-            loadServices();
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [view, loading, servicesLoaded, loadingServices]);
+    // Homebrew-managed services (list loads lazily when the view opens)
+    const {
+        services,
+        loadingServices,
+        selectedService,
+        serviceActionLogs,
+        isServiceActionRunning,
+        serviceInfoLogs,
+        showServiceInfo,
+        refreshServices,
+        resetServices,
+        clearSelectedService,
+        handleServiceSelect,
+        handleShowServiceInfo,
+        handleStartService,
+        handleStopService,
+        handleRestartService,
+        handleRunService,
+        closeServiceActionLogs,
+        closeServiceInfo,
+    } = useServices({ active: view === "services" && !loading, setError });
 
     // Load Brewfile snapshots when user switches to "snapshots" view.
     useEffect(() => {
@@ -1645,7 +1645,7 @@ const WailBrewApp = () => {
     const clearSelection = () => {
         setSelectedPackage(null);
         setSelectedRepository(null);
-        setSelectedService(null);
+        clearSelectedService();
 
         // Close contextual dialogs when navigating to a different view
         // Info logs are specific to a package in a view, so close them
@@ -2184,33 +2184,6 @@ const WailBrewApp = () => {
         handleShowInfoLogs(pkg);
     }, [pendingDeepLink, loading]);
 
-    // Load Homebrew-managed services (lazy loaded when the view opens).
-    const loadServices = async () => {
-        if (loadingServices) return;
-        setLoadingServices(true);
-        try {
-            const rows = await GetBrewServices();
-            const safeRows = (rows || []) as string[][];
-            if (safeRows.length === 1 && safeRows[0][0] === "Error") {
-                setError(safeRows[0][1]);
-                setServices([]);
-            } else {
-                const formatted: ServiceEntry[] = safeRows.map(([name, status, user]) => ({
-                    name,
-                    status,
-                    user,
-                }));
-                setServices(formatted);
-            }
-            setServicesLoaded(true);
-        } catch (err) {
-            console.error("Error loading services:", err);
-            setServices([]);
-        } finally {
-            setLoadingServices(false);
-        }
-    };
-
     // Load saved Brewfile snapshots (lazy loaded when the view opens).
     const loadSnapshots = async () => {
         if (loadingSnapshots) return;
@@ -2286,85 +2259,6 @@ const WailBrewApp = () => {
             toast.error(t("snapshots.revealFailed", { error: String(err) }));
         }
     };
-
-    const handleServiceSelect = async (service: ServiceEntry) => {
-        setSelectedService(service);
-        // Fetch the PID for running services (the list JSON doesn't include it).
-        if (service.status === "started") {
-            try {
-                const pid = await GetBrewServicePid(service.name);
-                setSelectedService((prev) =>
-                    prev && prev.name === service.name ? { ...prev, pid: pid > 0 ? pid : undefined } : prev,
-                );
-            } catch (err) {
-                console.error("Failed to load service PID:", err);
-            }
-        }
-    };
-
-    const handleShowServiceInfo = async (service: ServiceEntry) => {
-        setSelectedService(service);
-        setShowServiceInfo(true);
-        setServiceInfoLogs(t("dialogs.gettingInfo", { name: service.name }));
-        try {
-            const info = await GetBrewServiceInfo(service.name);
-            setServiceInfoLogs(info);
-        } catch (error) {
-            setServiceInfoLogs(`${t("dialogs.packageInfo")}\nError: ${error}`);
-        }
-    };
-
-    // Run a service action (start/stop/restart/run) while streaming live output.
-    const runServiceAction = async (service: ServiceEntry, action: (name: string) => Promise<string>) => {
-        setSelectedService(service);
-        setIsServiceActionRunning(true);
-        const initialLog = t("dialogs.serviceActionLogs", { name: service.name });
-        setServiceActionLogs(initialLog);
-
-        // Accumulate logs in a ref so we can inspect them for known failure
-        // patterns once the action completes (state updates are async).
-        const logsRef = { current: initialLog };
-
-        const progressListener = onEvent("serviceActionProgress", (progress: string) => {
-            setServiceActionLogs((prevLogs) => {
-                const next = prevLogs ? `${prevLogs}\n${progress}` : progress;
-                logsRef.current = next;
-                return next;
-            });
-        });
-
-        const completeListener = onEvent("serviceActionComplete", async () => {
-            // Surface a friendly hint when launchd refuses to bootstrap the
-            // service (already loaded, or needs root for privileged ports).
-            const bootstrapFailure =
-                /bootstrap failed: 5|input\/output error|exited with 5|as root for richer|re-running the command as root/i;
-            if (bootstrapFailure.test(logsRef.current)) {
-                setServiceActionLogs(
-                    (prevLogs) => `${prevLogs ?? ""}\n\n${t("services.hints.bootstrapFailed", { name: service.name })}`,
-                );
-            }
-
-            setIsServiceActionRunning(false);
-            progressListener();
-            completeListener();
-            // Refresh the services list to reflect the new status
-            setServicesLoaded(false);
-            await loadServices();
-        });
-
-        await action(service.name);
-    };
-
-    // Starting a service that is in an "error" state (or otherwise still
-    // registered with launchd) fails with "Bootstrap failed: 5". Route those
-    // through restart (stop + start) so the action self-heals.
-    const handleStartService = (service: ServiceEntry) =>
-        service.status === "error"
-            ? runServiceAction(service, RestartBrewService)
-            : runServiceAction(service, StartBrewService);
-    const handleStopService = (service: ServiceEntry) => runServiceAction(service, StopBrewService);
-    const handleRestartService = (service: ServiceEntry) => runServiceAction(service, RestartBrewService);
-    const handleRunService = (service: ServiceEntry) => runServiceAction(service, RunBrewService);
 
     // Best effort: without trust information the catalog views simply show no notice.
     const loadUntrustedTaps = async () => {
@@ -2515,8 +2409,7 @@ const WailBrewApp = () => {
         setAllCasksLoaded(false);
         setLeavesPackages([]);
         setRepositories([]);
-        setServices([]);
-        setServicesLoaded(false);
+        resetServices();
 
         try {
             // Clear cache to ensure fresh data on manual refresh
@@ -3416,14 +3309,7 @@ const WailBrewApp = () => {
                                 onSearchChange={setSearchQuery}
                                 onClearSearch={() => setSearchQuery("")}
                                 actions={
-                                    <button
-                                        type="button"
-                                        className="doctor-button"
-                                        onClick={async () => {
-                                            setServicesLoaded(false);
-                                            await loadServices();
-                                        }}
-                                    >
+                                    <button type="button" className="doctor-button" onClick={refreshServices}>
                                         {t("buttons.refresh")}
                                     </button>
                                 }
@@ -3961,19 +3847,13 @@ const WailBrewApp = () => {
                         }
                         log={serviceActionLogs}
                         isRunning={isServiceActionRunning}
-                        onClose={() => {
-                            setServiceActionLogs(null);
-                            setIsServiceActionRunning(false);
-                        }}
+                        onClose={closeServiceActionLogs}
                     />
                     <LogDialog
                         open={showServiceInfo}
                         title={t("dialogs.serviceInfo", { name: selectedService?.name || "" })}
                         log={serviceInfoLogs}
-                        onClose={() => {
-                            setServiceInfoLogs(null);
-                            setShowServiceInfo(false);
-                        }}
+                        onClose={closeServiceInfo}
                         isRunning={false}
                     />
                     <LogDialog
