@@ -173,7 +173,7 @@ func TestBuildAdoptResult(t *testing.T) {
 		statuses[app.AppName] = app.Status
 	}
 	want := map[string]string{
-		"iTerm":         AdoptStatusReady,           // version differs, but auto_updates
+		"iTerm":         AdoptStatusVersionMismatch, // auto_updates, but older: brew would record the cask version (#658)
 		"Tunnelblick":   AdoptStatusVersionMismatch, // older and no auto_updates
 		"Keka":          AdoptStatusReady,           // same version
 		"Obscure Notes": AdoptStatusUncertain,
@@ -440,7 +440,7 @@ func TestTapCatalogCasks(t *testing.T) {
 		t.Fatalf("OpenEmu not adoptable: %+v", result)
 	}
 	best := result.Apps[0].Candidates[0]
-	if best.Token != "openemu-silicon" || best.VersionStatus != AdoptVersionOlder || result.Apps[0].Status != AdoptStatusReady {
+	if best.Token != "openemu-silicon" || best.VersionStatus != AdoptVersionOlder || result.Apps[0].Status != AdoptStatusVersionMismatch {
 		t.Errorf("unexpected candidate %+v, status %s", best, result.Apps[0].Status)
 	}
 }
@@ -451,5 +451,26 @@ func TestTapCatalogCasks_noTapCasks(t *testing.T) {
 	}}
 	if casks := tapCatalogCasks(runner); casks != nil {
 		t.Errorf("got %+v, want nil", casks)
+	}
+}
+
+func TestAdoptStatus(t *testing.T) {
+	tests := []struct {
+		name string
+		c    AdoptCandidate
+		want string
+	}{
+		{"same version", AdoptCandidate{MatchKind: AdoptMatchApp, VersionStatus: AdoptVersionSame}, AdoptStatusReady},
+		{"different version", AdoptCandidate{MatchKind: AdoptMatchApp, VersionStatus: AdoptVersionNewer}, AdoptStatusVersionMismatch},
+		{"auto updates, newer app", AdoptCandidate{MatchKind: AdoptMatchApp, AutoUpdates: true, VersionStatus: AdoptVersionNewer}, AdoptStatusReady},
+		{"auto updates, unknown version", AdoptCandidate{MatchKind: AdoptMatchApp, AutoUpdates: true, VersionStatus: AdoptVersionUnknown}, AdoptStatusReady},
+		// brew adopts it but records the cask version, leaving the old app (#658)
+		{"auto updates, older app", AdoptCandidate{MatchKind: AdoptMatchApp, AutoUpdates: true, VersionStatus: AdoptVersionOlder}, AdoptStatusVersionMismatch},
+		{"name match", AdoptCandidate{MatchKind: AdoptMatchName, VersionStatus: AdoptVersionSame}, AdoptStatusUncertain},
+	}
+	for _, tt := range tests {
+		if got := adoptStatus(tt.c); got != tt.want {
+			t.Errorf("%s: adoptStatus = %q, want %q", tt.name, got, tt.want)
+		}
 	}
 }

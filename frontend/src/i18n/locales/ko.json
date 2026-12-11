@@ -1,7 +1,9 @@
 {
   "untrustedTaps": {
     "title": "신뢰하지 않는 탭의 패키지가 숨겨져 있습니다",
-    "message": "Homebrew는 아직 신뢰하지 않은 탭의 포뮬러와 캐스크를 표시하지 않습니다. 탭을 신뢰하면 해당 패키지가 여기에 표시됩니다."
+    "message": "Homebrew는 아직 신뢰하지 않은 탭의 포뮬러와 캐스크를 표시하지 않습니다. 탭을 신뢰하면 해당 패키지가 여기에 표시됩니다.",
+    "showMore": "{{count}}개 더 보기",
+    "showLess": "간단히 보기"
   },
   "xcodeLicense": {
     "title": "Homebrew를 사용하려면 Xcode 사용권 계약에 동의하세요",
@@ -146,6 +148,7 @@
     "yesUntap": "예, Untap합니다",
     "yesTrust": "예, 신뢰",
     "trustRepository": "\"{{name}}\" 신뢰",
+    "trust": "신뢰",
     "ok": "확인",
     "close": "닫기",
     "updateHomebrew": "Homebrew 업데이트",
@@ -309,6 +312,7 @@
       "readySame": "cask와 같은 버전({{version}})입니다. 기존 앱이 그대로 유지됩니다.",
       "readyAutoUpdates": "설치됨 {{installed}}, cask {{version}}. 앱이 스스로 업데이트하므로 Homebrew가 버전과 관계없이 가져옵니다.",
       "versionMismatch": "설치됨 {{installed}}, cask {{version}}. Homebrew는 동일한 버전만 가져옵니다. 거부되면 앱을 cask 버전으로 교체할 수 있습니다.",
+      "olderAutoUpdates": "설치됨 {{installed}}, 캐스크 {{version}}. Homebrew는 앱을 업데이트하지 않고 {{version}}으로 채택하므로 WailBrew가 캐스크 버전으로 교체합니다.",
       "uncertain": "정확히 일치하는 cask가 없고 이름만 비슷합니다. 가져오기 전에 같은 앱인지 확인하세요."
     },
     "none": "가져올 수 있는 앱이 없습니다. 일치하는 cask가 있는 모든 앱은 이미 Homebrew에서 관리하고 있습니다.",
@@ -430,6 +434,7 @@
     "confirmAdoptMismatch": "\"{{app}}\"을(를) Homebrew cask \"{{name}}\"(으)로 가져올까요? 설치된 버전({{installed}})이 cask 버전({{version}})과 달라 Homebrew가 거부할 가능성이 큽니다. 그 후 앱을 cask 버전으로 교체할 수 있습니다.",
     "confirmAdoptUncertain": "\"{{name}}\"은(는) 이름으로만 일치하며 \"{{app}}\"과(와) 다른 앱일 수 있습니다. 그래도 가져올까요?",
     "confirmAdoptReplace": "설치된 버전이 cask \"{{name}}\"과(와) 달라 Homebrew가 \"{{app}}\"을(를) 가져오지 않았습니다. 앱을 cask 버전 {{version}}(으)로 교체할까요? 앱 번들만 교체되며 설정과 데이터는 유지됩니다.",
+    "confirmAdoptReplaceOlder": "\"{{app}}\"({{installed}})이(가) 캐스크 \"{{name}}\"({{version}})보다 오래되었습니다. 그대로 채택하면 이전 앱이 남아 있는데도 {{version}} 버전으로 등록되고 Homebrew가 업데이트를 제공하지 않습니다. 앱을 캐스크 버전 {{version}}(으)로 교체할까요? 앱 번들만 교체되며 설정과 데이터는 유지됩니다.",
     "appManagementRequired": "macOS에서 WailBrew가 \"{{app}}\"을(를) 수정하도록 허용하지 않습니다. Homebrew는 가져오기 중에 앱의 권한을 조정하므로 WailBrew에 앱 관리 권한이 필요합니다. 시스템 설정 › 개인정보 보호 및 보안 › 앱 관리에서 WailBrew를 허용하고 WailBrew를 다시 시작한 다음 다시 시도하세요. 터미널이나 IDE에서 WailBrew를 실행했다면 대신 해당 앱을 허용하고 다시 시작하세요."
   },
   "errors": {
@@ -561,7 +566,9 @@
     "status": "상태",
     "description": "설명",
     "trusted": "신뢰됨",
+    "trustedHint": "Homebrew가 이 탭의 포뮬러와 캐스크를 불러옵니다.",
     "untrusted": "신뢰되지 않음",
+    "untrustedHint": "이 탭을 신뢰하기 전까지 Homebrew는 포뮬러와 캐스크를 불러오지 않으므로 목록에 표시되지 않고 설치할 수 없습니다.",
     "trustedYes": "예",
     "trustedNo": "아니요",
     "trustedUnknown": "알 수 없음",

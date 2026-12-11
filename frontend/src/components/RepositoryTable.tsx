@@ -43,7 +43,7 @@ const RepositoryTable: React.FC<RepositoryTableProps> = ({
 
     const getColumnWidth = (key: string): string => {
         if (key === "name") return "auto";
-        if (key === "status") return "150px";
+        if (key === "status") return "280px";
         if (key === "actions") return "110px";
         return "auto";
     };
@@ -98,19 +98,6 @@ const RepositoryTable: React.FC<RepositoryTableProps> = ({
         if (col.key === "actions") {
             return (
                 <div className="action-buttons">
-                    {onTrust && repo.trusted === false && (
-                        <button
-                            type="button"
-                            className="action-button install-button"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                onTrust(repo);
-                            }}
-                            title={t("buttons.trustRepository", { name: repo.name })}
-                        >
-                            <ShieldCheck size={20} />
-                        </button>
-                    )}
                     {onShowInfo && (
                         <button
                             type="button"
@@ -142,23 +129,36 @@ const RepositoryTable: React.FC<RepositoryTableProps> = ({
         }
         if (col.key === "status") {
             return (
-                <span style={{ display: "inline-flex", alignItems: "center", gap: "10px" }}>
-                    <span style={{ color: "green", display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                <span className="repo-status">
+                    <span className="repo-status-active">
                         <CircleCheckBig size={16} />
                         {t("repository.active")}
                     </span>
                     {repo.trusted === false && (
-                        <span style={{ color: "#e0a000", display: "inline-flex", alignItems: "center", gap: "4px" }}>
-                            <ShieldAlert size={16} />
-                            {t("repository.untrusted")}
-                        </span>
+                        <>
+                            <span className="repo-trust-badge untrusted" title={t("repository.untrustedHint")}>
+                                <ShieldAlert size={14} />
+                                {t("repository.untrusted")}
+                            </span>
+                            {onTrust && (
+                                <button
+                                    type="button"
+                                    className="repo-trust-button"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        onTrust(repo);
+                                    }}
+                                    title={t("buttons.trustRepository", { name: repo.name })}
+                                >
+                                    {t("buttons.trust")}
+                                </button>
+                            )}
+                        </>
                     )}
                     {repo.trusted === true && (
-                        <span
-                            style={{ color: "#3ba55d", display: "inline-flex", alignItems: "center", gap: "4px" }}
-                            title={t("repository.trusted")}
-                        >
-                            <ShieldCheck size={16} />
+                        <span className="repo-trust-badge trusted" title={t("repository.trustedHint")}>
+                            <ShieldCheck size={14} />
+                            {t("repository.trusted")}
                         </span>
                     )}
                 </span>

@@ -35,6 +35,11 @@ const RepositoryInfo: React.FC<RepositoryInfoProps> = ({ repository }) => {
             <p>
                 {t("repository.trusted")}: {trustedLabel}
             </p>
+            {repository.trusted !== undefined && repository.trusted !== null && (
+                <p className="repo-trust-hint">
+                    {repository.trusted ? t("repository.trustedHint") : t("repository.untrustedHint")}
+                </p>
+            )}
             <p>
                 {t("repository.description")}: {repository.desc || t("repository.defaultDescription")}
             </p>

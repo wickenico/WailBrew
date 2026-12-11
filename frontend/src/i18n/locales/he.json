@@ -1,7 +1,9 @@
 {
   "untrustedTaps": {
     "title": "חבילות ממאגרי tap לא מהימנים מוסתרות",
-    "message": "Homebrew משמיט נוסחאות ו-casks ממאגרי tap שעדיין לא סימנת כמהימנים. סמן tap כמהימן כדי להציג כאן את החבילות שלו."
+    "message": "Homebrew משמיט נוסחאות ו-casks ממאגרי tap שעדיין לא סימנת כמהימנים. סמן tap כמהימן כדי להציג כאן את החבילות שלו.",
+    "showMore": "הצג עוד {{count}}",
+    "showLess": "הצג פחות"
   },
   "xcodeLicense": {
     "title": "יש לאשר את רישיון Xcode כדי להשתמש ב-Homebrew",
@@ -146,6 +148,7 @@
     "yesUntap": "כן, הסר מאגר",
     "yesTrust": "כן, תן אמון",
     "trustRepository": "תן אמון ב-\"{{name}}\"",
+    "trust": "אמון",
     "ok": "אישור",
     "close": "סגור",
     "updateHomebrew": "עדכן Homebrew",
@@ -309,6 +312,7 @@
       "readySame": "אותה גרסה כמו ב-cask ({{version}}). האפליקציה הקיימת נשמרת כמו שהיא.",
       "readyAutoUpdates": "מותקנת {{installed}}, cask {{version}}. האפליקציה מתעדכנת בעצמה, ולכן Homebrew מאמץ אותה ללא קשר לגרסה.",
       "versionMismatch": "מותקנת {{installed}}, cask {{version}}. Homebrew מאמץ רק גרסאות זהות. אם הוא מסרב, אפשר להחליף את האפליקציה בגרסת ה-cask.",
+      "olderAutoUpdates": "מותקן {{installed}}, cask {{version}}. Homebrew היה מאמץ את האפליקציה כגרסה {{version}} בלי לעדכן אותה, ולכן WailBrew מחליף אותה בגרסת ה-cask.",
       "uncertain": "אין התאמה מדויקת ל-cask, רק השם דומה. כדאי לוודא שזו אותה אפליקציה לפני האימוץ."
     },
     "none": "לא נמצאו אפליקציות לאימוץ. כל האפליקציות עם cask תואם כבר מנוהלות על ידי Homebrew.",
@@ -430,6 +434,7 @@
     "confirmAdoptMismatch": "לאמץ את \"{{app}}\" עם ה-cask של Homebrew \"{{name}}\"? הגרסה המותקנת ({{installed}}) שונה מגרסת ה-cask ({{version}}), ולכן Homebrew כנראה יסרב. לאחר מכן אפשר להחליף את האפליקציה בגרסת ה-cask.",
     "confirmAdoptUncertain": "\"{{name}}\" נמצא רק לפי השם ועשוי להיות אפליקציה אחרת מ-\"{{app}}\". לאמץ בכל זאת?",
     "confirmAdoptReplace": "Homebrew לא אימץ את \"{{app}}\" כי הגרסה המותקנת שונה מה-cask \"{{name}}\". להחליף את האפליקציה בגרסת ה-cask {{version}}? רק חבילת האפליקציה מוחלפת, ההגדרות והנתונים שלך נשמרים.",
+    "confirmAdoptReplaceOlder": "\"{{app}}\" ישנה יותר ({{installed}}) מה-cask \"{{name}}\" ({{version}}). אימוץ כמו שהיא ירשום את גרסה {{version}} בזמן שהאפליקציה הישנה נשארת מותקנת, ו-Homebrew לא יציע עדכון. להחליף את האפליקציה בגרסת ה-cask {{version}}? רק חבילת האפליקציה מוחלפת, ההגדרות והנתונים נשמרים.",
     "appManagementRequired": "macOS לא מאפשר ל-WailBrew לשנות את \"{{app}}\". Homebrew משנה את ההרשאות של האפליקציה בזמן האימוץ, ולכן WailBrew צריך את ההרשאה \"ניהול אפליקציות\". יש לאשר את WailBrew בהגדרות המערכת › פרטיות ואבטחה › ניהול אפליקציות, להפעיל מחדש את WailBrew ולנסות שוב. אם WailBrew הופעל ממסוף או מ-IDE, יש לאשר את האפליקציה הזו במקום זאת ולהפעיל אותה מחדש."
   },
   "errors": {
@@ -561,7 +566,9 @@
     "status": "מצב",
     "description": "תיאור",
     "trusted": "מהימן",
+    "trustedHint": "Homebrew טוען נוסחאות ו-casks מה-tap הזה.",
     "untrusted": "לא מהימן",
+    "untrustedHint": "Homebrew לא טוען נוסחאות ו-casks מה-tap הזה עד שתסמן אותו כמהימן, ולכן הם חסרים ברשימות ולא ניתן להתקין אותם.",
     "trustedYes": "כן",
     "trustedNo": "לא",
     "trustedUnknown": "לא ידוע",

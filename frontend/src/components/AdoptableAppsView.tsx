@@ -18,6 +18,7 @@ import type { AdoptableApp, AdoptCandidate, AdoptScanResult, AdoptStatus } from 
 import {
     ADOPT_STATUS_FILTERS,
     type AdoptStatusFilter,
+    adoptNeedsReplace,
     adoptStatusFor,
     countAdoptStatuses,
     displayCaskVersion,
@@ -97,10 +98,15 @@ const AdoptableAppsView: React.FC<AdoptableAppsViewProps> = ({
                           version: displayCaskVersion(candidate.version),
                       });
             case "versionMismatch":
-                return t("adoptable.detail.versionMismatch", {
-                    installed: app.version || "?",
-                    version: displayCaskVersion(candidate.version),
-                });
+                return t(
+                    adoptNeedsReplace(candidate)
+                        ? "adoptable.detail.olderAutoUpdates"
+                        : "adoptable.detail.versionMismatch",
+                    {
+                        installed: app.version || "?",
+                        version: displayCaskVersion(candidate.version),
+                    },
+                );
             default:
                 return t("adoptable.detail.uncertain");
         }

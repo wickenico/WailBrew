@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AdoptBrewCask, CanModifyApp, InstallBrewPackage } from "../../bindings/WailBrew/app";
 import type { AdoptableApp, AdoptCandidate, PackageEntry } from "../types";
-import { displayCaskVersion } from "../utils/adopt";
+import { adoptNeedsReplace, displayCaskVersion } from "../utils/adopt";
 import { useHideableOperation } from "./useHideableOperation";
 import { useOperationListeners } from "./useOperationListeners";
 
@@ -136,7 +136,7 @@ export function useInstallOperation(options: InstallOptions) {
             setAppManagementBlockedApp(app.appName);
             return;
         }
-        setAdoptPrompt({ app, candidate, replace: false });
+        setAdoptPrompt({ app, candidate, replace: adoptNeedsReplace(candidate) });
     };
 
     // Runs `brew install --cask --adopt` (or --force when replace is set) through
@@ -211,6 +211,7 @@ export function useInstallOperation(options: InstallOptions) {
             installed: app.version || "?",
             version: displayCaskVersion(candidate.version),
         };
+        if (replace && adoptNeedsReplace(candidate)) return t("dialogs.confirmAdoptReplaceOlder", params);
         if (replace) return t("dialogs.confirmAdoptReplace", params);
         if (candidate.matchKind === "name") return t("dialogs.confirmAdoptUncertain", params);
         if (!candidate.autoUpdates && candidate.versionStatus !== "same")

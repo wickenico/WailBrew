@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { AdoptableApp, AdoptCandidate } from "../../types";
 import {
+    adoptNeedsReplace,
     adoptStatusFor,
     countAdoptStatuses,
     displayCaskVersion,
@@ -55,11 +56,25 @@ const notes: AdoptableApp = {
 describe("adoptStatusFor", () => {
     it("classifies candidates like brew --adopt", () => {
         expect(adoptStatusFor(candidate({}))).toBe("ready");
-        expect(adoptStatusFor(candidate({ versionStatus: "older", autoUpdates: true }))).toBe("ready");
+        expect(adoptStatusFor(candidate({ versionStatus: "newer", autoUpdates: true }))).toBe("ready");
+        expect(adoptStatusFor(candidate({ versionStatus: "unknown", autoUpdates: true }))).toBe("ready");
+        // brew would adopt it but record the newer cask version (#658)
+        expect(adoptStatusFor(candidate({ versionStatus: "older", autoUpdates: true }))).toBe("versionMismatch");
         expect(adoptStatusFor(candidate({ versionStatus: "newer" }))).toBe("versionMismatch");
         expect(adoptStatusFor(candidate({ versionStatus: "unknown" }))).toBe("versionMismatch");
         expect(adoptStatusFor(candidate({ matchKind: "name" }))).toBe("uncertain");
         expect(adoptStatusFor(candidate({ matchKind: "bundleId" }))).toBe("ready");
+    });
+});
+
+describe("adoptNeedsReplace", () => {
+    it("only replaces outdated apps of auto-updating casks", () => {
+        expect(adoptNeedsReplace(candidate({ versionStatus: "older", autoUpdates: true }))).toBe(true);
+        expect(adoptNeedsReplace(candidate({ versionStatus: "older" }))).toBe(false);
+        expect(adoptNeedsReplace(candidate({ versionStatus: "newer", autoUpdates: true }))).toBe(false);
+        expect(adoptNeedsReplace(candidate({ matchKind: "name", versionStatus: "older", autoUpdates: true }))).toBe(
+            false,
+        );
     });
 });
 

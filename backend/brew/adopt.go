@@ -317,11 +317,19 @@ func (idx *catalogIndex) candidatesFor(app installedApp) []AdoptCandidate {
 }
 
 // adoptStatus classifies an app by its recommended (first) candidate.
+//
+// For auto_updates casks Homebrew adopts any version, but it records the
+// cask's version as installed. An older app would then stay outdated while
+// Homebrew no longer offers an upgrade (#658), so that case counts as a
+// mismatch and is replaced with the cask version instead.
 func adoptStatus(best AdoptCandidate) string {
 	if best.MatchKind == AdoptMatchName {
 		return AdoptStatusUncertain
 	}
-	if best.AutoUpdates || best.VersionStatus == AdoptVersionSame {
+	if best.VersionStatus == AdoptVersionSame {
+		return AdoptStatusReady
+	}
+	if best.AutoUpdates && best.VersionStatus != AdoptVersionOlder {
 		return AdoptStatusReady
 	}
 	return AdoptStatusVersionMismatch
