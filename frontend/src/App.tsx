@@ -35,6 +35,7 @@ import { useUninstallOperation } from "./hooks/useUninstallOperation";
 import { useUpdateOperations } from "./hooks/useUpdateOperations";
 import { useVulnerabilityScan } from "./hooks/useVulnerabilityScan";
 import { useXcodeLicenseError } from "./hooks/useXcodeLicenseError";
+import { errorMessage } from "./utils/errors";
 import { packageTarget } from "./utils/packages";
 import {
     ALL_PACKAGES_COLUMNS,
@@ -88,6 +89,9 @@ import { installedNameSet } from "./utils/trending";
 // recharts is large and only the dashboard needs it, so it loads on demand.
 const DashboardView = lazy(() => import("./components/DashboardView"));
 
+// How long after trusting a tap a new trust request for it counts as a loop.
+const TRUST_RETRY_WINDOW_MS = 60_000;
+
 const WailBrewApp = () => {
     const { t, i18n } = useTranslation();
     const [packages, setPackages] = useState<PackageEntry[]>([]);
@@ -136,6 +140,19 @@ const WailBrewApp = () => {
     // Homebrew 6 tap trust: when a tap/install is blocked because the tap is not
     // trusted, we prompt the user to trust it and then retry the original action.
     const [trustPrompt, setTrustPrompt] = useState<{ tap: string; retry: () => void | Promise<void> } | null>(null);
+    // The tap trusted last and when. If the retry right after trusting asks
+    // for the same tap again, trusting did not help, so the prompt would only
+    // loop; an error is shown instead (#597).
+    const lastTrustedRef = useRef<{ tap: string; at: number } | null>(null);
+    const requestTrust = (tap: string, retry: () => void | Promise<void>) => {
+        const last = lastTrustedRef.current;
+        if (last && last.tap === tap && Date.now() - last.at < TRUST_RETRY_WINDOW_MS) {
+            lastTrustedRef.current = null;
+            toast.error(t("dialogs.trustDidNotHelp", { name: tap }));
+            return;
+        }
+        setTrustPrompt({ tap, retry });
+    };
     const { infoLogs, infoPackage, isInfoRunning, handleShowInfoLogs, closePackageInfo, resetPackageInfo } =
         usePackageInfo();
     const [selectedPackages, setSelectedPackages] = useState<Set<string>>(new Set());
@@ -162,8 +179,15 @@ const WailBrewApp = () => {
         runAutoremove,
         checkEstimate,
     } = useCleanup(() => handleRefreshPackages());
-    const { homebrewLog, homebrewVersion, isUpToDate, latestVersion, clearHomebrewLog, updateHomebrew } =
-        useHomebrewUpdate(view === "homebrew");
+    const {
+        homebrewLog,
+        homebrewVersion,
+        isUpdatingHomebrew,
+        isUpToDate,
+        latestVersion,
+        clearHomebrewLog,
+        updateHomebrew,
+    } = useHomebrewUpdate(view === "homebrew");
     const [updatableError, setUpdatableError] = useState<string>("");
     const [leavesError, setLeavesError] = useState<string>("");
     const [installedFilter, setInstalledFilter] = useState<"all" | "on_request" | "dependency">("all");
@@ -290,7 +314,7 @@ const WailBrewApp = () => {
         closeRepositoryInfo,
     } = useTaps({
         refreshPackages: () => handleRefreshPackages(),
-        requestTrust: (tap, retry) => setTrustPrompt({ tap, retry }),
+        requestTrust,
         onViewAllPackages: () => setView("all"),
     });
 
@@ -365,7 +389,7 @@ const WailBrewApp = () => {
         selectPackage: setSelectedPackage,
         refreshPackages: () => handleRefreshPackages(),
         rescanAdoptable: () => void scanAdoptableApps(),
-        requestTrust: (tap, retry) => setTrustPrompt({ tap, retry }),
+        requestTrust,
         revealIfRunning,
     });
 
@@ -419,12 +443,12 @@ const WailBrewApp = () => {
     const { appVersion, showSessionLogs, sessionLogs, openSessionLogs, closeSessionLogs } = useAppShell(
         updatablePackages.length,
     );
-    useStartupUpdateToast(updatablePackages, loading, () => setShowUpdate(true));
+    useStartupUpdateToast(updatablePackages, loading, updatableError !== "", () => setShowUpdate(true));
     useBackendEvents({
         setView: (next) => setView(next as View),
         clearSelection: () => clearSelection(),
         refreshPackages: () => handleRefreshPackages(),
-        requestTrust: (tap, retry) => setTrustPrompt({ tap, retry }),
+        requestTrust,
         showAbout: () => setShowAbout(true),
         showUpdate: () => setShowUpdate(true),
         showRestart: () => setShowRestart(true),
@@ -707,13 +731,21 @@ const WailBrewApp = () => {
         if (!trustPrompt) return;
         const { tap, retry } = trustPrompt;
         setTrustPrompt(null);
-        try {
-            if (tap) {
-                await TrustBrewTap(tap);
+        if (tap) {
+            try {
+                // Rejects when brew trust failed; retrying would only fail again.
+                const message = await TrustBrewTap(tap);
+                lastTrustedRef.current = { tap, at: Date.now() };
+                if (message) toast.success(message);
+            } catch (error) {
+                toast.error(t("dialogs.trustFailed", { name: tap, error: errorMessage(error) }));
+                return;
             }
+        }
+        try {
             await retry();
         } catch (error) {
-            toast.error(t("dialogs.trustFailed", { name: tap, error: String(error) }));
+            toast.error(errorMessage(error));
         }
     };
 
@@ -736,7 +768,7 @@ const WailBrewApp = () => {
     });
 
     const handleTrustUntrustedTap = (tap: string) => {
-        setTrustPrompt({ tap, retry: () => handleRefreshPackages() });
+        requestTrust(tap, () => handleRefreshPackages());
     };
 
     const { handleRefreshPackages, rememberInstalledState } = usePackageRefresh({
@@ -1282,6 +1314,7 @@ const WailBrewApp = () => {
                         <HomebrewView
                             homebrewLog={homebrewLog}
                             homebrewVersion={homebrewVersion}
+                            isUpdating={isUpdatingHomebrew}
                             isUpToDate={isUpToDate}
                             latestVersion={latestVersion}
                             onClearLog={clearHomebrewLog}

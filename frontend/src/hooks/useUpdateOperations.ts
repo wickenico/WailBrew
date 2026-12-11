@@ -12,6 +12,7 @@ import {
 } from "../../bindings/WailBrew/app";
 import type { PackageEntry } from "../types";
 import { installedCaskEntries, packageTarget, updatablePackageEntries } from "../utils/packages";
+import { isErrorRows } from "../utils/startupData";
 import { useHideableOperation } from "./useHideableOperation";
 import { useOperationListeners } from "./useOperationListeners";
 
@@ -118,18 +119,24 @@ export function useUpdateOperations(options: UpdateOptions) {
             async (finalMessage: string) => {
                 updateOp.resultRef.current = finalMessage;
                 recordIfSucceeded(finalMessage, 1);
-                // Clear cache and update the package lists after successful update
-                await ClearBrewCache();
-                const [updated, installedCasks] = await Promise.all([GetBrewUpdatablePackages(), GetBrewCasks()]);
-                optionsRef.current.setUpdatablePackages(updatablePackageEntries(updated));
+                // Clear cache and update the package lists after the update. A
+                // failed refresh must not leave the dialog in its running state.
+                try {
+                    await ClearBrewCache();
+                    const [updated, installedCasks] = await Promise.all([GetBrewUpdatablePackages(), GetBrewCasks()]);
+                    if (!isErrorRows(updated)) {
+                        optionsRef.current.setUpdatablePackages(updatablePackageEntries(updated));
+                    }
+                    if (!isErrorRows(installedCasks)) {
+                        optionsRef.current.setCasks(installedCaskEntries(installedCasks));
+                    }
 
-                if (!(installedCasks.length === 1 && installedCasks[0][0] === "Error")) {
-                    optionsRef.current.setCasks(installedCaskEntries(installedCasks));
+                    await runAutoCleanupIfEnabled();
+                } catch (error) {
+                    console.error("Refreshing after the update failed:", error);
+                } finally {
+                    setIsUpdateRunning(false);
                 }
-
-                await runAutoCleanupIfEnabled();
-
-                setIsUpdateRunning(false);
             },
         );
 

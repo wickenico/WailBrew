@@ -1,6 +1,7 @@
 package brew
 
 import (
+	"errors"
 	"reflect"
 	"testing"
 )
@@ -33,17 +34,49 @@ func TestGetBrewUpdatablePackages_casks(t *testing.T) {
 }
 
 func TestGetBrewUpdatablePackages_missingCask(t *testing.T) {
+	// A cask brew reports as outdated but whose details could not be loaded
+	// is still listed, under its plain name, instead of failing the list (#597).
 	runner := &fakeRunner{stdout: map[string]string{
 		"outdated --json=v2":         `{"casks":[{"name":"firefox","installed_versions":["120.0"],"current_version":"121.0"}]}`,
 		"info --json=v2 --installed": `{"casks":[]}`,
 	}}
-	service := NewOutdatedService(
-		runner, func() error { return nil }, nil,
-		ExtractJSONFromOutput, func(string) map[string]string { return nil }, nil,
-		func() string { return OutdatedFlagNone }, func() string { return "" }, nil,
-	)
-	rows := service.GetBrewUpdatablePackages()
+	service := newTestOutdatedService(runner)
+	want := [][]string{{"firefox", "120.0", "121.0", "Unknown", "", "cask", "firefox"}}
+	if got := service.GetBrewUpdatablePackages(); !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %v, want %v", got, want)
+	}
+}
+
+func TestGetBrewUpdatablePackages_reportDespiteNonZeroExit(t *testing.T) {
+	// brew outdated exits 1 when it cannot load one formula, but still
+	// reports the rest on stdout.
+	runner := &fakeRunner{
+		stdout: map[string]string{
+			"outdated --json=v2": `{"formulae":[{"name":"wget","installed_versions":["1.21"],"current_version":"1.25"}],"casks":[]}`,
+		},
+		stderr: map[string]string{"outdated --json=v2": "Error: No available formula with the name \"gone\".\n"},
+		errs:   map[string]error{"outdated --json=v2": errors.New("exit status 1")},
+	}
+	service := newTestOutdatedService(runner)
+	want := [][]string{{"wget", "1.21", "1.25", "Unknown", "", "formula"}}
+	if got := service.GetBrewUpdatablePackages(); !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %v, want %v", got, want)
+	}
+}
+
+func TestGetBrewUpdatablePackages_failureWithoutReport(t *testing.T) {
+	runner := &fakeRunner{errs: map[string]error{"outdated --json=v2": errors.New("exit status 1")}}
+	rows := newTestOutdatedService(runner).GetBrewUpdatablePackages()
 	if len(rows) != 1 || rows[0][0] != "Error" {
 		t.Fatalf("expected Error, got %v", rows)
 	}
+}
+
+func newTestOutdatedService(runner commandRunner) *OutdatedService {
+	return NewOutdatedService(
+		runner, func() error { return nil }, nil,
+		ExtractJSONFromOutput, func(string) map[string]string { return nil },
+		func([]string, bool) map[string]string { return nil },
+		func() string { return OutdatedFlagNone }, func() string { return "" }, nil,
+	)
 }

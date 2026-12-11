@@ -34,12 +34,17 @@ export function usePackageDetails(options: DetailsOptions) {
         }
 
         setLoadingDetailsFor(target);
-        const info = await GetBrewPackageInfoAsJson(target);
-
-        const details = packageDetails(info, t("common.notAvailable"));
-        setPackageCache((prev) => new Map(prev).set(target, details));
-        setSelectedPackage({ ...pkg, ...details });
-        setLoadingDetailsFor(null);
+        try {
+            const info = await GetBrewPackageInfoAsJson(target);
+            const details = packageDetails(info, t("common.notAvailable"));
+            setPackageCache((prev) => new Map(prev).set(target, details));
+            setSelectedPackage({ ...pkg, ...details });
+        } catch (error) {
+            // Not cached, so selecting the package again retries.
+            console.error(`Loading details for ${target} failed:`, error);
+        } finally {
+            setLoadingDetailsFor(null);
+        }
     };
 
     const handleSelectDeprecatedFormula = async (formula: string) => {

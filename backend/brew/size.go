@@ -48,7 +48,7 @@ type caskSizeInfo struct {
 
 func (s *SizeService) installedCaskPaths() map[string][]string {
 	output, err := loadInstalledInfo(s.executor, "--cask")
-	if err != nil {
+	if err != nil && !isPartialResult(err) {
 		return nil
 	}
 	var info struct {

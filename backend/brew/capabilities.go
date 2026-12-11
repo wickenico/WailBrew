@@ -1,6 +1,10 @@
 package brew
 
-import "sync"
+import (
+	"errors"
+	"os/exec"
+	"sync"
+)
 
 // Capabilities describes optional Homebrew features that WailBrew must know
 // about before acting, rather than after a command has already failed.
@@ -16,11 +20,14 @@ type Capabilities struct {
 
 // CapabilityDetector resolves Capabilities once and caches the answer. The probe
 // spawns Ruby and costs roughly 300ms, so it is deliberately lazy: nothing is
-// executed until something asks.
+// executed until something asks. Only a definitive answer is cached: a probe
+// that timed out or could not start is retried on the next call, so one slow
+// moment does not hide trust prompts for the rest of the session (#597).
 type CapabilityDetector struct {
-	runner commandRunner
-	once   sync.Once
-	caps   Capabilities
+	runner  commandRunner
+	mu      sync.Mutex
+	settled bool
+	caps    Capabilities
 }
 
 // NewCapabilityDetector creates a detector that probes through the given runner.
@@ -30,12 +37,17 @@ func NewCapabilityDetector(runner commandRunner) *CapabilityDetector {
 
 // Capabilities returns the probed feature set, running the probe at most once.
 func (d *CapabilityDetector) Capabilities() Capabilities {
-	d.once.Do(func() {
-		// `brew help <command>` exits 0 when the command exists and non-zero
-		// when it does not, without performing any action.
-		_, err := d.runner.Run("help", "trust")
-		d.caps.SupportsTrust = err == nil
-	})
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if d.settled {
+		return d.caps
+	}
+	// `brew help <command>` exits 0 when the command exists and non-zero
+	// when it does not, without performing any action.
+	_, err := d.runner.Run("help", "trust")
+	var exitErr *exec.ExitError
+	d.caps.SupportsTrust = err == nil
+	d.settled = err == nil || errors.As(err, &exitErr)
 	return d.caps
 }
 

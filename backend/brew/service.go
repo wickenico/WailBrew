@@ -59,7 +59,7 @@ type Service interface {
 	// Tap operations
 	TapBrewRepository(ctx context.Context, repositoryName, repositoryURL string) string
 	UntapBrewRepository(ctx context.Context, repositoryName string) string
-	TrustBrewTap(ctx context.Context, tapName string) string
+	TrustBrewTap(ctx context.Context, tapName string) (string, error)
 
 	// Services operations
 	GetBrewServices() [][]string
@@ -74,8 +74,8 @@ type Service interface {
 	GetBrewPackageInfoAsJson(packageName string) map[string]interface{}
 	GetBrewPackageInfo(packageName string) string
 	GetBrewPackageFiles(packageName string, isCask bool) string
-	GetInstalledDependencies(packageName string) []string
-	GetInstalledDependents(packageName string) []string
+	GetInstalledDependencies(packageName string) ([]string, error)
+	GetInstalledDependents(packageName string) ([]string, error)
 
 	// Adoptable apps
 	GetAdoptableApps(ctx context.Context, appDir string) (*AdoptScanResult, error)
@@ -462,7 +462,7 @@ func (s *serviceImpl) UntapBrewRepository(ctx context.Context, repositoryName st
 	return s.tapService.UntapBrewRepository(ctx, repositoryName)
 }
 
-func (s *serviceImpl) TrustBrewTap(ctx context.Context, tapName string) string {
+func (s *serviceImpl) TrustBrewTap(ctx context.Context, tapName string) (string, error) {
 	return s.tapService.TrustBrewTap(ctx, tapName)
 }
 
@@ -582,14 +582,16 @@ func (s *serviceImpl) GetBrewPackageFiles(packageName string, isCask bool) strin
 	return string(output)
 }
 
-func (s *serviceImpl) GetInstalledDependencies(packageName string) []string {
-	output, err := s.executor.Run("deps", packageName, "--installed")
+// A failure is returned as an error so the UI does not claim "none" (#597).
+// Stdout only: warnings on stderr are not package names.
+func (s *serviceImpl) GetInstalledDependencies(packageName string) ([]string, error) {
+	output, err := s.executor.RunStdoutOnly("deps", packageName, "--installed")
 	if err != nil {
-		return []string{}
+		return nil, fmt.Errorf("brew deps %s failed: %w", packageName, err)
 	}
 	raw := strings.TrimSpace(string(output))
 	if raw == "" {
-		return []string{}
+		return []string{}, nil
 	}
 	lines := strings.Split(raw, "\n")
 	deps := make([]string, 0, len(lines))
@@ -599,17 +601,19 @@ func (s *serviceImpl) GetInstalledDependencies(packageName string) []string {
 			deps = append(deps, dep)
 		}
 	}
-	return deps
+	return deps, nil
 }
 
-func (s *serviceImpl) GetInstalledDependents(packageName string) []string {
-	output, err := s.executor.Run("uses", packageName, "--installed")
+// A failure is returned as an error so the UI does not claim "none" (#597).
+// Stdout only: warnings on stderr are not package names.
+func (s *serviceImpl) GetInstalledDependents(packageName string) ([]string, error) {
+	output, err := s.executor.RunStdoutOnly("uses", packageName, "--installed")
 	if err != nil {
-		return []string{}
+		return nil, fmt.Errorf("brew uses %s failed: %w", packageName, err)
 	}
 	raw := strings.TrimSpace(string(output))
 	if raw == "" {
-		return []string{}
+		return []string{}, nil
 	}
 	lines := strings.Split(raw, "\n")
 	deps := make([]string, 0, len(lines))
@@ -619,11 +623,15 @@ func (s *serviceImpl) GetInstalledDependents(packageName string) []string {
 			deps = append(deps, dep)
 		}
 	}
-	return deps
+	return deps, nil
 }
+
+// doctorTimeout bounds `brew doctor`, which checks every keg and often needs
+// longer than the default 30s on large installations (#597).
+const doctorTimeout = 3 * time.Minute
 
 func (s *serviceImpl) RunBrewDoctor() string {
-	output, err := s.executor.Run("doctor")
+	output, err := s.executor.RunWithTimeout(doctorTimeout, "doctor")
 	outputStr := string(output)
 	if err != nil {
 		if strings.Contains(outputStr, "Please note that these warnings are just used to help the Homebrew maintainers") ||
@@ -847,14 +855,17 @@ func (s *serviceImpl) UpdateHomebrew(ctx context.Context) string {
 	case phaseStdoutPipe:
 		errorMsg := s.getBackendMsg("backend.errors.creatingPipe", map[string]string{"error": err.Error()})
 		s.eventEmitter.Emit("homebrewUpdateProgress", errorMsg)
+		s.eventEmitter.Emit("homebrewUpdateComplete", errorMsg)
 		return errorMsg
 	case phaseStderrPipe:
 		errorMsg := s.getBackendMsg("backend.errors.creatingErrorPipe", map[string]string{"error": err.Error()})
 		s.eventEmitter.Emit("homebrewUpdateProgress", errorMsg)
+		s.eventEmitter.Emit("homebrewUpdateComplete", errorMsg)
 		return errorMsg
 	case phaseStart:
 		errorMsg := s.getBackendMsg("backend.errors.startingHomebrewUpdate", map[string]string{"error": err.Error()})
 		s.eventEmitter.Emit("homebrewUpdateProgress", errorMsg)
+		s.eventEmitter.Emit("homebrewUpdateComplete", errorMsg)
 		return errorMsg
 	}
 

@@ -195,6 +195,10 @@ func (e *Executor) runWithTimeout(timeout time.Duration, stdoutOnly bool, args .
 	return output, err
 }
 
+// ErrCommandTimeout marks a brew command that was killed for running too long.
+// Callers can tell it apart from brew's own failures with errors.Is.
+var ErrCommandTimeout = errors.New("command timed out")
+
 // runActual performs the actual command execution
 func (e *Executor) runActual(timeout time.Duration, stdoutOnly bool, args ...string) ([]byte, error) {
 	// Wait for a free slot before the timeout starts, so time spent queued
@@ -232,7 +236,7 @@ func (e *Executor) runActual(timeout time.Duration, stdoutOnly bool, args ...str
 		if e.logCallback != nil {
 			go e.logCallback(fmt.Sprintf("ERROR: %s", errorMsg))
 		}
-		return nil, fmt.Errorf("command timed out after %v: brew %v", timeout, args)
+		return nil, fmt.Errorf("%w after %v: brew %v", ErrCommandTimeout, timeout, args)
 	}
 
 	// Log result asynchronously (non-blocking, won't affect command execution)

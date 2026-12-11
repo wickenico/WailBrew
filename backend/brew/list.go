@@ -89,6 +89,7 @@ func (s *ListService) fetchCatalogNames(kind string, args ...string) [][]string 
 // real Homebrew installation.
 type commandRunner interface {
 	Run(args ...string) ([]byte, error)
+	RunWithTimeout(timeout time.Duration, args ...string) ([]byte, error)
 	RunStdoutOnly(args ...string) ([]byte, error)
 	RunNoCacheStdoutOnly(args ...string) ([]byte, error)
 	RunWithTimeoutStdoutOnly(timeout time.Duration, args ...string) ([]byte, error)
@@ -206,7 +207,7 @@ func (s *ListService) GetBrewPackages() [][]string {
 	// Homebrew JSON metadata.
 	infoOutput, infoErr := loadInstalledInfo(s.executor, "--formula")
 	pinnedByName := make(map[string]bool)
-	if infoErr == nil {
+	if infoErr == nil || isPartialResult(infoErr) {
 		var info struct {
 			Formulae []struct {
 				Name      string `json:"name"`
@@ -283,6 +284,13 @@ func (s *ListService) GetBrewCasks() [][]string {
 		return [][]string{{"Error", fmt.Sprintf("Homebrew validation failed: %v", err)}}
 	}
 	installed, err := loadInstalledCasks(s.executor)
+	if isPartialResult(err) {
+		// Some casks could not be loaded: list the others, and still offer
+		// the remedy (such as trusting a tap) for the missing ones.
+		s.reportFailure(err)
+		s.log(fmt.Sprintf("Listing installed casks partially failed: %v", err))
+		err = nil
+	}
 	if err != nil {
 		s.reportFailure(err)
 		if IsBrokenRubyStateError(err.Error()) {

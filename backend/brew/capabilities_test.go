@@ -86,3 +86,7 @@ func TestTrustRemedy_ignoresUnrelatedFailures(t *testing.T) {
 		t.Fatal("expected no trust remedy for an unrelated failure")
 	}
 }
+
+func (c *countingRunner) RunWithTimeout(_ time.Duration, args ...string) ([]byte, error) {
+	return c.Run(args...)
+}
