@@ -16,7 +16,6 @@ import {
     GetAllBrewCasks,
     GetAllBrewPackages,
     GetAppVersion,
-    GetAutoCleanupAfterUpgrade,
     GetBrewCaskSizes,
     GetBrewCasks,
     GetBrewCleanupDryRun,
@@ -58,23 +57,20 @@ import {
     ToggleFavorite,
     TrustBrewTap,
     UnpinBrewPackage,
-    UpdateAllBrewPackages,
-    UpdateBrewPackage,
     UpdateHomebrew,
-    UpdateSelectedBrewPackages,
 } from "../bindings/WailBrew/app";
 import type * as main from "../bindings/WailBrew/models";
 import { NewPackagesToast, showAppToast, ToastCard } from "./components/AppToast";
 import { useBackgroundUpdates } from "./hooks/useBackgroundUpdates";
 import { useDebouncedValue } from "./hooks/useDebouncedValue";
-import { useHideableOperation } from "./hooks/useHideableOperation";
+import type { useHideableOperation } from "./hooks/useHideableOperation";
 import { useInstallOperation } from "./hooks/useInstallOperation";
-import { useOperationListeners } from "./hooks/useOperationListeners";
 import { useServices } from "./hooks/useServices";
 import { useSponsorPrompt } from "./hooks/useSponsorPrompt";
 import { useStartupData } from "./hooks/useStartupData";
 import { useTaps } from "./hooks/useTaps";
 import { useUninstallOperation } from "./hooks/useUninstallOperation";
+import { useUpdateOperations } from "./hooks/useUpdateOperations";
 import { useXcodeLicenseError } from "./hooks/useXcodeLicenseError";
 import { onEvent } from "./utils/events";
 import { loadSizesInBackground } from "./utils/packageSizes";
@@ -184,11 +180,6 @@ const WailBrewApp = () => {
     const [loadingDetailsFor, setLoadingDetailsFor] = useState<string | null>(null);
     const [packageCache, setPackageCache] = useState<Map<string, PackageDetails>>(new Map());
     const [searchQuery, setSearchQuery] = useState<string>("");
-    const [showUpdateConfirm, setShowUpdateConfirm] = useState<boolean>(false);
-    const [showUpdateAllConfirm, setShowUpdateAllConfirm] = useState<boolean>(false);
-    const [updateLogs, setUpdateLogs] = useState<string | null>(null);
-    const [isUpdateAllOperation, setIsUpdateAllOperation] = useState<boolean>(false);
-    const [currentlyUpdatingPackage, setCurrentlyUpdatingPackage] = useState<string | null>(null);
     // Homebrew 6 tap trust: when a tap/install is blocked because the tap is not
     // trusted, we prompt the user to trust it and then retry the original action.
     const [trustPrompt, setTrustPrompt] = useState<{ tap: string; retry: () => void | Promise<void> } | null>(null);
@@ -196,7 +187,6 @@ const WailBrewApp = () => {
     const [isInfoRunning, setIsInfoRunning] = useState<boolean>(false);
     const [showShortcuts, setShowShortcuts] = useState<boolean>(false);
     const [selectedPackages, setSelectedPackages] = useState<Set<string>>(new Set());
-    const [showUpdateSelectedConfirm, setShowUpdateSelectedConfirm] = useState<boolean>(false);
     const [infoPackage, setInfoPackage] = useState<PackageEntry | null>(null);
     const [doctorLog, setDoctorLog] = useState<string>("");
     const [vulnerabilityReport, setVulnerabilityReport] = useState<VulnerabilityReport | null>(null);
@@ -223,23 +213,9 @@ const WailBrewApp = () => {
         isUpToDate: boolean | null;
         latestVersion: string | null;
     }>({ isUpToDate: null, latestVersion: null });
-    const [isUpdateRunning, setIsUpdateRunning] = useState<boolean>(false);
     // Log dialog titles are fixed when an operation starts, so selecting another
     // package while it runs doesn't relabel the dialog.
-    const [updateLogTitle, setUpdateLogTitle] = useState<string | null>(null);
-    // Closing an operation's log dialog while it runs only hides it: the operation
-    // keeps its listeners, logs and running state until brew is done, and the
-    // title bar offers a way back to it (#542).
-    const updateOp = useHideableOperation(isUpdateRunning, () => {
-        setUpdateLogs(null);
-        setUpdateLogTitle(null);
-        setCurrentlyUpdatingPackage(null);
-        setIsUpdateAllOperation(false);
-    });
     const sponsorPrompt = useSponsorPrompt();
-    const recordIfSucceeded = (finalMessage: string, count: number) => {
-        if (finalMessage.startsWith("✅")) sponsorPrompt.recordUpdates(count);
-    };
 
     // Whether a newer WailBrew exists. Same check as the Update dialog (running
     // version vs. the wailbrew cask), so the title bar button and the dialog
@@ -281,11 +257,6 @@ const WailBrewApp = () => {
 
     // Loading timer for development (DEV only — isolated to LoadingTimer component)
     const [loadingStartTime, setLoadingStartTime] = useState<number | null>(null);
-
-    // Background update checking state
-
-    // Progress/complete subscriptions for update operations (never duplicated)
-    const listeners = useOperationListeners();
 
     // Track info request to prevent reopening dialog after close
     const infoRequestIdRef = useRef<number>(0);
@@ -1048,6 +1019,41 @@ const WailBrewApp = () => {
         [selectedFormulaTargets, selectedCaskTargets],
     );
 
+    const {
+        showUpdateConfirm,
+        showUpdateAllConfirm,
+        showUpdateSelectedConfirm,
+        updateLogs,
+        isUpdateRunning,
+        updateOp,
+        getUpdateLogTitle,
+        startPackageUpdate,
+        handleUpdate,
+        handleUpdateConfirmed,
+        handleUpdateAll,
+        handleUpdateAllConfirmed,
+        handleUpdateSelected,
+        handleUpdateSelectedConfirmed,
+        closeUpdateLogs,
+        hideUpdateConfirm,
+        hideUpdateAllConfirm,
+        hideUpdateSelectedConfirm,
+    } = useUpdateOperations({
+        selectedPackage,
+        selectPackage: setSelectedPackage,
+        updatablePackages,
+        setUpdatablePackages,
+        setCasks,
+        updateAllFilter: view === "updatable" ? updatableTypeFilter : "all",
+        selectedTargets,
+        selectedFormulaTargets,
+        selectedCaskTargets,
+        clearSelectedPackages: () => setSelectedPackages(new Set()),
+        refreshPackages: () => handleRefreshPackages(),
+        recordUpdates: (count) => sponsorPrompt.recordUpdates(count),
+        revealIfRunning,
+    });
+
     const filteredRepositories = activeRepositories.filter((repo) =>
         repo.name.toLowerCase().includes(searchQuery.toLowerCase()),
     );
@@ -1178,40 +1184,6 @@ const WailBrewApp = () => {
         }, 200);
     };
 
-    const revealRunningUpdate = () => revealIfRunning(isUpdateRunning, updateOp, "dialogs.updateAlreadyRunning");
-
-    const handleUpdate = (pkg: PackageEntry) => {
-        if (revealRunningUpdate()) return;
-        setSelectedPackage(pkg);
-        setShowUpdateConfirm(true);
-    };
-
-    // Runs `brew cleanup` after an upgrade if the user enabled the setting,
-    // appending its output to the current update log dialog.
-    const runAutoCleanupIfEnabled = async () => {
-        try {
-            const enabled = await GetAutoCleanupAfterUpgrade();
-            if (!enabled) return;
-
-            setUpdateLogs((prev) => {
-                const line = t("dialogs.autoCleanupRunning");
-                return prev ? `${prev}\n\n${line}` : line;
-            });
-
-            const output = await RunBrewCleanup();
-            setUpdateLogs((prev) => (prev ? `${prev}\n${output}` : output));
-        } catch (error) {
-            const errorMsg = `❌ ${t("dialogs.autoCleanupFailed")}: ${String(error)}`;
-            setUpdateLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
-        }
-    };
-
-    const handleUpdateConfirmed = async () => {
-        if (!selectedPackage) return;
-        setShowUpdateConfirm(false);
-        await startPackageUpdate(selectedPackage);
-    };
-
     // WailBrew's own entry in the outdated list, if any (carries the cask's full name)
     const wailbrewUpdate = updatablePackages.find((pkg) => pkg.name.toLowerCase() === "wailbrew");
 
@@ -1220,134 +1192,6 @@ const WailBrewApp = () => {
     const handleUpdateWailbrewNow = () => {
         setShowUpdate(false);
         startPackageUpdate(wailbrewUpdate ?? { name: "wailbrew", installedVersion: "", isCask: true });
-    };
-
-    const startPackageUpdate = async (pkg: PackageEntry) => {
-        if (revealRunningUpdate()) return;
-        const packageName = packageTarget(pkg);
-
-        setIsUpdateAllOperation(false);
-        setCurrentlyUpdatingPackage(null);
-        setUpdateLogTitle(t("dialogs.updateLogs", { name: pkg.name }));
-        updateOp.setIsHidden(false);
-        updateOp.resultRef.current = null;
-        setUpdateLogs(t("dialogs.updating", { name: packageName }));
-        setIsUpdateRunning(true);
-
-        // Set up event listeners for live progress
-        listeners.listen(
-            "packageUpdateProgress",
-            (progress: string) => {
-                setUpdateLogs((prevLogs) => {
-                    if (!prevLogs) {
-                        return `${t("dialogs.updateLogs", { name: packageName })}\n${progress}`;
-                    }
-                    return `${prevLogs}\n${progress}`;
-                });
-            },
-            "packageUpdateComplete",
-            async (finalMessage: string) => {
-                updateOp.resultRef.current = finalMessage;
-                recordIfSucceeded(finalMessage, 1);
-                // Clear cache and update the package lists after successful update
-                await ClearBrewCache();
-                const [updated, installedCasks] = await Promise.all([GetBrewUpdatablePackages(), GetBrewCasks()]);
-                const formatted = updatablePackageEntries(updated);
-                setUpdatablePackages(formatted);
-
-                if (!(installedCasks.length === 1 && installedCasks[0][0] === "Error")) {
-                    setCasks(installedCaskEntries(installedCasks));
-                }
-
-                await runAutoCleanupIfEnabled();
-
-                setIsUpdateRunning(false);
-            },
-        );
-
-        // Start the update process
-        try {
-            await UpdateBrewPackage(packageName, pkg.isCask ?? false);
-        } catch (error) {
-            const errorMsg = `❌ Operation failed: ${String(error)}`;
-            updateOp.resultRef.current = errorMsg;
-            setUpdateLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
-            setIsUpdateRunning(false);
-            listeners.stop();
-        }
-    };
-
-    const handleUpdateAll = () => {
-        if (revealRunningUpdate()) return;
-        setShowUpdateAllConfirm(true);
-    };
-
-    const handleUpdateAllConfirmed = async () => {
-        setShowUpdateAllConfirm(false);
-        if (revealRunningUpdate()) return;
-        const typeFilter = view === "updatable" ? updatableTypeFilter : "all";
-        const outdatedCount = updatablePackages.filter(
-            (pkg) => typeFilter === "all" || (typeFilter === "casks") === !!pkg.isCask,
-        ).length;
-
-        setIsUpdateAllOperation(true);
-        setCurrentlyUpdatingPackage(null);
-        setUpdateLogTitle(t("dialogs.updateAllLogs"));
-        updateOp.setIsHidden(false);
-        updateOp.resultRef.current = null;
-        setUpdateLogs(t("dialogs.updatingAll"));
-        setIsUpdateRunning(true);
-
-        // Set up event listeners for live progress
-        listeners.listen(
-            "packageUpdateProgress",
-            (progress: string) => {
-                // Parse the progress message to detect which package is being updated
-                // Brew typically outputs lines like "==> Upgrading <package>" or "==> Downloading <package>"
-                const upgradingRegex = /==> (?:Upgrading|Pouring|Installing|Downloading) ([^\s]+)/;
-                const upgradingMatch = upgradingRegex.exec(progress);
-                const packageNameWithVersion = upgradingMatch?.[1];
-                if (packageNameWithVersion) {
-                    const packageName = packageNameWithVersion.split(/[@\s]/)[0]; // Remove version info if present
-                    setCurrentlyUpdatingPackage(packageName);
-                }
-
-                setUpdateLogs((prevLogs) => {
-                    if (!prevLogs) {
-                        return `${t("dialogs.updateAllLogs")}\n${progress}`;
-                    }
-                    return `${prevLogs}\n${progress}`;
-                });
-            },
-            "packageUpdateComplete",
-            async (finalMessage: string) => {
-                updateOp.resultRef.current = finalMessage;
-                recordIfSucceeded(finalMessage, outdatedCount);
-                // Update all package lists after successful update
-                await handleRefreshPackages();
-                await runAutoCleanupIfEnabled();
-                setIsUpdateRunning(false);
-                setCurrentlyUpdatingPackage(null);
-            },
-        );
-
-        // Start the update all process
-        try {
-            await UpdateAllBrewPackages(
-                view === "updatable" && updatableTypeFilter !== "all"
-                    ? updatableTypeFilter === "casks"
-                        ? "cask"
-                        : "formula"
-                    : "",
-            );
-        } catch (error) {
-            const errorMsg = `❌ Operation failed: ${String(error)}`;
-            updateOp.resultRef.current = errorMsg;
-            setUpdateLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
-            setIsUpdateRunning(false);
-            setCurrentlyUpdatingPackage(null);
-            listeners.stop();
-        }
     };
 
     const handleShowInfoLogs = async (pkg: PackageEntry) => {
@@ -1394,65 +1238,6 @@ const WailBrewApp = () => {
         setSelectedPackages(new Set());
     };
 
-    const handleUpdateSelected = () => {
-        if (selectedPackages.size === 0) return;
-        if (revealRunningUpdate()) return;
-        setShowUpdateSelectedConfirm(true);
-    };
-
-    const handleUpdateSelectedConfirmed = async () => {
-        setShowUpdateSelectedConfirm(false);
-        if (revealRunningUpdate()) return;
-
-        setIsUpdateAllOperation(true);
-        setCurrentlyUpdatingPackage(null);
-
-        const packageNames = selectedTargets;
-        setUpdateLogTitle(t("dialogs.updateSelectedLogs", { count: packageNames.length }));
-        updateOp.setIsHidden(false);
-        updateOp.resultRef.current = null;
-        setUpdateLogs(t("dialogs.updatingSelected", { count: packageNames.length }));
-        setIsUpdateRunning(true);
-
-        // Set up event listeners for live progress
-        listeners.listen(
-            "packageUpdateProgress",
-            (progress: string) => {
-                setUpdateLogs((prevLogs) => {
-                    if (!prevLogs) {
-                        return progress;
-                    }
-                    return `${prevLogs}\n${progress}`;
-                });
-            },
-            "packageUpdateComplete",
-            async (finalMessage: string) => {
-                updateOp.resultRef.current = finalMessage;
-                recordIfSucceeded(finalMessage, packageNames.length);
-                // Update the package list after successful update
-                await handleRefreshPackages();
-
-                await runAutoCleanupIfEnabled();
-
-                setIsUpdateRunning(false);
-
-                // Clear selections after successful update
-                setSelectedPackages(new Set());
-            },
-        );
-
-        // Start the update process for selected packages
-        try {
-            await UpdateSelectedBrewPackages(selectedFormulaTargets, selectedCaskTargets);
-        } catch (error) {
-            const errorMsg = `❌ Operation failed: ${String(error)}`;
-            updateOp.resultRef.current = errorMsg;
-            setUpdateLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
-            setIsUpdateRunning(false);
-            listeners.stop();
-        }
-    };
-
     // Helper for clearing selection and closing contextual dialogs
     const clearSelection = () => {
         setSelectedPackage(null);
@@ -1467,22 +1252,14 @@ const WailBrewApp = () => {
         // Close confirmation dialogs as they're contextual to the current view
         hideUninstallConfirm();
         hideInstallConfirm();
-        setShowUpdateConfirm(false);
+        hideUpdateConfirm();
 
         // Clear selected package set when changing views
         setSelectedPackages(new Set());
-        setShowUpdateAllConfirm(false);
+        hideUpdateAllConfirm();
 
         // Note: We keep update/install/uninstall logs open if operations are running
         // as these are long-running operations that users may want to monitor
-    };
-
-    // Helper to determine the update log dialog title
-    const getUpdateLogTitle = () => {
-        if (isUpdateAllOperation && currentlyUpdatingPackage) {
-            return t("dialogs.updateLogs", { name: currentlyUpdatingPackage });
-        }
-        return updateLogTitle ?? t("dialogs.updateAllLogs");
     };
 
     // Scan for adoptable apps the first time the view is opened; later scans
@@ -2962,7 +2739,7 @@ const WailBrewApp = () => {
                         open={showUpdateConfirm}
                         message={t("dialogs.confirmUpdate", { name: selectedPackage?.name })}
                         onConfirm={handleUpdateConfirmed}
-                        onCancel={() => setShowUpdateConfirm(false)}
+                        onCancel={hideUpdateConfirm}
                         confirmLabel={t("buttons.yesUpdate")}
                         commandSpec={{
                             action: "upgrade",
@@ -2974,7 +2751,7 @@ const WailBrewApp = () => {
                         open={showUpdateAllConfirm}
                         message={t("dialogs.confirmUpdateAll")}
                         onConfirm={handleUpdateAllConfirmed}
-                        onCancel={() => setShowUpdateAllConfirm(false)}
+                        onCancel={hideUpdateAllConfirm}
                         confirmLabel={t("buttons.yesUpdateAll")}
                         commandSpec={{ action: "upgrade-all", targets: [] }}
                     />
@@ -2982,7 +2759,7 @@ const WailBrewApp = () => {
                         open={showUpdateSelectedConfirm}
                         message={t("dialogs.confirmUpdateSelected", { count: selectedTargets.length })}
                         onConfirm={handleUpdateSelectedConfirmed}
-                        onCancel={() => setShowUpdateSelectedConfirm(false)}
+                        onCancel={hideUpdateSelectedConfirm}
                         confirmLabel={t("buttons.yesUpdateSelected", { count: selectedTargets.length })}
                         commandSpec={{
                             action: "upgrade-selected",
@@ -3069,27 +2846,7 @@ const WailBrewApp = () => {
                         title={getUpdateLogTitle()}
                         log={updateLogs}
                         isRunning={isUpdateRunning}
-                        onClose={async () => {
-                            // While brew is still running, only hide the dialog. Removing the
-                            // listeners here would let the next update receive this one's
-                            // output and completion (#542).
-                            if (isUpdateRunning) {
-                                updateOp.setIsHidden(true);
-                                return;
-                            }
-
-                            // Clean up any pending event listeners (prevents duplicate listeners bug)
-                            listeners.stop();
-
-                            setUpdateLogs(null);
-                            setUpdateLogTitle(null);
-                            setCurrentlyUpdatingPackage(null);
-                            // Refresh packages if this was an update all operation
-                            if (isUpdateAllOperation) {
-                                setIsUpdateAllOperation(false);
-                                await handleRefreshPackages();
-                            }
-                        }}
+                        onClose={closeUpdateLogs}
                     />
                     <LogDialog
                         open={installLogs !== null && !installOp.isHidden}
