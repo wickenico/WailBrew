@@ -27,7 +27,6 @@ import {
     GetBrewPackageInfoAsJson,
     GetBrewPackageSizes,
     GetBrewPackages,
-    GetBrewTapInfo,
     GetBrewUpdatablePackages,
     GetBrewVulnerabilities,
     GetDeprecatedFormulae,
@@ -63,11 +62,9 @@ import {
     SetOutdatedFlag,
     SetUninstallCaskWithZap,
     TakePendingDeepLink,
-    TapBrewRepository,
     ToggleFavorite,
     TrustBrewTap,
     UnpinBrewPackage,
-    UntapBrewRepository,
     UpdateAllBrewPackages,
     UpdateBrewPackage,
     UpdateHomebrew,
@@ -82,6 +79,7 @@ import { useOperationListeners } from "./hooks/useOperationListeners";
 import { useServices } from "./hooks/useServices";
 import { useSponsorPrompt } from "./hooks/useSponsorPrompt";
 import { useStartupData } from "./hooks/useStartupData";
+import { useTaps } from "./hooks/useTaps";
 import { useXcodeLicenseError } from "./hooks/useXcodeLicenseError";
 import { onEvent } from "./utils/events";
 import { loadSizesInBackground } from "./utils/packageSizes";
@@ -191,7 +189,6 @@ const WailBrewApp = () => {
     const [switchingBrewPath, setSwitchingBrewPath] = useState<boolean>(false);
     const [view, setView] = useState<View>("installed");
     const [selectedPackage, setSelectedPackage] = useState<PackageEntry | null>(null);
-    const [selectedRepository, setSelectedRepository] = useState<RepositoryEntry | null>(null);
     const [loadingDetailsFor, setLoadingDetailsFor] = useState<string | null>(null);
     const [packageCache, setPackageCache] = useState<Map<string, PackageDetails>>(new Map());
     const [searchQuery, setSearchQuery] = useState<string>("");
@@ -202,25 +199,16 @@ const WailBrewApp = () => {
     const [showInstallConfirm, setShowInstallConfirm] = useState<boolean>(false);
     const [showUpdateConfirm, setShowUpdateConfirm] = useState<boolean>(false);
     const [showUpdateAllConfirm, setShowUpdateAllConfirm] = useState<boolean>(false);
-    const [showUntapConfirm, setShowUntapConfirm] = useState<boolean>(false);
-    const [showTapInput, setShowTapInput] = useState<boolean>(false);
-    const [untapLogPackages, setUntapLogPackages] = useState<string[]>([]);
     const [updateLogs, setUpdateLogs] = useState<string | null>(null);
     const [isUpdateAllOperation, setIsUpdateAllOperation] = useState<boolean>(false);
     const [currentlyUpdatingPackage, setCurrentlyUpdatingPackage] = useState<string | null>(null);
     const [installLogs, setInstallLogs] = useState<string | null>(null);
     const [uninstallLogs, setUninstallLogs] = useState<string | null>(null);
-    const [untapLogs, setUntapLogs] = useState<string | null>(null);
-    const [tapLogs, setTapLogs] = useState<string | null>(null);
-    const [tappingRepository, setTappingRepository] = useState<string | null>(null);
     // Homebrew 6 tap trust: when a tap/install is blocked because the tap is not
     // trusted, we prompt the user to trust it and then retry the original action.
     const [trustPrompt, setTrustPrompt] = useState<{ tap: string; retry: () => void | Promise<void> } | null>(null);
     const [infoLogs, setInfoLogs] = useState<string | null>(null);
     const [isInfoRunning, setIsInfoRunning] = useState<boolean>(false);
-    const [repositoryInfoLogs, setRepositoryInfoLogs] = useState<string | null>(null);
-    const [infoRepository, setInfoRepository] = useState<RepositoryEntry | null>(null);
-    const [isRepositoryInfoRunning, setIsRepositoryInfoRunning] = useState<boolean>(false);
     const [showShortcuts, setShowShortcuts] = useState<boolean>(false);
     const [selectedPackages, setSelectedPackages] = useState<Set<string>>(new Set());
     const [showUpdateSelectedConfirm, setShowUpdateSelectedConfirm] = useState<boolean>(false);
@@ -338,7 +326,6 @@ const WailBrewApp = () => {
 
     // Track info request to prevent reopening dialog after close
     const infoRequestIdRef = useRef<number>(0);
-    const repositoryInfoRequestIdRef = useRef<number>(0);
 
     // Sidebar resize state
     const [sidebarWidth, setSidebarWidth] = useState<number>(() => {
@@ -564,6 +551,37 @@ const WailBrewApp = () => {
         closeServiceActionLogs,
         closeServiceInfo,
     } = useServices({ active: view === "services" && !loading, setError });
+
+    // Repositories (taps): selection, tap/untap flows and info dialog
+    const {
+        selectedRepository,
+        selectRepository,
+        clearSelectedRepository,
+        showUntapConfirm,
+        cancelUntap,
+        requestUntap,
+        requestTrustForRepository,
+        handleUntapConfirmed,
+        untapLogs,
+        untapLogPackages,
+        closeUntapLogs,
+        showTapInput,
+        openTapInput,
+        closeTapInput,
+        handleTapConfirmed,
+        tapLogs,
+        tappingRepository,
+        closeTapLogs,
+        infoRepository,
+        repositoryInfoLogs,
+        isRepositoryInfoRunning,
+        handleShowRepositoryInfo,
+        closeRepositoryInfo,
+    } = useTaps({
+        refreshPackages: () => handleRefreshPackages(),
+        requestTrust: (tap, retry) => setTrustPrompt({ tap, retry }),
+        onViewAllPackages: () => setView("all"),
+    });
 
     // Load Brewfile snapshots when user switches to "snapshots" view.
     useEffect(() => {
@@ -995,7 +1013,7 @@ const WailBrewApp = () => {
 
     const handleSelect = async (pkg: PackageEntry) => {
         setSelectedPackage(pkg);
-        setSelectedRepository(null);
+        clearSelectedRepository();
 
         const target = packageTarget(pkg);
         const cached = packageCache.get(target);
@@ -1014,7 +1032,7 @@ const WailBrewApp = () => {
     };
 
     const handleRepositorySelect = (repo: RepositoryEntry) => {
-        setSelectedRepository(repo);
+        selectRepository(repo);
         setSelectedPackage(null);
     };
 
@@ -1146,8 +1164,7 @@ const WailBrewApp = () => {
 
     const handleUntapPackageClick = async (packageName: string) => {
         // Close the log dialog
-        setUntapLogs(null);
-        setUntapLogPackages([]);
+        closeUntapLogs();
 
         // Navigate to the package in "installed" view
         setSearchQuery("");
@@ -1474,7 +1491,7 @@ const WailBrewApp = () => {
     // Helper for clearing selection and closing contextual dialogs
     const clearSelection = () => {
         setSelectedPackage(null);
-        setSelectedRepository(null);
+        clearSelectedRepository();
         clearSelectedService();
 
         // Close contextual dialogs when navigating to a different view
@@ -1532,224 +1549,6 @@ const WailBrewApp = () => {
         SetUninstallCaskWithZap(checked).catch((err) => {
             console.error("Failed to persist zap uninstall setting:", err);
         });
-    };
-
-    const handleUntapRepository = (repo: RepositoryEntry) => {
-        setSelectedRepository(repo);
-        setShowUntapConfirm(true);
-    };
-
-    const handleTrustRepository = (repo: RepositoryEntry) => {
-        setSelectedRepository(repo);
-        setTrustPrompt({
-            tap: repo.name,
-            retry: () => handleRefreshPackages(),
-        });
-    };
-
-    const handleUntapConfirmed = async () => {
-        if (!selectedRepository) return;
-        setShowUntapConfirm(false);
-        setUntapLogs(t("dialogs.untapping", { name: selectedRepository.name }));
-
-        // Use a ref to accumulate logs for error checking
-        const logsRef = { current: t("dialogs.untapping", { name: selectedRepository.name }) };
-
-        // Set up event listeners for live progress
-        const progressListener = onEvent("repositoryUntapProgress", (progress: string) => {
-            setUntapLogs((prevLogs) => {
-                const newLogs = prevLogs
-                    ? `${prevLogs}\n${progress}`
-                    : `${t("dialogs.untapLogs", { name: selectedRepository.name })}\n${progress}`;
-                logsRef.current = newLogs;
-                return newLogs;
-            });
-        });
-
-        const completeListener = onEvent("repositoryUntapComplete", async (finalMessage: string) => {
-            // Get the final accumulated logs including the final message
-            const allLogs = `${logsRef.current}\n${finalMessage}`;
-
-            // Check if untap failed due to installed packages
-            const isError = allLogs.includes("❌") || allLogs.includes("failed") || allLogs.includes("Error:");
-            const hasInstalledPackages =
-                allLogs.includes("contains the following installed") || allLogs.includes("installed formulae or casks");
-
-            if (isError && hasInstalledPackages) {
-                // Parse the error message to extract package names
-                const packages: string[] = [];
-                const lines = allLogs.split("\n");
-                let inPackageList = false;
-
-                for (const line of lines) {
-                    const trimmed = line.trim();
-                    // Look for the error message that indicates installed packages
-                    if (trimmed.includes("contains the following installed")) {
-                        inPackageList = true;
-                        continue;
-                    }
-                    // Extract package names (they appear after the error message, usually indented or with warning icons)
-                    if (inPackageList && trimmed.length > 0) {
-                        // Remove emoji/icon prefixes and extract package name
-                        const cleanName = trimmed
-                            .replace(/^⚠️\s*/, "")
-                            .replace(/^▲\s*/, "")
-                            .replace(/^🗑️\s*/, "")
-                            .replace(/^❌\s*/, "")
-                            .trim();
-                        // Skip if it's still an error message line
-                        if (
-                            !cleanName.includes("Error:") &&
-                            !cleanName.includes("failed") &&
-                            cleanName.length > 0 &&
-                            !cleanName.includes("exit status") &&
-                            !cleanName.includes("Refusing to untap") &&
-                            !cleanName.includes("because it contains")
-                        ) {
-                            packages.push(cleanName);
-                        }
-                    }
-                    // Stop if we hit the final error message
-                    if (trimmed.includes("failed:") || trimmed.includes("exit status")) {
-                        break;
-                    }
-                }
-
-                if (packages.length > 0) {
-                    // Make packages clickable in the log dialog
-                    setUntapLogPackages(packages);
-                    // Keep the log dialog open so user can click on package links
-
-                    // Clean up event listeners
-                    progressListener();
-                    completeListener();
-                    return;
-                }
-            }
-
-            // Update the repository list after successful untap
-            await handleRefreshPackages();
-            setUntapLogs(null);
-            setUntapLogPackages([]);
-
-            // Clean up event listeners
-            progressListener();
-            completeListener();
-        });
-
-        // Start the untap process
-        await UntapBrewRepository(selectedRepository.name);
-    };
-
-    const handleTapRepository = () => {
-        setShowTapInput(true);
-    };
-
-    const handleShowRepositoryInfo = async (repo: RepositoryEntry) => {
-        const currentRequestId = ++repositoryInfoRequestIdRef.current;
-        setInfoRepository(repo);
-        setIsRepositoryInfoRunning(true);
-        setRepositoryInfoLogs(t("dialogs.gettingInfo", { name: repo.name }));
-
-        try {
-            const info = await GetBrewTapInfo(repo.name);
-            if (currentRequestId === repositoryInfoRequestIdRef.current) {
-                setRepositoryInfoLogs(info);
-            }
-        } catch (error) {
-            if (currentRequestId === repositoryInfoRequestIdRef.current) {
-                setRepositoryInfoLogs(`${t("dialogs.packageInfo")}\nError: ${error}`);
-            }
-        } finally {
-            if (currentRequestId === repositoryInfoRequestIdRef.current) {
-                setIsRepositoryInfoRunning(false);
-            }
-        }
-    };
-
-    const handleTapConfirmed = async (tapName: string, tapURL: string) => {
-        setShowTapInput(false);
-        setTappingRepository(tapName);
-        setTapLogs(t("dialogs.tapping", { name: tapName }));
-
-        // Store current package lists before tapping
-        const [oldAllPackages, oldCasks] = await Promise.all([GetAllBrewPackages(), GetBrewCasks()]);
-
-        const oldAllPackagesSet = new Set(oldAllPackages.map(([name]: string[]) => name));
-        const oldCasksSet = new Set(oldCasks.map(([name]: string[]) => name));
-
-        // Set up event listeners for live progress
-        const progressListener = onEvent("repositoryTapProgress", (progress: string) => {
-            setTapLogs((prevLogs) => {
-                if (!prevLogs) {
-                    return `${t("dialogs.tapLogs", { name: tapName })}\n${progress}`;
-                }
-                return `${prevLogs}\n${progress}`;
-            });
-        });
-
-        // Homebrew 6: tap blocked because it is not trusted -> offer to trust and retry
-        const trustListener = onEvent("repositoryTapTrustRequired", (tap: string) => {
-            setTrustPrompt({
-                tap: tap || tapName,
-                retry: () => handleTapConfirmed(tapName, tapURL),
-            });
-        });
-
-        const completeListener = onEvent("repositoryTapComplete", async (finalMessage: string) => {
-            // Check if tap was successful (not an error message)
-            const isSuccess = !finalMessage.includes("❌") && !finalMessage.includes("failed");
-
-            if (isSuccess) {
-                // Get new package lists after tapping
-                const [newAllPackages, newCasks] = await Promise.all([GetAllBrewPackages(), GetBrewCasks()]);
-
-                // Find new packages
-                const newFormulae: string[] = [];
-                const newCasksList: string[] = [];
-
-                newAllPackages.forEach(([name]: string[]) => {
-                    if (!oldAllPackagesSet.has(name)) {
-                        newFormulae.push(name);
-                    }
-                });
-
-                newCasks.forEach(([name]: string[]) => {
-                    if (!oldCasksSet.has(name)) {
-                        newCasksList.push(name);
-                    }
-                });
-
-                const totalNew = newFormulae.length + newCasksList.length;
-
-                // Show toast notification if new packages were discovered
-                if (totalNew > 0) {
-                    toast.dismiss("newPackagesDiscovered");
-
-                    showAppToast("newPackagesDiscovered", 10000, (toastId) => (
-                        <NewPackagesToast
-                            toastId={toastId}
-                            newFormulae={newFormulae}
-                            newCasks={newCasksList}
-                            onViewAll={() => setView("all")}
-                        />
-                    ));
-                }
-            }
-
-            // Update the repository list after tap completion
-            await handleRefreshPackages();
-            setTapLogs(null);
-            setTappingRepository(null);
-
-            // Clean up event listeners
-            progressListener();
-            completeListener();
-            trustListener();
-        });
-
-        // Start the tap process
-        await TapBrewRepository(tapName, tapURL);
     };
 
     // Scan for adoptable apps the first time the view is opened; later scans
@@ -3083,7 +2882,7 @@ const WailBrewApp = () => {
                                 onSearchChange={setSearchQuery}
                                 onClearSearch={() => setSearchQuery("")}
                                 actions={
-                                    <button type="button" className="doctor-button" onClick={handleTapRepository}>
+                                    <button type="button" className="doctor-button" onClick={openTapInput}>
                                         {t("buttons.tap")}
                                     </button>
                                 }
@@ -3094,9 +2893,9 @@ const WailBrewApp = () => {
                                 selectedRepository={selectedRepository}
                                 loading={loading}
                                 onSelect={handleRepositorySelect}
-                                onUntap={handleUntapRepository}
+                                onUntap={requestUntap}
                                 onShowInfo={handleShowRepositoryInfo}
-                                onTrust={handleTrustRepository}
+                                onTrust={requestTrustForRepository}
                             />
                             <div className="info-footer-container">
                                 <div className="package-info">
@@ -3443,7 +3242,7 @@ const WailBrewApp = () => {
                         open={showUntapConfirm}
                         message={t("dialogs.confirmUntap", { name: selectedRepository?.name })}
                         onConfirm={handleUntapConfirmed}
-                        onCancel={() => setShowUntapConfirm(false)}
+                        onCancel={cancelUntap}
                         confirmLabel={t("buttons.yesUntap")}
                         destructive={true}
                         commandSpec={{
@@ -3581,10 +3380,7 @@ const WailBrewApp = () => {
                         isRunning={false}
                         clickablePackages={untapLogPackages}
                         onPackageClick={handleUntapPackageClick}
-                        onClose={() => {
-                            setUntapLogs(null);
-                            setUntapLogPackages([]);
-                        }}
+                        onClose={closeUntapLogs}
                     />
                     <LogDialog
                         open={tapLogs !== null}
@@ -3593,16 +3389,9 @@ const WailBrewApp = () => {
                         }
                         log={tapLogs}
                         isRunning={false}
-                        onClose={() => {
-                            setTapLogs(null);
-                            setTappingRepository(null);
-                        }}
+                        onClose={closeTapLogs}
                     />
-                    <TapInputDialog
-                        open={showTapInput}
-                        onConfirm={handleTapConfirmed}
-                        onCancel={() => setShowTapInput(false)}
-                    />
+                    <TapInputDialog open={showTapInput} onConfirm={handleTapConfirmed} onCancel={closeTapInput} />
                     <PackageInfoDialog
                         open={!!infoLogs}
                         title={t("dialogs.packageInfo", { name: infoPackage?.name })}
@@ -3635,12 +3424,7 @@ const WailBrewApp = () => {
                         open={infoRepository !== null}
                         title={t("dialogs.repositoryInfo", { name: infoRepository?.name || "" })}
                         log={repositoryInfoLogs}
-                        onClose={() => {
-                            repositoryInfoRequestIdRef.current++;
-                            setRepositoryInfoLogs(null);
-                            setInfoRepository(null);
-                            setIsRepositoryInfoRunning(false);
-                        }}
+                        onClose={closeRepositoryInfo}
                         isRunning={isRepositoryInfoRunning}
                     />
                     <LogDialog
