@@ -1,97 +1,62 @@
-import { System, Window } from "@wailsio/runtime";
+import { Window } from "@wailsio/runtime";
 import { AlertTriangle, CheckSquare, CircleArrowUp, PartyPopper, Pin, RefreshCw, Sparkles, Star } from "lucide-react";
 import type React from "react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import {
-    AdoptBrewCask,
-    CanModifyApp,
-    CheckBrewLocation,
     CheckForUpdates,
     CheckHomebrewUpdate,
-    ClearBrewCache,
-    CreateSnapshot,
-    DeleteSnapshot,
     ExecuteBrewDoctorCommand,
-    GetAdoptableApps,
-    GetAllBrewCasks,
-    GetAllBrewPackages,
     GetAppVersion,
-    GetAutoCleanupAfterUpgrade,
-    GetBrewCaskSizes,
-    GetBrewCasks,
     GetBrewCleanupDryRun,
-    GetBrewLeaves,
-    GetBrewPackageInfo,
-    GetBrewPackageInfoAsJson,
-    GetBrewPackageSizes,
-    GetBrewPackages,
     GetBrewUpdatablePackages,
-    GetBrewVulnerabilities,
     GetDeprecatedFormulae,
-    GetFavorites,
     GetHomebrewVersion,
-    GetInstalledDependents,
-    GetInstalledStateFingerprint,
     GetLandingTab,
     GetOutdatedCounts,
     GetOutdatedFlag,
     GetSessionLogEntries,
-    GetSortFavoritesToTop,
-    GetStartupDataWithUpdate,
-    GetUninstallCaskWithZap,
-    GetUntrustedTaps,
-    InstallBrewPackage,
-    ListSnapshots,
     OpenAppManagementSettings,
-    PinBrewPackage,
-    RemoveBrewPackage,
-    RestoreSnapshot,
-    RevealSnapshot,
     RunBrewAutoremove,
     RunBrewAutoremoveDryRun,
     RunBrewCleanup,
     RunBrewCleanupDryRun,
     RunBrewDoctor,
     SaveWindowGeometry,
-    SetBrewPath,
     SetDockBadgeCount,
     SetDockBadgeCountSync,
     SetLanguage,
     SetOutdatedFlag,
-    SetUninstallCaskWithZap,
-    TakePendingDeepLink,
-    ToggleFavorite,
     TrustBrewTap,
-    UnpinBrewPackage,
-    UpdateAllBrewPackages,
-    UpdateBrewPackage,
     UpdateHomebrew,
-    UpdateSelectedBrewPackages,
 } from "../bindings/WailBrew/app";
 import type * as main from "../bindings/WailBrew/models";
 import { NewPackagesToast, showAppToast, ToastCard } from "./components/AppToast";
+import { useAdoptableScan } from "./hooks/useAdoptableScan";
 import { useBackgroundUpdates } from "./hooks/useBackgroundUpdates";
+import { useBrewLocation } from "./hooks/useBrewLocation";
+import { useCatalogs } from "./hooks/useCatalogs";
 import { useDebouncedValue } from "./hooks/useDebouncedValue";
-import { useHideableOperation } from "./hooks/useHideableOperation";
-import { useOperationListeners } from "./hooks/useOperationListeners";
+import { useDeepLinks } from "./hooks/useDeepLinks";
+import { useFavoritesAndPins } from "./hooks/useFavoritesAndPins";
+import type { useHideableOperation } from "./hooks/useHideableOperation";
+import { useInstallOperation } from "./hooks/useInstallOperation";
+import { usePackageDetails } from "./hooks/usePackageDetails";
+import { usePackageInfo } from "./hooks/usePackageInfo";
+import { usePackageRefresh } from "./hooks/usePackageRefresh";
 import { useServices } from "./hooks/useServices";
+import { useSidebar } from "./hooks/useSidebar";
+import { useSnapshots } from "./hooks/useSnapshots";
 import { useSponsorPrompt } from "./hooks/useSponsorPrompt";
 import { useStartupData } from "./hooks/useStartupData";
 import { useTaps } from "./hooks/useTaps";
+import { useUninstallOperation } from "./hooks/useUninstallOperation";
+import { useUpdateOperations } from "./hooks/useUpdateOperations";
+import { useVulnerabilityScan } from "./hooks/useVulnerabilityScan";
 import { useXcodeLicenseError } from "./hooks/useXcodeLicenseError";
 import { onEvent } from "./utils/events";
-import { loadSizesInBackground } from "./utils/packageSizes";
-import {
-    carryOverSizes,
-    installedCaskEntries,
-    installedFormulaEntries,
-    markInstalled,
-    packageDetails,
-    packageTarget,
-    updatablePackageEntries,
-} from "./utils/packages";
+import { packageTarget, updatablePackageEntries } from "./utils/packages";
 import {
     ALL_PACKAGES_COLUMNS,
     INSTALLED_COLUMNS,
@@ -134,19 +99,7 @@ import UntrustedTapsBanner from "./components/UntrustedTapsBanner";
 import UpdateDialog from "./components/UpdateDialog";
 import XcodeLicenseBanner from "./components/XcodeLicenseBanner";
 import { mapToSupportedLanguage } from "./i18n/languageUtils";
-import type {
-    AdoptableApp,
-    AdoptCandidate,
-    AdoptScanResult,
-    PackageDetails,
-    PackageEntry,
-    RepositoryEntry,
-    SnapshotEntry,
-    View,
-    VulnerabilityReport,
-} from "./types";
-import { displayCaskVersion } from "./utils/adopt";
-import { type DeepLink, resolveDeepLinkPackage } from "./utils/deepLink";
+import type { PackageEntry, RepositoryEntry, View } from "./types";
 import { installedNameSet } from "./utils/trending";
 import { isXcodeLicenseError } from "./utils/xcodeLicense";
 
@@ -161,73 +114,57 @@ const WailBrewApp = () => {
     const [outdatedMode, setOutdatedMode] = useState<"none" | "greedy" | "greedy-auto-updates">("greedy-auto-updates");
     const [outdatedCounts, setOutdatedCounts] = useState<Record<string, number | undefined>>({});
     const [switchingOutdatedMode, setSwitchingOutdatedMode] = useState(false);
-    const [allPackages, setAllPackages] = useState<PackageEntry[]>([]);
-    const [allPackagesLoaded, setAllPackagesLoaded] = useState<boolean>(false);
-    const [loadingAllPackages, setLoadingAllPackages] = useState<boolean>(false);
-    const [allCasksAll, setAllCasksAll] = useState<PackageEntry[]>([]);
-    const [allCasksLoaded, setAllCasksLoaded] = useState<boolean>(false);
-    // Taps whose packages Homebrew leaves out of the catalog views until trusted.
-    const [untrustedTaps, setUntrustedTaps] = useState<string[]>([]);
-    const [loadingAllCasks, setLoadingAllCasks] = useState<boolean>(false);
     const [leavesPackages, setLeavesPackages] = useState<PackageEntry[]>([]);
     const [repositories, setRepositories] = useState<RepositoryEntry[]>([]);
-    const [snapshots, setSnapshots] = useState<SnapshotEntry[]>([]);
-    const [snapshotsLoaded, setSnapshotsLoaded] = useState<boolean>(false);
-    const [loadingSnapshots, setLoadingSnapshots] = useState<boolean>(false);
-    const [creatingSnapshot, setCreatingSnapshot] = useState<boolean>(false);
-    const [showSnapshotNameDialog, setShowSnapshotNameDialog] = useState<boolean>(false);
-    const [snapshotToRestore, setSnapshotToRestore] = useState<SnapshotEntry | null>(null);
-    const [snapshotToDelete, setSnapshotToDelete] = useState<SnapshotEntry | null>(null);
-    const [restoreCleanup, setRestoreCleanup] = useState<boolean>(false);
     const [loading, setLoading] = useState<boolean>(true);
-    const [pendingDeepLink, setPendingDeepLink] = useState<DeepLink | null>(null);
     const [error, setError] = useState<string>("");
     const { hasXcodeLicenseError, clearXcodeLicenseError } = useXcodeLicenseError();
-    const [brewLocationSuggestion, setBrewLocationSuggestion] = useState<{ current: string; suggested: string } | null>(
-        null,
-    );
-    const [switchingBrewPath, setSwitchingBrewPath] = useState<boolean>(false);
     const [view, setView] = useState<View>("installed");
+    const {
+        brewLocationSuggestion,
+        switchingBrewPath,
+        checkBrewLocation,
+        handleSwitchBrewPath,
+        dismissBrewLocationSuggestion,
+    } = useBrewLocation({ setError, refreshPackages: () => handleRefreshPackages() });
+    const {
+        allPackages,
+        setAllPackages,
+        allPackagesLoaded,
+        loadingAllPackages,
+        allCasksAll,
+        setAllCasksAll,
+        allCasksLoaded,
+        loadingAllCasks,
+        untrustedTaps,
+        loadAllPackages,
+        loadAllCasks,
+        resetCatalogs,
+    } = useCatalogs({ view, startupLoading: loading, setError });
+    const {
+        favorites,
+        sortFavoritesToTop,
+        setSortFavoritesToTop,
+        showFavoritesOnly,
+        setShowFavoritesOnly,
+        showPinnedOnly,
+        setShowPinnedOnly,
+        handleToggleFavorite,
+        handleTogglePin,
+    } = useFavoritesAndPins({ setPackages, setCasks, setUpdatablePackages });
     const [selectedPackage, setSelectedPackage] = useState<PackageEntry | null>(null);
-    const [loadingDetailsFor, setLoadingDetailsFor] = useState<string | null>(null);
-    const [packageCache, setPackageCache] = useState<Map<string, PackageDetails>>(new Map());
     const [searchQuery, setSearchQuery] = useState<string>("");
-    const [showConfirm, setShowConfirm] = useState<boolean>(false);
-    const [uninstallDependents, setUninstallDependents] = useState<string[]>([]);
-    const [uninstallIsCask, setUninstallIsCask] = useState<boolean>(false);
-    const [zapUninstall, setZapUninstall] = useState<boolean>(false);
-    const [showInstallConfirm, setShowInstallConfirm] = useState<boolean>(false);
-    const [showUpdateConfirm, setShowUpdateConfirm] = useState<boolean>(false);
-    const [showUpdateAllConfirm, setShowUpdateAllConfirm] = useState<boolean>(false);
-    const [updateLogs, setUpdateLogs] = useState<string | null>(null);
-    const [isUpdateAllOperation, setIsUpdateAllOperation] = useState<boolean>(false);
-    const [currentlyUpdatingPackage, setCurrentlyUpdatingPackage] = useState<string | null>(null);
-    const [installLogs, setInstallLogs] = useState<string | null>(null);
-    const [uninstallLogs, setUninstallLogs] = useState<string | null>(null);
     // Homebrew 6 tap trust: when a tap/install is blocked because the tap is not
     // trusted, we prompt the user to trust it and then retry the original action.
     const [trustPrompt, setTrustPrompt] = useState<{ tap: string; retry: () => void | Promise<void> } | null>(null);
-    const [infoLogs, setInfoLogs] = useState<string | null>(null);
-    const [isInfoRunning, setIsInfoRunning] = useState<boolean>(false);
+    const { infoLogs, infoPackage, isInfoRunning, handleShowInfoLogs, closePackageInfo, resetPackageInfo } =
+        usePackageInfo();
     const [showShortcuts, setShowShortcuts] = useState<boolean>(false);
     const [selectedPackages, setSelectedPackages] = useState<Set<string>>(new Set());
-    const [showUpdateSelectedConfirm, setShowUpdateSelectedConfirm] = useState<boolean>(false);
-    const [infoPackage, setInfoPackage] = useState<PackageEntry | null>(null);
     const [doctorLog, setDoctorLog] = useState<string>("");
-    const [vulnerabilityReport, setVulnerabilityReport] = useState<VulnerabilityReport | null>(null);
-    const [vulnerabilityError, setVulnerabilityError] = useState<string | null>(null);
-    const [scanningVulnerabilities, setScanningVulnerabilities] = useState(false);
-    const [adoptResult, setAdoptResult] = useState<AdoptScanResult | null>(null);
-    const [adoptError, setAdoptError] = useState<string | null>(null);
-    const [scanningAdoptable, setScanningAdoptable] = useState(false);
-    const [adoptPrompt, setAdoptPrompt] = useState<{
-        app: AdoptableApp;
-        candidate: AdoptCandidate;
-        replace: boolean;
-    } | null>(null);
-    const adoptScanRequestedRef = useRef(false);
-    // Name of the app macOS' App Management protection blocked, if any.
-    const [appManagementBlockedApp, setAppManagementBlockedApp] = useState<string | null>(null);
+    const { vulnerabilityReport, vulnerabilityError, scanningVulnerabilities, scanVulnerabilities } =
+        useVulnerabilityScan();
+    const { adoptResult, adoptError, scanningAdoptable, scanAdoptableApps } = useAdoptableScan(view === "adoptable");
     const [runningDoctorCommand, setRunningDoctorCommand] = useState<string | null>(null);
     const [deprecatedFormulae, setDeprecatedFormulae] = useState<string[]>([]);
     const [selectedDeprecatedPackage, setSelectedDeprecatedPackage] = useState<PackageEntry | null>(null);
@@ -235,48 +172,15 @@ const WailBrewApp = () => {
     const [leavesError, setLeavesError] = useState<string>("");
     const [installedFilter, setInstalledFilter] = useState<"all" | "on_request" | "dependency">("all");
     const [updatableTypeFilter, setUpdatableTypeFilter] = useState<"all" | "formulae" | "casks">("all");
-    const [favorites, setFavorites] = useState<Set<string>>(new Set());
-    const [sortFavoritesToTop, setSortFavoritesToTop] = useState<boolean>(false);
-    const [showFavoritesOnly, setShowFavoritesOnly] = useState<boolean>(false);
-    const [showPinnedOnly, setShowPinnedOnly] = useState<boolean>(false);
     const [homebrewLog, setHomebrewLog] = useState<string>("");
     const [homebrewVersion, setHomebrewVersion] = useState<string>("");
     const [homebrewUpdateStatus, setHomebrewUpdateStatus] = useState<{
         isUpToDate: boolean | null;
         latestVersion: string | null;
     }>({ isUpToDate: null, latestVersion: null });
-    const [isUpdateRunning, setIsUpdateRunning] = useState<boolean>(false);
-    const [isInstallRunning, setIsInstallRunning] = useState<boolean>(false);
-    const [isUninstallRunning, setIsUninstallRunning] = useState<boolean>(false);
     // Log dialog titles are fixed when an operation starts, so selecting another
     // package while it runs doesn't relabel the dialog.
-    const [updateLogTitle, setUpdateLogTitle] = useState<string | null>(null);
-    const [installLogTitle, setInstallLogTitle] = useState<string | null>(null);
-    const [uninstallLogTitle, setUninstallLogTitle] = useState<string | null>(null);
-    // Closing an operation's log dialog while it runs only hides it: the operation
-    // keeps its listeners, logs and running state until brew is done, and the
-    // title bar offers a way back to it (#542).
-    const updateOp = useHideableOperation(isUpdateRunning, () => {
-        setUpdateLogs(null);
-        setUpdateLogTitle(null);
-        setCurrentlyUpdatingPackage(null);
-        setIsUpdateAllOperation(false);
-    });
     const sponsorPrompt = useSponsorPrompt();
-    const recordIfSucceeded = (finalMessage: string, count: number) => {
-        if (finalMessage.startsWith("✅")) sponsorPrompt.recordUpdates(count);
-    };
-    const installOp = useHideableOperation(isInstallRunning, () => {
-        setInstallLogs(null);
-        setInstallLogTitle(null);
-    });
-    const uninstallOp = useHideableOperation(isUninstallRunning, () => {
-        setUninstallLogs(null);
-        setUninstallLogTitle(null);
-    });
-    // Identifies the current install so a superseded one (e.g. replaced by the
-    // retry after trusting a tap) can't mark the new one as finished.
-    const installRunIdRef = useRef<number>(0);
 
     // Whether a newer WailBrew exists. Same check as the Update dialog (running
     // version vs. the wailbrew cask), so the title bar button and the dialog
@@ -309,54 +213,18 @@ const WailBrewApp = () => {
     const lastSyncedLanguage = useRef<string>("en");
     const isInitialLoad = useRef<boolean>(true);
 
-    // Fingerprint of the installed Homebrew state that the lists on screen
-    // reflect. When the window regains focus and the fingerprint differs,
-    // something changed outside WailBrew (e.g. brew in a terminal) and the
-    // installed lists are reloaded quietly.
-    const installedFingerprint = useRef<string | null>(null);
-    const installedSyncRunning = useRef<boolean>(false);
-
     // Loading timer for development (DEV only — isolated to LoadingTimer component)
     const [loadingStartTime, setLoadingStartTime] = useState<number | null>(null);
 
-    // Background update checking state
-
-    // Progress/complete subscriptions for update operations (never duplicated)
-    const listeners = useOperationListeners();
-
-    // Track info request to prevent reopening dialog after close
-    const infoRequestIdRef = useRef<number>(0);
-
     // Sidebar resize state
-    const [sidebarWidth, setSidebarWidth] = useState<number>(() => {
-        const saved = localStorage.getItem("sidebarWidth");
-        return saved ? parseInt(saved, 10) : 220;
-    });
-    const [isResizing, setIsResizing] = useState<boolean>(false);
-    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
-        return localStorage.getItem("sidebarCollapsed") === "true";
-    });
-
-    const toggleSidebarCollapsed = () => {
-        setIsSidebarCollapsed((prev) => {
-            const next = !prev;
-            localStorage.setItem("sidebarCollapsed", next.toString());
-            return next;
-        });
-    };
-
-    // macOS uses an inset, transparent title bar so the sidebar's collapse
-    // toggle can sit next to the traffic lights; other platforms keep their
-    // normal title bar and don't need the extra top clearance.
-    const [isMacInsetTitleBar, setIsMacInsetTitleBar] = useState(false);
-    useEffect(() => {
-        System.Environment()
-            .then((env) => {
-                if (env.OS === "darwin") setIsMacInsetTitleBar(true);
-            })
-            .catch(() => {});
-    }, []);
-    const sidebarRef = useRef<HTMLElement>(null);
+    const {
+        sidebarWidth,
+        sidebarRef,
+        isSidebarCollapsed,
+        toggleSidebarCollapsed,
+        isMacInsetTitleBar,
+        handleResizeStart,
+    } = useSidebar();
 
     const openSessionLogs = async () => {
         try {
@@ -377,61 +245,6 @@ const WailBrewApp = () => {
             })
             .catch(() => {});
     }, []);
-
-    useEffect(() => {
-        GetFavorites()
-            .then((names) => setFavorites(new Set(names)))
-            .catch(() => {});
-        GetSortFavoritesToTop()
-            .then(setSortFavoritesToTop)
-            .catch(() => {});
-    }, []);
-
-    const handleToggleFavorite = async (pkg: PackageEntry) => {
-        try {
-            await ToggleFavorite(pkg.name);
-            setFavorites((prev) => {
-                const next = new Set(prev);
-                if (next.has(pkg.name)) {
-                    next.delete(pkg.name);
-                } else {
-                    next.add(pkg.name);
-                }
-                return next;
-            });
-        } catch (error) {
-            console.error("Failed to toggle favorite:", error);
-            toast.error(String(error));
-        }
-    };
-
-    const handleTogglePin = async (pkg: PackageEntry) => {
-        const nextPinned = !pkg.isPinned;
-        try {
-            // Pin/Unpin return a result message rather than throwing, matching the
-            // other brew-action bindings (Install/Update/Remove), so failures must
-            // be detected from the message text instead of a rejected promise.
-            const message = nextPinned
-                ? await PinBrewPackage(packageTarget(pkg))
-                : await UnpinBrewPackage(packageTarget(pkg));
-            if (message.includes("❌")) {
-                toast.error(message);
-                return;
-            }
-            const applyPinned = (list: PackageEntry[]) =>
-                list.map((p) => (p.name === pkg.name ? { ...p, isPinned: nextPinned } : p));
-            setPackages(applyPinned);
-            setCasks(applyPinned);
-            // Pinning is the mechanism that hides a package from the Updatable view
-            // (mirrors brew itself), so drop it immediately for responsive feedback.
-            if (nextPinned) {
-                setUpdatablePackages((prev) => prev.filter((p) => p.name !== pkg.name));
-            }
-        } catch (error) {
-            console.error("Failed to toggle pin:", error);
-            toast.error(String(error));
-        }
-    };
 
     // Persist window geometry on resize/move so it survives force-quits and
     // crashes (where the Go shutdown hook may not run). Debounced to avoid
@@ -483,7 +296,7 @@ const WailBrewApp = () => {
         setError,
         setLoading,
         setLoadingStartTime,
-        clearBrewLocationSuggestion: () => setBrewLocationSuggestion(null),
+        clearBrewLocationSuggestion: dismissBrewLocationSuggestion,
         checkBrewLocation: () => void checkBrewLocation(),
         rememberInstalledState: () => rememberInstalledState(),
         refreshAppUpdateInfo: () => void refreshAppUpdateInfo(),
@@ -518,17 +331,6 @@ const WailBrewApp = () => {
             cancelled = true;
         };
     }, [i18n.language, i18n.resolvedLanguage]);
-
-    // Load all packages when user switches to "all" view.
-    // Wait for the initial startup (which runs brew update) to complete before
-    // calling brew formulae - otherwise the API cache may not be populated yet
-    // on a fresh Homebrew installation, resulting in an empty package list.
-    useEffect(() => {
-        if (view === "all" && !loading && !allPackagesLoaded && !loadingAllPackages) {
-            loadAllPackages();
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [view, loading, allPackagesLoaded, loadingAllPackages]);
 
     // Homebrew-managed services (list loads lazily when the view opens)
     const {
@@ -583,13 +385,106 @@ const WailBrewApp = () => {
         onViewAllPackages: () => setView("all"),
     });
 
-    // Load Brewfile snapshots when user switches to "snapshots" view.
-    useEffect(() => {
-        if (view === "snapshots" && !loading && !snapshotsLoaded && !loadingSnapshots) {
-            loadSnapshots();
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [view, loading, snapshotsLoaded, loadingSnapshots]);
+    // Only one operation of a kind runs at a time: e.g. all updates share the
+    // packageUpdateProgress and packageUpdateComplete events, so a second one
+    // would receive the first one's output and completion (#542). Shows the
+    // running operation instead and returns true.
+    const revealIfRunning = (
+        isRunning: boolean,
+        op: ReturnType<typeof useHideableOperation>,
+        messageKey: string,
+    ): boolean => {
+        if (!isRunning) return false;
+        op.setIsHidden(false);
+        toast(t(messageKey), { duration: 3000, position: "bottom-center" });
+        return true;
+    };
+    // Uninstalling formulae and casks
+    const {
+        showConfirm,
+        uninstallDependents,
+        uninstallIsCask,
+        zapUninstall,
+        uninstallLogs,
+        uninstallLogTitle,
+        isUninstallRunning,
+        uninstallOp,
+        revealRunningUninstall,
+        handleUninstallPackage,
+        requestFormulaUninstall,
+        handleToggleZapUninstall,
+        confirmUninstall,
+        cancelUninstall,
+        hideUninstallConfirm,
+        closeUninstallLogs,
+    } = useUninstallOperation({
+        selectedPackage,
+        selectPackage: setSelectedPackage,
+        isCaskView: view === "casks" || view === "allCasks",
+        refreshPackages: () => handleRefreshPackages(),
+        revealIfRunning,
+        onUninstalled: async (packageName) => {
+            // Clear stale selection and cached details for the removed package
+            setSelectedPackage((prev) => (prev && packageTarget(prev) === packageName ? null : prev));
+            setSelectedDeprecatedPackage((prev) => (prev && packageTarget(prev) === packageName ? null : prev));
+            forgetDetails(packageName);
+
+            // If we're on the doctor view, refresh deprecated formulae
+            if (view === "doctor" && doctorLog) {
+                setDeprecatedFormulae((await GetDeprecatedFormulae(doctorLog)) || []);
+            }
+        },
+    });
+
+    const {
+        showInstallConfirm,
+        installLogs,
+        installLogTitle,
+        isInstallRunning,
+        installOp,
+        adoptPrompt,
+        appManagementBlockedApp,
+        handleInstallPackage,
+        handleInstallConfirmed,
+        handleAdoptApp,
+        handleAdoptConfirmed,
+        adoptPromptMessage,
+        closeInstallLogs,
+        hideInstallConfirm,
+        dismissAdoptPrompt,
+        dismissAppManagementBlocked,
+    } = useInstallOperation({
+        selectedPackage,
+        selectPackage: setSelectedPackage,
+        refreshPackages: () => handleRefreshPackages(),
+        rescanAdoptable: () => void scanAdoptableApps(),
+        requestTrust: (tap, retry) => setTrustPrompt({ tap, retry }),
+        revealIfRunning,
+    });
+
+    const {
+        snapshots,
+        loadingSnapshots,
+        creatingSnapshot,
+        showSnapshotNameDialog,
+        snapshotToRestore,
+        snapshotToDelete,
+        restoreCleanup,
+        setRestoreCleanup,
+        handleNewSnapshot,
+        handleConfirmNewSnapshot,
+        handleRestoreSnapshot,
+        handleConfirmRestoreSnapshot,
+        handleDeleteSnapshot,
+        handleConfirmDeleteSnapshot,
+        handleRevealSnapshot,
+        cancelNewSnapshot,
+        cancelRestoreSnapshot,
+        cancelDeleteSnapshot,
+    } = useSnapshots({
+        active: view === "snapshots" && !loading,
+        refreshPackages: () => handleRefreshPackages(),
+    });
 
     // Apply pending dependency selection once allPackages has finished loading
     useEffect(() => {
@@ -606,15 +501,6 @@ const WailBrewApp = () => {
         setTimeout(() => handleSelect(pkg), 50);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [allPackagesLoaded, allPackages]);
-
-    // Load all casks when user switches to "allCasks" view.
-    // Same guard as above: wait for initial startup to finish first.
-    useEffect(() => {
-        if (view === "allCasks" && !loading && !allCasksLoaded && !loadingAllCasks) {
-            loadAllCasks();
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [view, loading, allCasksLoaded, loadingAllCasks]);
 
     // Update Dock badge when updatable packages count changes
     useEffect(() => {
@@ -886,43 +772,6 @@ const WailBrewApp = () => {
         }
     }, [view, t]);
 
-    // Sidebar resize handlers
-    useEffect(() => {
-        const handleMouseMove = (e: MouseEvent) => {
-            if (!isResizing) return;
-
-            const newWidth = e.clientX;
-            if (newWidth >= 180 && newWidth <= 400) {
-                setSidebarWidth(newWidth);
-            }
-        };
-
-        const handleMouseUp = () => {
-            if (isResizing) {
-                setIsResizing(false);
-                localStorage.setItem("sidebarWidth", sidebarWidth.toString());
-            }
-        };
-
-        if (isResizing) {
-            document.addEventListener("mousemove", handleMouseMove);
-            document.addEventListener("mouseup", handleMouseUp);
-            document.body.style.cursor = "col-resize";
-            document.body.style.userSelect = "none";
-        }
-
-        return () => {
-            document.removeEventListener("mousemove", handleMouseMove);
-            document.removeEventListener("mouseup", handleMouseUp);
-            document.body.style.cursor = "";
-            document.body.style.userSelect = "";
-        };
-    }, [isResizing, sidebarWidth]);
-
-    const handleResizeStart = () => {
-        setIsResizing(true);
-    };
-
     const getActivePackages = () => {
         switch (view) {
             case "installed":
@@ -1002,6 +851,41 @@ const WailBrewApp = () => {
         [selectedFormulaTargets, selectedCaskTargets],
     );
 
+    const {
+        showUpdateConfirm,
+        showUpdateAllConfirm,
+        showUpdateSelectedConfirm,
+        updateLogs,
+        isUpdateRunning,
+        updateOp,
+        getUpdateLogTitle,
+        startPackageUpdate,
+        handleUpdate,
+        handleUpdateConfirmed,
+        handleUpdateAll,
+        handleUpdateAllConfirmed,
+        handleUpdateSelected,
+        handleUpdateSelectedConfirmed,
+        closeUpdateLogs,
+        hideUpdateConfirm,
+        hideUpdateAllConfirm,
+        hideUpdateSelectedConfirm,
+    } = useUpdateOperations({
+        selectedPackage,
+        selectPackage: setSelectedPackage,
+        updatablePackages,
+        setUpdatablePackages,
+        setCasks,
+        updateAllFilter: view === "updatable" ? updatableTypeFilter : "all",
+        selectedTargets,
+        selectedFormulaTargets,
+        selectedCaskTargets,
+        clearSelectedPackages: () => setSelectedPackages(new Set()),
+        refreshPackages: () => handleRefreshPackages(),
+        recordUpdates: (count) => sponsorPrompt.recordUpdates(count),
+        revealIfRunning,
+    });
+
     const filteredRepositories = activeRepositories.filter((repo) =>
         repo.name.toLowerCase().includes(searchQuery.toLowerCase()),
     );
@@ -1011,67 +895,21 @@ const WailBrewApp = () => {
     const installedOnRequestCount = packages.filter((pkg) => pkg.installReason === "on_request").length;
     const installedDependencyCount = packages.filter((pkg) => pkg.installReason === "dependency").length;
 
-    const handleSelect = async (pkg: PackageEntry) => {
-        setSelectedPackage(pkg);
-        clearSelectedRepository();
-
-        const target = packageTarget(pkg);
-        const cached = packageCache.get(target);
-        if (cached) {
-            setSelectedPackage({ ...pkg, ...cached });
-            return;
-        }
-
-        setLoadingDetailsFor(target);
-        const info = await GetBrewPackageInfoAsJson(target);
-
-        const details = packageDetails(info, t("common.notAvailable"));
-        setPackageCache((prev) => new Map(prev).set(target, details));
-        setSelectedPackage({ ...pkg, ...details });
-        setLoadingDetailsFor(null);
-    };
+    const { loadingDetailsFor, handleSelect, handleSelectDeprecatedFormula, forgetDetails } = usePackageDetails({
+        setSelectedPackage,
+        clearSelectedRepository,
+        selectedDeprecatedPackage,
+        setSelectedDeprecatedPackage,
+        findKnownPackage: (name) =>
+            packages.find((p) => p.name === name) ||
+            updatablePackages.find((p) => p.name === name) ||
+            leavesPackages.find((p) => p.name === name) ||
+            allPackages.find((p) => p.name === name),
+    });
 
     const handleRepositorySelect = (repo: RepositoryEntry) => {
         selectRepository(repo);
         setSelectedPackage(null);
-    };
-
-    const handleSelectDeprecatedFormula = async (formula: string) => {
-        if (selectedDeprecatedPackage?.name === formula) {
-            setSelectedDeprecatedPackage(null);
-            return;
-        }
-
-        const knownPackage =
-            packages.find((p) => p.name === formula) ||
-            updatablePackages.find((p) => p.name === formula) ||
-            leavesPackages.find((p) => p.name === formula) ||
-            allPackages.find((p) => p.name === formula);
-
-        const basePackage: PackageEntry = knownPackage || {
-            name: formula,
-            installedVersion: "",
-            isInstalled: true,
-            isCask: false,
-        };
-
-        const cached = packageCache.get(formula);
-        if (cached) {
-            setSelectedDeprecatedPackage({ ...basePackage, ...cached, isCask: false });
-            return;
-        }
-
-        setSelectedDeprecatedPackage(basePackage);
-        setLoadingDetailsFor(formula);
-
-        try {
-            const info = await GetBrewPackageInfoAsJson(formula);
-            const details = packageDetails(info, t("common.notAvailable"));
-            setPackageCache((prev) => new Map(prev).set(formula, details));
-            setSelectedDeprecatedPackage({ ...basePackage, ...details, isCask: false });
-        } finally {
-            setLoadingDetailsFor(null);
-        }
     };
 
     const handleSelectDependency = async (dependencyName: string) => {
@@ -1095,70 +933,6 @@ const WailBrewApp = () => {
             // allPackages not loaded yet — store name and let the effect handle it
             // once loadAllPackages() finishes (triggered by the view === "all" effect above)
             pendingDependencyRef.current = dependencyName;
-        }
-    };
-
-    const handleRemoveConfirmed = async () => {
-        if (!selectedPackage) return;
-        setShowConfirm(false);
-        if (revealRunningUninstall()) return;
-        const packageName = packageTarget(selectedPackage);
-        const zap = uninstallIsCask && zapUninstall;
-        setUninstallLogTitle(t("dialogs.uninstallLogs", { name: selectedPackage.name }));
-        uninstallOp.setIsHidden(false);
-        uninstallOp.resultRef.current = null;
-        setUninstallLogs(t("dialogs.uninstalling", { name: packageName }));
-        setIsUninstallRunning(true);
-
-        // Set up event listeners for live progress
-        const progressListener = onEvent("packageUninstallProgress", (progress: string) => {
-            setUninstallLogs((prevLogs) => {
-                if (!prevLogs) {
-                    return `${t("dialogs.uninstallLogs", { name: packageName })}\n${progress}`;
-                }
-                return `${prevLogs}\n${progress}`;
-            });
-        });
-
-        const completeListener = onEvent("packageUninstallComplete", async (finalMessage: string) => {
-            uninstallOp.resultRef.current = finalMessage;
-            // Unsubscribe first so nothing emitted during the refresh below lands here
-            progressListener();
-            completeListener();
-
-            // Update the package list after successful uninstall
-            await handleRefreshPackages();
-
-            // Clear stale selection and cached details for the removed package
-            setSelectedPackage((prev) => (prev && packageTarget(prev) === packageName ? null : prev));
-            setSelectedDeprecatedPackage((prev) => (prev && packageTarget(prev) === packageName ? null : prev));
-            setPackageCache((prev) => {
-                if (!prev.has(packageName)) return prev;
-                const next = new Map(prev);
-                next.delete(packageName);
-                return next;
-            });
-            setLoadingDetailsFor((prev) => (prev === packageName ? null : prev));
-
-            // If we're on the doctor view, refresh deprecated formulae
-            if (view === "doctor" && doctorLog) {
-                const deprecated = await GetDeprecatedFormulae(doctorLog);
-                setDeprecatedFormulae(deprecated || []);
-            }
-
-            setIsUninstallRunning(false);
-        });
-
-        // Start the uninstall process
-        try {
-            await RemoveBrewPackage(packageName, zap, uninstallIsCask);
-        } catch (error) {
-            const errorMsg = `❌ Operation failed: ${String(error)}`;
-            uninstallOp.resultRef.current = errorMsg;
-            setUninstallLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
-            setIsUninstallRunning(false);
-            progressListener();
-            completeListener();
         }
     };
 
@@ -1196,57 +970,6 @@ const WailBrewApp = () => {
         }, 200);
     };
 
-    // Only one operation of a kind runs at a time: e.g. all updates share the
-    // packageUpdateProgress and packageUpdateComplete events, so a second one
-    // would receive the first one's output and completion (#542). Shows the
-    // running operation instead and returns true.
-    const revealIfRunning = (
-        isRunning: boolean,
-        op: ReturnType<typeof useHideableOperation>,
-        messageKey: string,
-    ): boolean => {
-        if (!isRunning) return false;
-        op.setIsHidden(false);
-        toast(t(messageKey), { duration: 3000, position: "bottom-center" });
-        return true;
-    };
-    const revealRunningUpdate = () => revealIfRunning(isUpdateRunning, updateOp, "dialogs.updateAlreadyRunning");
-    const revealRunningInstall = () => revealIfRunning(isInstallRunning, installOp, "dialogs.installAlreadyRunning");
-    const revealRunningUninstall = () =>
-        revealIfRunning(isUninstallRunning, uninstallOp, "dialogs.uninstallAlreadyRunning");
-
-    const handleUpdate = (pkg: PackageEntry) => {
-        if (revealRunningUpdate()) return;
-        setSelectedPackage(pkg);
-        setShowUpdateConfirm(true);
-    };
-
-    // Runs `brew cleanup` after an upgrade if the user enabled the setting,
-    // appending its output to the current update log dialog.
-    const runAutoCleanupIfEnabled = async () => {
-        try {
-            const enabled = await GetAutoCleanupAfterUpgrade();
-            if (!enabled) return;
-
-            setUpdateLogs((prev) => {
-                const line = t("dialogs.autoCleanupRunning");
-                return prev ? `${prev}\n\n${line}` : line;
-            });
-
-            const output = await RunBrewCleanup();
-            setUpdateLogs((prev) => (prev ? `${prev}\n${output}` : output));
-        } catch (error) {
-            const errorMsg = `❌ ${t("dialogs.autoCleanupFailed")}: ${String(error)}`;
-            setUpdateLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
-        }
-    };
-
-    const handleUpdateConfirmed = async () => {
-        if (!selectedPackage) return;
-        setShowUpdateConfirm(false);
-        await startPackageUpdate(selectedPackage);
-    };
-
     // WailBrew's own entry in the outdated list, if any (carries the cask's full name)
     const wailbrewUpdate = updatablePackages.find((pkg) => pkg.name.toLowerCase() === "wailbrew");
 
@@ -1255,159 +978,6 @@ const WailBrewApp = () => {
     const handleUpdateWailbrewNow = () => {
         setShowUpdate(false);
         startPackageUpdate(wailbrewUpdate ?? { name: "wailbrew", installedVersion: "", isCask: true });
-    };
-
-    const startPackageUpdate = async (pkg: PackageEntry) => {
-        if (revealRunningUpdate()) return;
-        const packageName = packageTarget(pkg);
-
-        setIsUpdateAllOperation(false);
-        setCurrentlyUpdatingPackage(null);
-        setUpdateLogTitle(t("dialogs.updateLogs", { name: pkg.name }));
-        updateOp.setIsHidden(false);
-        updateOp.resultRef.current = null;
-        setUpdateLogs(t("dialogs.updating", { name: packageName }));
-        setIsUpdateRunning(true);
-
-        // Set up event listeners for live progress
-        listeners.listen(
-            "packageUpdateProgress",
-            (progress: string) => {
-                setUpdateLogs((prevLogs) => {
-                    if (!prevLogs) {
-                        return `${t("dialogs.updateLogs", { name: packageName })}\n${progress}`;
-                    }
-                    return `${prevLogs}\n${progress}`;
-                });
-            },
-            "packageUpdateComplete",
-            async (finalMessage: string) => {
-                updateOp.resultRef.current = finalMessage;
-                recordIfSucceeded(finalMessage, 1);
-                // Clear cache and update the package lists after successful update
-                await ClearBrewCache();
-                const [updated, installedCasks] = await Promise.all([GetBrewUpdatablePackages(), GetBrewCasks()]);
-                const formatted = updatablePackageEntries(updated);
-                setUpdatablePackages(formatted);
-
-                if (!(installedCasks.length === 1 && installedCasks[0][0] === "Error")) {
-                    setCasks(installedCaskEntries(installedCasks));
-                }
-
-                await runAutoCleanupIfEnabled();
-
-                setIsUpdateRunning(false);
-            },
-        );
-
-        // Start the update process
-        try {
-            await UpdateBrewPackage(packageName, pkg.isCask ?? false);
-        } catch (error) {
-            const errorMsg = `❌ Operation failed: ${String(error)}`;
-            updateOp.resultRef.current = errorMsg;
-            setUpdateLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
-            setIsUpdateRunning(false);
-            listeners.stop();
-        }
-    };
-
-    const handleUpdateAll = () => {
-        if (revealRunningUpdate()) return;
-        setShowUpdateAllConfirm(true);
-    };
-
-    const handleUpdateAllConfirmed = async () => {
-        setShowUpdateAllConfirm(false);
-        if (revealRunningUpdate()) return;
-        const typeFilter = view === "updatable" ? updatableTypeFilter : "all";
-        const outdatedCount = updatablePackages.filter(
-            (pkg) => typeFilter === "all" || (typeFilter === "casks") === !!pkg.isCask,
-        ).length;
-
-        setIsUpdateAllOperation(true);
-        setCurrentlyUpdatingPackage(null);
-        setUpdateLogTitle(t("dialogs.updateAllLogs"));
-        updateOp.setIsHidden(false);
-        updateOp.resultRef.current = null;
-        setUpdateLogs(t("dialogs.updatingAll"));
-        setIsUpdateRunning(true);
-
-        // Set up event listeners for live progress
-        listeners.listen(
-            "packageUpdateProgress",
-            (progress: string) => {
-                // Parse the progress message to detect which package is being updated
-                // Brew typically outputs lines like "==> Upgrading <package>" or "==> Downloading <package>"
-                const upgradingRegex = /==> (?:Upgrading|Pouring|Installing|Downloading) ([^\s]+)/;
-                const upgradingMatch = upgradingRegex.exec(progress);
-                const packageNameWithVersion = upgradingMatch?.[1];
-                if (packageNameWithVersion) {
-                    const packageName = packageNameWithVersion.split(/[@\s]/)[0]; // Remove version info if present
-                    setCurrentlyUpdatingPackage(packageName);
-                }
-
-                setUpdateLogs((prevLogs) => {
-                    if (!prevLogs) {
-                        return `${t("dialogs.updateAllLogs")}\n${progress}`;
-                    }
-                    return `${prevLogs}\n${progress}`;
-                });
-            },
-            "packageUpdateComplete",
-            async (finalMessage: string) => {
-                updateOp.resultRef.current = finalMessage;
-                recordIfSucceeded(finalMessage, outdatedCount);
-                // Update all package lists after successful update
-                await handleRefreshPackages();
-                await runAutoCleanupIfEnabled();
-                setIsUpdateRunning(false);
-                setCurrentlyUpdatingPackage(null);
-            },
-        );
-
-        // Start the update all process
-        try {
-            await UpdateAllBrewPackages(
-                view === "updatable" && updatableTypeFilter !== "all"
-                    ? updatableTypeFilter === "casks"
-                        ? "cask"
-                        : "formula"
-                    : "",
-            );
-        } catch (error) {
-            const errorMsg = `❌ Operation failed: ${String(error)}`;
-            updateOp.resultRef.current = errorMsg;
-            setUpdateLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
-            setIsUpdateRunning(false);
-            setCurrentlyUpdatingPackage(null);
-            listeners.stop();
-        }
-    };
-
-    const handleShowInfoLogs = async (pkg: PackageEntry) => {
-        if (!pkg) return;
-
-        // Increment request ID to track this specific request
-        const currentRequestId = ++infoRequestIdRef.current;
-
-        setInfoPackage(pkg);
-        setIsInfoRunning(true);
-        setInfoLogs(t("dialogs.gettingInfo", { name: pkg.name }));
-
-        try {
-            const info = await GetBrewPackageInfo(packageTarget(pkg));
-            // Only update if this request is still the current one (dialog wasn't closed)
-            if (currentRequestId === infoRequestIdRef.current) {
-                setInfoLogs(info);
-                setIsInfoRunning(false);
-            }
-        } catch (error) {
-            if (currentRequestId === infoRequestIdRef.current) {
-                setInfoLogs(`❌ Failed to load package info: ${String(error)}`);
-                setIsInfoRunning(false);
-            }
-        }
     };
 
     const togglePackageSelection = (packageName: string) => {
@@ -1429,65 +999,6 @@ const WailBrewApp = () => {
         setSelectedPackages(new Set());
     };
 
-    const handleUpdateSelected = () => {
-        if (selectedPackages.size === 0) return;
-        if (revealRunningUpdate()) return;
-        setShowUpdateSelectedConfirm(true);
-    };
-
-    const handleUpdateSelectedConfirmed = async () => {
-        setShowUpdateSelectedConfirm(false);
-        if (revealRunningUpdate()) return;
-
-        setIsUpdateAllOperation(true);
-        setCurrentlyUpdatingPackage(null);
-
-        const packageNames = selectedTargets;
-        setUpdateLogTitle(t("dialogs.updateSelectedLogs", { count: packageNames.length }));
-        updateOp.setIsHidden(false);
-        updateOp.resultRef.current = null;
-        setUpdateLogs(t("dialogs.updatingSelected", { count: packageNames.length }));
-        setIsUpdateRunning(true);
-
-        // Set up event listeners for live progress
-        listeners.listen(
-            "packageUpdateProgress",
-            (progress: string) => {
-                setUpdateLogs((prevLogs) => {
-                    if (!prevLogs) {
-                        return progress;
-                    }
-                    return `${prevLogs}\n${progress}`;
-                });
-            },
-            "packageUpdateComplete",
-            async (finalMessage: string) => {
-                updateOp.resultRef.current = finalMessage;
-                recordIfSucceeded(finalMessage, packageNames.length);
-                // Update the package list after successful update
-                await handleRefreshPackages();
-
-                await runAutoCleanupIfEnabled();
-
-                setIsUpdateRunning(false);
-
-                // Clear selections after successful update
-                setSelectedPackages(new Set());
-            },
-        );
-
-        // Start the update process for selected packages
-        try {
-            await UpdateSelectedBrewPackages(selectedFormulaTargets, selectedCaskTargets);
-        } catch (error) {
-            const errorMsg = `❌ Operation failed: ${String(error)}`;
-            updateOp.resultRef.current = errorMsg;
-            setUpdateLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
-            setIsUpdateRunning(false);
-            listeners.stop();
-        }
-    };
-
     // Helper for clearing selection and closing contextual dialogs
     const clearSelection = () => {
         setSelectedPackage(null);
@@ -1496,255 +1007,23 @@ const WailBrewApp = () => {
 
         // Close contextual dialogs when navigating to a different view
         // Info logs are specific to a package in a view, so close them
-        setInfoLogs(null);
-        setInfoPackage(null);
+        resetPackageInfo();
 
         // Close confirmation dialogs as they're contextual to the current view
-        setShowConfirm(false);
-        setShowInstallConfirm(false);
-        setShowUpdateConfirm(false);
+        hideUninstallConfirm();
+        hideInstallConfirm();
+        hideUpdateConfirm();
 
         // Clear selected package set when changing views
         setSelectedPackages(new Set());
-        setShowUpdateAllConfirm(false);
+        hideUpdateAllConfirm();
 
         // Note: We keep update/install/uninstall logs open if operations are running
         // as these are long-running operations that users may want to monitor
     };
 
-    // Helper to determine the update log dialog title
-    const getUpdateLogTitle = () => {
-        if (isUpdateAllOperation && currentlyUpdatingPackage) {
-            return t("dialogs.updateLogs", { name: currentlyUpdatingPackage });
-        }
-        return updateLogTitle ?? t("dialogs.updateAllLogs");
-    };
-
-    const handleUninstallPackage = async (pkg: PackageEntry) => {
-        if (revealRunningUninstall()) return;
-        setSelectedPackage(pkg);
-        try {
-            const dependents = await GetInstalledDependents(packageTarget(pkg));
-            setUninstallDependents(dependents ?? []);
-        } catch {
-            setUninstallDependents([]);
-        }
-
-        // Installed casks carry no isCask flag, so fall back to the cask views
-        const isCask = pkg.isCask ?? (view === "casks" || view === "allCasks");
-        setUninstallIsCask(isCask);
-        if (isCask) {
-            try {
-                setZapUninstall(await GetUninstallCaskWithZap());
-            } catch {
-                setZapUninstall(false);
-            }
-        }
-
-        setShowConfirm(true);
-    };
-
-    const handleToggleZapUninstall = (checked: boolean) => {
-        setZapUninstall(checked);
-        SetUninstallCaskWithZap(checked).catch((err) => {
-            console.error("Failed to persist zap uninstall setting:", err);
-        });
-    };
-
-    // Scan for adoptable apps the first time the view is opened; later scans
-    // are triggered by the rescan button or after an adoption.
-    // biome-ignore lint/correctness/useExhaustiveDependencies: run only when the view changes
-    useEffect(() => {
-        if (view === "adoptable" && !adoptScanRequestedRef.current) {
-            void scanAdoptableApps();
-        }
-    }, [view]);
-
     const installedFormulaNames = useMemo(() => installedNameSet(packages), [packages]);
     const installedCaskNames = useMemo(() => installedNameSet(casks), [casks]);
-
-    const handleInstallPackage = (pkg: PackageEntry) => {
-        if (revealRunningInstall()) return;
-        setSelectedPackage(pkg);
-        setShowInstallConfirm(true);
-    };
-
-    // isTrustRetry: re-run after trusting a tap. The blocked install may still be
-    // finishing up (refreshing lists), so it doesn't count as a running install.
-    const handleInstallConfirmed = async (isTrustRetry = false) => {
-        if (!selectedPackage) return;
-        setShowInstallConfirm(false);
-        if (!isTrustRetry && revealRunningInstall()) return;
-        const packageName = selectedPackage.name;
-        const runId = ++installRunIdRef.current;
-        setInstallLogTitle(t("dialogs.installLogs", { name: packageName }));
-        installOp.setIsHidden(false);
-        installOp.resultRef.current = null;
-        setInstallLogs(t("dialogs.installing", { name: packageName }));
-        setIsInstallRunning(true);
-
-        // Set up event listeners for live progress
-        const progressListener = onEvent("packageInstallProgress", (progress: string) => {
-            setInstallLogs((prevLogs) => {
-                if (!prevLogs) {
-                    return `${t("dialogs.installLogs", { name: packageName })}\n${progress}`;
-                }
-                return `${prevLogs}\n${progress}`;
-            });
-        });
-
-        // Homebrew 6: install blocked because the package's tap is not trusted
-        const trustListener = onEvent("packageInstallTrustRequired", (payload: string) => {
-            let tap = "";
-            try {
-                tap = (JSON.parse(payload) as { tap?: string }).tap || "";
-            } catch {
-                tap = "";
-            }
-            if (tap) {
-                setTrustPrompt({
-                    tap,
-                    retry: () => handleInstallConfirmed(true),
-                });
-            }
-        });
-
-        const completeListener = onEvent("packageInstallComplete", async (finalMessage: string) => {
-            // Unsubscribe first so a trust retry started during the refresh below
-            // doesn't feed its events into this install
-            progressListener();
-            completeListener();
-            trustListener();
-            if (runId !== installRunIdRef.current) return;
-            installOp.resultRef.current = finalMessage;
-
-            // Update the package list after successful install
-            await handleRefreshPackages();
-
-            if (runId === installRunIdRef.current) {
-                setIsInstallRunning(false);
-            }
-        });
-
-        // Start the install process
-        try {
-            await InstallBrewPackage(packageName, selectedPackage.isCask ?? false);
-        } catch (error) {
-            progressListener();
-            completeListener();
-            trustListener();
-            if (runId !== installRunIdRef.current) return;
-            const errorMsg = `❌ Operation failed: ${String(error)}`;
-            installOp.resultRef.current = errorMsg;
-            setInstallLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
-            setIsInstallRunning(false);
-        }
-    };
-
-    const scanAdoptableApps = async () => {
-        adoptScanRequestedRef.current = true;
-        setScanningAdoptable(true);
-        setAdoptError(null);
-        try {
-            // The generated binding types the status fields as plain strings.
-            setAdoptResult((await GetAdoptableApps()) as AdoptScanResult);
-        } catch (err) {
-            setAdoptError(String(err));
-        } finally {
-            setScanningAdoptable(false);
-        }
-    };
-
-    const handleAdoptApp = async (app: AdoptableApp, candidate: AdoptCandidate) => {
-        if (revealRunningInstall()) return;
-        // Homebrew changes the app's permissions after adopting it. Without the
-        // App Management permission macOS blocks that and brew rolls back, so
-        // check up front instead of letting the user wait for the download.
-        if (!(await CanModifyApp(app.path))) {
-            setAppManagementBlockedApp(app.appName);
-            return;
-        }
-        setAdoptPrompt({ app, candidate, replace: false });
-    };
-
-    // Runs `brew install --cask --adopt` (or --force when replace is set) through
-    // the install log dialog. If Homebrew refuses to adopt because the existing
-    // app differs from the cask, the replace confirmation is offered afterwards.
-    const handleAdoptConfirmed = async () => {
-        if (!adoptPrompt) return;
-        const { app, candidate, replace } = adoptPrompt;
-        setAdoptPrompt(null);
-        if (revealRunningInstall()) return;
-        const token = candidate.token;
-        const runId = ++installRunIdRef.current;
-        let mismatch = false;
-        let appManagementBlocked = false;
-        setInstallLogTitle(t("dialogs.adoptLogs", { name: app.appName }));
-        installOp.setIsHidden(false);
-        installOp.resultRef.current = null;
-        setInstallLogs(t("dialogs.adopting", { app: app.appName, name: token }));
-        setIsInstallRunning(true);
-
-        const progressListener = onEvent("packageInstallProgress", (progress: string) => {
-            setInstallLogs((prevLogs) => (prevLogs ? `${prevLogs}\n${progress}` : progress));
-        });
-        const mismatchListener = onEvent("packageAdoptMismatch", () => {
-            mismatch = true;
-        });
-        const appManagementListener = onEvent("packageAppManagementRequired", () => {
-            appManagementBlocked = true;
-        });
-        const completeListener = onEvent("packageInstallComplete", async (finalMessage: string) => {
-            progressListener();
-            completeListener();
-            mismatchListener();
-            appManagementListener();
-            if (runId !== installRunIdRef.current) return;
-            installOp.resultRef.current = finalMessage;
-
-            await handleRefreshPackages();
-            void scanAdoptableApps();
-
-            if (runId === installRunIdRef.current) {
-                setIsInstallRunning(false);
-            }
-            if (appManagementBlocked) {
-                setAppManagementBlockedApp(app.appName);
-            } else if (mismatch) {
-                setAdoptPrompt({ app, candidate, replace: true });
-            }
-        });
-
-        try {
-            await AdoptBrewCask(token, replace);
-        } catch (error) {
-            progressListener();
-            completeListener();
-            mismatchListener();
-            appManagementListener();
-            if (runId !== installRunIdRef.current) return;
-            const errorMsg = `❌ Operation failed: ${String(error)}`;
-            installOp.resultRef.current = errorMsg;
-            setInstallLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
-            setIsInstallRunning(false);
-        }
-    };
-
-    const adoptPromptMessage = (): string => {
-        if (!adoptPrompt) return "";
-        const { app, candidate, replace } = adoptPrompt;
-        const params = {
-            app: app.appName,
-            name: candidate.token,
-            installed: app.version || "?",
-            version: displayCaskVersion(candidate.version),
-        };
-        if (replace) return t("dialogs.confirmAdoptReplace", params);
-        if (candidate.matchKind === "name") return t("dialogs.confirmAdoptUncertain", params);
-        if (!candidate.autoUpdates && candidate.versionStatus !== "same")
-            return t("dialogs.confirmAdoptMismatch", params);
-        return t("dialogs.confirmAdopt", params);
-    };
 
     const handleTrustConfirmed = async () => {
         if (!trustPrompt) return;
@@ -1764,525 +1043,50 @@ const WailBrewApp = () => {
         handleShowInfoLogs(pkg);
     };
 
-    // wailbrew:// links (deeplink.go). The backend keeps the latest link until
-    // it is taken: on start for a link that launched the app, and on
-    // "deepLinkPending" for links sent while it runs.
-    useEffect(() => {
-        const takeLink = async () => {
-            try {
-                const link = await TakePendingDeepLink();
-                if (link) setPendingDeepLink(link);
-            } catch (err) {
-                console.error("Failed to read deep link:", err);
-            }
-        };
-        void takeLink();
-        return onEvent("deepLinkPending", () => {
-            void takeLink();
-        });
-    }, []);
-
-    // Run the link once the installed lists are loaded, so it sees the real
-    // installed state. Install and update only open their confirmation dialogs.
-    // biome-ignore lint/correctness/useExhaustiveDependencies: run once per link, after loading
-    useEffect(() => {
-        if (!pendingDeepLink || loading) return;
-        const link = pendingDeepLink;
-        setPendingDeepLink(null);
-
-        if (link.action === "update") {
+    useDeepLinks({
+        loading,
+        packages,
+        casks,
+        updatableCount: updatablePackages.length,
+        showUpdatable: () => {
             setView("updatable");
             clearSelection();
-            if (updatablePackages.length > 0) {
-                handleUpdateAll();
-            } else {
-                toast.success(t("table.allUpToDate"));
-            }
-            return;
-        }
-
-        const pkg = resolveDeepLinkPackage(link, packages, casks);
-        if (!pkg) return;
-        if (link.action === "install" && !pkg.isInstalled) {
-            handleInstallPackage(pkg);
-            return;
-        }
-        if (link.action === "install") {
-            toast(t("deepLink.alreadyInstalled", { name: pkg.name }));
-        }
-        handleShowInfoLogs(pkg);
-    }, [pendingDeepLink, loading]);
-
-    // Load saved Brewfile snapshots (lazy loaded when the view opens).
-    const loadSnapshots = async () => {
-        if (loadingSnapshots) return;
-        setLoadingSnapshots(true);
-        try {
-            const rows = await ListSnapshots();
-            setSnapshots((rows || []) as SnapshotEntry[]);
-            setSnapshotsLoaded(true);
-        } catch (err) {
-            console.error("Error loading snapshots:", err);
-            toast.error(t("snapshots.loadFailed", { error: String(err) }));
-        } finally {
-            setLoadingSnapshots(false);
-        }
-    };
-
-    const handleNewSnapshot = () => setShowSnapshotNameDialog(true);
-
-    const handleConfirmNewSnapshot = async (label: string) => {
-        if (creatingSnapshot) return;
-        setShowSnapshotNameDialog(false);
-        setCreatingSnapshot(true);
-        try {
-            await CreateSnapshot(label);
-            toast.success(t("snapshots.createSuccess"));
-            setSnapshotsLoaded(false);
-            await loadSnapshots();
-        } catch (err) {
-            toast.error(t("snapshots.createFailed", { error: String(err) }));
-        } finally {
-            setCreatingSnapshot(false);
-        }
-    };
-
-    const handleRestoreSnapshot = (snapshot: SnapshotEntry) => {
-        setRestoreCleanup(false);
-        setSnapshotToRestore(snapshot);
-    };
-
-    const handleConfirmRestoreSnapshot = async () => {
-        if (!snapshotToRestore) return;
-        const snapshot = snapshotToRestore;
-        setSnapshotToRestore(null);
-        try {
-            await RestoreSnapshot(snapshot.fileName, restoreCleanup);
-            toast.success(t("snapshots.restoreSuccess", { name: snapshot.label || snapshot.fileName }));
-            await handleRefreshPackages();
-        } catch (err) {
-            toast.error(t("snapshots.restoreFailed", { error: String(err) }));
-        }
-    };
-
-    const handleDeleteSnapshot = (snapshot: SnapshotEntry) => setSnapshotToDelete(snapshot);
-
-    const handleConfirmDeleteSnapshot = async () => {
-        if (!snapshotToDelete) return;
-        const snapshot = snapshotToDelete;
-        setSnapshotToDelete(null);
-        try {
-            await DeleteSnapshot(snapshot.fileName);
-            toast.success(t("snapshots.deleteSuccess", { name: snapshot.label || snapshot.fileName }));
-            setSnapshotsLoaded(false);
-            await loadSnapshots();
-        } catch (err) {
-            toast.error(t("snapshots.deleteFailed", { error: String(err) }));
-        }
-    };
-
-    const handleRevealSnapshot = async (snapshot: SnapshotEntry) => {
-        try {
-            await RevealSnapshot(snapshot.fileName);
-        } catch (err) {
-            toast.error(t("snapshots.revealFailed", { error: String(err) }));
-        }
-    };
-
-    // Best effort: without trust information the catalog views simply show no notice.
-    const loadUntrustedTaps = async () => {
-        try {
-            setUntrustedTaps((await GetUntrustedTaps()) || []);
-        } catch {
-            setUntrustedTaps([]);
-        }
-    };
+        },
+        updateAll: handleUpdateAll,
+        install: handleInstallPackage,
+        showInfo: handleShowInfoLogs,
+    });
 
     const handleTrustUntrustedTap = (tap: string) => {
         setTrustPrompt({ tap, retry: () => handleRefreshPackages() });
     };
 
-    // Function to load all packages (lazy loaded)
-    const loadAllPackages = async () => {
-        if (loadingAllPackages) return; // Prevent duplicate loads
-
-        setLoadingAllPackages(true);
-        try {
-            // Fetch both all available and currently installed packages from backend
-            const [all, installed] = await Promise.all([GetAllBrewPackages(), GetBrewPackages(), loadUntrustedTaps()]);
-            const safeAll = all || [];
-
-            if (safeAll.length === 1 && safeAll[0][0] === "Error") {
-                setError(`${t("errors.failedAllPackages")}: ${safeAll[0][1]}`);
-                setAllPackages([]);
-                setAllPackagesLoaded(false);
-            } else if (safeAll.length === 0) {
-                setError(t("errors.failedAllPackages"));
-                setAllPackages([]);
-                setAllPackagesLoaded(false);
-            } else {
-                const installedNames = new Set(
-                    (installed || []).filter((pkg) => pkg.length > 0 && pkg[0] !== "Error").map((pkg) => pkg[0]),
-                );
-                const formatted = safeAll.map(([name, desc, size]) => ({
-                    name,
-                    installedVersion: "",
-                    desc,
-                    size,
-                    isInstalled: installedNames.has(name),
-                }));
-                setAllPackages(formatted);
-                setAllPackagesLoaded(true);
-            }
-        } catch (err) {
-            console.error("Error loading all packages:", err);
-            setAllPackages([]);
-            setAllPackagesLoaded(false);
-        } finally {
-            setLoadingAllPackages(false);
-        }
-    };
-
-    // Function to load all casks (lazy loaded)
-    const loadAllCasks = async () => {
-        if (loadingAllCasks) return; // Prevent duplicate loads
-
-        setLoadingAllCasks(true);
-        try {
-            // Fetch both all available and currently installed casks from backend
-            const [all, installed] = await Promise.all([GetAllBrewCasks(), GetBrewCasks(), loadUntrustedTaps()]);
-            const safeAll = all || [];
-
-            if (safeAll.length === 1 && safeAll[0][0] === "Error") {
-                setError(`${t("errors.failedAllCasks")}: ${safeAll[0][1]}`);
-                setAllCasksAll([]);
-                setAllCasksLoaded(false);
-            } else if (safeAll.length === 0) {
-                setError(t("errors.failedAllCasks"));
-                setAllCasksAll([]);
-                setAllCasksLoaded(false);
-            } else {
-                const installedNames = new Set(
-                    (installed || []).filter((pkg) => pkg.length > 0 && pkg[0] !== "Error").map((pkg) => pkg[4]),
-                );
-                const formatted = safeAll.map(([name, desc, size]) => ({
-                    name,
-                    installedVersion: "",
-                    desc,
-                    size,
-                    isInstalled: installedNames.has(name),
-                    isCask: true,
-                }));
-                setAllCasksAll(formatted);
-                setAllCasksLoaded(true);
-            }
-        } catch (err) {
-            console.error("Error loading all casks:", err);
-            setAllCasksAll([]);
-            setAllCasksLoaded(false);
-        } finally {
-            setLoadingAllCasks(false);
-        }
-    };
-
-    // Detect whether a working Homebrew exists at a different location than the
-    // one WailBrew is using (a common cause of "no packages shown"), and surface
-    // a suggestion banner. Only shows when a different, working path is found.
-    const checkBrewLocation = async () => {
-        try {
-            const suggestion = await CheckBrewLocation();
-            if (suggestion?.hasSuggestion && suggestion.suggestedPath) {
-                setBrewLocationSuggestion({
-                    current: suggestion.currentPath,
-                    suggested: suggestion.suggestedPath,
-                });
-            } else {
-                setBrewLocationSuggestion(null);
-            }
-        } catch (err) {
-            console.error("Error checking brew location:", err);
-        }
-    };
-
-    const handleSwitchBrewPath = async () => {
-        if (!brewLocationSuggestion) return;
-        try {
-            setSwitchingBrewPath(true);
-            await SetBrewPath(brewLocationSuggestion.suggested);
-            setBrewLocationSuggestion(null);
-            setError("");
-            await handleRefreshPackages();
-        } catch (err) {
-            console.error("Error switching brew path:", err);
-            toast.error(t("brewLocation.switchFailed"));
-        } finally {
-            setSwitchingBrewPath(false);
-        }
-    };
-
-    const handleRefreshPackages = async () => {
-        clearXcodeLicenseError();
-        setLoading(true);
-        setError("");
-        setUpdatableError("");
-        setLeavesError("");
-        setBrewLocationSuggestion(null);
-
-        // Clear existing data to show clean loading state
-        setPackages([]);
-        setCasks([]);
-        setUpdatablePackages([]);
-        setAllPackages([]);
-        setAllPackagesLoaded(false);
-        setAllCasksAll([]);
-        setAllCasksLoaded(false);
-        setLeavesPackages([]);
-        setRepositories([]);
-        resetServices();
-
-        try {
-            // Clear cache to ensure fresh data on manual refresh
-            await ClearBrewCache();
-            rememberInstalledState();
-
-            // Use single optimized startup call with database update for fresh data
-            const startupData = await GetStartupDataWithUpdate();
-
-            // Process the data same as in useEffect
-            const safeInstalled = startupData?.packages || [];
-            const safeInstalledCasks = startupData?.casks || [];
-            const safeUpdatable = startupData?.updatable || [];
-            const safeLeaves = startupData?.leaves || [];
-            const safeRepos = startupData?.taps || [];
-
-            if (safeInstalled.length === 1 && safeInstalled[0][0] === "Error") {
-                setError(safeInstalled[0][1]);
-                setPackages([]);
-                checkBrewLocation();
-            } else {
-                const formatted = installedFormulaEntries(safeInstalled);
-                setPackages(formatted);
-
-                // Lazy load package sizes in the background
-                loadSizesInBackground({
-                    packages: formatted,
-                    casks: [],
-                    setPackages,
-                    setLeavesPackages,
-                    setCasks,
-                });
-            }
-
-            let casksFormatted: PackageEntry[] = [];
-            if (safeInstalledCasks.length === 1 && safeInstalledCasks[0][0] === "Error") {
-                setCasks([]);
-            } else {
-                casksFormatted = installedCaskEntries(safeInstalledCasks);
-                setCasks(casksFormatted);
-
-                // Lazy load cask sizes in the background
-                loadSizesInBackground({
-                    packages: [],
-                    casks: casksFormatted,
-                    setPackages,
-                    setLeavesPackages,
-                    setCasks,
-                });
-            }
-
-            if (safeUpdatable.length === 1 && safeUpdatable[0][0] === "Error") {
-                setUpdatablePackages([]);
-                setUpdatableError(`${t("errors.failedUpdatablePackages")}: ${safeUpdatable[0][1]}`);
-            } else {
-                const formatted = updatablePackageEntries(safeUpdatable);
-                setUpdatablePackages(formatted);
-                setUpdatableError("");
-            }
-
-            // Note: allPackages are loaded lazily when user switches to "all" view
-
-            if (safeLeaves.length === 1 && safeLeaves[0]?.startsWith("Error: ")) {
-                setLeavesPackages([]);
-                setLeavesError(`${t("errors.failedLeaves")}: ${safeLeaves[0]}`);
-            } else {
-                const installedMap = new Map(
-                    safeInstalled.map(([name, installedVersion, size]) => [name, { installedVersion, size }]),
-                );
-                const formatted = safeLeaves.map((name) => {
-                    const data = installedMap.get(name);
-                    return {
-                        name,
-                        installedVersion: data?.installedVersion || t("common.notAvailable"),
-                        size: data?.size,
-                        isInstalled: true,
-                    };
-                });
-                setLeavesPackages(formatted);
-                setLeavesError("");
-            }
-
-            if (safeRepos.length === 1 && safeRepos[0][0] === "Error") {
-                setRepositories([]);
-            } else {
-                const formatted = safeRepos.map(([name, status, trusted]) => ({
-                    name,
-                    status,
-                    trusted: trusted === "true" ? true : trusted === "false" ? false : undefined,
-                }));
-                setRepositories(formatted);
-            }
-
-            // If nothing installed showed up, brew may be pointed at the wrong path
-            if (safeInstalled.length === 0 && safeInstalledCasks.length === 0) {
-                checkBrewLocation();
-            }
-        } catch (error) {
-            console.error("Error refreshing packages:", error);
-            setError("Failed to refresh packages");
-            checkBrewLocation();
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    // Record the installed-state fingerprint that a full load is about to
-    // reflect. It is taken before the lists are fetched, so a change racing the
-    // load at worst causes one extra quiet sync, never a missed one.
-    const rememberInstalledState = () => {
-        GetInstalledStateFingerprint()
-            .then((fingerprint) => {
-                installedFingerprint.current = fingerprint || null;
-            })
-            .catch((err: unknown) => {
-                console.error("Failed to read installed state:", err);
-            });
-    };
-
-    // Quietly reload the installed lists when Homebrew's installed state changed
-    // outside WailBrew, e.g. `brew install --cask` in a terminal (#538). Runs when
-    // the window regains focus. Cheap when nothing changed: the fingerprint is
-    // read from the filesystem without spawning brew.
-    const syncInstalledState = async () => {
-        if (installedSyncRunning.current) return;
-        // Full loads and running operations refresh the lists themselves.
-        if (loading || isUpdateRunning || isInstallRunning || isUninstallRunning) return;
-
-        installedSyncRunning.current = true;
-        try {
-            const fingerprint = await GetInstalledStateFingerprint();
-            if (!fingerprint) return;
-            if (installedFingerprint.current === null) {
-                installedFingerprint.current = fingerprint;
-                return;
-            }
-            if (fingerprint === installedFingerprint.current) return;
-
-            await ClearBrewCache();
-            const [installedRows, caskRows, updatableRows, leaves] = await Promise.all([
-                GetBrewPackages(),
-                GetBrewCasks(),
-                GetBrewUpdatablePackages(),
-                GetBrewLeaves(),
-            ]);
-            installedFingerprint.current = fingerprint;
-
-            const isError = (rows: string[][]) => rows.length === 1 && rows[0][0] === "Error";
-            const safeInstalled = installedRows || [];
-            const safeCasks = caskRows || [];
-            const safeUpdatable = updatableRows || [];
-            const safeLeaves = leaves || [];
-
-            let currentPackages = packages;
-            if (!isError(safeInstalled)) {
-                const { entries, needsSize } = carryOverSizes(packages, installedFormulaEntries(safeInstalled));
-                currentPackages = entries;
-                setPackages(entries);
-                if (allPackagesLoaded) {
-                    setAllPackages((prev) => markInstalled(prev, new Set(entries.map((pkg) => pkg.name))));
-                }
-                if (needsSize.length > 0) {
-                    GetBrewPackageSizes(needsSize)
-                        .then((sizes: Record<string, string | undefined>) => {
-                            const withSize = (pkg: PackageEntry) =>
-                                sizes[pkg.name] ? { ...pkg, size: sizes[pkg.name] } : pkg;
-                            setPackages((prev) => prev.map(withSize));
-                            setLeavesPackages((prev) => prev.map(withSize));
-                        })
-                        .catch((err: unknown) => {
-                            console.error("Error loading package sizes:", err);
-                        });
-                }
-            }
-
-            if (!isError(safeCasks)) {
-                const { entries, needsSize } = carryOverSizes(casks, installedCaskEntries(safeCasks));
-                setCasks(entries);
-                if (allCasksLoaded) {
-                    // The catalog lists casks by full name (see loadAllCasks).
-                    setAllCasksAll((prev) => markInstalled(prev, new Set(safeCasks.map((row) => row[4]))));
-                }
-                if (needsSize.length > 0) {
-                    GetBrewCaskSizes(needsSize)
-                        .then((sizes: Record<string, string | undefined>) => {
-                            setCasks((prev) =>
-                                prev.map((cask) => (sizes[cask.name] ? { ...cask, size: sizes[cask.name] } : cask)),
-                            );
-                        })
-                        .catch((err: unknown) => {
-                            console.error("Error loading cask sizes:", err);
-                        });
-                }
-            }
-
-            if (!isError(safeUpdatable)) {
-                const formatted = updatablePackageEntries(safeUpdatable);
-                setUpdatablePackages(formatted);
-                setUpdatableError("");
-                // Not "new outdated packages" for the background check's toast.
-                background.noteOutdatedCount(formatted.length);
-            }
-
-            if (!(safeLeaves.length === 1 && safeLeaves[0]?.startsWith("Error: "))) {
-                const installedMap = new Map(currentPackages.map((pkg) => [pkg.name, pkg]));
-                setLeavesPackages(
-                    safeLeaves.map((name) => {
-                        const data = installedMap.get(name);
-                        return {
-                            name,
-                            installedVersion: data?.installedVersion || t("common.notAvailable"),
-                            size: data?.size,
-                            isInstalled: true,
-                        };
-                    }),
-                );
-                setLeavesError("");
-            }
-        } catch (err) {
-            console.error("Error syncing installed packages:", err);
-        } finally {
-            installedSyncRunning.current = false;
-        }
-    };
-
-    // The focus listener is registered once, so it calls through a ref to see
-    // the current render's state.
-    const syncInstalledStateRef = useRef(syncInstalledState);
-    syncInstalledStateRef.current = syncInstalledState;
-    useEffect(() => {
-        const onActivate = () => {
-            if (document.visibilityState === "visible") {
-                void syncInstalledStateRef.current();
-                // Catch up on a background check that was skipped while hidden.
-                background.runIfOverdue();
-            }
-        };
-        window.addEventListener("focus", onActivate);
-        document.addEventListener("visibilitychange", onActivate);
-        return () => {
-            window.removeEventListener("focus", onActivate);
-            document.removeEventListener("visibilitychange", onActivate);
-        };
-    }, []);
+    const { handleRefreshPackages, rememberInstalledState } = usePackageRefresh({
+        loading,
+        operationRunning: isUpdateRunning || isInstallRunning || isUninstallRunning,
+        packages,
+        casks,
+        allPackagesLoaded,
+        allCasksLoaded,
+        setLoading,
+        setError,
+        setUpdatableError,
+        setLeavesError,
+        clearBrewLocationSuggestion: dismissBrewLocationSuggestion,
+        setPackages,
+        setCasks,
+        setUpdatablePackages,
+        setLeavesPackages,
+        setAllPackages,
+        setAllCasksAll,
+        setRepositories,
+        resetCatalogs,
+        resetServices,
+        clearXcodeLicenseError,
+        checkBrewLocation,
+        noteOutdatedCount: background.noteOutdatedCount,
+        runBackgroundCheckIfOverdue: background.runIfOverdue,
+    });
 
     // Table columns config (definitions live in utils/tableColumns)
     const columnsInstalled = translateColumns(INSTALLED_COLUMNS, t);
@@ -2377,7 +1181,7 @@ const WailBrewApp = () => {
                                 <button
                                     type="button"
                                     className="brew-location-dismiss-btn"
-                                    onClick={() => setBrewLocationSuggestion(null)}
+                                    onClick={dismissBrewLocationSuggestion}
                                     disabled={switchingBrewPath}
                                 >
                                     {t("brewLocation.dismiss")}
@@ -3012,18 +1816,7 @@ const WailBrewApp = () => {
                             report={vulnerabilityReport}
                             error={vulnerabilityError}
                             scanning={scanningVulnerabilities}
-                            onScan={async () => {
-                                setScanningVulnerabilities(true);
-                                setVulnerabilityError(null);
-                                try {
-                                    const report = await GetBrewVulnerabilities();
-                                    setVulnerabilityReport(report);
-                                } catch (err) {
-                                    setVulnerabilityError(String(err));
-                                } finally {
-                                    setScanningVulnerabilities(false);
-                                }
-                            }}
+                            onScan={scanVulnerabilities}
                             onOpenFormula={(name) => {
                                 const pkg = packages.find((item) => item.name === name) ?? {
                                     name,
@@ -3076,12 +1869,7 @@ const WailBrewApp = () => {
                             }}
                             onSelectDeprecated={handleSelectDeprecatedFormula}
                             onSelectDependency={handleSelectDependency}
-                            onUninstallDeprecated={async (formula: string) => {
-                                if (revealRunningUninstall()) return;
-                                setSelectedPackage({ name: formula, installedVersion: "", isInstalled: true });
-                                setUninstallIsCask(false);
-                                setShowConfirm(true);
-                            }}
+                            onUninstallDeprecated={requestFormulaUninstall}
                         />
                     )}
                     {view === "cleanup" && (
@@ -3170,16 +1958,8 @@ const WailBrewApp = () => {
                     <ConfirmDialog
                         open={showConfirm}
                         message={t("dialogs.confirmUninstall", { name: selectedPackage?.name })}
-                        onConfirm={() => {
-                            setUninstallDependents([]);
-                            handleRemoveConfirmed();
-                            setUninstallIsCask(false);
-                        }}
-                        onCancel={() => {
-                            setShowConfirm(false);
-                            setUninstallDependents([]);
-                            setUninstallIsCask(false);
-                        }}
+                        onConfirm={confirmUninstall}
+                        onCancel={cancelUninstall}
                         confirmLabel={t("buttons.yesUninstall")}
                         destructive={true}
                         dependents={uninstallDependents}
@@ -3198,7 +1978,7 @@ const WailBrewApp = () => {
                         open={showInstallConfirm}
                         message={t("dialogs.confirmInstall", { name: selectedPackage?.name })}
                         onConfirm={() => handleInstallConfirmed()}
-                        onCancel={() => setShowInstallConfirm(false)}
+                        onCancel={hideInstallConfirm}
                         confirmLabel={t("buttons.yesInstall")}
                         commandSpec={{
                             action: "install",
@@ -3210,7 +1990,7 @@ const WailBrewApp = () => {
                         open={showUpdateConfirm}
                         message={t("dialogs.confirmUpdate", { name: selectedPackage?.name })}
                         onConfirm={handleUpdateConfirmed}
-                        onCancel={() => setShowUpdateConfirm(false)}
+                        onCancel={hideUpdateConfirm}
                         confirmLabel={t("buttons.yesUpdate")}
                         commandSpec={{
                             action: "upgrade",
@@ -3222,7 +2002,7 @@ const WailBrewApp = () => {
                         open={showUpdateAllConfirm}
                         message={t("dialogs.confirmUpdateAll")}
                         onConfirm={handleUpdateAllConfirmed}
-                        onCancel={() => setShowUpdateAllConfirm(false)}
+                        onCancel={hideUpdateAllConfirm}
                         confirmLabel={t("buttons.yesUpdateAll")}
                         commandSpec={{ action: "upgrade-all", targets: [] }}
                     />
@@ -3230,7 +2010,7 @@ const WailBrewApp = () => {
                         open={showUpdateSelectedConfirm}
                         message={t("dialogs.confirmUpdateSelected", { count: selectedTargets.length })}
                         onConfirm={handleUpdateSelectedConfirmed}
-                        onCancel={() => setShowUpdateSelectedConfirm(false)}
+                        onCancel={hideUpdateSelectedConfirm}
                         confirmLabel={t("buttons.yesUpdateSelected", { count: selectedTargets.length })}
                         commandSpec={{
                             action: "upgrade-selected",
@@ -3265,17 +2045,17 @@ const WailBrewApp = () => {
                         open={appManagementBlockedApp !== null}
                         message={t("dialogs.appManagementRequired", { app: appManagementBlockedApp })}
                         onConfirm={() => {
-                            setAppManagementBlockedApp(null);
+                            dismissAppManagementBlocked();
                             void OpenAppManagementSettings();
                         }}
-                        onCancel={() => setAppManagementBlockedApp(null)}
+                        onCancel={dismissAppManagementBlocked}
                         confirmLabel={t("buttons.openSystemSettings")}
                     />
                     <ConfirmDialog
                         open={adoptPrompt !== null}
                         message={adoptPromptMessage()}
                         onConfirm={() => void handleAdoptConfirmed()}
-                        onCancel={() => setAdoptPrompt(null)}
+                        onCancel={dismissAdoptPrompt}
                         confirmLabel={adoptPrompt?.replace ? t("buttons.yesReplace") : t("buttons.yesAdopt")}
                         destructive={adoptPrompt?.replace}
                         commandSpec={{
@@ -3287,7 +2067,7 @@ const WailBrewApp = () => {
                     <SnapshotNameDialog
                         open={showSnapshotNameDialog}
                         onConfirm={handleConfirmNewSnapshot}
-                        onCancel={() => setShowSnapshotNameDialog(false)}
+                        onCancel={cancelNewSnapshot}
                     />
                     <ConfirmDialog
                         open={snapshotToRestore !== null}
@@ -3295,7 +2075,7 @@ const WailBrewApp = () => {
                             name: snapshotToRestore?.label || snapshotToRestore?.fileName,
                         })}
                         onConfirm={handleConfirmRestoreSnapshot}
-                        onCancel={() => setSnapshotToRestore(null)}
+                        onCancel={cancelRestoreSnapshot}
                         confirmLabel={t("snapshots.buttons.restoreConfirm")}
                         checkboxLabel={t("snapshots.removeExtra")}
                         checkboxHint={t("snapshots.removeExtraHint")}
@@ -3308,7 +2088,7 @@ const WailBrewApp = () => {
                             name: snapshotToDelete?.label || snapshotToDelete?.fileName,
                         })}
                         onConfirm={handleConfirmDeleteSnapshot}
-                        onCancel={() => setSnapshotToDelete(null)}
+                        onCancel={cancelDeleteSnapshot}
                         confirmLabel={t("snapshots.buttons.deleteConfirm")}
                         destructive={true}
                     />
@@ -3317,57 +2097,21 @@ const WailBrewApp = () => {
                         title={getUpdateLogTitle()}
                         log={updateLogs}
                         isRunning={isUpdateRunning}
-                        onClose={async () => {
-                            // While brew is still running, only hide the dialog. Removing the
-                            // listeners here would let the next update receive this one's
-                            // output and completion (#542).
-                            if (isUpdateRunning) {
-                                updateOp.setIsHidden(true);
-                                return;
-                            }
-
-                            // Clean up any pending event listeners (prevents duplicate listeners bug)
-                            listeners.stop();
-
-                            setUpdateLogs(null);
-                            setUpdateLogTitle(null);
-                            setCurrentlyUpdatingPackage(null);
-                            // Refresh packages if this was an update all operation
-                            if (isUpdateAllOperation) {
-                                setIsUpdateAllOperation(false);
-                                await handleRefreshPackages();
-                            }
-                        }}
+                        onClose={closeUpdateLogs}
                     />
                     <LogDialog
                         open={installLogs !== null && !installOp.isHidden}
                         title={installLogTitle ?? t("dialogs.installLogs")}
                         log={installLogs}
                         isRunning={isInstallRunning}
-                        onClose={() => {
-                            // While brew is still running, only hide the dialog (#542)
-                            if (isInstallRunning) {
-                                installOp.setIsHidden(true);
-                                return;
-                            }
-                            setInstallLogs(null);
-                            setInstallLogTitle(null);
-                        }}
+                        onClose={closeInstallLogs}
                     />
                     <LogDialog
                         open={uninstallLogs !== null && !uninstallOp.isHidden}
                         title={uninstallLogTitle ?? t("dialogs.uninstallLogs")}
                         log={uninstallLogs}
                         isRunning={isUninstallRunning}
-                        onClose={() => {
-                            // While brew is still running, only hide the dialog (#542)
-                            if (isUninstallRunning) {
-                                uninstallOp.setIsHidden(true);
-                                return;
-                            }
-                            setUninstallLogs(null);
-                            setUninstallLogTitle(null);
-                        }}
+                        onClose={closeUninstallLogs}
                     />
                     <LogDialog
                         open={untapLogs !== null}
@@ -3399,26 +2143,14 @@ const WailBrewApp = () => {
                         log={infoLogs}
                         isRunning={isInfoRunning}
                         onNavigateToOutdated={() => {
-                            infoRequestIdRef.current++;
-                            setInfoLogs(null);
-                            setInfoPackage(null);
-                            setIsInfoRunning(false);
+                            closePackageInfo();
                             setView("updatable");
                         }}
                         onSelectDependency={(dependencyName) => {
-                            infoRequestIdRef.current++;
-                            setInfoLogs(null);
-                            setInfoPackage(null);
-                            setIsInfoRunning(false);
+                            closePackageInfo();
                             handleSelectDependency(dependencyName);
                         }}
-                        onClose={() => {
-                            // Invalidate any pending info request (prevents dialog from reopening)
-                            infoRequestIdRef.current++;
-                            setInfoLogs(null);
-                            setInfoPackage(null);
-                            setIsInfoRunning(false);
-                        }}
+                        onClose={closePackageInfo}
                     />
                     <LogDialog
                         open={infoRepository !== null}

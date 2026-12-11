@@ -1,0 +1,77 @@
+import { useEffect, useRef, useState } from "react";
+import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
+import { TakePendingDeepLink } from "../../bindings/WailBrew/app";
+import type { PackageEntry } from "../types";
+import { type DeepLink, resolveDeepLinkPackage } from "../utils/deepLink";
+import { onEvent } from "../utils/events";
+
+interface DeepLinkOptions {
+    /** Links run once the installed lists are loaded, so they see the real installed state. */
+    loading: boolean;
+    packages: PackageEntry[];
+    casks: PackageEntry[];
+    updatableCount: number;
+    /** `wailbrew://update`: open the updatable view ... */
+    showUpdatable: () => void;
+    /** ... and ask to update everything. */
+    updateAll: () => void;
+    install: (pkg: PackageEntry) => void;
+    showInfo: (pkg: PackageEntry) => void;
+}
+
+/**
+ * wailbrew:// links (deeplink.go). The backend keeps the latest link until it is
+ * taken: on start for a link that launched the app, and on "deepLinkPending" for
+ * links sent while it runs. Install and update only open their confirmation dialogs.
+ */
+export function useDeepLinks(options: DeepLinkOptions) {
+    const { t } = useTranslation();
+    const optionsRef = useRef(options);
+    optionsRef.current = options;
+    const [pendingDeepLink, setPendingDeepLink] = useState<DeepLink | null>(null);
+
+    useEffect(() => {
+        const takeLink = async () => {
+            try {
+                const link = await TakePendingDeepLink();
+                if (link) setPendingDeepLink(link);
+            } catch (err) {
+                console.error("Failed to read deep link:", err);
+            }
+        };
+        void takeLink();
+        return onEvent("deepLinkPending", () => {
+            void takeLink();
+        });
+    }, []);
+
+    // biome-ignore lint/correctness/useExhaustiveDependencies: run once per link, after loading
+    useEffect(() => {
+        if (!pendingDeepLink || options.loading) return;
+        const link = pendingDeepLink;
+        setPendingDeepLink(null);
+        const { packages, casks, updatableCount, showUpdatable, updateAll, install, showInfo } = optionsRef.current;
+
+        if (link.action === "update") {
+            showUpdatable();
+            if (updatableCount > 0) {
+                updateAll();
+            } else {
+                toast.success(t("table.allUpToDate"));
+            }
+            return;
+        }
+
+        const pkg = resolveDeepLinkPackage(link, packages, casks);
+        if (!pkg) return;
+        if (link.action === "install" && !pkg.isInstalled) {
+            install(pkg);
+            return;
+        }
+        if (link.action === "install") {
+            toast(t("deepLink.alreadyInstalled", { name: pkg.name }));
+        }
+        showInfo(pkg);
+    }, [pendingDeepLink, options.loading]);
+}

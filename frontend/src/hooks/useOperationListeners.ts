@@ -27,17 +27,21 @@ export function useOperationListeners() {
             extraEvents: Record<string, (data: string) => void> = {},
         ) => {
             stop();
-            unsubscribers.current = [
+            const mine: Array<() => void> = [];
+            unsubscribers.current = mine;
+            mine.push(
                 onEvent(progressEvent, onProgress),
                 ...Object.entries(extraEvents).map(([event, handler]) => onEvent(event, handler)),
                 onEvent(completeEvent, async (finalMessage: string) => {
                     try {
                         await onComplete(finalMessage);
                     } finally {
-                        stop();
+                        // Not if the handler already stopped us and a newer operation
+                        // (e.g. a retry started during a refresh) has subscribed since
+                        if (unsubscribers.current === mine) stop();
                     }
                 }),
-            ];
+            );
         },
         [stop],
     );

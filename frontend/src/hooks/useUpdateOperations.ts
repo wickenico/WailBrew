@@ -1,0 +1,309 @@
+import { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import {
+    ClearBrewCache,
+    GetAutoCleanupAfterUpgrade,
+    GetBrewCasks,
+    GetBrewUpdatablePackages,
+    RunBrewCleanup,
+    UpdateAllBrewPackages,
+    UpdateBrewPackage,
+    UpdateSelectedBrewPackages,
+} from "../../bindings/WailBrew/app";
+import type { PackageEntry } from "../types";
+import { installedCaskEntries, packageTarget, updatablePackageEntries } from "../utils/packages";
+import { useHideableOperation } from "./useHideableOperation";
+import { useOperationListeners } from "./useOperationListeners";
+
+interface UpdateOptions {
+    selectedPackage: PackageEntry | null;
+    selectPackage: (pkg: PackageEntry) => void;
+    updatablePackages: PackageEntry[];
+    setUpdatablePackages: (pkgs: PackageEntry[]) => void;
+    setCasks: (pkgs: PackageEntry[]) => void;
+    /** "Update all" in the updatable view honours the formula/cask filter. */
+    updateAllFilter: "all" | "formulae" | "casks";
+    selectedTargets: string[];
+    selectedFormulaTargets: string[];
+    selectedCaskTargets: string[];
+    clearSelectedPackages: () => void;
+    /** Reloads all lists after an update. */
+    refreshPackages: () => Promise<void>;
+    /** Counts successful updates for the sponsor prompt. */
+    recordUpdates: (count: number) => void;
+    /** Shows the already-running update instead of starting a second one. */
+    revealIfRunning: (isRunning: boolean, op: ReturnType<typeof useHideableOperation>, messageKey: string) => boolean;
+}
+
+/** Updating one package, all outdated packages, or a selection: confirmations, live log, hide/show. */
+export function useUpdateOperations(options: UpdateOptions) {
+    const { t } = useTranslation();
+    const listeners = useOperationListeners();
+    const optionsRef = useRef(options);
+    optionsRef.current = options;
+
+    const [showUpdateConfirm, setShowUpdateConfirm] = useState(false);
+    const [showUpdateAllConfirm, setShowUpdateAllConfirm] = useState(false);
+    const [showUpdateSelectedConfirm, setShowUpdateSelectedConfirm] = useState(false);
+    const [updateLogs, setUpdateLogs] = useState<string | null>(null);
+    const [isUpdateRunning, setIsUpdateRunning] = useState(false);
+    const [isUpdateAllOperation, setIsUpdateAllOperation] = useState(false);
+    const [currentlyUpdatingPackage, setCurrentlyUpdatingPackage] = useState<string | null>(null);
+    // Fixed when the operation starts, so selecting another package doesn't relabel the dialog
+    const [updateLogTitle, setUpdateLogTitle] = useState<string | null>(null);
+
+    // Closing the log while it runs only hides it; the title bar offers a way back (#542)
+    const updateOp = useHideableOperation(isUpdateRunning, () => {
+        setUpdateLogs(null);
+        setUpdateLogTitle(null);
+        setCurrentlyUpdatingPackage(null);
+        setIsUpdateAllOperation(false);
+    });
+
+    const revealRunningUpdate = () =>
+        optionsRef.current.revealIfRunning(isUpdateRunning, updateOp, "dialogs.updateAlreadyRunning");
+
+    const recordIfSucceeded = (finalMessage: string, count: number) => {
+        if (finalMessage.startsWith("✅")) optionsRef.current.recordUpdates(count);
+    };
+
+    const handleUpdate = (pkg: PackageEntry) => {
+        if (revealRunningUpdate()) return;
+        optionsRef.current.selectPackage(pkg);
+        setShowUpdateConfirm(true);
+    };
+
+    // Runs `brew cleanup` after an upgrade if the user enabled the setting,
+    // appending its output to the current update log dialog.
+    const runAutoCleanupIfEnabled = async () => {
+        try {
+            const enabled = await GetAutoCleanupAfterUpgrade();
+            if (!enabled) return;
+
+            setUpdateLogs((prev) => {
+                const line = t("dialogs.autoCleanupRunning");
+                return prev ? `${prev}\n\n${line}` : line;
+            });
+
+            const output = await RunBrewCleanup();
+            setUpdateLogs((prev) => (prev ? `${prev}\n${output}` : output));
+        } catch (error) {
+            const errorMsg = `❌ ${t("dialogs.autoCleanupFailed")}: ${String(error)}`;
+            setUpdateLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
+        }
+    };
+
+    const startPackageUpdate = async (pkg: PackageEntry) => {
+        if (revealRunningUpdate()) return;
+        const packageName = packageTarget(pkg);
+
+        setIsUpdateAllOperation(false);
+        setCurrentlyUpdatingPackage(null);
+        setUpdateLogTitle(t("dialogs.updateLogs", { name: pkg.name }));
+        updateOp.setIsHidden(false);
+        updateOp.resultRef.current = null;
+        setUpdateLogs(t("dialogs.updating", { name: packageName }));
+        setIsUpdateRunning(true);
+
+        listeners.listen(
+            "packageUpdateProgress",
+            (progress: string) => {
+                setUpdateLogs((prevLogs) =>
+                    prevLogs
+                        ? `${prevLogs}\n${progress}`
+                        : `${t("dialogs.updateLogs", { name: packageName })}\n${progress}`,
+                );
+            },
+            "packageUpdateComplete",
+            async (finalMessage: string) => {
+                updateOp.resultRef.current = finalMessage;
+                recordIfSucceeded(finalMessage, 1);
+                // Clear cache and update the package lists after successful update
+                await ClearBrewCache();
+                const [updated, installedCasks] = await Promise.all([GetBrewUpdatablePackages(), GetBrewCasks()]);
+                optionsRef.current.setUpdatablePackages(updatablePackageEntries(updated));
+
+                if (!(installedCasks.length === 1 && installedCasks[0][0] === "Error")) {
+                    optionsRef.current.setCasks(installedCaskEntries(installedCasks));
+                }
+
+                await runAutoCleanupIfEnabled();
+
+                setIsUpdateRunning(false);
+            },
+        );
+
+        try {
+            await UpdateBrewPackage(packageName, pkg.isCask ?? false);
+        } catch (error) {
+            const errorMsg = `❌ Operation failed: ${String(error)}`;
+            updateOp.resultRef.current = errorMsg;
+            setUpdateLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
+            setIsUpdateRunning(false);
+            listeners.stop();
+        }
+    };
+
+    const handleUpdateConfirmed = async () => {
+        const { selectedPackage } = optionsRef.current;
+        if (!selectedPackage) return;
+        setShowUpdateConfirm(false);
+        await startPackageUpdate(selectedPackage);
+    };
+
+    const handleUpdateAll = () => {
+        if (revealRunningUpdate()) return;
+        setShowUpdateAllConfirm(true);
+    };
+
+    const handleUpdateAllConfirmed = async () => {
+        setShowUpdateAllConfirm(false);
+        if (revealRunningUpdate()) return;
+        const { updateAllFilter, updatablePackages } = optionsRef.current;
+        const outdatedCount = updatablePackages.filter(
+            (pkg) => updateAllFilter === "all" || (updateAllFilter === "casks") === !!pkg.isCask,
+        ).length;
+
+        setIsUpdateAllOperation(true);
+        setCurrentlyUpdatingPackage(null);
+        setUpdateLogTitle(t("dialogs.updateAllLogs"));
+        updateOp.setIsHidden(false);
+        updateOp.resultRef.current = null;
+        setUpdateLogs(t("dialogs.updatingAll"));
+        setIsUpdateRunning(true);
+
+        listeners.listen(
+            "packageUpdateProgress",
+            (progress: string) => {
+                // Brew typically outputs lines like "==> Upgrading <package>" or "==> Downloading <package>"
+                const upgradingRegex = /==> (?:Upgrading|Pouring|Installing|Downloading) ([^\s]+)/;
+                const packageNameWithVersion = upgradingRegex.exec(progress)?.[1];
+                if (packageNameWithVersion) {
+                    // Remove version info if present
+                    setCurrentlyUpdatingPackage(packageNameWithVersion.split(/[@\s]/)[0]);
+                }
+
+                setUpdateLogs((prevLogs) =>
+                    prevLogs ? `${prevLogs}\n${progress}` : `${t("dialogs.updateAllLogs")}\n${progress}`,
+                );
+            },
+            "packageUpdateComplete",
+            async (finalMessage: string) => {
+                updateOp.resultRef.current = finalMessage;
+                recordIfSucceeded(finalMessage, outdatedCount);
+                await optionsRef.current.refreshPackages();
+                await runAutoCleanupIfEnabled();
+                setIsUpdateRunning(false);
+                setCurrentlyUpdatingPackage(null);
+            },
+        );
+
+        try {
+            await UpdateAllBrewPackages(
+                updateAllFilter === "all" ? "" : updateAllFilter === "casks" ? "cask" : "formula",
+            );
+        } catch (error) {
+            const errorMsg = `❌ Operation failed: ${String(error)}`;
+            updateOp.resultRef.current = errorMsg;
+            setUpdateLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
+            setIsUpdateRunning(false);
+            setCurrentlyUpdatingPackage(null);
+            listeners.stop();
+        }
+    };
+
+    const handleUpdateSelected = () => {
+        if (optionsRef.current.selectedTargets.length === 0) return;
+        if (revealRunningUpdate()) return;
+        setShowUpdateSelectedConfirm(true);
+    };
+
+    const handleUpdateSelectedConfirmed = async () => {
+        setShowUpdateSelectedConfirm(false);
+        if (revealRunningUpdate()) return;
+        const { selectedTargets, selectedFormulaTargets, selectedCaskTargets } = optionsRef.current;
+
+        setIsUpdateAllOperation(true);
+        setCurrentlyUpdatingPackage(null);
+        setUpdateLogTitle(t("dialogs.updateSelectedLogs", { count: selectedTargets.length }));
+        updateOp.setIsHidden(false);
+        updateOp.resultRef.current = null;
+        setUpdateLogs(t("dialogs.updatingSelected", { count: selectedTargets.length }));
+        setIsUpdateRunning(true);
+
+        listeners.listen(
+            "packageUpdateProgress",
+            (progress: string) => {
+                setUpdateLogs((prevLogs) => (prevLogs ? `${prevLogs}\n${progress}` : progress));
+            },
+            "packageUpdateComplete",
+            async (finalMessage: string) => {
+                updateOp.resultRef.current = finalMessage;
+                recordIfSucceeded(finalMessage, selectedTargets.length);
+                await optionsRef.current.refreshPackages();
+                await runAutoCleanupIfEnabled();
+                setIsUpdateRunning(false);
+                // Clear selections after successful update
+                optionsRef.current.clearSelectedPackages();
+            },
+        );
+
+        try {
+            await UpdateSelectedBrewPackages(selectedFormulaTargets, selectedCaskTargets);
+        } catch (error) {
+            const errorMsg = `❌ Operation failed: ${String(error)}`;
+            updateOp.resultRef.current = errorMsg;
+            setUpdateLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
+            setIsUpdateRunning(false);
+            listeners.stop();
+        }
+    };
+
+    const closeUpdateLogs = async () => {
+        // While brew is still running, only hide the dialog. Removing the
+        // listeners here would let the next update receive this one's
+        // output and completion (#542).
+        if (isUpdateRunning) {
+            updateOp.setIsHidden(true);
+            return;
+        }
+
+        listeners.stop();
+        setUpdateLogs(null);
+        setUpdateLogTitle(null);
+        setCurrentlyUpdatingPackage(null);
+        // Refresh packages if this was an update all/selected operation
+        if (isUpdateAllOperation) {
+            setIsUpdateAllOperation(false);
+            await optionsRef.current.refreshPackages();
+        }
+    };
+
+    const getUpdateLogTitle = () => {
+        if (isUpdateAllOperation && currentlyUpdatingPackage) {
+            return t("dialogs.updateLogs", { name: currentlyUpdatingPackage });
+        }
+        return updateLogTitle ?? t("dialogs.updateAllLogs");
+    };
+
+    return {
+        showUpdateConfirm,
+        showUpdateAllConfirm,
+        showUpdateSelectedConfirm,
+        updateLogs,
+        isUpdateRunning,
+        updateOp,
+        getUpdateLogTitle,
+        startPackageUpdate,
+        handleUpdate,
+        handleUpdateConfirmed,
+        handleUpdateAll,
+        handleUpdateAllConfirmed,
+        handleUpdateSelected,
+        handleUpdateSelectedConfirmed,
+        closeUpdateLogs,
+        hideUpdateConfirm: () => setShowUpdateConfirm(false),
+        hideUpdateAllConfirm: () => setShowUpdateAllConfirm(false),
+        hideUpdateSelectedConfirm: () => setShowUpdateSelectedConfirm(false),
+    };
+}
