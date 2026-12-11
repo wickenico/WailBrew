@@ -152,7 +152,10 @@ func TestCancelOperationsKillsTreeAndMarksCancelled(t *testing.T) {
 		t.Fatal("CancelEpoch did not change")
 	}
 	select {
-	case <-done:
+	case err := <-done:
+		if err == nil {
+			t.Fatal("a cancelled command must exit with an error")
+		}
 	case <-time.After(5 * time.Second):
 		t.Fatal("cancelled command did not exit")
 	}
