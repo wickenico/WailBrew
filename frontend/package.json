@@ -22,11 +22,11 @@
     ]
   },
   "dependencies": {
-    "@tanstack/react-virtual": "^3.14.32",
+    "@tanstack/react-virtual": "^3.14.34",
     "@wailsio/runtime": "3.1.0",
-    "i18next": "^27.2.11",
+    "i18next": "^27.2.12",
     "i18next-browser-languagedetector": "^8.3.1",
-    "lucide-react": "^1.88.0",
+    "lucide-react": "^1.90.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-hot-toast": "^2.6.1",
@@ -41,10 +41,10 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
-    "jsdom": "^31.1.0",
+    "jsdom": "^31.2.0",
     "lint-staged": "^17.7.0",
     "typescript": "^7.0.2",
-    "vite": "^8.4.1",
+    "vite": "^8.4.2",
     "vitest": "^5.1.2"
   }
 }
