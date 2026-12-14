@@ -8,6 +8,15 @@
     "expand": "Show details",
     "summary": "{{count}} untrusted tap(s) hide packages"
   },
+  "upgradeQueue": {
+    "addButton": "Add \"{{name}}\" to the upgrade queue",
+    "removeButton": "Remove \"{{name}}\" from the upgrade queue",
+    "added": "\"{{name}}\" added to the upgrade queue (position {{position}})",
+    "addedSelected": "{{count}} package(s) added to the upgrade queue",
+    "removed": "\"{{name}}\" removed from the upgrade queue",
+    "title": "Up next ({{count}})",
+    "clear": "Clear queue"
+  },
   "xcodeLicense": {
     "title": "Accept the Xcode license to use Homebrew",
     "message": "Homebrew cannot run because the Xcode license has not been accepted. Open Terminal and run this command to accept the license. Enter your Mac administrator password when prompted.",

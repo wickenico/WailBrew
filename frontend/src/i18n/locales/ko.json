@@ -8,6 +8,15 @@
     "expand": "세부 정보 보기",
     "summary": "신뢰되지 않은 탭 {{count}}개가 패키지를 숨기고 있습니다"
   },
+  "upgradeQueue": {
+    "addButton": "\"{{name}}\"을(를) 업그레이드 대기열에 추가",
+    "removeButton": "\"{{name}}\"을(를) 업그레이드 대기열에서 제거",
+    "added": "\"{{name}}\"이(가) 업그레이드 대기열에 추가됨 ({{position}}번째)",
+    "addedSelected": "패키지 {{count}}개가 업그레이드 대기열에 추가됨",
+    "removed": "\"{{name}}\"이(가) 업그레이드 대기열에서 제거됨",
+    "title": "다음 순서 ({{count}})",
+    "clear": "대기열 비우기"
+  },
   "xcodeLicense": {
     "title": "Homebrew를 사용하려면 Xcode 사용권 계약에 동의하세요",
     "message": "Xcode 사용권 계약에 동의하지 않아 Homebrew를 실행할 수 없습니다. 터미널을 열고 이 명령을 실행하여 사용권 계약에 동의하세요. 암호를 요청하면 Mac 관리자 암호를 입력하세요.",

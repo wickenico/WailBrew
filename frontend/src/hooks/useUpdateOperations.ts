@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import {
     ClearBrewCache,
@@ -54,6 +55,14 @@ export function useUpdateOperations(options: UpdateOptions) {
     const [updateLogTitle, setUpdateLogTitle] = useState<string | null>(null);
 
     // Closing the log while it runs only hides it; the title bar offers a way back (#542)
+    // Packages waiting to be upgraded one after another while an update runs
+    // (#664). Each starts on its own once the running update has finished.
+    const [upgradeQueue, setUpgradeQueue] = useState<PackageEntry[]>([]);
+    // The package the running single update is for, so clicking it again
+    // shows its log instead of queueing it a second time.
+    const runningTargetRef = useRef<string | null>(null);
+    const [runningUpdateTarget, setRunningUpdateTarget] = useState<string | null>(null);
+
     const updateOp = useHideableOperation(isUpdateRunning, () => {
         setUpdateLogs(null);
         setUpdateLogTitle(null);
@@ -68,7 +77,43 @@ export function useUpdateOperations(options: UpdateOptions) {
         if (finalMessage.startsWith("✅")) optionsRef.current.recordUpdates(count);
     };
 
+    const isQueued = (target: string) => upgradeQueue.some((queued) => packageTarget(queued) === target);
+
+    const removeFromUpgradeQueue = (target: string) =>
+        setUpgradeQueue((queue) => queue.filter((queued) => packageTarget(queued) !== target));
+
+    const clearUpgradeQueue = () => setUpgradeQueue([]);
+
+    /** Queues packages behind the running update; returns how many were added. */
+    const enqueueUpgrades = (pkgs: PackageEntry[]) => {
+        const known = new Set([...upgradeQueue.map(packageTarget), runningTargetRef.current]);
+        const added = pkgs.filter((pkg) => {
+            const target = packageTarget(pkg);
+            if (known.has(target)) return false;
+            known.add(target);
+            return true;
+        });
+        if (added.length > 0) setUpgradeQueue((queue) => [...queue, ...added]);
+        return added.length;
+    };
+
     const handleUpdate = (pkg: PackageEntry) => {
+        const target = packageTarget(pkg);
+        if (isQueued(target)) {
+            removeFromUpgradeQueue(target);
+            toast(t("upgradeQueue.removed", { name: pkg.name }), { duration: 2500, position: "bottom-center" });
+            return;
+        }
+        // While an update runs, other packages wait in the queue instead of
+        // being turned away (#664). The running package itself shows its log.
+        if (isUpdateRunning && target !== runningTargetRef.current) {
+            enqueueUpgrades([pkg]);
+            toast.success(t("upgradeQueue.added", { name: pkg.name, position: upgradeQueue.length + 1 }), {
+                duration: 2500,
+                position: "bottom-center",
+            });
+            return;
+        }
         if (revealRunningUpdate()) return;
         optionsRef.current.selectPackage(pkg);
         setShowUpdateConfirm(true);
@@ -94,14 +139,17 @@ export function useUpdateOperations(options: UpdateOptions) {
         }
     };
 
-    const startPackageUpdate = async (pkg: PackageEntry) => {
+    /** `fromQueue` keeps the log hidden if the user hid it for the previous update. */
+    const startPackageUpdate = async (pkg: PackageEntry, fromQueue = false) => {
         if (revealRunningUpdate()) return;
         const packageName = packageTarget(pkg);
+        runningTargetRef.current = packageName;
+        setRunningUpdateTarget(packageName);
 
         setIsUpdateAllOperation(false);
         setCurrentlyUpdatingPackage(null);
         setUpdateLogTitle(t("dialogs.updateLogs", { name: pkg.name }));
-        updateOp.setIsHidden(false);
+        if (!fromQueue) updateOp.setIsHidden(false);
         updateOp.resultRef.current = null;
         setUpdateLogs(t("dialogs.updating", { name: packageName }));
         setIsUpdateRunning(true);
@@ -150,6 +198,21 @@ export function useUpdateOperations(options: UpdateOptions) {
             listeners.stop();
         }
     };
+
+    // Once the running update has finished, start the next queued package.
+    // Packages a previous run already brought up to date are skipped.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: startPackageUpdate is recreated every render; the queue and running state drive this.
+    useEffect(() => {
+        if (isUpdateRunning) return;
+        runningTargetRef.current = null;
+        setRunningUpdateTarget(null);
+        if (upgradeQueue.length === 0) return;
+        const outdated = new Set(optionsRef.current.updatablePackages.map(packageTarget));
+        const [next, ...rest] = upgradeQueue;
+        setUpgradeQueue(rest);
+        if (!outdated.has(packageTarget(next))) return;
+        void startPackageUpdate(next, true);
+    }, [isUpdateRunning, upgradeQueue]);
 
     const handleUpdateConfirmed = async () => {
         const { selectedPackage } = optionsRef.current;
@@ -220,7 +283,19 @@ export function useUpdateOperations(options: UpdateOptions) {
     };
 
     const handleUpdateSelected = () => {
-        if (optionsRef.current.selectedTargets.length === 0) return;
+        const { selectedTargets, updatablePackages } = optionsRef.current;
+        if (selectedTargets.length === 0) return;
+        if (isUpdateRunning) {
+            // Queue the selection behind the running update instead (#664).
+            const wanted = new Set(selectedTargets);
+            const added = enqueueUpgrades(updatablePackages.filter((pkg) => wanted.has(packageTarget(pkg))));
+            toast.success(t("upgradeQueue.addedSelected", { count: added }), {
+                duration: 2500,
+                position: "bottom-center",
+            });
+            optionsRef.current.clearSelectedPackages();
+            return;
+        }
         if (revealRunningUpdate()) return;
         setShowUpdateSelectedConfirm(true);
     };
@@ -312,5 +387,9 @@ export function useUpdateOperations(options: UpdateOptions) {
         hideUpdateConfirm: () => setShowUpdateConfirm(false),
         hideUpdateAllConfirm: () => setShowUpdateAllConfirm(false),
         hideUpdateSelectedConfirm: () => setShowUpdateSelectedConfirm(false),
+        upgradeQueue,
+        runningUpdateTarget,
+        removeFromUpgradeQueue,
+        clearUpgradeQueue,
     };
 }

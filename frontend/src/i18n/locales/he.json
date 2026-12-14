@@ -8,6 +8,15 @@
     "expand": "הצג פרטים",
     "summary": "{{count}} taps לא מהימנים מסתירים חבילות"
   },
+  "upgradeQueue": {
+    "addButton": "הוסף את \"{{name}}\" לתור העדכונים",
+    "removeButton": "הסר את \"{{name}}\" מתור העדכונים",
+    "added": "\"{{name}}\" נוסף לתור העדכונים (מיקום {{position}})",
+    "addedSelected": "{{count}} חבילות נוספו לתור העדכונים",
+    "removed": "\"{{name}}\" הוסר מתור העדכונים",
+    "title": "הבא בתור ({{count}})",
+    "clear": "נקה תור"
+  },
   "xcodeLicense": {
     "title": "יש לאשר את רישיון Xcode כדי להשתמש ב-Homebrew",
     "message": "לא ניתן להפעיל את Homebrew מכיוון שרישיון Xcode טרם אושר. פתחו את Terminal והריצו את הפקודה הזו כדי לאשר את הרישיון. הזינו את סיסמת מנהל המערכת ב-Mac כשתתבקשו.",

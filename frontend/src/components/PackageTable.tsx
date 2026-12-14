@@ -9,6 +9,8 @@ import {
     CirclePlus,
     CircleX,
     Info,
+    ListCheck,
+    ListPlus,
     Package,
     Pin,
     PinOff,
@@ -21,6 +23,7 @@ import ReactDOM from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useColumnResize } from "../hooks/useColumnResize";
 import type { PackageEntry } from "../types";
+import { packageTarget } from "../utils/packages";
 import { formatShortcut } from "../utils/shortcuts";
 import { compareSortValues, getFieldValue, toSortValue } from "../utils/tableSort";
 
@@ -36,6 +39,12 @@ interface PackageTableProps {
     onUninstall?: (pkg: PackageEntry) => void;
     onShowInfo?: (pkg: PackageEntry) => void;
     onUpdate?: (pkg: PackageEntry) => void;
+    /** An update is running: the update button queues the package instead (#664). */
+    updateBusy?: boolean;
+    /** Targets waiting in the upgrade queue; their button removes them again. */
+    queuedTargets?: Set<string>;
+    /** The package the running update is for; its button shows the log. */
+    runningUpdateTarget?: string | null;
     onInstall?: (pkg: PackageEntry) => void;
     multiSelectMode?: boolean;
     selectedPackages?: Set<string>;
@@ -157,6 +166,9 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
             onUninstall,
             onShowInfo,
             onUpdate,
+            updateBusy = false,
+            queuedTargets,
+            runningUpdateTarget = null,
             onInstall,
             multiSelectMode = false,
             selectedPackages = new Set(),
@@ -355,19 +367,38 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
             if (col.key === "actions") {
                 return (
                     <div className="action-buttons">
-                        {onUpdate && (
-                            <button
-                                type="button"
-                                className="action-button update-button"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    onUpdate(pkg);
-                                }}
-                                title={t("buttons.update", { name: pkg.name })}
-                            >
-                                <ArrowUpCircle size={20} />
-                            </button>
-                        )}
+                        {onUpdate &&
+                            (() => {
+                                const target = packageTarget(pkg);
+                                const queued = queuedTargets?.has(target) ?? false;
+                                const queueable = updateBusy && target !== runningUpdateTarget;
+                                const label = queued
+                                    ? t("upgradeQueue.removeButton", { name: pkg.name })
+                                    : queueable
+                                      ? t("upgradeQueue.addButton", { name: pkg.name })
+                                      : t("buttons.update", { name: pkg.name });
+                                return (
+                                    <button
+                                        type="button"
+                                        className={`action-button update-button${queued ? " queued" : ""}`}
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            onUpdate(pkg);
+                                        }}
+                                        title={label}
+                                        aria-label={label}
+                                        aria-pressed={queued}
+                                    >
+                                        {queued ? (
+                                            <ListCheck size={20} />
+                                        ) : queueable ? (
+                                            <ListPlus size={20} />
+                                        ) : (
+                                            <ArrowUpCircle size={20} />
+                                        )}
+                                    </button>
+                                );
+                            })()}
                         {onTogglePin && pkg.isInstalled !== false && (
                             <button
                                 type="button"

@@ -8,6 +8,15 @@
     "expand": "Mostra dettagli",
     "summary": "{{count}} tap non attendibili nascondono pacchetti"
   },
+  "upgradeQueue": {
+    "addButton": "Aggiungi \"{{name}}\" alla coda di aggiornamento",
+    "removeButton": "Rimuovi \"{{name}}\" dalla coda di aggiornamento",
+    "added": "\"{{name}}\" aggiunto alla coda di aggiornamento (posizione {{position}})",
+    "addedSelected": "{{count}} pacchetti aggiunti alla coda di aggiornamento",
+    "removed": "\"{{name}}\" rimosso dalla coda di aggiornamento",
+    "title": "Prossimi ({{count}})",
+    "clear": "Svuota coda"
+  },
   "xcodeLicense": {
     "title": "Accetta la licenza di Xcode per usare Homebrew",
     "message": "Homebrew non può essere avviato perché la licenza di Xcode non è stata accettata. Apri Terminale ed esegui questo comando per accettarla. Quando richiesto, inserisci la password di amministratore del Mac.",

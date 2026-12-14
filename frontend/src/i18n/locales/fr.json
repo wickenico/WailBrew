@@ -8,6 +8,15 @@
     "expand": "Afficher les détails",
     "summary": "{{count}} tap(s) non approuvé(s) masquent des paquets"
   },
+  "upgradeQueue": {
+    "addButton": "Ajouter « {{name}} » à la file de mise à jour",
+    "removeButton": "Retirer « {{name}} » de la file de mise à jour",
+    "added": "« {{name}} » ajouté à la file de mise à jour (position {{position}})",
+    "addedSelected": "{{count}} paquet(s) ajouté(s) à la file de mise à jour",
+    "removed": "« {{name}} » retiré de la file de mise à jour",
+    "title": "Ensuite ({{count}})",
+    "clear": "Vider la file"
+  },
   "xcodeLicense": {
     "title": "Acceptez la licence Xcode pour utiliser Homebrew",
     "message": "Homebrew ne peut pas s’exécuter, car la licence Xcode n’a pas été acceptée. Ouvrez Terminal et exécutez cette commande pour accepter la licence. Saisissez votre mot de passe administrateur du Mac lorsque vous y êtes invité.",

@@ -93,6 +93,7 @@ import TitleBar from "./components/TitleBar";
 import TrendingView from "./components/TrendingView";
 import UntrustedTapsBanner from "./components/UntrustedTapsBanner";
 import UpdateDialog from "./components/UpdateDialog";
+import UpgradeQueueList from "./components/UpgradeQueueList";
 import XcodeLicenseBanner from "./components/XcodeLicenseBanner";
 import type { PackageEntry, RepositoryEntry, View } from "./types";
 import { installedNameSet } from "./utils/trending";
@@ -607,6 +608,10 @@ const WailBrewApp = () => {
         hideUpdateConfirm,
         hideUpdateAllConfirm,
         hideUpdateSelectedConfirm,
+        upgradeQueue,
+        runningUpdateTarget,
+        removeFromUpgradeQueue,
+        clearUpgradeQueue,
     } = useUpdateOperations({
         selectedPackage,
         selectPackage: setSelectedPackage,
@@ -622,6 +627,7 @@ const WailBrewApp = () => {
         recordUpdates: (count) => sponsorPrompt.recordUpdates(count),
         revealIfRunning,
     });
+    const queuedTargets = useMemo(() => new Set(upgradeQueue.map(packageTarget)), [upgradeQueue]);
 
     const filteredRepositories = activeRepositories.filter((repo) =>
         repo.name.toLowerCase().includes(searchQuery.toLowerCase()),
@@ -1206,6 +1212,9 @@ const WailBrewApp = () => {
                                         onUninstall={handleUninstallPackage}
                                         onShowInfo={handleShowInfoLogs}
                                         onUpdate={handleUpdate}
+                                        updateBusy={isUpdateRunning}
+                                        queuedTargets={queuedTargets}
+                                        runningUpdateTarget={runningUpdateTarget}
                                         multiSelectMode={true}
                                         selectedPackages={selectedPackages}
                                         onTogglePackageSelect={togglePackageSelection}
@@ -1658,9 +1667,19 @@ const WailBrewApp = () => {
                         title={getUpdateLogTitle()}
                         log={updateLogs}
                         isRunning={isUpdateRunning}
-                        onCancel={cancelRunningOperations}
+                        onCancel={() => {
+                            // Cancelling stops the whole batch, not just the running package.
+                            clearUpgradeQueue();
+                            cancelRunningOperations();
+                        }}
                         onClose={closeUpdateLogs}
-                    />
+                    >
+                        <UpgradeQueueList
+                            queue={upgradeQueue}
+                            onRemove={removeFromUpgradeQueue}
+                            onClear={clearUpgradeQueue}
+                        />
+                    </LogDialog>
                     <LogDialog
                         open={installLogs !== null && !installOp.isHidden}
                         title={installLogTitle ?? t("dialogs.installLogs")}
