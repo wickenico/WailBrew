@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -142,13 +143,22 @@ func TestPreviewBrewfileRejectsNonBrewfiles(t *testing.T) {
 
 type recordedEvent struct{ name, data string }
 
-type recordingEmitter struct{ events []recordedEvent }
+// recordingEmitter is safe for concurrent use: stdout and stderr lines are
+// emitted from separate goroutines.
+type recordingEmitter struct {
+	mu     sync.Mutex
+	events []recordedEvent
+}
 
 func (r *recordingEmitter) Emit(name, data string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
 	r.events = append(r.events, recordedEvent{name, data})
 }
 
 func (r *recordingEmitter) data(name string) []string {
+	r.mu.Lock()
+	defer r.mu.Unlock()
 	var out []string
 	for _, event := range r.events {
 		if event.name == name {

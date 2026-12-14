@@ -1,6 +1,7 @@
 package brew
 
 import (
+	"context"
 	"errors"
 	"os/exec"
 	"testing"
@@ -121,5 +122,49 @@ func TestRunStreamingCommand_UserCancel(t *testing.T) {
 		}
 	case <-time.After(10 * time.Second):
 		t.Fatal("cancelled command did not return")
+	}
+}
+
+func TestRunStreamingCommand_DeadlineReportsTimeout(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
+	defer cancel()
+	cmd := system.CommandContext(ctx, "/bin/sh", "-c", "sleep 60")
+
+	start := time.Now()
+	phase, _, err := runStreamingCommand(cmd, nil, nil)
+	if phase != phaseRun {
+		t.Fatalf("expected phaseRun, got %v", phase)
+	}
+	if !errors.Is(err, ErrCommandTimeout) {
+		t.Fatalf("expected ErrCommandTimeout, got %v", err)
+	}
+	if time.Since(start) > 10*time.Second {
+		t.Fatal("deadline did not stop the command promptly")
+	}
+}
+
+func TestOperationCommand_StopsWithParentContext(t *testing.T) {
+	parent, cancelParent := context.WithCancel(context.Background())
+	cmd, cancel := operationCommand(parent, "/bin/sh", "-c", "sleep 60")
+	defer cancel()
+
+	done := make(chan error, 1)
+	go func() {
+		_, _, err := runStreamingCommand(cmd, nil, nil)
+		done <- err
+	}()
+	time.Sleep(100 * time.Millisecond)
+	cancelParent()
+
+	select {
+	case err := <-done:
+		if err == nil {
+			t.Fatal("expected the command to fail after the parent context was cancelled")
+		}
+		if errors.Is(err, ErrCommandTimeout) {
+			t.Fatalf("a cancelled parent is not a timeout, got %v", err)
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("command did not stop with its parent context")
 	}
 }

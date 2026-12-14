@@ -2,12 +2,14 @@ package brew
 
 import (
 	"bufio"
+	"context"
 	"errors"
 	"fmt"
 	"io"
 	"os/exec"
 	"strings"
 	"sync"
+	"time"
 
 	"WailBrew/backend/system"
 )
@@ -34,6 +36,22 @@ const (
 
 // ErrCancelled is the error of a streaming command the user aborted.
 var ErrCancelled = errors.New("cancelled")
+
+// operationTimeout bounds user-started brew operations (install, upgrade,
+// tap, ...). It is generous because building from source can take a long
+// time; it only stops a command that hangs for good (#659).
+const operationTimeout = 2 * time.Hour
+
+// operationCommand creates the brew command of a user-started operation. It
+// is stopped when ctx is done or after operationTimeout, whichever comes
+// first. cancel must be called once the command has finished.
+func operationCommand(ctx context.Context, brewPath string, args ...string) (cmd *exec.Cmd, cancel context.CancelFunc) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	ctx, cancel = context.WithTimeout(ctx, operationTimeout)
+	return system.CommandContext(ctx, brewPath, args...), cancel
+}
 
 // runStreamingCommand starts cmd and streams its stdout/stderr line-by-line to
 // onStdout/onStderr (invoked with trimmed, non-empty lines) until the command
@@ -106,6 +124,8 @@ func runStreamingCommand(cmd *exec.Cmd, onStdout, onStderr func(line string)) (p
 	if waitErr := cmd.Wait(); waitErr != nil {
 		if system.Cancelled(cmd) {
 			waitErr = ErrCancelled
+		} else if system.TimedOut(cmd) {
+			waitErr = ErrCommandTimeout
 		}
 		return phaseRun, stderrOutput.String(), waitErr
 	}
@@ -131,6 +151,10 @@ func runStreamingCommandLogged(logCallback func(string), cmd *exec.Cmd, onStdout
 	if logCallback != nil {
 		if phase == phaseNone {
 			go logCallback(fmt.Sprintf("SUCCESS: %s completed", cmdStr))
+		} else if errors.Is(err, ErrCancelled) {
+			// Not an error: an "ERROR:" entry would raise the session-log
+			// error indicator in the UI.
+			go logCallback(fmt.Sprintf("CANCELLED: %s cancelled by user", cmdStr))
 		} else {
 			outputStr := stderrText
 			if len(outputStr) > maxLoggedErrorOutput {

@@ -926,7 +926,7 @@
       "startingHomebrewUpdate": "❌ Erro ao iniciar atualização do Homebrew: {{error}}",
       "startingService": "❌ Erro ao iniciar a ação do serviço: {{error}}",
       "cancelled": "cancelada por você",
-      "cancelledOperation": "❌ Operação cancelada."
+      "cancelledOperation": "⏹️ Operação cancelada."
     },
     "outdated": {
       "autoUpdateCask": "Este aplicativo com atualização automática pode já estar atualizado. A versão de instalação registrada pelo Homebrew pode ficar atrás da versão real do aplicativo."
@@ -951,7 +951,8 @@
       "start": "📄 Importando o Brewfile '{{name}}'...",
       "success": "✅ Brewfile '{{name}}' importado com sucesso!",
       "failed": "❌ Falha ao importar o Brewfile '{{name}}': {{error}}"
-    }
+    },
+    "cancelled": "⏹️ '{{name}}' cancelado."
   },
   "view": {
     "settings": "Settings"

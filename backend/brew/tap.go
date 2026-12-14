@@ -13,18 +13,38 @@ import (
 // untrustedTapRe matches an "owner/repo" tap token in Homebrew trust error output.
 var untrustedTapRe = regexp.MustCompile(`[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+`)
 
+// untrustedTapNameRe matches the tap Homebrew names in its refusal, as in
+// "Error: Refusing to load cask a/b/c from untrusted tap a/b."
+var untrustedTapNameRe = regexp.MustCompile(`(?i)untrusted tap ([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)`)
+
+// trustErrorLines returns the "Error:" lines of brew output that blame tap
+// trust. Homebrew 6 prints a general "Warning: The following taps are not
+// trusted" block on every command while any untrusted tap exists, so only an
+// error line says the operation itself was blocked by trust.
+func trustErrorLines(output string) []string {
+	var lines []string
+	for _, line := range strings.Split(output, "\n") {
+		trimmed := strings.TrimSpace(line)
+		lower := strings.ToLower(trimmed)
+		// Diagnostics may carry a prefix such as "exit status 1: Error: …".
+		if !strings.Contains(lower, "error:") {
+			continue
+		}
+		if strings.Contains(lower, "untrusted") ||
+			strings.Contains(lower, "not trusted") ||
+			strings.Contains(lower, "brew trust") ||
+			strings.Contains(lower, "tap trust") {
+			lines = append(lines, trimmed)
+		}
+	}
+	return lines
+}
+
 // IsUntrustedTapError reports whether brew output indicates the operation was
 // blocked because a (non-official) tap is not trusted. Homebrew 6 requires
 // explicit tap trust before loading/installing from third-party taps.
 func IsUntrustedTapError(output string) bool {
-	lower := strings.ToLower(output)
-	return strings.Contains(lower, "not trusted") ||
-		strings.Contains(lower, "untrusted tap") ||
-		strings.Contains(lower, "untrusted formula") ||
-		strings.Contains(lower, "untrusted cask") ||
-		strings.Contains(lower, "brew trust") ||
-		strings.Contains(lower, "require tap trust") ||
-		strings.Contains(lower, "tap trust")
+	return len(trustErrorLines(output)) > 0
 }
 
 // IsBrokenRubyStateError reports whether brew output indicates Homebrew's own
@@ -44,17 +64,17 @@ const BrokenRubyStateRemedy = "This looks like a broken Homebrew installation ra
 
 // ExtractUntrustedTap makes a best-effort attempt to pull the "owner/repo" tap
 // token out of a Homebrew trust error message. Returns "" if none is found.
+// Taps listed only in the general untrusted-taps warning are ignored.
 func ExtractUntrustedTap(output string) string {
-	for _, line := range strings.Split(output, "\n") {
-		lower := strings.ToLower(line)
-		if !strings.Contains(lower, "trust") {
-			continue
+	lines := trustErrorLines(output)
+	for _, line := range lines {
+		if m := untrustedTapNameRe.FindStringSubmatch(line); m != nil {
+			return strings.TrimRight(m[1], ".")
 		}
+	}
+	for _, line := range lines {
 		if match := untrustedTapRe.FindString(line); match != "" {
-			// Ignore obvious false positives like file paths.
-			if !strings.HasPrefix(match, "/") {
-				return match
-			}
+			return strings.TrimRight(match, ".")
 		}
 	}
 	return ""
@@ -93,7 +113,8 @@ func (s *TapService) TapBrewRepository(ctx context.Context, repositoryName, repo
 	startMessage := s.getBackendMsg("backend.tap.start", map[string]string{"name": repositoryName})
 	s.eventEmitter.Emit("repositoryTapProgress", startMessage)
 
-	cmd := system.Command(s.brewPath, BuildTapArgs(repositoryName, repositoryURL)...)
+	cmd, cancel := operationCommand(ctx, s.brewPath, BuildTapArgs(repositoryName, repositoryURL)...)
+	defer cancel()
 	system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
 
 	phase, stderrStr, err := runStreamingCommandLogged(s.logCallback, cmd,
@@ -118,6 +139,12 @@ func (s *TapService) TapBrewRepository(ctx context.Context, repositoryName, repo
 		s.eventEmitter.Emit("repositoryTapComplete", errorMsg)
 		return errorMsg
 	case phaseRun:
+		if errors.Is(err, ErrCancelled) {
+			msg := s.getBackendMsg("backend.cancelled", map[string]string{"name": repositoryName})
+			s.eventEmitter.Emit("repositoryTapProgress", msg)
+			s.eventEmitter.Emit("repositoryTapComplete", msg)
+			return msg
+		}
 		// Homebrew 6: tap may be blocked because it is not trusted. Surface a
 		// distinct event so the UI can ask the user to trust it and retry.
 		if IsUntrustedTapError(stderrStr) {
@@ -146,7 +173,8 @@ func (s *TapService) UntapBrewRepository(ctx context.Context, repositoryName str
 	startMessage := s.getBackendMsg("backend.untap.start", map[string]string{"name": repositoryName})
 	s.eventEmitter.Emit("repositoryUntapProgress", startMessage)
 
-	cmd := system.Command(s.brewPath, BuildUntapArgs(repositoryName)...)
+	cmd, cancel := operationCommand(ctx, s.brewPath, BuildUntapArgs(repositoryName)...)
+	defer cancel()
 	system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
 
 	phase, _, err := runStreamingCommandLogged(s.logCallback, cmd,
@@ -188,16 +216,16 @@ func (s *TapService) UntapBrewRepository(ctx context.Context, repositoryName str
 // from it. Streams progress via the "repositoryTrustProgress" event. The
 // error is set when trusting failed, so callers do not retry blindly (#597).
 func (s *TapService) TrustBrewTap(ctx context.Context, tapName string) (string, error) {
-	return s.setTapTrust(tapName, true)
+	return s.setTapTrust(ctx, tapName, true)
 }
 
 // UntrustBrewTap revokes trust in a tap, so Homebrew hides its packages again.
 // Progress is streamed on the same events as TrustBrewTap.
 func (s *TapService) UntrustBrewTap(ctx context.Context, tapName string) (string, error) {
-	return s.setTapTrust(tapName, false)
+	return s.setTapTrust(ctx, tapName, false)
 }
 
-func (s *TapService) setTapTrust(tapName string, trust bool) (string, error) {
+func (s *TapService) setTapTrust(ctx context.Context, tapName string, trust bool) (string, error) {
 	msgKey := "backend.trust"
 	args := BuildTrustArgs(tapName)
 	if !trust {
@@ -207,7 +235,8 @@ func (s *TapService) setTapTrust(tapName string, trust bool) (string, error) {
 	startMessage := s.getBackendMsg(msgKey+".start", map[string]string{"name": tapName})
 	s.eventEmitter.Emit("repositoryTrustProgress", startMessage)
 
-	cmd := system.Command(s.brewPath, args...)
+	cmd, cancel := operationCommand(ctx, s.brewPath, args...)
+	defer cancel()
 	system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
 
 	phase, _, err := runStreamingCommandLogged(s.logCallback, cmd,

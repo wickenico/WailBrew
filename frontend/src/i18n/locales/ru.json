@@ -926,7 +926,7 @@
       "startingHomebrewUpdate": "❌ Ошибка запуска обновления Homebrew: {{error}}",
       "startingService": "❌ Ошибка при запуске действия службы: {{error}}",
       "cancelled": "отменено вами",
-      "cancelledOperation": "❌ Операция отменена."
+      "cancelledOperation": "⏹️ Операция отменена."
     },
     "outdated": {
       "autoUpdateCask": "Это приложение с автоматическим обновлением может уже быть актуальным. Записанная Homebrew версия установки может отставать от фактической версии приложения."
@@ -951,7 +951,8 @@
       "start": "📄 Импорт Brewfile '{{name}}'...",
       "success": "✅ Brewfile '{{name}}' успешно импортирован!",
       "failed": "❌ Не удалось импортировать Brewfile '{{name}}': {{error}}"
-    }
+    },
+    "cancelled": "⏹️ '{{name}}' отменено."
   },
   "view": {
     "settings": "Settings"

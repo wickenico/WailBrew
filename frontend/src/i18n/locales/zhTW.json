@@ -926,7 +926,7 @@
       "startingHomebrewUpdate": "❌ 啟動 Homebrew 更新時發生錯誤：{{error}}",
       "startingService": "❌ 啟動服務操作時發生錯誤：{{error}}",
       "cancelled": "已被你取消",
-      "cancelledOperation": "❌ 操作已取消。"
+      "cancelledOperation": "⏹️ 操作已取消。"
     },
     "outdated": {
       "autoUpdateCask": "此自動更新應用程式可能已是最新版本。Homebrew 記錄的安裝版本可能落後於應用程式的實際版本。"
@@ -951,7 +951,8 @@
       "start": "📄 正在匯入 Brewfile '{{name}}'...",
       "success": "✅ Brewfile '{{name}}' 匯入成功！",
       "failed": "❌ 匯入 Brewfile '{{name}}' 失敗：{{error}}"
-    }
+    },
+    "cancelled": "⏹️ '{{name}}' 已取消。"
   },
   "view": {
     "settings": "Settings"
