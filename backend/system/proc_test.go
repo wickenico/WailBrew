@@ -177,3 +177,34 @@ func TestCancelOperationsIgnoresUntrackedProcesses(t *testing.T) {
 		t.Fatal("a plain Run command must not be marked cancelled")
 	}
 }
+
+func TestTimedOutOnlyForDeadline(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
+	defer cancel()
+	cmd := CommandContext(ctx, "/bin/sleep", "30")
+	release, err := Start(cmd)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = cmd.Wait()
+	if !TimedOut(cmd) {
+		t.Fatal("expected TimedOut after the deadline passed")
+	}
+	release()
+	if TimedOut(cmd) {
+		t.Fatal("release should forget the timeout")
+	}
+
+	parent, cancelParent := context.WithCancel(context.Background())
+	cancelled := CommandContext(parent, "/bin/sleep", "30")
+	releaseCancelled, err := Start(cancelled)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer releaseCancelled()
+	cancelParent()
+	_ = cancelled.Wait()
+	if TimedOut(cancelled) {
+		t.Fatal("a cancelled context is not a timeout")
+	}
+}

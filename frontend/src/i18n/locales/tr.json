@@ -926,7 +926,7 @@
       "startingHomebrewUpdate": "❌ Homebrew güncelleme başlatılırken hata: {{error}}",
       "startingService": "❌ Hizmet eylemi başlatılırken hata: {{error}}",
       "cancelled": "sizin tarafınızdan iptal edildi",
-      "cancelledOperation": "❌ İşlem iptal edildi."
+      "cancelledOperation": "⏹️ İşlem iptal edildi."
     },
     "outdated": {
       "autoUpdateCask": "Bu otomatik güncellenen uygulama zaten güncel olabilir. Homebrew'un kayıtlı kurulum sürümü gerçek uygulama sürümünün gerisinde kalabilir."
@@ -951,7 +951,8 @@
       "start": "📄 '{{name}}' Brewfile'ı içe aktarılıyor...",
       "success": "✅ '{{name}}' Brewfile'ı başarıyla içe aktarıldı!",
       "failed": "❌ '{{name}}' Brewfile'ı içe aktarılamadı: {{error}}"
-    }
+    },
+    "cancelled": "⏹️ '{{name}}' iptal edildi."
   },
   "view": {
     "settings": "Settings"

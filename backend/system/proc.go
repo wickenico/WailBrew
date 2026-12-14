@@ -39,14 +39,31 @@ func Command(name string, arg ...string) *exec.Cmd {
 	return cmd
 }
 
+// timedOut records processes that CommandContext terminated because their
+// deadline passed. Wait only reports "signal: terminated" for them, so callers
+// ask TimedOut to tell a timeout apart from a crash or a user cancel.
+var timedOut sync.Map
+
 // CommandContext is exec.CommandContext with process-group handling: when ctx
 // is done, the whole group receives SIGTERM, then SIGKILL after a short grace.
 func CommandContext(ctx context.Context, name string, arg ...string) *exec.Cmd {
 	cmd := exec.CommandContext(ctx, name, arg...)
 	setProcessGroup(cmd)
-	cmd.Cancel = func() error { return terminateGroup(cmd) }
+	cmd.Cancel = func() error {
+		if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+			timedOut.Store(cmd, struct{}{})
+		}
+		return terminateGroup(cmd)
+	}
 	cmd.WaitDelay = killGrace
 	return cmd
+}
+
+// TimedOut reports whether cmd was terminated because its context's deadline
+// passed. It stays valid until the release function of Start has been called.
+func TimedOut(cmd *exec.Cmd) bool {
+	_, ok := timedOut.Load(cmd)
+	return ok
 }
 
 // Start starts cmd and registers it for KillAll. The returned function must be
@@ -68,6 +85,7 @@ func Start(cmd *exec.Cmd) (release func(), err error) {
 		registry.Lock()
 		delete(registry.cmds, cmd)
 		registry.Unlock()
+		timedOut.Delete(cmd)
 	}, nil
 }
 

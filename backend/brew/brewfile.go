@@ -2,6 +2,7 @@ package brew
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -225,6 +226,12 @@ func (s *ActionsService) ImportBrewfile(ctx context.Context, filePath string, cl
 		func(line string) { s.eventEmitter.Emit("brewfileImportProgress", line) },
 		func(line string) { s.eventEmitter.Emit("brewfileImportProgress", "⚠️ "+line) },
 	)
+	if errors.Is(err, ErrCancelled) {
+		msg := s.cancelledMessage(name)
+		s.eventEmitter.Emit("brewfileImportProgress", msg)
+		s.eventEmitter.Emit("brewfileImportComplete", msg)
+		return msg
+	}
 	if err != nil {
 		msg := s.getBackendMsg("backend.brewfile.failed", map[string]string{"name": name, "error": s.runErrorDetail(stderrText, err)})
 		s.eventEmitter.Emit("brewfileImportProgress", msg)

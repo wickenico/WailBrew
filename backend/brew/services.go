@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"time"
 
 	"WailBrew/backend/system"
 )
@@ -140,6 +141,9 @@ func (s *ServicesService) RunBrewService(ctx context.Context, name string) strin
 	return s.runServiceAction(ctx, "run", name)
 }
 
+// serviceActionTimeout bounds a single `brew services` action.
+const serviceActionTimeout = 2 * time.Minute
+
 // runServiceAction executes `brew services <action> <name>` while streaming
 // live output via the shared serviceActionProgress / serviceActionComplete
 // events, mirroring the tap/untap flow.
@@ -148,6 +152,10 @@ func (s *ServicesService) runServiceAction(ctx context.Context, action, name str
 	startMessage := s.getBackendMsg("backend.service.start", msgParams)
 	s.eventEmitter.Emit("serviceActionProgress", startMessage)
 
+	// launchctl can hang (e.g. on a service that never finishes loading), so
+	// the action gets a deadline on top of the app's context (#659).
+	ctx, cancel := context.WithTimeout(ctx, serviceActionTimeout)
+	defer cancel()
 	cmd := system.CommandContext(ctx, s.brewPath, "services", action, name)
 	system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
 

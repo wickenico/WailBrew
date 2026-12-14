@@ -926,7 +926,7 @@
       "startingHomebrewUpdate": "❌ שגיאה בהתחלת עדכון Homebrew: {{error}}",
       "startingService": "❌ שגיאה בהפעלת פעולת השירות: {{error}}",
       "cancelled": "בוטלה על ידך",
-      "cancelledOperation": "❌ הפעולה בוטלה."
+      "cancelledOperation": "⏹️ הפעולה בוטלה."
     },
     "outdated": {
       "autoUpdateCask": "ייתכן שהאפליקציה הזו עם עדכון אוטומטי כבר מעודכנת. גרסת ההתקנה ש-Homebrew מתעד עלולה להישאר מאחורי גרסת האפליקציה בפועל."
@@ -951,7 +951,8 @@
       "start": "📄 מייבא את ה-Brewfile '{{name}}'...",
       "success": "✅ ה-Brewfile '{{name}}' יובא בהצלחה!",
       "failed": "❌ ייבוא ה-Brewfile '{{name}}' נכשל: {{error}}"
-    }
+    },
+    "cancelled": "⏹️ '{{name}}' בוטל."
   },
   "view": {
     "settings": "Settings"
