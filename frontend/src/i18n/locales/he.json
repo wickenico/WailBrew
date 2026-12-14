@@ -3,7 +3,10 @@
     "title": "חבילות ממאגרי tap לא מהימנים מוסתרות",
     "message": "Homebrew משמיט נוסחאות ו-casks ממאגרי tap שעדיין לא סימנת כמהימנים. סמן tap כמהימן כדי להציג כאן את החבילות שלו.",
     "showMore": "הצג עוד {{count}}",
-    "showLess": "הצג פחות"
+    "showLess": "הצג פחות",
+    "collapse": "הסתר פרטים",
+    "expand": "הצג פרטים",
+    "summary": "{{count}} taps לא מהימנים מסתירים חבילות"
   },
   "xcodeLicense": {
     "title": "יש לאשר את רישיון Xcode כדי להשתמש ב-Homebrew",
@@ -154,6 +157,9 @@
     "yesTrust": "כן, תן אמון",
     "trustRepository": "תן אמון ב-\"{{name}}\"",
     "trust": "אמון",
+    "revokeTrust": "ביטול אמון",
+    "revokeTrustRepository": "ביטול האמון ב-\"{{name}}\"",
+    "yesRevokeTrust": "כן, לבטל",
     "ok": "אישור",
     "close": "סגור",
     "updateHomebrew": "עדכן Homebrew",
@@ -384,6 +390,8 @@
     "copyCommand": "העתק פקודה",
     "commandCopied": "הפקודה הועתקה ללוח!",
     "trustFailed": "מתן אמון ל-\"{{name}}\" נכשל: {{error}}",
+    "confirmUntrustTap": "ביטול האמון ב-\"{{name}}\" יגרום ל-Homebrew להפסיק לטעון את הנוסחאות וה-casks שלו. חבילות מותקנות יישארו מותקנות, אך יוסתרו מרשימות הקטלוג.",
+    "untrustFailed": "ביטול האמון ב-\"{{name}}\" נכשל: {{error}}",
     "trustDidNotHelp": "האמון ב-\"{{name}}\" לא עזר: Homebrew עדיין מסרב לטעון אותו. בדוק את ה-tap במאגרים או הרץ `brew trust {{name}}` בטרמינל.",
     "updateLogs": "יומן עדכון עבור {{name}}",
     "updateAllLogs": "יומן עדכון עבור כל החבילות",
@@ -884,6 +892,11 @@
       "start": "🔄 נותן אמון ל-tap '{{name}}'...",
       "success": "✅ ל-tap '{{name}}' ניתן כעת אמון!",
       "failed": "❌ מתן אמון ל-tap '{{name}}' נכשל: {{error}}"
+    },
+    "untrust": {
+      "start": "🔄 מבטל אמון ב-tap '{{name}}'...",
+      "success": "✅ ה-tap '{{name}}' כבר אינו מהימן.",
+      "failed": "❌ ביטול האמון ב-tap '{{name}}' נכשל: {{error}}"
     },
     "untap": {
       "start": "🔄 מתחיל הסרת מאגר עבור '{{name}}'...",

@@ -14,6 +14,7 @@ interface RepositoryTableProps {
     onUntap?: (repo: RepositoryEntry) => void;
     onShowInfo?: (repo: RepositoryEntry) => void;
     onTrust?: (repo: RepositoryEntry) => void;
+    onUntrust?: (repo: RepositoryEntry) => void;
 }
 
 const RepositoryTable: React.FC<RepositoryTableProps> = ({
@@ -24,6 +25,7 @@ const RepositoryTable: React.FC<RepositoryTableProps> = ({
     onUntap,
     onShowInfo,
     onTrust,
+    onUntrust,
 }) => {
     const { t } = useTranslation();
     const [sortKey, setSortKey] = useState<string | null>("name"); // Default sort by name
@@ -160,6 +162,19 @@ const RepositoryTable: React.FC<RepositoryTableProps> = ({
                             <ShieldCheck size={14} />
                             {t("repository.trusted")}
                         </span>
+                    )}
+                    {repo.trusted === true && onUntrust && (
+                        <button
+                            type="button"
+                            className="repo-untrust-button"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onUntrust(repo);
+                            }}
+                            title={t("buttons.revokeTrustRepository", { name: repo.name })}
+                        >
+                            {t("buttons.revokeTrust")}
+                        </button>
                     )}
                 </span>
             );

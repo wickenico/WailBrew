@@ -3,7 +3,10 @@
     "title": "来自未信任 tap 的软件包已隐藏",
     "message": "Homebrew 会跳过尚未信任的 tap 中的 formula 和 cask。信任某个 tap 后，其软件包会显示在这里。",
     "showMore": "再显示 {{count}} 个",
-    "showLess": "收起"
+    "showLess": "收起",
+    "collapse": "隐藏详情",
+    "expand": "显示详情",
+    "summary": "{{count}} 个未受信任的 tap 隐藏了软件包"
   },
   "xcodeLicense": {
     "title": "接受 Xcode 许可协议以使用 Homebrew",
@@ -154,6 +157,9 @@
     "yesTrust": "是，信任",
     "trustRepository": "信任 “{{name}}”",
     "trust": "信任",
+    "revokeTrust": "撤销信任",
+    "revokeTrustRepository": "撤销对“{{name}}”的信任",
+    "yesRevokeTrust": "是，撤销",
     "ok": "OK",
     "close": "关闭",
     "updateHomebrew": "更新 Homebrew",
@@ -384,6 +390,8 @@
     "copyCommand": "复制命令",
     "commandCopied": "命令已复制到剪贴板！",
     "trustFailed": "信任 “{{name}}” 失败：{{error}}",
+    "confirmUntrustTap": "撤销对“{{name}}”的信任后，Homebrew 将不再加载其 formula 和 cask。已安装的软件包仍会保留，但会从目录列表中隐藏。",
+    "untrustFailed": "撤销对“{{name}}”的信任失败：{{error}}",
     "trustDidNotHelp": "信任“{{name}}”没有解决问题：Homebrew 仍然拒绝加载它。请在“仓库”中检查该 tap，或在终端运行 `brew trust {{name}}`。",
     "updateLogs": "{{name}} 的更新日志",
     "updateAllLogs": "所有可更新软件包的更新日志",
@@ -884,6 +892,11 @@
       "start": "🔄 正在信任 tap '{{name}}'...",
       "success": "✅ tap '{{name}}' 现已信任！",
       "failed": "❌ 信任 tap '{{name}}' 失败：{{error}}"
+    },
+    "untrust": {
+      "start": "🔄 正在撤销对 tap '{{name}}' 的信任...",
+      "success": "✅ tap '{{name}}' 已不再受信任。",
+      "failed": "❌ 撤销对 tap '{{name}}' 的信任失败：{{error}}"
     },
     "untap": {
       "start": "🔄 正在为 '{{name}}' 开始 untap...",

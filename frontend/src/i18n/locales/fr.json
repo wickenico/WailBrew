@@ -3,7 +3,10 @@
     "title": "Les paquets des taps non approuvés sont masqués",
     "message": "Homebrew ignore les formules et casks des taps que vous n'avez pas encore approuvés. Approuvez un tap pour afficher ses paquets ici.",
     "showMore": "Afficher {{count}} de plus",
-    "showLess": "Afficher moins"
+    "showLess": "Afficher moins",
+    "collapse": "Masquer les détails",
+    "expand": "Afficher les détails",
+    "summary": "{{count}} tap(s) non approuvé(s) masquent des paquets"
   },
   "xcodeLicense": {
     "title": "Acceptez la licence Xcode pour utiliser Homebrew",
@@ -154,6 +157,9 @@
     "yesTrust": "Oui, approuver",
     "trustRepository": "Approuver « {{name}} »",
     "trust": "Approuver",
+    "revokeTrust": "Retirer la confiance",
+    "revokeTrustRepository": "Retirer la confiance à « {{name}} »",
+    "yesRevokeTrust": "Oui, retirer",
     "ok": "OK",
     "close": "Fermer",
     "updateHomebrew": "Mettre à jour Homebrew",
@@ -384,6 +390,8 @@
     "copyCommand": "Copier la commande",
     "commandCopied": "Commande copiée dans le presse-papiers !",
     "trustFailed": "Échec de l'approbation de « {{name}} » : {{error}}",
+    "confirmUntrustTap": "Si vous retirez la confiance à « {{name}} », Homebrew ne chargera plus ses formules et casks. Les paquets installés restent installés, mais ils seront masqués dans les listes du catalogue.",
+    "untrustFailed": "Impossible de retirer la confiance à « {{name}} » : {{error}}",
     "trustDidNotHelp": "Approuver « {{name}} » n'a pas suffi : Homebrew refuse toujours de le charger. Vérifiez le tap dans Dépôts ou exécutez `brew trust {{name}}` dans le Terminal.",
     "updateLogs": "Journaux de mise à jour pour {{name}}",
     "updateAllLogs": "Journaux de mise à jour pour tous les paquets",
@@ -884,6 +892,11 @@
       "start": "🔄 Approbation du tap '{{name}}'...",
       "success": "✅ Le tap '{{name}}' est maintenant approuvé !",
       "failed": "❌ Échec de l'approbation du tap '{{name}}' : {{error}}"
+    },
+    "untrust": {
+      "start": "🔄 Retrait de la confiance pour le tap '{{name}}'...",
+      "success": "✅ Le tap '{{name}}' n'est plus approuvé.",
+      "failed": "❌ Le retrait de la confiance pour le tap '{{name}}' a échoué : {{error}}"
     },
     "untap": {
       "start": "🔄 Démarrage de l'untap pour '{{name}}'...",

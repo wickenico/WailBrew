@@ -188,10 +188,26 @@ func (s *TapService) UntapBrewRepository(ctx context.Context, repositoryName str
 // from it. Streams progress via the "repositoryTrustProgress" event. The
 // error is set when trusting failed, so callers do not retry blindly (#597).
 func (s *TapService) TrustBrewTap(ctx context.Context, tapName string) (string, error) {
-	startMessage := s.getBackendMsg("backend.trust.start", map[string]string{"name": tapName})
+	return s.setTapTrust(tapName, true)
+}
+
+// UntrustBrewTap revokes trust in a tap, so Homebrew hides its packages again.
+// Progress is streamed on the same events as TrustBrewTap.
+func (s *TapService) UntrustBrewTap(ctx context.Context, tapName string) (string, error) {
+	return s.setTapTrust(tapName, false)
+}
+
+func (s *TapService) setTapTrust(tapName string, trust bool) (string, error) {
+	msgKey := "backend.trust"
+	args := BuildTrustArgs(tapName)
+	if !trust {
+		msgKey = "backend.untrust"
+		args = BuildUntrustArgs(tapName)
+	}
+	startMessage := s.getBackendMsg(msgKey+".start", map[string]string{"name": tapName})
 	s.eventEmitter.Emit("repositoryTrustProgress", startMessage)
 
-	cmd := system.Command(s.brewPath, BuildTrustArgs(tapName)...)
+	cmd := system.Command(s.brewPath, args...)
 	system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
 
 	phase, _, err := runStreamingCommandLogged(s.logCallback, cmd,
@@ -216,13 +232,13 @@ func (s *TapService) TrustBrewTap(ctx context.Context, tapName string) (string, 
 		s.eventEmitter.Emit("repositoryTrustComplete", errorMsg)
 		return errorMsg, errors.New(errorMsg)
 	case phaseRun:
-		errorMsg := s.getBackendMsg("backend.trust.failed", map[string]string{"name": tapName, "error": err.Error()})
+		errorMsg := s.getBackendMsg(msgKey+".failed", map[string]string{"name": tapName, "error": err.Error()})
 		s.eventEmitter.Emit("repositoryTrustProgress", errorMsg)
 		s.eventEmitter.Emit("repositoryTrustComplete", errorMsg)
 		return errorMsg, errors.New(errorMsg)
 	}
 
-	successMsg := s.getBackendMsg("backend.trust.success", map[string]string{"name": tapName})
+	successMsg := s.getBackendMsg(msgKey+".success", map[string]string{"name": tapName})
 	s.eventEmitter.Emit("repositoryTrustProgress", successMsg)
 	s.eventEmitter.Emit("repositoryTrustComplete", successMsg)
 	return successMsg, nil

@@ -3,7 +3,10 @@
     "title": "I pacchetti dei tap non attendibili sono nascosti",
     "message": "Homebrew esclude formule e cask dei tap di cui non ti fidi ancora. Considera attendibile un tap per elencarne qui i pacchetti.",
     "showMore": "Mostra altri {{count}}",
-    "showLess": "Mostra meno"
+    "showLess": "Mostra meno",
+    "collapse": "Nascondi dettagli",
+    "expand": "Mostra dettagli",
+    "summary": "{{count}} tap non attendibili nascondono pacchetti"
   },
   "xcodeLicense": {
     "title": "Accetta la licenza di Xcode per usare Homebrew",
@@ -154,6 +157,9 @@
     "yesTrust": "Sì, considera attendibile",
     "trustRepository": "Considera attendibile \"{{name}}\"",
     "trust": "Considera attendibile",
+    "revokeTrust": "Revoca fiducia",
+    "revokeTrustRepository": "Revoca la fiducia in \"{{name}}\"",
+    "yesRevokeTrust": "Sì, revoca",
     "ok": "OK",
     "close": "Chiudi",
     "updateHomebrew": "Aggiorna Homebrew",
@@ -389,6 +395,8 @@
     "copyCommand": "Copia comando",
     "commandCopied": "Comando copiato negli appunti!",
     "trustFailed": "Impossibile considerare attendibile \"{{name}}\": {{error}}",
+    "confirmUntrustTap": "Revocando la fiducia in \"{{name}}\", Homebrew smette di caricare le sue formule e i suoi cask. I pacchetti installati restano installati, ma vengono nascosti dagli elenchi del catalogo.",
+    "untrustFailed": "Impossibile revocare la fiducia in \"{{name}}\": {{error}}",
     "trustDidNotHelp": "Considerare attendibile \"{{name}}\" non è bastato: Homebrew si rifiuta ancora di caricarlo. Controlla il tap in Repository o esegui `brew trust {{name}}` nel Terminale.",
     "updateLogs": "Registro aggiornamento di {{name}}",
     "updateAllLogs": "Registri aggiornamento di tutti i pacchetti",
@@ -937,6 +945,11 @@
       "start": "🔄 Impostazione del tap '{{name}}' come attendibile…",
       "success": "✅ Il tap '{{name}}' è ora attendibile!",
       "failed": "❌ Impossibile considerare attendibile il tap '{{name}}': {{error}}"
+    },
+    "untrust": {
+      "start": "🔄 Revoca della fiducia nel tap '{{name}}'...",
+      "success": "✅ Il tap '{{name}}' non è più attendibile.",
+      "failed": "❌ Revoca della fiducia nel tap '{{name}}' non riuscita: {{error}}"
     },
     "service": {
       "start": "🔄 Esecuzione di 'brew services {{action}} {{name}}'…",

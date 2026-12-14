@@ -3,7 +3,10 @@
     "title": "Pakete aus nicht vertrauten Taps sind ausgeblendet",
     "message": "Homebrew lässt Formeln und Casks aus Taps weg, denen du noch nicht vertraust. Vertraue einem Tap, damit seine Pakete hier erscheinen.",
     "showMore": "{{count}} weitere anzeigen",
-    "showLess": "Weniger anzeigen"
+    "showLess": "Weniger anzeigen",
+    "collapse": "Details ausblenden",
+    "expand": "Details anzeigen",
+    "summary": "{{count}} nicht vertrauenswürdige(r) Tap(s) blenden Pakete aus"
   },
   "xcodeLicense": {
     "title": "Xcode-Lizenz akzeptieren, um Homebrew zu verwenden",
@@ -154,6 +157,9 @@
     "yesTrust": "Ja, vertrauen",
     "trustRepository": "\"{{name}}\" vertrauen",
     "trust": "Vertrauen",
+    "revokeTrust": "Vertrauen entziehen",
+    "revokeTrustRepository": "Vertrauen in \"{{name}}\" entziehen",
+    "yesRevokeTrust": "Ja, entziehen",
     "ok": "OK",
     "close": "Schließen",
     "updateHomebrew": "Homebrew aktualisieren",
@@ -384,6 +390,8 @@
     "copyCommand": "Befehl kopieren",
     "commandCopied": "Befehl in die Zwischenablage kopiert!",
     "trustFailed": "Vertrauen für \"{{name}}\" fehlgeschlagen: {{error}}",
+    "confirmUntrustTap": "Wenn du das Vertrauen in \"{{name}}\" entziehst, lädt Homebrew dessen Formulae und Casks nicht mehr. Installierte Pakete bleiben installiert, werden aber in den Katalog-Listen ausgeblendet.",
+    "untrustFailed": "Vertrauen in \"{{name}}\" konnte nicht entzogen werden: {{error}}",
     "trustDidNotHelp": "Vertrauen von \"{{name}}\" hat nicht geholfen: Homebrew lädt den Tap weiterhin nicht. Prüfe ihn unter Repositories oder führe `brew trust {{name}}` im Terminal aus.",
     "updateLogs": "Update-Logs für {{name}}",
     "updateAllLogs": "Update-Logs für alle Pakete",
@@ -884,6 +892,11 @@
       "start": "🔄 Vertraue Tap '{{name}}'...",
       "success": "✅ Tap '{{name}}' wird jetzt vertraut!",
       "failed": "❌ Vertrauen für Tap '{{name}}' fehlgeschlagen: {{error}}"
+    },
+    "untrust": {
+      "start": "🔄 Entziehe Vertrauen für Tap '{{name}}'...",
+      "success": "✅ Tap '{{name}}' wird nicht mehr vertraut.",
+      "failed": "❌ Vertrauen für Tap '{{name}}' entziehen fehlgeschlagen: {{error}}"
     },
     "untap": {
       "start": "🔄 Starte Untap für '{{name}}'...",

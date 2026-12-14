@@ -3,7 +3,10 @@
     "title": "Packages from untrusted taps are hidden",
     "message": "Homebrew leaves out formulae and casks from taps you have not trusted yet. Trust a tap to list its packages here.",
     "showMore": "Show {{count}} more",
-    "showLess": "Show less"
+    "showLess": "Show less",
+    "collapse": "Hide details",
+    "expand": "Show details",
+    "summary": "{{count}} untrusted tap(s) hide packages"
   },
   "xcodeLicense": {
     "title": "Accept the Xcode license to use Homebrew",
@@ -154,6 +157,9 @@
     "yesTrust": "Yes, trust",
     "trustRepository": "Trust \"{{name}}\"",
     "trust": "Trust",
+    "revokeTrust": "Revoke trust",
+    "revokeTrustRepository": "Revoke trust in \"{{name}}\"",
+    "yesRevokeTrust": "Yes, revoke",
     "ok": "OK",
     "close": "Close",
     "updateHomebrew": "Update Homebrew",
@@ -389,6 +395,8 @@
     "copyCommand": "Copy command",
     "commandCopied": "Command copied to clipboard!",
     "trustFailed": "Failed to trust \"{{name}}\": {{error}}",
+    "confirmUntrustTap": "Revoking trust in \"{{name}}\" stops Homebrew from loading its formulae and casks. Installed packages stay installed, but they will be hidden from the catalog lists.",
+    "untrustFailed": "Failed to revoke trust in \"{{name}}\": {{error}}",
     "trustDidNotHelp": "Trusting \"{{name}}\" did not help: Homebrew still refuses to load it. Check the tap in Repositories or run `brew trust {{name}}` in Terminal.",
     "updateLogs": "Update logs for {{name}}",
     "updateAllLogs": "Update logs for all packages",
@@ -937,6 +945,11 @@
       "start": "🔄 Trusting tap '{{name}}'...",
       "success": "✅ Tap '{{name}}' is now trusted!",
       "failed": "❌ Trusting tap '{{name}}' failed: {{error}}"
+    },
+    "untrust": {
+      "start": "🔄 Revoking trust in tap '{{name}}'...",
+      "success": "✅ Tap '{{name}}' is no longer trusted.",
+      "failed": "❌ Revoking trust in tap '{{name}}' failed: {{error}}"
     },
     "service": {
       "start": "🔄 Running 'brew services {{action}} {{name}}'...",
