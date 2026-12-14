@@ -17,6 +17,7 @@ export interface CommandSpec {
         | "upgrade-all"
         | "tap"
         | "untap"
+        | "untrust"
         | "trust";
     targets: string[];
     // upgrade-selected only: casks, upgraded in their own run with --cask.

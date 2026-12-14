@@ -18,6 +18,8 @@ interface TapsOptions {
     refreshPackages: () => Promise<void>;
     /** Homebrew 6: asks the user to trust a tap, then runs `retry`. */
     requestTrust: (tap: string, retry: () => void | Promise<void>) => void;
+    /** Asks the user to confirm revoking trust in a tap. */
+    requestUntrust: (tap: string) => void;
     onViewAllPackages: () => void;
 }
 
@@ -54,6 +56,11 @@ export function useTaps(options: TapsOptions) {
     const requestTrustForRepository = (repo: RepositoryEntry) => {
         setSelectedRepository(repo);
         optionsRef.current.requestTrust(repo.name, () => optionsRef.current.refreshPackages());
+    };
+
+    const requestUntrustForRepository = (repo: RepositoryEntry) => {
+        setSelectedRepository(repo);
+        optionsRef.current.requestUntrust(repo.name);
     };
 
     const handleUntapConfirmed = async () => {
@@ -210,6 +217,7 @@ export function useTaps(options: TapsOptions) {
         cancelUntap: () => setShowUntapConfirm(false),
         requestUntap,
         requestTrustForRepository,
+        requestUntrustForRepository,
         handleUntapConfirmed,
         untapLogs,
         untapLogPackages,

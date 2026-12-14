@@ -3,7 +3,10 @@
     "title": "Pacotes de taps não confiáveis estão ocultos",
     "message": "O Homebrew omite fórmulas e casks de taps em que você ainda não confia. Confie em um tap para listar os pacotes dele aqui.",
     "showMore": "Mostrar mais {{count}}",
-    "showLess": "Mostrar menos"
+    "showLess": "Mostrar menos",
+    "collapse": "Ocultar detalhes",
+    "expand": "Mostrar detalhes",
+    "summary": "{{count}} tap(s) não confiável(is) ocultam pacotes"
   },
   "xcodeLicense": {
     "title": "Aceite a licença do Xcode para usar o Homebrew",
@@ -154,6 +157,9 @@
     "yesTrust": "Sim, confiar",
     "trustRepository": "Confiar em \"{{name}}\"",
     "trust": "Confiar",
+    "revokeTrust": "Revogar confiança",
+    "revokeTrustRepository": "Revogar a confiança em \"{{name}}\"",
+    "yesRevokeTrust": "Sim, revogar",
     "ok": "OK",
     "close": "Fechar",
     "updateHomebrew": "Atualizar Homebrew",
@@ -384,6 +390,8 @@
     "copyCommand": "Copiar comando",
     "commandCopied": "Comando copiado para a área de transferência!",
     "trustFailed": "Falha ao confiar em \"{{name}}\": {{error}}",
+    "confirmUntrustTap": "Ao revogar a confiança em \"{{name}}\", o Homebrew deixa de carregar suas fórmulas e casks. Os pacotes instalados continuam instalados, mas ficam ocultos nas listas do catálogo.",
+    "untrustFailed": "Falha ao revogar a confiança em \"{{name}}\": {{error}}",
     "trustDidNotHelp": "Confiar em \"{{name}}\" não resolveu: o Homebrew ainda se recusa a carregá-lo. Verifique o tap em Repositórios ou execute `brew trust {{name}}` no Terminal.",
     "updateLogs": "Logs de atualização de {{name}}",
     "updateAllLogs": "Logs de atualização de todos os pacotes",
@@ -884,6 +892,11 @@
       "start": "🔄 Confiando no tap '{{name}}'...",
       "success": "✅ O tap '{{name}}' agora é confiável!",
       "failed": "❌ Falha ao confiar no tap '{{name}}': {{error}}"
+    },
+    "untrust": {
+      "start": "🔄 Revogando a confiança no tap '{{name}}'...",
+      "success": "✅ O tap '{{name}}' não é mais confiável.",
+      "failed": "❌ Falha ao revogar a confiança no tap '{{name}}': {{error}}"
     },
     "untap": {
       "start": "🔄 Iniciando a remoção do repositório '{{name}}'...",

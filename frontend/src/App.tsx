@@ -10,6 +10,7 @@ import {
     GetLandingTab,
     OpenAppManagementSettings,
     TrustBrewTap,
+    UntrustBrewTap,
 } from "../bindings/WailBrew/app";
 import type * as main from "../bindings/WailBrew/models";
 import { useAdoptableScan } from "./hooks/useAdoptableScan";
@@ -159,6 +160,7 @@ const WailBrewApp = () => {
     // The tap trusted last and when. If the retry right after trusting asks
     // for the same tap again, trusting did not help, so the prompt would only
     // loop; an error is shown instead (#597).
+    const [untrustPrompt, setUntrustPrompt] = useState<string | null>(null);
     const lastTrustedRef = useRef<{ tap: string; at: number } | null>(null);
     const requestTrust = (tap: string, retry: () => void | Promise<void>) => {
         const last = lastTrustedRef.current;
@@ -312,6 +314,7 @@ const WailBrewApp = () => {
         cancelUntap,
         requestUntap,
         requestTrustForRepository,
+        requestUntrustForRepository,
         handleUntapConfirmed,
         untapLogs,
         untapLogPackages,
@@ -331,6 +334,7 @@ const WailBrewApp = () => {
     } = useTaps({
         refreshPackages: () => handleRefreshPackages(),
         requestTrust,
+        requestUntrust: setUntrustPrompt,
         onViewAllPackages: () => setView("all"),
     });
 
@@ -777,6 +781,19 @@ const WailBrewApp = () => {
             await retry();
         } catch (error) {
             toast.error(errorMessage(error));
+        }
+    };
+
+    const handleUntrustConfirmed = async () => {
+        const tap = untrustPrompt;
+        setUntrustPrompt(null);
+        if (!tap) return;
+        try {
+            const message = await UntrustBrewTap(tap);
+            if (message) toast.success(message);
+            await handleRefreshPackages();
+        } catch (error) {
+            toast.error(t("dialogs.untrustFailed", { name: tap, error: errorMessage(error) }));
         }
     };
 
@@ -1325,6 +1342,7 @@ const WailBrewApp = () => {
                                     onUntap={requestUntap}
                                     onShowInfo={handleShowRepositoryInfo}
                                     onTrust={requestTrustForRepository}
+                                    onUntrust={requestUntrustForRepository}
                                 />
                             }
                             infoFooter={
@@ -1556,6 +1574,17 @@ const WailBrewApp = () => {
                         commandSpec={{
                             action: "trust",
                             targets: trustPrompt ? [trustPrompt.tap] : [],
+                        }}
+                    />
+                    <ConfirmDialog
+                        open={untrustPrompt !== null}
+                        message={t("dialogs.confirmUntrustTap", { name: untrustPrompt })}
+                        onConfirm={handleUntrustConfirmed}
+                        onCancel={() => setUntrustPrompt(null)}
+                        confirmLabel={t("buttons.yesRevokeTrust")}
+                        commandSpec={{
+                            action: "untrust",
+                            targets: untrustPrompt ? [untrustPrompt] : [],
                         }}
                     />
                     <ConfirmDialog

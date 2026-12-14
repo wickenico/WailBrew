@@ -710,6 +710,12 @@ func (a *App) TrustBrewTap(tapName string) (string, error) {
 	return a.brewService.TrustBrewTap(a.ctx, tapName)
 }
 
+// UntrustBrewTap revokes trust in a tap. Homebrew then hides the tap's
+// formulae and casks again.
+func (a *App) UntrustBrewTap(tapName string) (string, error) {
+	return a.brewService.UntrustBrewTap(a.ctx, tapName)
+}
+
 // PreviewBrewCommand returns the exact brew command an action will run, so the
 // confirmation dialogs can show it. Supported actions: install, adopt,
 // adopt-replace, uninstall, upgrade, upgrade-selected, upgrade-all, tap, untap,
@@ -770,6 +776,11 @@ func (a *App) PreviewBrewCommand(action string, targets []string, isCask bool, z
 			return ""
 		}
 		return brew.FormatCommand(brew.BuildUntapArgs(target))
+	case "untrust":
+		if target == "" {
+			return ""
+		}
+		return brew.FormatCommand(brew.BuildUntrustArgs(target))
 	case "trust":
 		if target == "" {
 			return ""

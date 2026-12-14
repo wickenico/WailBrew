@@ -60,6 +60,7 @@ type Service interface {
 	TapBrewRepository(ctx context.Context, repositoryName, repositoryURL string) string
 	UntapBrewRepository(ctx context.Context, repositoryName string) string
 	TrustBrewTap(ctx context.Context, tapName string) (string, error)
+	UntrustBrewTap(ctx context.Context, tapName string) (string, error)
 
 	// Services operations
 	GetBrewServices() [][]string
@@ -467,6 +468,10 @@ func (s *serviceImpl) UntapBrewRepository(ctx context.Context, repositoryName st
 
 func (s *serviceImpl) TrustBrewTap(ctx context.Context, tapName string) (string, error) {
 	return s.tapService.TrustBrewTap(ctx, tapName)
+}
+
+func (s *serviceImpl) UntrustBrewTap(ctx context.Context, tapName string) (string, error) {
+	return s.tapService.UntrustBrewTap(ctx, tapName)
 }
 
 // Services methods

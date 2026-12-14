@@ -140,6 +140,11 @@ func BuildTrustArgs(name string) []string {
 	return []string{"trust", name}
 }
 
+// BuildUntrustArgs builds the arguments for revoking trust in a tap.
+func BuildUntrustArgs(name string) []string {
+	return []string{"untrust", "--tap", name}
+}
+
 // BuildBundleInstallArgs builds the arguments for importing a Brewfile.
 // cleanup additionally removes any installed formulae, casks, or taps that
 // are not listed in the file, matching the machine to the file exactly.

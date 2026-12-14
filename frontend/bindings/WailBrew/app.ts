@@ -816,6 +816,14 @@ export function UntapBrewRepository(repositoryName: string): $CancellablePromise
     return $Call.ByID(3873259531, repositoryName);
 }
 
+/**
+ * UntrustBrewTap revokes trust in a tap. Homebrew then hides the tap's
+ * formulae and casks again.
+ */
+export function UntrustBrewTap(tapName: string): $CancellablePromise<string> {
+    return $Call.ByID(3148006985, tapName);
+}
+
 export function UpdateAllBrewPackages(packageType: string): $CancellablePromise<string> {
     return $Call.ByID(273526022, packageType);
 }

@@ -3,7 +3,10 @@
     "title": "Güvenilmeyen tap'lerdeki paketler gizlendi",
     "message": "Homebrew, henüz güvenmediğiniz tap'lerdeki formülleri ve cask'leri listelemez. Paketlerini burada görmek için bir tap'e güvenin.",
     "showMore": "{{count}} tane daha göster",
-    "showLess": "Daha az göster"
+    "showLess": "Daha az göster",
+    "collapse": "Ayrıntıları gizle",
+    "expand": "Ayrıntıları göster",
+    "summary": "Güvenilmeyen {{count}} tap paketleri gizliyor"
   },
   "xcodeLicense": {
     "title": "Homebrew’u kullanmak için Xcode lisansını kabul edin",
@@ -154,6 +157,9 @@
     "yesTrust": "Evet, güven",
     "trustRepository": "\"{{name}}\" güven",
     "trust": "Güven",
+    "revokeTrust": "Güveni kaldır",
+    "revokeTrustRepository": "\"{{name}}\" için güveni kaldır",
+    "yesRevokeTrust": "Evet, kaldır",
     "ok": "OK",
     "close": "Kapat",
     "updateHomebrew": "Homebrew'i güncelle",
@@ -384,6 +390,8 @@
     "copyCommand": "Komutu kopyala",
     "commandCopied": "Komut panoya kopyalandı!",
     "trustFailed": "\"{{name}}\" güvenilir yapılamadı: {{error}}",
+    "confirmUntrustTap": "\"{{name}}\" için güveni kaldırırsanız Homebrew bu tap'in formüllerini ve cask'lerini artık yüklemez. Yüklü paketler yüklü kalır, ancak katalog listelerinde gizlenir.",
+    "untrustFailed": "\"{{name}}\" için güven kaldırılamadı: {{error}}",
     "trustDidNotHelp": "\"{{name}}\" tap'ine güvenmek işe yaramadı: Homebrew onu hâlâ yüklemiyor. Tap'i Depolar bölümünde kontrol edin veya Terminal'de `brew trust {{name}}` çalıştırın.",
     "updateLogs": "{{name}} için günlükleri güncelle",
     "updateAllLogs": "Tüm paketler için günlükleri güncelle",
@@ -884,6 +892,11 @@
       "start": "🔄 '{{name}}' tap'ına güveniliyor...",
       "success": "✅ '{{name}}' tap'ı artık güvenilir!",
       "failed": "❌ '{{name}}' tap'ına güvenme başarısız: {{error}}"
+    },
+    "untrust": {
+      "start": "🔄 '{{name}}' tap'i için güven kaldırılıyor...",
+      "success": "✅ '{{name}}' tap'ine artık güvenilmiyor.",
+      "failed": "❌ '{{name}}' tap'i için güven kaldırılamadı: {{error}}"
     },
     "untap": {
       "start": "🔄 '{{name}}' için untap başlatılıyor...",

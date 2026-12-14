@@ -1007,19 +1007,78 @@ body {
   flex-shrink: 0;
 }
 
-/* Untrusted taps: the tap list wraps under the text instead of growing the
-   banner sideways, and long lists collapse (#658). */
+/* Untrusted taps: a compact notice. A header row with icon, text and the
+   minimise button, then the taps as small chips that wrap; long lists
+   collapse (#658). */
 .untrusted-taps-banner {
   flex-direction: column;
   align-items: stretch;
-  gap: 0.75rem;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0.75rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 10px;
+}
+
+.untrusted-taps-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.untrusted-taps-banner-minimised .untrusted-taps-header {
+  align-items: center;
+}
+
+.untrusted-taps-icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--accent);
+}
+
+.untrusted-taps-header .brew-location-banner-text {
+  flex: 1;
+  gap: 0.1rem;
+}
+
+.untrusted-taps-header .brew-location-banner-text strong {
+  font-size: 0.875rem;
+}
+
+.untrusted-taps-header .brew-location-banner-text span {
+  font-size: 0.8rem;
+}
+
+.untrusted-taps-summary {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.85rem;
+  color: var(--text-main);
+}
+
+.untrusted-taps-minimise {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  flex-shrink: 0;
+  padding: 0.15rem 0.4rem;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.untrusted-taps-minimise:hover {
+  color: var(--accent);
+  background: var(--glass-border);
 }
 
 .untrusted-taps-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0;
+  gap: 0.4rem;
+  margin: 0 0 0 1.6rem;
   padding: 0;
   list-style: none;
 }
@@ -1027,10 +1086,10 @@ body {
 .untrusted-tap {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.4rem;
   max-width: 100%;
-  padding: 0.25rem 0.25rem 0.25rem 0.75rem;
-  border-radius: 8px;
+  padding: 0.15rem 0.15rem 0.15rem 0.55rem;
+  border-radius: 6px;
   border: 1px solid var(--glass-border);
   background: var(--bg-secondary, transparent);
 }
@@ -1040,7 +1099,7 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 0.85rem;
+  font-size: 0.78rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   color: var(--text-main);
 }
@@ -1049,14 +1108,14 @@ body {
 .repo-trust-button {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: 0.25rem;
   flex-shrink: 0;
-  padding: 0.25rem 0.6rem;
-  border-radius: 6px;
+  padding: 0.15rem 0.5rem;
+  border-radius: 5px;
   border: 1px solid var(--accent);
   background: var(--accent);
   color: #fff;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   font-weight: 500;
   cursor: pointer;
 }
@@ -1068,12 +1127,14 @@ body {
 }
 
 .untrusted-taps-toggle {
-  padding: 0.3rem 0.6rem;
-  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
   border: 1px dashed var(--glass-border);
   background: transparent;
   color: var(--accent);
-  font-size: 0.85rem;
+  font-size: 0.78rem;
   cursor: pointer;
 }
 
@@ -1091,6 +1152,21 @@ body {
   align-items: center;
   gap: 4px;
   color: var(--success);
+}
+
+.repo-untrust-button {
+  padding: 1px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--glass-border);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.repo-untrust-button:hover {
+  color: var(--warning);
+  border-color: var(--warning);
 }
 
 .repo-trust-badge {

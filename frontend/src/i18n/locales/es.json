@@ -3,7 +3,10 @@
     "title": "Los paquetes de taps no confiables están ocultos",
     "message": "Homebrew omite las fórmulas y casks de los taps en los que aún no confías. Confía en un tap para ver sus paquetes aquí.",
     "showMore": "Mostrar {{count}} más",
-    "showLess": "Mostrar menos"
+    "showLess": "Mostrar menos",
+    "collapse": "Ocultar detalles",
+    "expand": "Mostrar detalles",
+    "summary": "{{count}} tap(s) sin confianza ocultan paquetes"
   },
   "xcodeLicense": {
     "title": "Acepta la licencia de Xcode para usar Homebrew",
@@ -154,6 +157,9 @@
     "yesTrust": "Sí, confiar",
     "trustRepository": "Confiar en \"{{name}}\"",
     "trust": "Confiar",
+    "revokeTrust": "Revocar confianza",
+    "revokeTrustRepository": "Revocar la confianza en \"{{name}}\"",
+    "yesRevokeTrust": "Sí, revocar",
     "ok": "OK",
     "close": "Cerrar",
     "updateHomebrew": "Actualizar Homebrew",
@@ -384,6 +390,8 @@
     "copyCommand": "Copiar comando",
     "commandCopied": "¡Comando copiado al portapapeles!",
     "trustFailed": "No se pudo confiar en \"{{name}}\": {{error}}",
+    "confirmUntrustTap": "Al revocar la confianza en \"{{name}}\", Homebrew deja de cargar sus fórmulas y casks. Los paquetes instalados siguen instalados, pero se ocultan de las listas del catálogo.",
+    "untrustFailed": "No se pudo revocar la confianza en \"{{name}}\": {{error}}",
     "trustDidNotHelp": "Confiar en \"{{name}}\" no sirvió: Homebrew sigue sin cargarlo. Revisa el tap en Repositorios o ejecuta `brew trust {{name}}` en Terminal.",
     "updateLogs": "Logs de actualización para {{name}}",
     "updateAllLogs": "Logs de actualización para todos los paquetes",
@@ -884,6 +892,11 @@
       "start": "🔄 Confiando en el tap '{{name}}'...",
       "success": "✅ ¡Ahora se confía en el tap '{{name}}'!",
       "failed": "❌ No se pudo confiar en el tap '{{name}}': {{error}}"
+    },
+    "untrust": {
+      "start": "🔄 Revocando la confianza en el tap '{{name}}'...",
+      "success": "✅ El tap '{{name}}' ya no es de confianza.",
+      "failed": "❌ Error al revocar la confianza en el tap '{{name}}': {{error}}"
     },
     "untap": {
       "start": "🔄 Iniciando desregistro para '{{name}}'...",

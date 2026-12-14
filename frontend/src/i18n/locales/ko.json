@@ -3,7 +3,10 @@
     "title": "신뢰하지 않는 탭의 패키지가 숨겨져 있습니다",
     "message": "Homebrew는 아직 신뢰하지 않은 탭의 포뮬러와 캐스크를 표시하지 않습니다. 탭을 신뢰하면 해당 패키지가 여기에 표시됩니다.",
     "showMore": "{{count}}개 더 보기",
-    "showLess": "간단히 보기"
+    "showLess": "간단히 보기",
+    "collapse": "세부 정보 숨기기",
+    "expand": "세부 정보 보기",
+    "summary": "신뢰되지 않은 탭 {{count}}개가 패키지를 숨기고 있습니다"
   },
   "xcodeLicense": {
     "title": "Homebrew를 사용하려면 Xcode 사용권 계약에 동의하세요",
@@ -154,6 +157,9 @@
     "yesTrust": "예, 신뢰",
     "trustRepository": "\"{{name}}\" 신뢰",
     "trust": "신뢰",
+    "revokeTrust": "신뢰 해제",
+    "revokeTrustRepository": "\"{{name}}\" 신뢰 해제",
+    "yesRevokeTrust": "예, 해제",
     "ok": "확인",
     "close": "닫기",
     "updateHomebrew": "Homebrew 업데이트",
@@ -384,6 +390,8 @@
     "copyCommand": "명령어 복사",
     "commandCopied": "명령어가 클립보드에 복사되었습니다!",
     "trustFailed": "\"{{name}}\" 신뢰 실패: {{error}}",
+    "confirmUntrustTap": "\"{{name}}\"의 신뢰를 해제하면 Homebrew가 해당 탭의 포뮬러와 캐스크를 더 이상 불러오지 않습니다. 설치된 패키지는 그대로 유지되지만 카탈로그 목록에서는 숨겨집니다.",
+    "untrustFailed": "\"{{name}}\" 신뢰 해제 실패: {{error}}",
     "trustDidNotHelp": "\"{{name}}\"을(를) 신뢰해도 해결되지 않았습니다. Homebrew가 여전히 불러오지 않습니다. 저장소에서 탭을 확인하거나 터미널에서 `brew trust {{name}}`을(를) 실행하세요.",
     "updateLogs": "{{name}} 업데이트 로그",
     "updateAllLogs": "전체 패키지 업데이트 로그",
@@ -884,6 +892,11 @@
       "start": "🔄 탭 '{{name}}' 신뢰 중...",
       "success": "✅ 탭 '{{name}}'을(를) 이제 신뢰합니다!",
       "failed": "❌ 탭 '{{name}}' 신뢰 실패: {{error}}"
+    },
+    "untrust": {
+      "start": "🔄 탭 '{{name}}' 신뢰 해제 중...",
+      "success": "✅ 탭 '{{name}}'은(는) 더 이상 신뢰되지 않습니다.",
+      "failed": "❌ 탭 '{{name}}' 신뢰 해제 실패: {{error}}"
     },
     "untap": {
       "start": "🔄 '{{name}}' untap 시작 중...",
