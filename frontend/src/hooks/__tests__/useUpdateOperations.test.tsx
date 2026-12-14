@@ -136,4 +136,75 @@ describe("useUpdateOperations", () => {
         expect(options.refreshPackages).toHaveBeenCalledTimes(1);
         expect(result.current.updateLogs).toBeNull();
     });
+
+    describe("upgrade queue (#664)", () => {
+        const firefox: PackageEntry = { ...node, name: "firefox", isCask: true };
+        const wget: PackageEntry = { ...node, name: "wget" };
+
+        function mockSingleUpdate() {
+            vi.mocked(UpdateBrewPackage).mockResolvedValue(undefined as never);
+            vi.mocked(ClearBrewCache).mockResolvedValue(undefined as never);
+            vi.mocked(GetBrewUpdatablePackages).mockResolvedValue([]);
+            vi.mocked(GetBrewCasks).mockResolvedValue([]);
+        }
+
+        it("queues packages clicked during an update and runs them in order", async () => {
+            mockSingleUpdate();
+            const { result } = setup({ updatablePackages: [node, firefox, wget] });
+            await act(async () => result.current.startPackageUpdate(node));
+
+            act(() => result.current.handleUpdate(firefox));
+            act(() => result.current.handleUpdate(wget));
+            expect(result.current.showUpdateConfirm).toBe(false);
+            expect(result.current.upgradeQueue.map((pkg) => pkg.name)).toEqual(["firefox", "wget"]);
+
+            await act(() => emit("packageUpdateComplete", "✅ node"));
+            expect(UpdateBrewPackage).toHaveBeenLastCalledWith("firefox", true);
+            expect(result.current.upgradeQueue.map((pkg) => pkg.name)).toEqual(["wget"]);
+
+            await act(() => emit("packageUpdateComplete", "✅ firefox"));
+            expect(UpdateBrewPackage).toHaveBeenLastCalledWith("wget", false);
+            expect(result.current.upgradeQueue).toEqual([]);
+        });
+
+        it("clicking a queued package removes it, clicking the running one does not queue it", async () => {
+            mockSingleUpdate();
+            const { result, options } = setup({ updatablePackages: [node, firefox] });
+            await act(async () => result.current.startPackageUpdate(node));
+
+            act(() => result.current.handleUpdate(node));
+            expect(result.current.upgradeQueue).toEqual([]);
+            expect(options.revealIfRunning).toHaveBeenCalled();
+
+            act(() => result.current.handleUpdate(firefox));
+            act(() => result.current.handleUpdate(firefox));
+            expect(result.current.upgradeQueue).toEqual([]);
+        });
+
+        it("skips queued packages that are no longer outdated", async () => {
+            mockSingleUpdate();
+            const { result } = setup({ updatablePackages: [node, wget] });
+            await act(async () => result.current.startPackageUpdate(node));
+            act(() => result.current.handleUpdate(firefox));
+            act(() => result.current.handleUpdate(wget));
+
+            await act(() => emit("packageUpdateComplete", "✅ node"));
+            expect(UpdateBrewPackage).toHaveBeenLastCalledWith("wget", false);
+            expect(UpdateBrewPackage).not.toHaveBeenCalledWith("firefox", true);
+        });
+
+        it("update selected during an update queues the selection", async () => {
+            mockSingleUpdate();
+            const { result, options } = setup({
+                updatablePackages: [node, firefox, wget],
+                selectedTargets: ["firefox", "wget"],
+            });
+            await act(async () => result.current.startPackageUpdate(node));
+
+            act(() => result.current.handleUpdateSelected());
+            expect(result.current.showUpdateSelectedConfirm).toBe(false);
+            expect(result.current.upgradeQueue.map((pkg) => pkg.name)).toEqual(["firefox", "wget"]);
+            expect(options.clearSelectedPackages).toHaveBeenCalled();
+        });
+    });
 });

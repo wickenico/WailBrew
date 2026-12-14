@@ -8,6 +8,15 @@
     "expand": "顯示詳細資訊",
     "summary": "{{count}} 個未受信任的 tap 隱藏了套件"
   },
+  "upgradeQueue": {
+    "addButton": "將「{{name}}」加入升級佇列",
+    "removeButton": "從升級佇列中移除「{{name}}」",
+    "added": "「{{name}}」已加入升級佇列（第 {{position}} 位）",
+    "addedSelected": "已將 {{count}} 個套件加入升級佇列",
+    "removed": "已從升級佇列中移除「{{name}}」",
+    "title": "接下來（{{count}}）",
+    "clear": "清空佇列"
+  },
   "xcodeLicense": {
     "title": "接受 Xcode 授權合約以使用 Homebrew",
     "message": "由於尚未接受 Xcode 授權合約，Homebrew 無法執行。請開啟「終端機」並執行此指令以接受授權合約。出現提示時，請輸入您的 Mac 管理員密碼。",

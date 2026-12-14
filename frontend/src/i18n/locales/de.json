@@ -8,6 +8,15 @@
     "expand": "Details anzeigen",
     "summary": "{{count}} nicht vertrauenswürdige(r) Tap(s) blenden Pakete aus"
   },
+  "upgradeQueue": {
+    "addButton": "„{{name}}“ zur Upgrade-Warteschlange hinzufügen",
+    "removeButton": "„{{name}}“ aus der Upgrade-Warteschlange entfernen",
+    "added": "„{{name}}“ zur Upgrade-Warteschlange hinzugefügt (Position {{position}})",
+    "addedSelected": "{{count}} Paket(e) zur Upgrade-Warteschlange hinzugefügt",
+    "removed": "„{{name}}“ aus der Upgrade-Warteschlange entfernt",
+    "title": "Als Nächstes ({{count}})",
+    "clear": "Warteschlange leeren"
+  },
   "xcodeLicense": {
     "title": "Xcode-Lizenz akzeptieren, um Homebrew zu verwenden",
     "message": "Homebrew kann nicht ausgeführt werden, weil die Xcode-Lizenz noch nicht akzeptiert wurde. Öffne Terminal und führe diesen Befehl aus, um die Lizenz zu akzeptieren. Gib bei Aufforderung dein Mac-Administratorpasswort ein.",

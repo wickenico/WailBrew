@@ -32,6 +32,8 @@ interface LogDialogProps {
     entries?: string[];
     /** Shown alongside the session log when reporting a bug from `entries`. */
     appVersion?: string;
+    /** Extra content between the log and the buttons, e.g. the upgrade queue. */
+    children?: React.ReactNode;
 }
 
 // Session log entries look like "[2026-08-24 12:00:00] ERROR: ...". Classify
@@ -55,6 +57,7 @@ const LogDialog: React.FC<LogDialogProps> = ({
     onPackageClick,
     entries,
     appVersion,
+    children,
 }) => {
     const { t } = useTranslation();
     const logRef = useRef<HTMLDivElement>(null);
@@ -329,6 +332,8 @@ const LogDialog: React.FC<LogDialogProps> = ({
                         </button>
                     )}
                 </div>
+
+                {children}
 
                 {/* OK button centered */}
                 <div className="confirm-actions log-dialog-actions">

@@ -8,6 +8,15 @@
     "expand": "Ayrıntıları göster",
     "summary": "Güvenilmeyen {{count}} tap paketleri gizliyor"
   },
+  "upgradeQueue": {
+    "addButton": "\"{{name}}\" paketini yükseltme kuyruğuna ekle",
+    "removeButton": "\"{{name}}\" paketini yükseltme kuyruğundan çıkar",
+    "added": "\"{{name}}\" yükseltme kuyruğuna eklendi ({{position}}. sıra)",
+    "addedSelected": "{{count}} paket yükseltme kuyruğuna eklendi",
+    "removed": "\"{{name}}\" yükseltme kuyruğundan çıkarıldı",
+    "title": "Sıradakiler ({{count}})",
+    "clear": "Kuyruğu temizle"
+  },
   "xcodeLicense": {
     "title": "Homebrew’u kullanmak için Xcode lisansını kabul edin",
     "message": "Xcode lisansı kabul edilmediği için Homebrew çalıştırılamıyor. Terminal’i açın ve lisansı kabul etmek için bu komutu çalıştırın. İstendiğinde Mac yönetici parolanızı girin.",

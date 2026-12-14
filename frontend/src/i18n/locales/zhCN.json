@@ -8,6 +8,15 @@
     "expand": "显示详情",
     "summary": "{{count}} 个未受信任的 tap 隐藏了软件包"
   },
+  "upgradeQueue": {
+    "addButton": "将“{{name}}”加入升级队列",
+    "removeButton": "从升级队列中移除“{{name}}”",
+    "added": "“{{name}}”已加入升级队列（第 {{position}} 位）",
+    "addedSelected": "已将 {{count}} 个软件包加入升级队列",
+    "removed": "已从升级队列中移除“{{name}}”",
+    "title": "接下来（{{count}}）",
+    "clear": "清空队列"
+  },
   "xcodeLicense": {
     "title": "接受 Xcode 许可协议以使用 Homebrew",
     "message": "由于尚未接受 Xcode 许可协议，Homebrew 无法运行。请打开“终端”并运行此命令以接受许可协议。出现提示时，请输入您的 Mac 管理员密码。",

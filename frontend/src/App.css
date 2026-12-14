@@ -5151,3 +5151,94 @@ body {
   background: rgba(80, 180, 255, 0.3);
   border-color: rgba(80, 180, 255, 0.6);
 }
+
+/* Upgrade queue (#664): queued rows keep a distinct button, and the update
+   log lists what runs next. */
+.action-button.update-button.queued {
+  color: var(--accent);
+}
+
+.upgrade-queue {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--glass-border);
+}
+
+.upgrade-queue-header {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.upgrade-queue-header span {
+  flex: 1;
+  text-align: left;
+}
+
+.upgrade-queue-clear {
+  padding: 0.1rem 0.4rem;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.upgrade-queue-clear:hover {
+  color: var(--accent);
+  background: var(--glass-border);
+}
+
+.upgrade-queue-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 6rem;
+  overflow-y: auto;
+}
+
+.upgrade-queue-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 100%;
+  padding: 0.1rem 0.15rem 0.1rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--glass-border);
+  font-size: 0.78rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--text-main);
+}
+
+.upgrade-queue-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upgrade-queue-remove {
+  display: inline-flex;
+  padding: 0.15rem;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.upgrade-queue-remove:hover {
+  color: var(--danger, #ef4444);
+  background: var(--glass-border);
+}
