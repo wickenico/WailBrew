@@ -29,7 +29,7 @@ export function usePackageInfo() {
             }
         } catch (error) {
             if (currentRequestId === requestIdRef.current) {
-                setInfoLogs(`❌ Failed to load package info: ${String(error)}`);
+                setInfoLogs(t("errors.loadPackageInfo", { error: String(error) }));
                 setIsInfoRunning(false);
             }
         }

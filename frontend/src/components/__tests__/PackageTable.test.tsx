@@ -138,6 +138,19 @@ describe("PackageTable", () => {
         expect(rowNames().join(",")).toMatch(/git.*node.*wget/);
     });
 
+    it("shows an unavailable size as a dash without masking versions or measured sizes", () => {
+        renderTable({
+            packages: [
+                { name: "git", installedVersion: "Unknown", size: "Unknown" },
+                { name: "wget", installedVersion: "1.21" },
+                { name: "node", installedVersion: "22.1", size: "0B" },
+            ],
+        });
+        expect(screen.getAllByTitle("Size unavailable").map((cell) => cell.textContent)).toEqual(["—", "—"]);
+        expect(screen.getByText("Unknown")).toBeVisible();
+        expect(screen.getByText("0B")).toBeVisible();
+    });
+
     it("sorts sizes by their byte value, not alphabetically", async () => {
         renderTable();
         await userEvent.click(screen.getByText("Size"));

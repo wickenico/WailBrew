@@ -191,7 +191,7 @@ export function useUpdateOperations(options: UpdateOptions) {
         try {
             await UpdateBrewPackage(packageName, pkg.isCask ?? false);
         } catch (error) {
-            const errorMsg = `❌ Operation failed: ${String(error)}`;
+            const errorMsg = t("errors.operationFailed", { error: String(error) });
             updateOp.resultRef.current = errorMsg;
             setUpdateLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
             setIsUpdateRunning(false);
@@ -273,7 +273,7 @@ export function useUpdateOperations(options: UpdateOptions) {
                 updateAllFilter === "all" ? "" : updateAllFilter === "casks" ? "cask" : "formula",
             );
         } catch (error) {
-            const errorMsg = `❌ Operation failed: ${String(error)}`;
+            const errorMsg = t("errors.operationFailed", { error: String(error) });
             updateOp.resultRef.current = errorMsg;
             setUpdateLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
             setIsUpdateRunning(false);
@@ -333,7 +333,7 @@ export function useUpdateOperations(options: UpdateOptions) {
         try {
             await UpdateSelectedBrewPackages(selectedFormulaTargets, selectedCaskTargets);
         } catch (error) {
-            const errorMsg = `❌ Operation failed: ${String(error)}`;
+            const errorMsg = t("errors.operationFailed", { error: String(error) });
             updateOp.resultRef.current = errorMsg;
             setUpdateLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
             setIsUpdateRunning(false);

@@ -1,12 +1,12 @@
 {
   "untrustedTaps": {
-    "title": "来自未信任 tap 的软件包已隐藏",
-    "message": "Homebrew 会跳过尚未信任的 tap 中的 formula 和 cask。信任某个 tap 后，其软件包会显示在这里。",
+    "title": "已隐藏来自未受信任软件源的软件包",
+    "message": "Homebrew 会跳过未受信任的软件源。信任软件源后，其中的 Formulae 和 Casks 就会显示在这里。",
     "showMore": "再显示 {{count}} 个",
     "showLess": "收起",
     "collapse": "隐藏详情",
     "expand": "显示详情",
-    "summary": "{{count}} 个未受信任的 tap 隐藏了软件包"
+    "summary": "来自 {{count}} 个未受信任软件源的软件包已隐藏"
   },
   "upgradeQueue": {
     "addButton": "将“{{name}}”加入升级队列",
@@ -38,8 +38,8 @@
   },
   "sidebar": {
     "packages": "软件包",
-    "browseInstall": "浏览 & 安装",
-    "tools": "Tools",
+    "browseInstall": "浏览与安装",
+    "tools": "扩展工具",
     "installed": "已安装",
     "casks": "Casks",
     "outdated": "可更新",
@@ -47,12 +47,12 @@
     "allFormulae": "所有 Formulae",
     "allCasks": "所有 Casks",
     "trending": "热门",
-    "adoptable": "可接管的应用",
+    "adoptable": "可纳入管理的应用",
     "leaves": "独立包",
     "repositories": "软件源",
     "homebrew": "Homebrew",
-    "doctor": "Doctor",
-    "cleanup": "Cleanup",
+    "doctor": "环境诊断",
+    "cleanup": "清理",
     "refresh": "刷新",
     "sponsor": "赞助",
     "services": "服务",
@@ -69,12 +69,12 @@
     "allFormulas": "Formulae",
     "allCasks": "所有 Casks",
     "trending": "热门",
-    "adoptable": "可接管的应用",
+    "adoptable": "可纳入管理的应用",
     "leaves": "独立包",
     "repositories": "软件源",
     "homebrew": "Homebrew",
-    "homebrewDoctor": "Homebrew Doctor",
-    "homebrewCleanup": "Homebrew Cleanup",
+    "homebrewDoctor": "Homebrew 环境诊断",
+    "homebrewCleanup": "Homebrew 清理",
     "deprecatedFormulae": "已弃用的包",
     "services": "服务",
     "snapshots": "快照",
@@ -97,17 +97,17 @@
     },
     "navigation": {
       "title": "导航",
-      "installed": "已安装的公式",
+      "installed": "已安装的 Formulae",
       "casks": "Casks",
-      "outdated": "过时的公式",
-      "all": "所有公式",
+      "outdated": "可更新",
+      "all": "所有 Formulae",
       "allCasks": "所有 Casks",
       "trending": "热门",
-      "adoptable": "可接管的应用",
-      "leaves": "Leaves",
-      "repositories": "仓库",
+      "adoptable": "可纳入管理的应用",
+      "leaves": "独立包",
+      "repositories": "软件源",
       "homebrew": "Homebrew",
-      "doctor": "Doctor",
+      "doctor": "环境诊断",
       "cleanup": "清理",
       "snapshots": "快照",
       "dashboard": "仪表盘",
@@ -125,7 +125,7 @@
     },
     "actions": {
       "title": "操作",
-      "refresh": "刷新包",
+      "refresh": "刷新列表",
       "exportBrewfile": "导出 Brewfile",
       "importBrewfile": "导入 Brewfile"
     },
@@ -141,18 +141,18 @@
     "uninstall": "卸载 \"{{name}}\"",
     "install": "安装 \"{{name}}\"",
     "update": "更新 \"{{name}}\"",
-    "tap": "连接软件源",
+    "tap": "添加软件源",
     "updateAll": "更新所有",
     "updateSelected": "更新 {{count}} 个已选",
     "selectAll": "全选",
     "deselectAll": "取消全选",
     "showInfo": "显示 \"{{name}}\" 的信息",
     "clearLog": "清除日志",
-    "runDoctor": "执行 doctor",
+    "runDoctor": "开始诊断",
     "runDoctorCommand": "执行 {{command}}",
-    "runCleanup": "执行 cleanup",
-    "runAutoremoveDryRun": "Autoremove（试运行）",
-    "runAutoremove": "Autoremove",
+    "runCleanup": "执行清理",
+    "runAutoremoveDryRun": "移除未使用的依赖（模拟运行）",
+    "runAutoremove": "移除未使用的依赖",
     "runDryRun": "模拟运行",
     "refresh": "刷新列表",
     "yes": "是",
@@ -162,34 +162,34 @@
     "yesUpdate": "是，更新",
     "yesUpdateAll": "是，更新所有",
     "yesUpdateSelected": "是，更新 {{count}} 个已选",
-    "yesUntap": "是，取消连接",
+    "yesUntap": "移除软件源",
     "yesTrust": "是，信任",
     "trustRepository": "信任 “{{name}}”",
     "trust": "信任",
     "revokeTrust": "撤销信任",
     "revokeTrustRepository": "撤销对“{{name}}”的信任",
     "yesRevokeTrust": "是，撤销",
-    "ok": "OK",
+    "ok": "确定",
     "close": "关闭",
     "updateHomebrew": "更新 Homebrew",
     "uninstallDeprecated": "卸载已弃用的包 \"{{name}}\"",
-    "untap": "Untap \"{{name}}\"",
+    "untap": "移除软件源“{{name}}”",
     "favorite": "将 \"{{name}}\" 添加到收藏",
     "unfavorite": "将 \"{{name}}\" 从收藏中移除",
     "cardView": "卡片视图",
     "listView": "列表视图",
     "toggleFavoritesOnly": "仅显示收藏",
-    "togglePinnedOnly": "仅显示已固定",
-    "pin": "固定 \"{{name}}\"（阻止更新）",
-    "unpin": "取消固定 \"{{name}}\"（允许更新）",
+    "togglePinnedOnly": "仅显示已锁定版本的软件包",
+    "pin": "锁定“{{name}}”的版本（暂停更新）",
+    "unpin": "解除“{{name}}”的版本锁定（允许更新）",
     "newSnapshot": "新建快照",
-    "yesAdopt": "是，接管",
+    "yesAdopt": "纳入管理",
     "yesReplace": "是，替换",
     "openSystemSettings": "打开系统设置"
   },
   "filters": {
     "packageType": "按软件包类型筛选",
-    "updateMode": "更新模式",
+    "updateMode": "检查范围",
     "show": "显示",
     "all": "全部",
     "formulae": "Formulae",
@@ -212,6 +212,50 @@
     "cancel": "取消操作",
     "cancelling": "正在取消…"
   },
+  "infoInspector": {
+    "title": "软件包详情",
+    "close": "关闭",
+    "overview": "概览",
+    "files": "文件",
+    "raw": "原始输出",
+    "update": "有可用更新",
+    "installed": "已安装",
+    "available": "可安装",
+    "loadingFiles": "正在加载文件列表…",
+    "details": "基本信息",
+    "version": "版本",
+    "latest": "最新版本",
+    "license": "许可证",
+    "aliases": "别名",
+    "homepage": "主页",
+    "source": "来源",
+    "recipe": "Homebrew 安装脚本",
+    "analytics": "使用统计",
+    "community": "Homebrew 全站数据",
+    "metric": "统计项",
+    "days": "近 {{count}} 天",
+    "dependencies": "依赖项",
+    "openDependency": "查看 {{name}}",
+    "location": "安装位置",
+    "copyFiles": "复制文件列表",
+    "copy": "复制原始输出",
+    "brew": {
+      "Caveats": "注意事项",
+      "Requirements": "系统要求",
+      "Artifacts": "安装内容",
+      "Options": "安装选项",
+      "Installed Kegs and Versions": "已安装的版本",
+      "Conflicts With": "冲突项",
+      "Build": "构建依赖",
+      "Required": "必需",
+      "Optional": "可选",
+      "Recommended": "推荐",
+      "Test": "测试依赖",
+      "install": "安装次数",
+      "install-on-request": "主动安装次数",
+      "build-error": "构建失败次数"
+    }
+  },
   "packageInfo": {
     "loading": "(正在获取…)",
     "status": "状态",
@@ -226,9 +270,9 @@
     "installedDepsTitle": "已安装的依赖项",
     "installedDepsNone": "没有已安装的依赖项",
     "installedDepsError": "无法加载已安装的依赖：{{error}}",
-    "installedDependentsTitle": "被使用（已安装）",
-    "installedDependentsNone": "未被任何已安装的配方使用",
-    "installedDependentsError": "无法加载已安装的依赖此包的软件包：{{error}}",
+    "installedDependentsTitle": "依赖此包的软件包",
+    "installedDependentsNone": "没有已安装的软件包依赖此包",
+    "installedDependentsError": "无法加载依赖此包的软件包：{{error}}",
     "labelHomepage": "主页",
     "labelBrewPage": "Homebrew",
     "labelDeps": "依赖",
@@ -241,7 +285,9 @@
     "latestVersion": "最新版本",
     "size": "大小",
     "status": "状态",
-    "actions": "操作"
+    "actions": "操作",
+    "sizeUnavailable": "暂时无法获取大小",
+    "resize": "调整“{{column}}”列的宽度"
   },
   "footers": {
     "installedFormulas": "这些 Formulae 已安装在您的系统中。",
@@ -250,13 +296,13 @@
     "allFormulas": "所有可用的 Homebrew formulae。已安装的 Formulae 正以绿色高亮显示。",
     "allCasks": "所有可用的 Homebrew casks（GUI 应用程序、字体、插件）。绿色高亮显示已安装的 casks。",
     "leaves": "独立包是未被其他已安装 Formulae 依赖的 Formulae。",
-    "repositories": "软件源（Taps）是 Formulae 的来源。它们除了包含标准存储库外，还包含其他软件包。",
+    "repositories": "软件源（Taps）提供 Homebrew 默认仓库以外的软件包。",
     "homebrew": "管理和更新 Homebrew 本身。检查已安装的版本，并在有新版本可用时更新 Homebrew 核心。",
-    "doctor": "Doctor 是 Homebrew 的一项内置功能，可以检测最常见的错误原因。",
-    "cleanup": "Cleanup 会删除已下载和缓存的文件以释放磁盘空间。",
-    "autoremove": "Autoremove 会卸载已安装软件包不再需要的依赖。",
+    "doctor": "检查 Homebrew 环境，查找常见问题。",
+    "cleanup": "删除过期的下载文件和缓存，释放磁盘空间。",
+    "autoremove": "卸载所有已安装软件包都不再需要的依赖。",
     "services": "服务是由 Homebrew 管理的后台进程（通过 launchd）。可以启动、停止、重启或运行某个 formula 的服务。",
-    "snapshots": "快照是已保存的 Brewfile，可在此 Mac 或其他 Mac 上稍后恢复，以重新安装相同的 formula、cask 和 tap。",
+    "snapshots": "快照是已保存的 Brewfile，可在此 Mac 或其他 Mac 上稍后恢复，以重新安装相同的 Formula、Cask 和软件源。",
     "security": "根据 OSV.dev 数据库检查已安装的 formula。完整扫描也不能保证没有漏洞。不会扫描 cask。"
   },
   "homebrew": {
@@ -315,43 +361,43 @@
     "packageSection": "漏洞"
   },
   "adoptable": {
-    "searchPlaceholder": "搜索应用或 cask",
+    "searchPlaceholder": "搜索应用或 Cask",
     "scanning": "正在扫描...",
     "rescan": "重新扫描",
-    "scanningDetail": "正在扫描已安装的应用并与 Homebrew cask 目录进行匹配...",
-    "error": "无法扫描可接管的应用",
-    "intro": "{{dir}} 中在 Homebrew 之外安装、但有匹配 cask 的应用。接管会将现有应用登记到 Homebrew 而无需重新安装，之后即可像其他 cask 一样更新和卸载。你的设置和数据不受影响。",
-    "catalogStale": "无法刷新 cask 目录，当前显示的是上次下载副本的结果。",
+    "scanningDetail": "正在扫描已安装的应用并与 Homebrew Cask 目录进行匹配...",
+    "error": "无法扫描可纳入管理的应用",
+    "intro": "{{dir}} 中的这些应用是通过其他方式安装的，Homebrew 中有对应的 Cask。将它们纳入 Homebrew 管理后，即可通过 Homebrew 更新或卸载。无需重新安装，设置和数据也会保留。",
+    "catalogStale": "无法刷新 Cask 目录，当前显示的是上次下载副本的结果。",
     "filterLabel": "按状态筛选",
     "filter": {
       "all": "全部",
-      "ready": "可接管",
+      "ready": "可纳入管理",
       "versionMismatch": "版本不同",
       "uncertain": "匹配不确定"
     },
     "status": {
-      "ready": "可以接管",
+      "ready": "可纳入管理",
       "versionMismatch": "版本不同",
       "uncertain": "匹配不确定"
     },
     "detail": {
-      "readySame": "与 cask 版本相同（{{version}}），现有应用将保持不变。",
-      "readyAutoUpdates": "已安装 {{installed}}，cask 为 {{version}}。该应用会自动更新，因此 Homebrew 会忽略版本差异直接接管。",
-      "versionMismatch": "已安装 {{installed}}，cask 为 {{version}}。Homebrew 只接管版本完全相同的应用。如果被拒绝，可以用 cask 版本替换该应用。",
-      "olderAutoUpdates": "已安装 {{installed}}，cask 为 {{version}}。Homebrew 会将应用登记为 {{version}} 而不更新它，因此 WailBrew 会用 cask 版本替换它。",
-      "uncertain": "没有完全匹配的 cask，只是名称相似。接管前请确认这个 cask 是同一个应用。"
+      "readySame": "与 Cask 版本相同（{{version}}），现有应用将保持不变。",
+      "readyAutoUpdates": "已安装 {{installed}}，Cask 版本为 {{version}}。该应用会自行更新，Homebrew 可以忽略版本差异，将其纳入管理。",
+      "versionMismatch": "已安装 {{installed}}，Cask 版本为 {{version}}。Homebrew 要求版本完全一致。若无法纳入管理，可改用 Cask 版本替换当前应用。",
+      "olderAutoUpdates": "已安装 {{installed}}，cask 为 {{version}}。Homebrew 会将应用登记为 {{version}} 而不更新它，因此 WailBrew 会用 Cask 版本替换它。",
+      "uncertain": "仅名称相似，未找到完全匹配的 Cask。纳入管理前，请确认两者是同一个应用。"
     },
-    "none": "未找到可接管的应用。所有有匹配 cask 的应用都已由 Homebrew 管理。",
+    "none": "未找到可纳入管理的应用。所有匹配到 Cask 的应用都已由 Homebrew 管理。",
     "filteredEmpty": "没有符合当前搜索或筛选条件的应用。",
     "openHomepage": "打开 {{name}} 的主页",
-    "chooseCask": "为 {{name}} 选择 cask",
+    "chooseCask": "为 {{name}} 选择 Cask",
     "deprecated": "已弃用",
-    "adopt": "接管",
-    "unmatched": "没有匹配 cask 的应用：{{count}}",
+    "adopt": "纳入管理",
+    "unmatched": "没有匹配 Cask 的应用：{{count}}",
     "footer": {
       "managed": "已由 Homebrew 管理：{{count}}",
       "appStore": "由 App Store 管理：{{names}}",
-      "idle": "查找在 Homebrew 之外安装、可以作为 cask 接管的应用。"
+      "idle": "查找通过其他方式安装、可纳入 Homebrew 管理的应用。"
     }
   },
   "trending": {
@@ -390,20 +436,20 @@
     "confirmUninstall": "您确定要卸载 \"{{name}}\" 吗？",
     "zapUninstall": "同时删除所有应用数据（--zap）",
     "zapUninstallHint": "删除应用遗留的偏好设置、缓存和支持文件。",
-    "dependentsWarning": "{{count}} 个已安装配方需要此包",
+    "dependentsWarning": "有 {{count}} 个已安装的软件包依赖此包",
     "confirmInstall": "您确定要安装 \"{{name}}\" 吗？",
     "confirmUpdate": "您确定要更新 \"{{name}}\" 吗？",
     "confirmUpdateAll": "您确定要更新所有可更新的软件包吗？",
     "confirmUpdateSelected": "您确定要更新 {{count}} 个已选软件包吗？",
-    "confirmUntap": "您确定要取消连接 \"{{name}}\" 吗？",
-    "confirmTrustTap": "Homebrew 不信任 tap “{{name}}”。信任它将允许 Homebrew 运行该 tap 中的代码。是否信任并继续？",
+    "confirmUntap": "确定要移除软件源“{{name}}”吗？",
+    "confirmTrustTap": "Homebrew 尚未信任软件源“{{name}}”。信任后，Homebrew 将允许运行其中的代码。要信任并继续吗？",
     "commandPreview": "将执行的命令",
     "copyCommand": "复制命令",
     "commandCopied": "命令已复制到剪贴板！",
     "trustFailed": "信任 “{{name}}” 失败：{{error}}",
     "confirmUntrustTap": "撤销对“{{name}}”的信任后，Homebrew 将不再加载其 formula 和 cask。已安装的软件包仍会保留，但会从目录列表中隐藏。",
     "untrustFailed": "撤销对“{{name}}”的信任失败：{{error}}",
-    "trustDidNotHelp": "信任“{{name}}”没有解决问题：Homebrew 仍然拒绝加载它。请在“仓库”中检查该 tap，或在终端运行 `brew trust {{name}}`。",
+    "trustDidNotHelp": "Homebrew 仍然拒绝加载已信任的软件源“{{name}}”。请前往“软件源”检查，或在终端运行 `brew trust {{name}}`。",
     "updateLogs": "{{name}} 的更新日志",
     "updateAllLogs": "所有可更新软件包的更新日志",
     "updateSelectedLogs": "{{count}} 个所选软件包的更新日志",
@@ -415,11 +461,11 @@
     "showRunningUninstall": "显示正在进行的卸载",
     "installLogs": "{{name}} 的安装日志",
     "uninstallLogs": "{{name}} 的卸载日志",
-    "untapLogs": "{{name}} 的取消连接日志",
-    "untapping": "正在取消连接 \"{{name}}\"...\n请等待...",
-    "tapLogs": "{{name}} 的连接日志",
-    "tapping": "正在连接 \"{{name}}\"...\n请等待...",
-    "tapInputTitle": "连接软件源",
+    "untapLogs": "移除软件源“{{name}}”的日志",
+    "untapping": "正在移除软件源“{{name}}”…",
+    "tapLogs": "添加软件源“{{name}}”的日志",
+    "tapping": "正在添加软件源“{{name}}”…",
+    "tapInputTitle": "添加软件源",
     "tapInputPlaceholder": "用户/仓库（例如：homebrew/cask）",
     "tapInputHint": "请输入软件源名称，格式：用户/仓库",
     "tapInputEmpty": "请输入软件源名称",
@@ -448,23 +494,23 @@
     "runningAutoremove": "正在运行 brew autoremove…\n请稍候...",
     "runningDryRun": "正在执行 brew cleanup --dry-run…\n请等待...",
     "noHomebrewOutput": "暂无输出。请点击 \"更新 Homebrew\"。",
-    "noDoctorOutput": "暂无输出。请点击 \"执行 doctor\"。",
-    "noCleanupOutput": "暂无输出。请点击 \"执行 cleanup\"。",
+    "noDoctorOutput": "暂无输出。请点击“开始诊断”。",
+    "noCleanupOutput": "暂无输出。请点击“执行清理”。",
     "serviceActionLogs": "服务：{{name}}",
     "serviceInfo": "{{name}} 的服务信息",
-    "confirmRestoreSnapshot": "恢复快照 “{{name}}”？这将安装其中列出的所有 formula、cask 和 tap。",
+    "confirmRestoreSnapshot": "恢复快照 “{{name}}”？这将安装其中列出的所有 Formula、Cask 和软件源。",
     "confirmDeleteSnapshot": "删除快照 “{{name}}”？此操作无法撤销。",
     "newSnapshotTitle": "新建快照",
     "newSnapshotPlaceholder": "标签（可选），例如：macOS-升级前",
-    "newSnapshotHint": "将当前安装的 formula、cask 和 tap 保存到带时间戳的 Brewfile 中，以便稍后恢复。",
-    "adoptLogs": "{{name}} 的接管日志",
-    "adopting": "正在将 \"{{app}}\" 接管为 cask \"{{name}}\"...\n请稍候...",
-    "confirmAdopt": "要使用 Homebrew cask \"{{name}}\" 接管 \"{{app}}\" 吗？Homebrew 会下载一次 cask 进行校验，并保留你现有的应用。",
-    "confirmAdoptMismatch": "要使用 Homebrew cask \"{{name}}\" 接管 \"{{app}}\" 吗？已安装版本（{{installed}}）与 cask 版本（{{version}}）不同，Homebrew 很可能会拒绝。之后你可以用 cask 版本替换该应用。",
-    "confirmAdoptUncertain": "\"{{name}}\" 仅按名称匹配，可能与 \"{{app}}\" 不是同一个应用。仍要接管吗？",
-    "confirmAdoptReplace": "由于已安装版本与 cask \"{{name}}\" 不同，Homebrew 未接管 \"{{app}}\"。要用 cask 版本 {{version}} 替换该应用吗？只会替换应用包，你的设置和数据会保留。",
-    "confirmAdoptReplaceOlder": "“{{app}}”（{{installed}}）比 cask “{{name}}”（{{version}}）旧。直接接管会登记 {{version}} 版本，而旧应用仍然保留，Homebrew 也不会提供更新。要用 cask 版本 {{version}} 替换该应用吗？只替换应用包，你的设置和数据会保留。",
-    "appManagementRequired": "macOS 不允许 WailBrew 修改 \"{{app}}\"。Homebrew 在接管时会调整应用的权限，因此 WailBrew 需要“App 管理”权限。请在“系统设置 › 隐私与安全性 › App 管理”中允许 WailBrew，然后重新启动 WailBrew 并重试。如果 WailBrew 是从终端或 IDE 启动的，请改为允许该应用并将其重新启动。"
+    "newSnapshotHint": "将当前安装的 Formula、Cask 和软件源 保存到带时间戳的 Brewfile 中，以便稍后恢复。",
+    "adoptLogs": "将“{{name}}”纳入管理的日志",
+    "adopting": "正在通过 Cask“{{name}}”将“{{app}}”纳入 Homebrew 管理…",
+    "confirmAdopt": "要通过 Cask“{{name}}”将“{{app}}”纳入 Homebrew 管理吗？Homebrew 会下载一次 Cask 进行校验，并保留现有应用。",
+    "confirmAdoptMismatch": "要通过 Cask“{{name}}”将“{{app}}”纳入 Homebrew 管理吗？已安装版本（{{installed}}）与 Cask 版本（{{version}}）不同，可能无法纳入管理。之后可选择用 Cask 版本替换当前应用。",
+    "confirmAdoptUncertain": "“{{name}}”仅在名称上与“{{app}}”匹配，可能并非同一应用。仍要纳入管理吗？",
+    "confirmAdoptReplace": "由于版本与 Cask“{{name}}”不一致，Homebrew 无法将“{{app}}”纳入管理。要用 Cask 版本 {{version}} 替换该应用吗？此操作只替换应用包，保留设置和数据。",
+    "confirmAdoptReplaceOlder": "“{{app}}”的已安装版本（{{installed}}）比 Cask“{{name}}”的版本（{{version}}）旧。直接纳入管理会将版本登记为 {{version}}，但旧版应用仍会保留，Homebrew 也不会提示更新。要用 Cask 版本 {{version}} 替换该应用吗？此操作只替换应用包，保留设置和数据。",
+    "appManagementRequired": "macOS 不允许 WailBrew 修改 “{{app}}”。Homebrew 将应用纳入管理时会调整应用的权限，因此 WailBrew 需要“App 管理”权限。请在“系统设置 › 隐私与安全性 › App 管理”中允许 WailBrew，然后重新启动 WailBrew 并重试。如果 WailBrew 是从终端或 IDE 启动的，请改为允许该应用并将其重新启动。"
   },
   "errors": {
     "loadingFormulas": "❌ 加载 Formulae 失败！",
@@ -474,7 +520,13 @@
     "failedAllPackages": "获取所有 Formulae 失败",
     "failedAllCasks": "获取所有 Casks 失败",
     "failedLeaves": "获取独立包失败",
-    "failedRepositories": "获取软件源失败"
+    "failedRepositories": "获取软件源失败",
+    "operationFailed": "❌ 操作失败：{{error}}",
+    "loadPackageInfo": "❌ 无法获取软件包信息：{{error}}",
+    "loadSessionLogs": "无法加载会话日志。",
+    "refreshPackages": "刷新软件包列表失败",
+    "detail": "错误：{{error}}",
+    "startupHelp": "💡 首次安装 Homebrew 后可能会遇到此问题。\n• 请确认 Homebrew 已正确安装。\n• 在终端中运行 brew doctor 检查环境。\n• 等待几分钟，待 Homebrew 完成初始化后再刷新列表。\n• 首次使用时，Homebrew 可能需要一些时间下载 Formulae 数据。"
   },
   "about": {
     "title": "关于",
@@ -483,14 +535,17 @@
     "createdBy": "由 Nico Wickersheim 开发",
     "description": "WailBrew 是 Homebrew 的现代图形用户界面程序，可以轻松管理、安装和更新软件包。",
     "links": "相关链接：",
-    "wailbrewWebsite": "WailBrew Website",
-    "githubRepo": "GitHub Repository",
-    "homebrewWebsite": "Homebrew Website",
+    "wailbrewWebsite": "WailBrew 官网",
+    "githubRepo": "GitHub 仓库",
+    "homebrewWebsite": "Homebrew 官网",
     "acknowledgments": "致谢：",
     "translationTitle": "翻译贡献者：",
     "translationThanks": "衷心感谢所有为翻译做出贡献的人！",
     "improveTranslations": "→ 帮助改进翻译",
-    "copyright": "Copyright © {{year}} Nico Wickersheim. All rights reserved."
+    "copyright": "© {{year}} Nico Wickersheim。保留所有权利。",
+    "developedWith": "使用 <wails>Wails</wails> 和 React 开发",
+    "inspiredBy": "设计灵感来自 Bruno Philipe 开发的 <cakebrew>Cakebrew</cakebrew>。",
+    "thanks": "感谢他为 Homebrew 图形界面所做的开创性工作！"
   },
   "language": {
     "switchLanguage": "切换语言",
@@ -522,17 +577,17 @@
       "title": "显示",
       "installed": "已安装 Formulae",
       "casks": "Casks",
-      "outdated": "可更新 Formulae",
+      "outdated": "可更新",
       "all": "所有 Formulae",
       "allFormulae": "所有 Formulae",
       "allCasks": "所有 Casks",
       "trending": "热门",
-      "adoptable": "可接管的应用",
+      "adoptable": "可纳入管理的应用",
       "leaves": "独立包",
       "repositories": "软件源",
       "homebrew": "Homebrew",
-      "doctor": "Doctor",
-      "cleanup": "Cleanup",
+      "doctor": "环境诊断",
+      "cleanup": "清理",
       "settings": "软件设置",
       "shortcuts": "键盘快捷键...",
       "services": "服务",
@@ -542,18 +597,18 @@
     },
     "tools": {
       "title": "工具",
-      "refreshPackages": "刷新包",
+      "refreshPackages": "刷新列表",
       "exportBrewfile": "导出 Brewfile...",
       "exportSuccess": "导出成功",
-      "exportFailed": "导出失败",
+      "exportFailed": "无法导出 Brewfile",
       "exportMessage": "Brewfile 已成功导出到：\n%s",
       "importBrewfile": "导入 Brewfile...",
       "openConfigFile": "打开配置文件",
-      "openConfigFailed": "打开配置失败",
+      "openConfigFailed": "无法打开配置文件",
       "clearConfigFile": "清除配置文件",
       "clearConfigConfirmTitle": "确定要清除配置文件吗？",
       "clearConfigConfirmMessage": "此操作将永久删除已保存的设置，包括 brew 路径、代理和窗口位置。WailBrew 将恢复为默认设置。此操作无法撤销。",
-      "clearConfigFailed": "清除配置失败",
+      "clearConfigFailed": "无法清除配置文件",
       "clearConfigSuccess": "配置已清除",
       "clearConfigSuccessMessage": "配置文件已删除。此后将使用默认设置。",
       "viewSessionLogs": "查看会话日志..."
@@ -581,21 +636,21 @@
     "service": "个服务",
     "services": "个服务",
     "loadingSnapshots": "正在加载快照…",
-    "noSnapshots": "还没有快照。创建一个以备份已安装的 formula、cask 和 tap。"
+    "noSnapshots": "还没有快照。创建一个以备份已安装的 Formula、Cask 和软件源。"
   },
   "repository": {
     "noSelection": "未选择软件源",
     "status": "状态",
     "description": "描述",
     "trusted": "受信任",
-    "trustedHint": "Homebrew 会加载此 tap 中的 formula 和 cask。",
+    "trustedHint": "Homebrew 会加载此软件源中的 Formulae 和 Casks。",
     "untrusted": "不受信任",
-    "untrustedHint": "在你信任此 tap 之前，Homebrew 不会加载其中的 formula 和 cask，因此它们不会出现在列表中，也无法安装。",
+    "untrustedHint": "信任此软件源后，Homebrew 才会加载其中的 Formulae 和 Casks，届时即可查看和安装。",
     "trustedYes": "是",
     "trustedNo": "否",
     "trustedUnknown": "未知",
     "defaultDescription": "软件源",
-    "active": "可用"
+    "active": "已启用"
   },
   "deepLink": {
     "alreadyInstalled": "{{name}} 已安装"
@@ -607,7 +662,7 @@
     "masMissing_one": "此 Brewfile 包含 {{count}} 个 Mac App Store 应用，但未安装 mas，因此 brew bundle 无法安装它们。请先安装 mas（brew install mas）。",
     "masMissing_other": "此 Brewfile 包含 {{count}} 个 Mac App Store 应用，但未安装 mas，因此 brew bundle 无法安装它们。请先安装 mas（brew install mas）。",
     "kind": {
-      "tap": "Tap",
+      "tap": "软件源",
       "brew": "Formula",
       "cask": "Cask",
       "mas": "App Store"
@@ -620,7 +675,7 @@
     "otherLines_one": "另有 {{count}} 个条目（例如 VS Code 扩展）会原样交给 brew bundle 处理。",
     "otherLines_other": "另有 {{count}} 个条目（例如 VS Code 扩展）会原样交给 brew bundle 处理。",
     "cleanup": "同时移除不在此 Brewfile 中的软件包",
-    "cleanupHint": "卸载所有未列出的已安装 formula、cask 和 tap，使这台 Mac 与 Brewfile 完全一致。此操作无法撤销。",
+    "cleanupHint": "移除这台 Mac 上已安装但未列在 Brewfile 中的所有 Formula、Cask 和软件源。此操作无法撤销。",
     "confirm": "导入",
     "previewFailed": "无法读取 Brewfile：{{error}}",
     "logTitle": "正在导入 {{name}}"
@@ -628,7 +683,9 @@
   "common": {
     "dismiss": "忽略",
     "notAvailable": "--",
-    "loading": "Loading..."
+    "loading": "正在加载…",
+    "switchToDark": "切换至深色模式",
+    "switchToLight": "切换至浅色模式"
   },
   "updateDialog": {
     "title": "检查更新",
@@ -667,21 +724,21 @@
     "updateAvailable": "有可用的更新！",
     "versionReady": "v{{version}} 已准备好",
     "upToDate": "您已更新到最新版本！",
-    "newOutdatedPackages_one": "发现 {{count}} 个新的过期软件包",
-    "newOutdatedPackages_other": "发现 {{count}} 个新的过期软件包",
-    "viewOutdated": "查看过期",
-    "newPackagesDiscovered": "🎉 发现新软件包！{{message}}",
+    "newOutdatedPackages_one": "有 {{count}} 个软件包可更新",
+    "newOutdatedPackages_other": "有 {{count}} 个软件包可更新",
+    "viewOutdated": "查看更新",
+    "newPackagesDiscovered": "🎉 发现新软件包：{{message}}",
     "viewAllPackages": "查看所有软件包",
-    "newFormulaeLabel": "新公式：",
-    "newCasksLabel": "新 Casks：",
-    "andMore": "+{{count}} 更多",
-    "newFormula_one": "个新公式",
-    "newFormula_other": "个新公式",
-    "newCask_one": "个新 cask",
-    "newCask_other": "个新 casks",
-    "and": "和",
-    "newFormula": "new formula(e)",
-    "newCask": "new cask(s)",
+    "newFormulaeLabel": "新增 Formulae：",
+    "newCasksLabel": "新增 Casks：",
+    "andMore": "另有 {{count}} 个",
+    "newFormula_one": "个新 Formula",
+    "newFormula_other": "个新 Formula",
+    "newCask_one": "个新 Cask",
+    "newCask_other": "个新 Cask",
+    "and": " 和 ",
+    "newFormula": "个新 Formula",
+    "newCask": "个新 Cask",
     "sessionLogError": "记录了一个新错误",
     "viewSessionLogs": "查看日志"
   },
@@ -695,24 +752,24 @@
       "title": "配置文件夹",
       "description": "请选择一个空文件夹来存放设置和 Brewfile 快照。点击“移动”后，它们将转移到所选文件夹，并立即使用新位置，之后启动时也会继续使用。原文件夹中的其他文件将保留在原处。",
       "folder": "所选文件夹",
-      "choose": "选择文件夹…",
+      "choose": "选择配置文件夹",
       "move": "移动",
       "moving": "请稍候…",
       "moved": "配置文件夹已更新",
       "overridden": "配置位置由 WAILBREW_CONFIG_FILE 环境变量指定。要在此处更改文件夹，请移除该环境变量并重新启动 WailBrew。"
     },
     "title": "软件设置",
-    "subtitle": "配置您的 Homebrew 体验",
+    "subtitle": "自定义 Homebrew 设置",
     "loading": "正在加载设置...",
-    "footer": "配置 WailBrew 设置以定制您的 Homebrew 体验。",
+    "footer": "在这里调整 Homebrew 的使用偏好。",
     "landingTab": {
       "title": "启动标签页",
       "description": "选择 WailBrew 启动时显示的标签页。",
       "label": "启动时显示"
     },
     "noQuarantine": {
-      "title": "Remove Quarantine Attribute for Casks",
-      "description": "After installing or upgrading a cask, automatically remove the macOS quarantine attribute via xattr. This prevents the \"app is damaged\" or Gatekeeper warning on first launch. Does not use the deprecated --no-quarantine Homebrew flag."
+      "title": "移除 Cask 应用的隔离属性",
+      "description": "安装或更新 Cask 应用后，自动通过 xattr 移除 macOS 隔离属性。这可能会让首次启动时的“应用已损坏”或 Gatekeeper 警告不再显示。此功能不使用 Homebrew 已弃用的 --no-quarantine 选项。"
     },
     "brewPath": {
       "title": "Homebrew 路径配置",
@@ -734,13 +791,13 @@
       "pathDetected": "自动检测到的 brew 路径：{{path}}",
       "mirrorSourceUpdated": "镜像源更新成功！",
       "mirrorSourceReset": "镜像源重置为当前值。",
-      "outdatedFlagUpdated": "过时包检测设置更新成功！",
-      "outdatedFlagReset": "过时包检测设置重置为当前值。",
+      "outdatedFlagUpdated": "已更新检查范围。",
+      "outdatedFlagReset": "已恢复当前的检查范围。",
       "caskAppDirUpdated": "Cask 应用程序目录设置更新成功！",
       "customCaskOptsUpdated": "自定义 Cask 选项更新成功！",
       "customOutdatedArgsUpdated": "自定义 outdated 参数更新成功！",
       "proxyUpdated": "代理设置更新成功！",
-      "proxyTestSuccess": "代理连接测试成功！",
+      "proxyTestSuccess": "连接成功",
       "landingTabUpdated": "启动标签页更新成功！",
       "landingTabReset": "启动标签页已重置为当前值。"
     },
@@ -750,7 +807,7 @@
       "invalidPath": "brew 路径无效。请检查该路径是否存在，以及是否为有效的 brew 可执行文件。",
       "autoDetectionFailed": "无法自动检测 brew 路径。请手动输入路径。",
       "failedToSetMirrorSource": "设置镜像源失败。请检查您的配置。",
-      "failedToSetOutdatedFlag": "设置过时包检测失败。请检查您的配置。",
+      "failedToSetOutdatedFlag": "无法更改检查范围，请检查配置。",
       "failedToSetCaskAppDir": "设置 Cask 应用程序目录失败。请检查您的配置。",
       "failedToSelectDirectory": "选择目录失败。",
       "failedToSetCustomCaskOpts": "设置自定义 Cask 选项失败。请检查您的输入。",
@@ -758,7 +815,7 @@
       "failedToSetProxy": "代理设置失败，请检查输入。",
       "emptyTestUrl": "请输入用于测试的目标 URL。",
       "emptyProxyForTest": "请输入要测试的代理地址。",
-      "proxyTestFailed": "代理连接测试失败。",
+      "proxyTestFailed": "代理连接测试失败",
       "failedToSetLandingTab": "无法设置启动标签页。请检查您的配置。"
     },
     "mirrorSource": {
@@ -778,19 +835,19 @@
       }
     },
     "outdatedFlag": {
-      "title": "过时包检测",
-      "description": "配置 WailBrew 如何检测过时的包。此设置控制与 'brew outdated' 命令一起使用的标志。",
-      "selectFlag": "过时包检测模式",
-      "note": "注意：更改此设置将刷新过时包列表以反映新的检测模式。",
+      "title": "更新检查",
+      "description": "选择运行 brew outdated 时要检查哪些软件包。",
+      "selectFlag": "检查范围",
+      "note": "更改检查范围后，可更新列表会自动刷新。",
       "options": {
-        "none": "标准（无标志）",
-        "greedy": "Greedy",
-        "greedyAutoUpdates": "Greedy（自动更新）"
+        "none": "标准检查",
+        "greedy": "全面检查",
+        "greedyAutoUpdates": "扩展检查"
       },
       "descriptions": {
-        "none": "仅显示有更新版本可用的包。这是 Homebrew 的默认行为。",
-        "greedy": "还包括有可用版本但标记为自动更新的 casks。有助于查看所有可用的更新。",
-        "greedyAutoUpdates": "包括可以实际升级的自动更新 casks。这是最全面的检测模式。"
+        "none": "按 Homebrew 的默认规则检查更新。",
+        "greedy": "在标准检查的基础上，额外检查会自行更新的应用和未指定固定版本号的 Cask（:latest）。",
+        "greedyAutoUpdates": "在标准检查的基础上，额外检查会自行更新的 Cask 应用。"
       }
     },
     "caskAppDir": {
@@ -798,7 +855,7 @@
       "description": "配置 Homebrew Cask 应用程序的安装目录。这将使用 --appdir 选项设置 HOMEBREW_CASK_OPTS 环境变量。",
       "currentDir": "应用程序目录",
       "default": "默认 (/Applications)",
-      "selectDirectory": "选择目录",
+      "selectDirectory": "选择应用安装目录",
       "newDirectory": "新目录",
       "note": "注意：更改此设置将影响新 cask 安装和升级的放置位置。现有安装不会自动移动。"
     },
@@ -834,8 +891,8 @@
       }
     },
     "autoRelaunch": {
-      "title": "Auto-Relaunch After Upgrade",
-      "description": "If a cask app is running when an upgrade begins, quit it first, then automatically relaunch it after quarantine removal completes. Requires 'Remove Quarantine Attribute' to be enabled."
+      "title": "更新后自动重新启动应用",
+      "description": "如果 Cask 应用正在运行，更新前会先退出应用，移除隔离属性后再自动打开。需先启用“移除 Cask 应用的隔离属性”。"
     },
     "autoCleanupAfterUpgrade": {
       "title": "升级后自动清理",
@@ -876,10 +933,10 @@
       "failed": "❌ '{{name}}' 的安装失败：{{error}}"
     },
     "adopt": {
-      "start": "🔄 正在为 cask '{{name}}' 接管现有应用...",
+      "start": "🔄 正在通过 Cask“{{name}}”将现有应用纳入管理…",
       "replaceStart": "🔄 正在用 cask '{{name}}' 替换现有应用...",
       "success": "✅ '{{name}}' 现已由 Homebrew 管理！",
-      "failed": "❌ 接管 '{{name}}' 失败：{{error}}"
+      "failed": "❌ 无法将“{{name}}”纳入管理：{{error}}"
     },
     "uninstall": {
       "start": "🔄 正在为 '{{name}}' 开始卸载...",
@@ -887,32 +944,32 @@
       "failed": "❌ '{{name}}' 的卸载失败：{{error}}"
     },
     "pin": {
-      "success": "📌 '{{name}}' 现已固定，不会被更新。",
-      "failed": "❌ 固定 '{{name}}' 失败：{{error}}"
+      "success": "📌 已锁定“{{name}}”的版本，暂停更新。",
+      "failed": "❌ 无法锁定“{{name}}”的版本：{{error}}"
     },
     "unpin": {
-      "success": "✅ '{{name}}' 已取消固定，可以再次更新。",
-      "failed": "❌ 取消固定 '{{name}}' 失败：{{error}}"
+      "success": "✅ 已解除“{{name}}”的版本锁定，可以继续更新。",
+      "failed": "❌ 无法解除“{{name}}”的版本锁定：{{error}}"
     },
     "tap": {
-      "start": "🔄 正在为 '{{name}}' 开始 tap...",
-      "success": "✅ '{{name}}' 的 tap 已成功完成！",
-      "failed": "❌ '{{name}}' 的 tap 失败：{{error}}"
+      "start": "🔄 正在添加软件源“{{name}}”…",
+      "success": "✅ 已添加软件源“{{name}}”",
+      "failed": "❌ 无法添加软件源“{{name}}”：{{error}}"
     },
     "trust": {
-      "start": "🔄 正在信任 tap '{{name}}'...",
-      "success": "✅ tap '{{name}}' 现已信任！",
-      "failed": "❌ 信任 tap '{{name}}' 失败：{{error}}"
+      "start": "🔄 正在信任软件源“{{name}}”…",
+      "success": "✅ 已信任软件源“{{name}}”",
+      "failed": "❌ 无法信任软件源“{{name}}”：{{error}}"
     },
     "untrust": {
-      "start": "🔄 正在撤销对 tap '{{name}}' 的信任...",
-      "success": "✅ tap '{{name}}' 已不再受信任。",
-      "failed": "❌ 撤销对 tap '{{name}}' 的信任失败：{{error}}"
+      "start": "🔄 正在撤销对软件源“{{name}}”的信任…",
+      "success": "✅ 已撤销对软件源“{{name}}”的信任",
+      "failed": "❌ 无法撤销对软件源“{{name}}”的信任：{{error}}"
     },
     "untap": {
-      "start": "🔄 正在为 '{{name}}' 开始 untap...",
-      "success": "✅ '{{name}}' 的 untap 已成功完成！",
-      "failed": "❌ '{{name}}' 的 untap 失败：{{error}}"
+      "start": "🔄 正在移除软件源“{{name}}”…",
+      "success": "✅ 已移除软件源“{{name}}”",
+      "failed": "❌ 无法移除软件源“{{name}}”：{{error}}"
     },
     "errors": {
       "creatingPipe": "❌ 创建输出管道时出错：{{error}}",
@@ -921,8 +978,8 @@
       "startingUpdateAll": "❌ 启动全部更新时出错：{{error}}",
       "startingInstall": "❌ 启动安装时出错：{{error}}",
       "startingUninstall": "❌ 启动卸载时出错：{{error}}",
-      "startingTap": "❌ 启动 tap 时出错：{{error}}",
-      "startingUntap": "❌ 启动 untap 时出错：{{error}}",
+      "startingTap": "❌ 无法开始添加软件源：{{error}}",
+      "startingUntap": "❌ 无法开始移除软件源：{{error}}",
       "startingTrust": "❌ 启动信任时出错：{{error}}",
       "adminPasswordMissing": "管理员密码提示已取消、两分钟内未作答，或密码错误",
       "startingHomebrewUpdate": "❌ 启动 Homebrew 更新时出错：{{error}}",
@@ -934,15 +991,15 @@
       "autoUpdateCask": "此自动更新应用可能已是最新版本。Homebrew 记录的安装版本可能落后于应用的实际版本。"
     },
     "quarantine": {
-      "removing": "🔒 Removing quarantine attribute from {{path}}…",
-      "removed": "🔒 Quarantine attribute removed from {{path}}",
-      "removeFailed": "⚠️ Failed to remove quarantine from {{path}}: {{error}}",
-      "skippedPkg": "ℹ️ Quarantine removal skipped: {{name}} installs via .pkg (not a plain .app bundle)",
-      "resolveFailed": "⚠️ Could not resolve installed app path for {{name}}: {{error}}",
-      "quitting": "⏹ Quitting {{name}} before upgrade…",
-      "quitFailed": "⚠️ Failed to quit {{name}}: {{error}}",
-      "relaunching": "🚀 Relaunching {{name}}…",
-      "relaunchFailed": "⚠️ Failed to relaunch {{name}}: {{error}}"
+      "removing": "🔒 正在移除 {{path}} 的隔离属性…",
+      "removed": "🔒 已移除 {{path}} 的隔离属性",
+      "removeFailed": "⚠️ 无法移除 {{path}} 的隔离属性：{{error}}",
+      "skippedPkg": "ℹ️ {{name}} 通过 .pkg 安装，并非独立的 .app 应用包，已跳过移除隔离属性的步骤。",
+      "resolveFailed": "⚠️ 无法确定 {{name}} 的安装路径：{{error}}",
+      "quitting": "⏹ 更新前正在退出 {{name}}…",
+      "quitFailed": "⚠️ 无法退出 {{name}}：{{error}}",
+      "relaunching": "🚀 正在重新启动 {{name}}…",
+      "relaunchFailed": "⚠️ 无法重新启动 {{name}}：{{error}}"
     },
     "service": {
       "start": "🔄 正在执行 'brew services {{action}} {{name}}'...",
@@ -957,7 +1014,7 @@
     "cancelled": "⏹️ '{{name}}' 已取消。"
   },
   "view": {
-    "settings": "Settings"
+    "settings": "设置"
   },
   "services": {
     "noSelection": "未选择服务",
@@ -995,7 +1052,7 @@
     "snapshots": "个快照",
     "creating": "正在创建…",
     "removeExtra": "同时移除此快照中没有的软件包",
-    "removeExtraHint": "卸载所有已安装但未在快照中列出的 formula、cask 或 tap，使此 Mac 与快照完全一致。取消勾选则仅安装缺少的部分。",
+    "removeExtraHint": "移除这台 Mac 上已安装但未列在快照中的所有 Formula、Cask 和软件源。取消勾选则仅安装缺少的部分。",
     "loadFailed": "加载快照失败：{{error}}",
     "createSuccess": "快照已创建",
     "createFailed": "创建快照失败：{{error}}",

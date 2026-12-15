@@ -89,6 +89,7 @@ export default function PackageInfoDialog({
     }, [open, isCask, name, packageEntry?.isInstalled]);
     if (!open) return null;
     const label = (key: string, fallback: string) => t(`infoInspector.${key}`, { defaultValue: fallback });
+    const brewLabel = (text: string) => label(`brew.${text}`, text);
     const field = (name: string) => parsed?.entries.find((entry) => entry.label === name)?.value;
     const version = packageEntry?.installedVersion;
     const available =
@@ -292,7 +293,7 @@ export default function PackageInfoDialog({
                                                 <tbody>
                                                     {rows.map((row) => (
                                                         <tr key={row.name}>
-                                                            <td>{row.name}</td>
+                                                            <td>{brewLabel(row.name)}</td>
                                                             {[30, 90, 365].map((days) => (
                                                                 <td key={days}>{row.values[days] || "—"}</td>
                                                             ))}
@@ -314,7 +315,7 @@ export default function PackageInfoDialog({
                                                     const [heading, ...rest] = line.split(":");
                                                     return (
                                                         <div className="inspector-dep-group" key={line}>
-                                                            <span>{heading}</span>
+                                                            <span>{rest.length ? brewLabel(heading) : heading}</span>
                                                             <div>
                                                                 {rest.length
                                                                     ? rest
@@ -331,9 +332,12 @@ export default function PackageInfoDialog({
                                                                                       onClick={() =>
                                                                                           onSelectDependency(dep)
                                                                                       }
-                                                                                      title={label(
-                                                                                          "openDependency",
-                                                                                          `Open ${dep}`,
+                                                                                      title={t(
+                                                                                          "infoInspector.openDependency",
+                                                                                          {
+                                                                                              name: dep,
+                                                                                              defaultValue: `Open ${dep}`,
+                                                                                          },
                                                                                       )}
                                                                                   >
                                                                                       <code>{dep}</code>
@@ -355,7 +359,7 @@ export default function PackageInfoDialog({
                                         className={`inspector-section ${section.title === "Caveats" ? "inspector-caveats" : ""}`}
                                         key={section.title}
                                     >
-                                        <h3>{section.title}</h3>
+                                        <h3>{brewLabel(section.title)}</h3>
                                         <pre>{section.body}</pre>
                                     </section>
                                 );

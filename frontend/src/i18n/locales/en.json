@@ -241,7 +241,9 @@
     "latestVersion": "Latest Version",
     "size": "Size",
     "status": "Status",
-    "actions": "Actions"
+    "actions": "Actions",
+    "sizeUnavailable": "Size unavailable",
+    "resize": "Resize {{column}} column"
   },
   "footers": {
     "installedFormulas": "These formulae are already installed on your system.",
@@ -474,7 +476,13 @@
     "failedAllPackages": "Failed to get all packages",
     "failedAllCasks": "Failed to get all casks",
     "failedLeaves": "Failed to get leaves",
-    "failedRepositories": "Failed to get repositories"
+    "failedRepositories": "Failed to get repositories",
+    "operationFailed": "❌ Operation failed: {{error}}",
+    "loadPackageInfo": "❌ Failed to load package info: {{error}}",
+    "loadSessionLogs": "Failed to load session logs.",
+    "refreshPackages": "Failed to refresh packages",
+    "detail": "Error: {{error}}",
+    "startupHelp": "💡 This commonly happens on fresh Homebrew installations. Please:\n• Make sure Homebrew is properly installed\n• Try running 'brew doctor' in Terminal to check for issues\n• Wait a few minutes for Homebrew to finish setting up, then refresh\n• On first use, Homebrew may need to download formula data which can take time"
   },
   "about": {
     "title": "About",
@@ -490,7 +498,10 @@
     "translationTitle": "Translations:",
     "translationThanks": "A huge thank you to everyone who contributed translations!",
     "improveTranslations": "→ Help improve translations",
-    "copyright": "Copyright © {{year}} Nico Wickersheim. All rights reserved."
+    "copyright": "Copyright © {{year}} Nico Wickersheim. All rights reserved.",
+    "developedWith": "Developed with <wails>Wails</wails> and React",
+    "inspiredBy": "Inspired by <cakebrew>Cakebrew</cakebrew> by Bruno Philipe.",
+    "thanks": "Thanks for the great work on the original Homebrew GUI!"
   },
   "language": {
     "switchLanguage": "Switch Language",
@@ -681,7 +692,9 @@
   "common": {
     "dismiss": "Dismiss",
     "notAvailable": "--",
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "switchToDark": "Switch to dark mode",
+    "switchToLight": "Switch to light mode"
   },
   "updateDialog": {
     "title": "Check for Updates",

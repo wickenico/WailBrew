@@ -3,17 +3,22 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
     GetAllBrewPackages,
     GetBrewPackages,
+    GetBrewServiceInfo,
+    GetBrewTapInfo,
     GetUntrustedTaps,
     RunBrewCleanupDryRun,
     RunBrewDoctor,
     UpdateHomebrew,
 } from "../../../bindings/WailBrew/app";
+import i18n from "../../i18n";
 import { emit, listenerCount, resetEventBus } from "../../test/eventBus";
 import { errorMessage } from "../../utils/errors";
 import { useCatalogs } from "../useCatalogs";
 import { useCleanup } from "../useCleanup";
 import { useDoctor } from "../useDoctor";
 import { useHomebrewUpdate } from "../useHomebrewUpdate";
+import { useServices } from "../useServices";
+import { useTaps } from "../useTaps";
 
 vi.mock("../../../bindings/WailBrew/app");
 vi.mock("../../utils/events", async () => await import("../../test/eventBus"));
@@ -23,6 +28,30 @@ describe("error handling", () => {
     beforeEach(() => {
         resetEventBus();
         vi.resetAllMocks();
+    });
+
+    it("includes the selected service and tap names when details fail to load", async () => {
+        const previous = i18n.language;
+        await i18n.changeLanguage("zh-CN");
+        try {
+            vi.mocked(GetBrewServiceInfo).mockRejectedValue(new Error("offline"));
+            vi.mocked(GetBrewTapInfo).mockRejectedValue({ message: "offline" });
+            const services = renderHook(() => useServices({ active: false, setError: vi.fn() }));
+            const taps = renderHook(() =>
+                useTaps({
+                    refreshPackages: vi.fn(),
+                    requestTrust: vi.fn(),
+                    requestUntrust: vi.fn(),
+                    onViewAllPackages: vi.fn(),
+                }),
+            );
+            await act(() => services.result.current.handleShowServiceInfo({ name: "redis", status: "started" }));
+            await act(() => taps.result.current.handleShowRepositoryInfo({ name: "user/tools", status: "Active" }));
+            expect(services.result.current.serviceInfoLogs).toBe("redis 的服务信息\n错误：offline");
+            expect(taps.result.current.repositoryInfoLogs).toBe("user/tools 的信息\n错误：offline");
+        } finally {
+            await i18n.changeLanguage(previous);
+        }
     });
 
     it("reads the message of rejected binding calls", () => {

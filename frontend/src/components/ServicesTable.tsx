@@ -300,7 +300,7 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
                                                         onMouseDown={(e) => handleResizeMouseDown(e, col.key)}
                                                         role="separator"
                                                         aria-orientation="vertical"
-                                                        aria-label={`Resize ${col.label} column`}
+                                                        aria-label={t("tableColumns.resize", { column: col.label })}
                                                         aria-valuenow={
                                                             Number.parseFloat(
                                                                 columnWidths[col.key] ?? getColumnWidth(col.key),

@@ -124,7 +124,7 @@ export function useUninstallOperation(options: UninstallOptions) {
         try {
             await RemoveBrewPackage(packageName, zap, uninstallIsCask);
         } catch (error) {
-            const errorMsg = `❌ Operation failed: ${String(error)}`;
+            const errorMsg = t("errors.operationFailed", { error: String(error) });
             uninstallOp.resultRef.current = errorMsg;
             setUninstallLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
             setIsUninstallRunning(false);
