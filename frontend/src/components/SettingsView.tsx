@@ -787,7 +787,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onRefreshPackages, onSortFa
                     </div>
                     <div className="settings-header-text">
                         <h2>{t("settings.title")}</h2>
-                        <p>{t("settings.subtitle") || "Configure your Homebrew experience"}</p>
+                        <p>{t("settings.subtitle")}</p>
                     </div>
                 </div>
                 {(macOSVersion || macOSReleaseName || systemArchitecture) && (

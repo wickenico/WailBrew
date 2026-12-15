@@ -207,7 +207,7 @@ export function usePackageRefresh(options: RefreshOptions) {
             }
         } catch (error) {
             console.error("Error refreshing packages:", error);
-            setError("Failed to refresh packages");
+            setError(t("errors.refreshPackages"));
             checkBrewLocation();
         } finally {
             setLoading(false);

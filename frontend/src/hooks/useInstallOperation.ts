@@ -120,7 +120,7 @@ export function useInstallOperation(options: InstallOptions) {
             // A newer run owns the listeners now; only tear down our own
             if (runId !== installRunIdRef.current) return;
             listeners.stop();
-            const errorMsg = `❌ Operation failed: ${String(error)}`;
+            const errorMsg = t("errors.operationFailed", { error: String(error) });
             installOp.resultRef.current = errorMsg;
             setInstallLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
             setIsInstallRunning(false);
@@ -195,7 +195,7 @@ export function useInstallOperation(options: InstallOptions) {
         } catch (error) {
             if (runId !== installRunIdRef.current) return;
             listeners.stop();
-            const errorMsg = `❌ Operation failed: ${String(error)}`;
+            const errorMsg = t("errors.operationFailed", { error: String(error) });
             installOp.resultRef.current = errorMsg;
             setInstallLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
             setIsInstallRunning(false);

@@ -10,6 +10,7 @@ import {
 } from "../../bindings/WailBrew/app";
 import { NewPackagesToast, showAppToast } from "../components/AppToast";
 import type { RepositoryEntry } from "../types";
+import { errorMessage } from "../utils/errors";
 import { parseUntapBlockers } from "../utils/untap";
 import { useOperationListeners } from "./useOperationListeners";
 
@@ -103,7 +104,7 @@ export function useTaps(options: TapsOptions) {
             await UntapBrewRepository(name);
         } catch (error) {
             // The backend call itself failed, so no "complete" event will come
-            const message = `❌ Operation failed: ${String(error)}`;
+            const message = t("errors.operationFailed", { error: String(error) });
             setUntapLogs((prevLogs) => (prevLogs ? `${prevLogs}\n${message}` : message));
             listeners.stop();
         }
@@ -174,7 +175,7 @@ export function useTaps(options: TapsOptions) {
         try {
             await TapBrewRepository(tapName, tapURL);
         } catch (error) {
-            const message = `❌ Operation failed: ${String(error)}`;
+            const message = t("errors.operationFailed", { error: String(error) });
             setTapLogs((prevLogs) => (prevLogs ? `${prevLogs}\n${message}` : message));
             listeners.stop();
         }
@@ -196,7 +197,10 @@ export function useTaps(options: TapsOptions) {
             const info = await GetBrewTapInfo(repo.name);
             if (isCurrent()) setRepositoryInfoLogs(info);
         } catch (error) {
-            if (isCurrent()) setRepositoryInfoLogs(`${t("dialogs.packageInfo")}\nError: ${error}`);
+            if (isCurrent())
+                setRepositoryInfoLogs(
+                    `${t("dialogs.repositoryInfo", { name: repo.name })}\n${t("errors.detail", { error: errorMessage(error) })}`,
+                );
         } finally {
             if (isCurrent()) setIsRepositoryInfoRunning(false);
         }

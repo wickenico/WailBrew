@@ -108,7 +108,7 @@ func Build(wailsApp *application.App, app AppInterface) *application.Menu {
 			return
 		}
 		if err := app.ExportBrewfile(path); err != nil {
-			showError(getT("menu.tools.exportFailed"), fmt.Sprintf("Failed to export Brewfile: %v", err))
+			showError(getT("menu.tools.exportFailed"), err.Error())
 			return
 		}
 		showInfo(getT("menu.tools.exportSuccess"), fmt.Sprintf(getT("menu.tools.exportMessage"), path))
@@ -117,7 +117,7 @@ func Build(wailsApp *application.App, app AppInterface) *application.Menu {
 	add(toolsMenu, getT("menu.tools.importBrewfile"), "CmdOrCtrl+Shift+I", func() { emit("importBrewfile") })
 	add(toolsMenu, getT("menu.tools.openConfigFile"), "", func() {
 		if err := app.OpenConfigFile(); err != nil {
-			showError(getT("menu.tools.openConfigFailed"), fmt.Sprintf("Failed to open config file: %v", err))
+			showError(getT("menu.tools.openConfigFailed"), err.Error())
 		}
 	})
 	add(toolsMenu, getT("menu.tools.clearConfigFile"), "", func() {
@@ -151,7 +151,7 @@ func promptClearConfig(
 	yes := dialog.AddButton(getT("buttons.yes"))
 	yes.OnClick(func() {
 		if err := app.ClearConfigFile(); err != nil {
-			showError(getT("menu.tools.clearConfigFailed"), fmt.Sprintf("Failed to clear config file: %v", err))
+			showError(getT("menu.tools.clearConfigFailed"), err.Error())
 			return
 		}
 		showInfo(getT("menu.tools.clearConfigSuccess"), getT("menu.tools.clearConfigSuccessMessage"))

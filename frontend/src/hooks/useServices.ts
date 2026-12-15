@@ -10,6 +10,7 @@ import {
     StopBrewService,
 } from "../../bindings/WailBrew/app";
 import type { ServiceEntry } from "../components/ServicesTable";
+import { errorMessage } from "../utils/errors";
 import { useOperationListeners } from "./useOperationListeners";
 
 /** Output that means launchd refused to bootstrap the service (already loaded, or needs root). */
@@ -103,7 +104,9 @@ export function useServices({ active, setError }: ServicesOptions) {
         try {
             setServiceInfoLogs(await GetBrewServiceInfo(service.name));
         } catch (error) {
-            setServiceInfoLogs(`${t("dialogs.packageInfo")}\nError: ${error}`);
+            setServiceInfoLogs(
+                `${t("dialogs.serviceInfo", { name: service.name })}\n${t("errors.detail", { error: errorMessage(error) })}`,
+            );
         }
     };
 
@@ -146,7 +149,7 @@ export function useServices({ active, setError }: ServicesOptions) {
             await action(service.name);
         } catch (error) {
             // The backend call itself failed, so no "complete" event will come
-            const message = `❌ Operation failed: ${String(error)}`;
+            const message = t("errors.operationFailed", { error: String(error) });
             setServiceActionLogs((prevLogs) => (prevLogs ? `${prevLogs}\n${message}` : message));
             setIsServiceActionRunning(false);
             listeners.stop();
