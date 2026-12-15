@@ -5255,6 +5255,7 @@ body {
   padding: 10px 10px 0;
   box-sizing: border-box;
   height: 146px;
+  grid-template-rows: minmax(0, 1fr);
 }
 
 .package-card {
@@ -5348,8 +5349,8 @@ body {
   gap: 0;
 }
 
-.package-card .favorite-button { top: 7px; }
-.package-card .action-buttons { bottom: 7px; }
+.package-card .favorite-button { top: 14px; }
+.package-card .action-buttons { bottom: 8px; flex-direction: row; }
 
 .installed-filter-pills-row { flex-wrap: wrap; }
 
@@ -5433,4 +5434,24 @@ body {
 
 .table-scroll-x:has(tr:hover, tr:focus-within) + .package-count-badge {
   opacity: 0;
+}
+
+/* Match the pane's side insets. The virtualizer supplies the final 10px grid gutter. */
+.card-container { margin-bottom: 0; min-height: 0; }
+.card-view { container-type: inline-size; }
+.card-view .info-footer-container { margin-top: 10px; max-height: 34%; }
+.card-view .package-info { margin: 0; overflow: auto; min-height: 0; }
+.card-view .header-actions { margin-inline-start: auto; gap: 4px; }
+.card-view .search-container-wrapper { margin-right: 0; width: min(38%, 300px); min-width: 0; }
+.card-view .search-input { min-width: 0; }
+@container (max-width: 580px) {
+  .card-view .header-row { flex-wrap: wrap; gap: 6px; padding-bottom: 10px; }
+  .card-view .header-title { min-width: 0; }
+  .card-view .header-actions { gap: 0; }
+  .card-view .refresh-button { min-width: 32px; width: 32px; height: 32px; padding: 5px; }
+  .card-view .search-container-wrapper { width: 100%; }
+  .card-view .installed-filter-pills-row { gap: 5px; }
+  .card-view .package-card-sort button { padding: 8px 6px; font-size: 12px; }
+  .card-view .package-count-badge > span { display: none; }
+  .card-view .pi-container { grid-template-columns: minmax(0, 1fr); }
 }

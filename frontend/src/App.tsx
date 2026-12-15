@@ -909,20 +909,18 @@ const WailBrewApp = () => {
     const showUpdateModeFilter = !nothingOutdated || Object.values(outdatedCounts).some((count) => (count ?? 0) > 0);
     const showPackageTypeFilter = !nothingOutdated;
 
-    const renderInfoFooter = (footerKey: string) => (
-        <PackageInfoFooter
-            footer={
-                view === "installed" && cards
-                    ? `${t("filters.formulae")} (${packages.length}) · ${t("filters.casks")} (${casks.length})`
-                    : t(footerKey)
-            }
-            packageEntry={selectedPackage}
-            loadingDetailsFor={loadingDetailsFor}
-            view={view}
-            onSelectDependency={handleSelectDependency}
-            vulnerabilities={openVulnerabilities(vulnerabilityReport, selectedPackage)}
-        />
-    );
+    const showingCards = cards && ["installed", "casks", "all", "allCasks"].includes(view);
+    const renderInfoFooter = (footerKey: string) =>
+        showingCards && !selectedPackage ? null : (
+            <PackageInfoFooter
+                footer={showingCards ? "" : t(footerKey)}
+                packageEntry={selectedPackage}
+                loadingDetailsFor={loadingDetailsFor}
+                view={view}
+                onSelectDependency={handleSelectDependency}
+                vulnerabilities={openVulnerabilities(vulnerabilityReport, selectedPackage)}
+            />
+        );
 
     return (
         <div style={{ display: "flex", flexDirection: "column", height: "100vh", width: "100vw" }}>
@@ -973,7 +971,7 @@ const WailBrewApp = () => {
                     isCollapsed={isSidebarCollapsed}
                 />
                 {!isSidebarCollapsed && <div className="sidebar-resize-handle" onMouseDown={handleResizeStart} />}
-                <main className="content">
+                <main className={showingCards ? "content card-view" : "content"}>
                     {hasXcodeLicenseError && <XcodeLicenseBanner onRetry={handleRefreshPackages} loading={loading} />}
                     <div
                         className="content-drag-region"

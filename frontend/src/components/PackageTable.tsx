@@ -287,6 +287,7 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
             getItemKey: useCallback((index: number) => (cards ? `cards-${perRow}-${index}` : index), [cards, perRow]),
             getScrollElement: () => scrollContainerRef.current,
             estimateSize: () => (cards ? 146 : ESTIMATED_ROW_HEIGHT),
+            paddingEnd: cards ? 10 : 0,
             overscan: cards ? 3 : 12,
         });
 
@@ -823,7 +824,7 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
         );
 
         return (
-            <div className="table-container" ref={tableContainerRef}>
+            <div className={cards ? "table-container card-container" : "table-container"} ref={tableContainerRef}>
                 {loading && (
                     <div className="table-loading-overlay">
                         <div className="spinner"></div>

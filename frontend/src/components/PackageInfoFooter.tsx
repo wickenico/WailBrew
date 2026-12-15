@@ -6,7 +6,7 @@ import PackageInfo from "./PackageInfo";
 export const InfoFooter: React.FC<{ footer: string; children: ReactNode }> = ({ footer, children }) => (
     <div className="info-footer-container">
         <div className="package-info">{children}</div>
-        <div className="package-footer">{footer}</div>
+        {footer && <div className="package-footer">{footer}</div>}
     </div>
 );
 
