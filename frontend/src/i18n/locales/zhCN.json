@@ -39,7 +39,7 @@
   "sidebar": {
     "packages": "软件包",
     "browseInstall": "浏览与安装",
-    "tools": "工具",
+    "tools": "扩展工具",
     "installed": "已安装",
     "casks": "Casks",
     "outdated": "可更新",
