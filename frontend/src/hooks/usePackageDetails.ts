@@ -21,14 +21,18 @@ export function usePackageDetails(options: DetailsOptions) {
     const [loadingDetailsFor, setLoadingDetailsFor] = useState<string | null>(null);
     const [packageCache, setPackageCache] = useState<Map<string, PackageDetails>>(new Map());
 
+    const requestId = useRef(0);
     const handleSelect = async (pkg: PackageEntry) => {
+        const id = ++requestId.current;
         const { setSelectedPackage, clearSelectedRepository } = optionsRef.current;
         setSelectedPackage(pkg);
         clearSelectedRepository();
 
         const target = packageTarget(pkg);
-        const cached = packageCache.get(target);
+        const key = pkg.isCask ? `cask:${target}` : target;
+        const cached = packageCache.get(key);
         if (cached) {
+            setLoadingDetailsFor(null);
             setSelectedPackage({ ...pkg, ...cached });
             return;
         }
@@ -37,13 +41,14 @@ export function usePackageDetails(options: DetailsOptions) {
         try {
             const info = await GetBrewPackageInfoAsJson(target);
             const details = packageDetails(info, t("common.notAvailable"));
-            setPackageCache((prev) => new Map(prev).set(target, details));
-            setSelectedPackage({ ...pkg, ...details });
+            setPackageCache((prev) => new Map(prev).set(key, details));
+            if (id === requestId.current)
+                setSelectedPackage((current) => (current === pkg ? { ...pkg, ...details } : current));
         } catch (error) {
             // Not cached, so selecting the package again retries.
             console.error(`Loading details for ${target} failed:`, error);
         } finally {
-            setLoadingDetailsFor(null);
+            if (id === requestId.current) setLoadingDetailsFor(null);
         }
     };
 
@@ -83,9 +88,10 @@ export function usePackageDetails(options: DetailsOptions) {
     /** Forgets cached details of a package that was removed. */
     const forgetDetails = (name: string) => {
         setPackageCache((prev) => {
-            if (!prev.has(name)) return prev;
+            if (!prev.has(name) && !prev.has(`cask:${name}`)) return prev;
             const next = new Map(prev);
             next.delete(name);
+            next.delete(`cask:${name}`);
             return next;
         });
         setLoadingDetailsFor((prev) => (prev === name ? null : prev));

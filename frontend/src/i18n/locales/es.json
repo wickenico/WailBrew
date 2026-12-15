@@ -176,6 +176,8 @@
     "untap": "Remover \"{{name}}\"",
     "favorite": "Agregar \"{{name}}\" a favoritos",
     "unfavorite": "Quitar \"{{name}}\" de favoritos",
+    "cardView": "Vista de tarjetas",
+    "listView": "Vista de lista",
     "toggleFavoritesOnly": "Mostrar solo favoritos",
     "togglePinnedOnly": "Mostrar solo anclados",
     "pin": "Anclar \"{{name}}\" (bloquear actualizaciones)",

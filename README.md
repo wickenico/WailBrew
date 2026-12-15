@@ -85,6 +85,7 @@ Requests, Questions, Troubleshooting? => [r/WailBrew](https://www.reddit.com/r/W
 
 **📦 Package management**
 - Browse and manage installed **formulae** and **casks**
+- Switch between lists and [cards](images/package-cards.png) next to the search field. Installed cards show both package types, with local app icons for supported casks. Filter by type or select a card to see details.
 - Instant search and filtering across all packages
 - **Install, uninstall, and upgrade** - individually, in bulk (multi-select), or all at once
 - View detailed package info, including **dependencies and dependents**

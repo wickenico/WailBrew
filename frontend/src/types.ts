@@ -4,6 +4,7 @@
 export interface PackageEntry {
     name: string;
     fullName?: string;
+    appPath?: string;
     installedVersion: string;
     installReason?: "on_request" | "dependency" | "unknown";
     latestVersion?: string;

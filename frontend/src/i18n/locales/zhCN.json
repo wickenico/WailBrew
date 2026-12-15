@@ -176,6 +176,8 @@
     "untap": "Untap \"{{name}}\"",
     "favorite": "将 \"{{name}}\" 添加到收藏",
     "unfavorite": "将 \"{{name}}\" 从收藏中移除",
+    "cardView": "卡片视图",
+    "listView": "列表视图",
     "toggleFavoritesOnly": "仅显示收藏",
     "togglePinnedOnly": "仅显示已固定",
     "pin": "固定 \"{{name}}\"（阻止更新）",

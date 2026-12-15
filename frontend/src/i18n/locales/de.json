@@ -176,6 +176,8 @@
     "untap": "Untap \"{{name}}\"",
     "favorite": "\"{{name}}\" zu Favoriten hinzufügen",
     "unfavorite": "\"{{name}}\" aus Favoriten entfernen",
+    "cardView": "Kartenansicht",
+    "listView": "Listenansicht",
     "toggleFavoritesOnly": "Nur Favoriten anzeigen",
     "togglePinnedOnly": "Nur angepinnte anzeigen",
     "pin": "\"{{name}}\" anpinnen (Updates blockieren)",

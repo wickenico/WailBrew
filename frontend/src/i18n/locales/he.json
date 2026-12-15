@@ -176,6 +176,8 @@
     "untap": "Untap \"{{name}}\"",
     "favorite": "הוספת \"{{name}}\" למועדפים",
     "unfavorite": "הסרת \"{{name}}\" מהמועדפים",
+    "cardView": "תצוגת כרטיסים",
+    "listView": "תצוגת רשימה",
     "toggleFavoritesOnly": "הצג מועדפים בלבד",
     "togglePinnedOnly": "הצג נעוצים בלבד",
     "pin": "נעץ את \"{{name}}\" (חסימת עדכונים)",

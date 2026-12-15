@@ -176,6 +176,8 @@
     "untap": "Rimuovi il tap \"{{name}}\"",
     "favorite": "Aggiungi \"{{name}}\" ai preferiti",
     "unfavorite": "Rimuovi \"{{name}}\" dai preferiti",
+    "cardView": "Vista a schede",
+    "listView": "Vista a elenco",
     "toggleFavoritesOnly": "Mostra solo i preferiti",
     "togglePinnedOnly": "Mostra solo i pacchetti bloccati",
     "pin": "Blocca \"{{name}}\" (impedisci gli aggiornamenti)",

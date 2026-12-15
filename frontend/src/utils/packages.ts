@@ -12,7 +12,8 @@ export function packageDetails(info: Record<string, unknown>, unavailable: strin
 }
 
 export function installedFormulaEntries(rows: string[][]): PackageEntry[] {
-    return rows.map(([name, installedVersion, size, installReason, pinned]) => ({
+    return rows.map(([name, installedVersion, size, installReason, pinned, desc]) => ({
+        desc,
         name,
         installedVersion,
         size,
@@ -54,7 +55,9 @@ export function markInstalled(catalog: PackageEntry[], installedNames: Set<strin
 }
 
 export function installedCaskEntries(rows: string[][]): PackageEntry[] {
-    return rows.map(([name, installedVersion, size, pinned, fullName]) => ({
+    return rows.map(([name, installedVersion, size, pinned, fullName, desc, appPath]) => ({
+        appPath,
+        desc,
         name,
         fullName,
         installedVersion,

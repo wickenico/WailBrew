@@ -1,5 +1,5 @@
 import { Browser } from "@wailsio/runtime";
-import { PartyPopper } from "lucide-react";
+import { LayoutGrid, List, PartyPopper } from "lucide-react";
 import type React from "react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
@@ -119,6 +119,25 @@ const WailBrewApp = () => {
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string>("");
     const { hasXcodeLicenseError, clearXcodeLicenseError } = useXcodeLicenseError();
+    const [cards, setCards] = useState(() => localStorage.getItem("wailbrew_package_view") === "cards");
+    const viewToggle = (
+        <button
+            type="button"
+            className="refresh-button"
+            title={t(cards ? "buttons.listView" : "buttons.cardView")}
+            aria-label={t(cards ? "buttons.listView" : "buttons.cardView")}
+            onClick={() => {
+                if (installedFilter === "casks" || installedFilter === "formulae") setInstalledFilter("all");
+                if (view === "installed") {
+                    if (cards && selectedPackage?.isCask) setSelectedPackage(null);
+                }
+                setCards(!cards);
+                localStorage.setItem("wailbrew_package_view", cards ? "list" : "cards");
+            }}
+        >
+            {cards ? <List size={18} /> : <LayoutGrid size={18} />}
+        </button>
+    );
     const [view, setView] = useState<View>("installed");
     const {
         brewLocationSuggestion,
@@ -209,7 +228,9 @@ const WailBrewApp = () => {
     } = useHomebrewUpdate(view === "homebrew");
     const [updatableError, setUpdatableError] = useState<string>("");
     const [leavesError, setLeavesError] = useState<string>("");
-    const [installedFilter, setInstalledFilter] = useState<"all" | "on_request" | "dependency">("all");
+    const [installedFilter, setInstalledFilter] = useState<"all" | "formulae" | "casks" | "on_request" | "dependency">(
+        "all",
+    );
     const [updatableTypeFilter, setUpdatableTypeFilter] = useState<"all" | "formulae" | "casks">("all");
     // Log dialog titles are fixed when an operation starts, so selecting another
     // package while it runs doesn't relabel the dialog.
@@ -510,10 +531,31 @@ const WailBrewApp = () => {
         },
     });
 
+    const installedCards = useMemo(
+        () => (cards && view === "installed" ? [...packages, ...casks] : packages),
+        [cards, view, packages, casks],
+    );
+    const catalogCasks = useMemo(() => {
+        if (!cards || view !== "allCasks") return allCasksAll;
+        const installed = new Map(casks.map((pkg) => [pkg.fullName || pkg.name, pkg]));
+        return allCasksAll.map((pkg) => {
+            const local = installed.get(pkg.name);
+            return local
+                ? {
+                      ...pkg,
+                      appPath: local.appPath,
+                      desc: local.desc || pkg.desc,
+                      installedVersion: local.installedVersion,
+                      size: local.size,
+                  }
+                : pkg;
+        });
+    }, [cards, view, allCasksAll, casks]);
+
     const getActivePackages = () => {
         switch (view) {
             case "installed":
-                return packages;
+                return installedCards;
             case "casks":
                 return casks;
             case "updatable":
@@ -521,7 +563,7 @@ const WailBrewApp = () => {
             case "all":
                 return allPackages;
             case "allCasks":
-                return allCasksAll;
+                return catalogCasks;
             case "leaves":
                 return leavesPackages;
             default:
@@ -546,6 +588,8 @@ const WailBrewApp = () => {
         if (view !== "installed") return activePackages;
         return activePackages.filter((pkg) => {
             if (installedFilter === "all") return true;
+            if (installedFilter === "formulae") return !pkg.isCask;
+            if (installedFilter === "casks") return pkg.isCask;
             return pkg.installReason === installedFilter;
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -867,7 +911,11 @@ const WailBrewApp = () => {
 
     const renderInfoFooter = (footerKey: string) => (
         <PackageInfoFooter
-            footer={t(footerKey)}
+            footer={
+                view === "installed" && cards
+                    ? `${t("filters.formulae")} (${packages.length}) · ${t("filters.casks")} (${casks.length})`
+                    : t(footerKey)
+            }
             packageEntry={selectedPackage}
             loadingDetailsFor={loadingDetailsFor}
             view={view}
@@ -907,7 +955,7 @@ const WailBrewApp = () => {
                 <Sidebar
                     view={view}
                     setView={setView}
-                    packagesCount={packages.length}
+                    packagesCount={packages.length + (cards ? casks.length : 0)}
                     casksCount={casks.length}
                     updatableCount={updatablePackages.length}
                     allCount={allPackagesLoaded ? allPackages.length : -1}
@@ -990,9 +1038,14 @@ const WailBrewApp = () => {
                     )}
                     {view === "installed" && (
                         <PackageListLayout
-                            title={t("headers.installedFormulas", { count: packages.length })}
+                            title={
+                                cards
+                                    ? t("sidebar.installed")
+                                    : t("headers.installedFormulas", { count: packages.length })
+                            }
                             actions={
                                 <>
+                                    {viewToggle}
                                     <FavoritesFilterButton
                                         active={showFavoritesOnly}
                                         onToggle={() => setShowFavoritesOnly((prev) => !prev)}
@@ -1008,6 +1061,24 @@ const WailBrewApp = () => {
                             onSearchChange={setSearchQuery}
                             toolbar={
                                 <div className="installed-filter-pills-row">
+                                    {cards &&
+                                        (["all", "formulae", "casks"] as const).map((type) => (
+                                            <button
+                                                key={type}
+                                                type="button"
+                                                className={`installed-filter-pill ${installedFilter === type ? "active" : ""}`}
+                                                aria-pressed={installedFilter === type}
+                                                onClick={() => setInstalledFilter(type)}
+                                            >
+                                                {t(`filters.${type}`)} (
+                                                {type === "all"
+                                                    ? installedCards.length
+                                                    : type === "casks"
+                                                      ? casks.length
+                                                      : packages.length}
+                                                )
+                                            </button>
+                                        ))}
                                     <button
                                         type="button"
                                         className={`installed-filter-pill ${installedFilter === "on_request" ? "active" : ""}`}
@@ -1035,6 +1106,7 @@ const WailBrewApp = () => {
                             errors={[error]}
                             content={
                                 <PackageTable
+                                    cards={cards}
                                     ref={view === "installed" ? packageTableRef : null}
                                     packages={filteredPackages}
                                     onToggleFavorite={handleToggleFavorite}
@@ -1056,6 +1128,7 @@ const WailBrewApp = () => {
                             title={t("headers.installedCasks", { count: casks.length })}
                             actions={
                                 <>
+                                    {viewToggle}
                                     <FavoritesFilterButton
                                         active={showFavoritesOnly}
                                         onToggle={() => setShowFavoritesOnly((prev) => !prev)}
@@ -1072,6 +1145,7 @@ const WailBrewApp = () => {
                             errors={[error]}
                             content={
                                 <PackageTable
+                                    cards={cards}
                                     ref={view === "casks" ? packageTableRef : null}
                                     packages={filteredPackages}
                                     onToggleFavorite={handleToggleFavorite}
@@ -1233,6 +1307,7 @@ const WailBrewApp = () => {
                             title={t("headers.allFormulas", { count: allPackages.length })}
                             actions={
                                 <>
+                                    {viewToggle}
                                     <FavoritesFilterButton
                                         active={showFavoritesOnly}
                                         onToggle={() => setShowFavoritesOnly((prev) => !prev)}
@@ -1250,6 +1325,7 @@ const WailBrewApp = () => {
                             notices={<UntrustedTapsBanner taps={untrustedTaps} onTrust={handleTrustUntrustedTap} />}
                             content={
                                 <PackageTable
+                                    cards={cards}
                                     ref={view === "all" ? packageTableRef : null}
                                     packages={filteredPackages}
                                     onToggleFavorite={handleToggleFavorite}
@@ -1270,6 +1346,7 @@ const WailBrewApp = () => {
                             title={t("headers.allCasks", { count: allCasksAll.length })}
                             actions={
                                 <>
+                                    {viewToggle}
                                     <FavoritesFilterButton
                                         active={showFavoritesOnly}
                                         onToggle={() => setShowFavoritesOnly((prev) => !prev)}
@@ -1287,6 +1364,7 @@ const WailBrewApp = () => {
                             notices={<UntrustedTapsBanner taps={untrustedTaps} onTrust={handleTrustUntrustedTap} />}
                             content={
                                 <PackageTable
+                                    cards={cards}
                                     ref={view === "allCasks" ? packageTableRef : null}
                                     packages={filteredPackages}
                                     onToggleFavorite={handleToggleFavorite}

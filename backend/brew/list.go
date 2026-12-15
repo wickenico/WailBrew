@@ -206,11 +206,13 @@ func (s *ListService) GetBrewPackages() [][]string {
 	// Resolve install origin (on request vs as dependency) and pin state from
 	// Homebrew JSON metadata.
 	infoOutput, infoErr := loadInstalledInfo(s.executor, "--formula")
+	descriptionByName := make(map[string]string)
 	pinnedByName := make(map[string]bool)
 	if infoErr == nil || isPartialResult(infoErr) {
 		var info struct {
 			Formulae []struct {
 				Name      string `json:"name"`
+				Desc      string `json:"desc"`
 				Pinned    bool   `json:"pinned"`
 				Installed []struct {
 					InstalledOnRequest    bool `json:"installed_on_request"`
@@ -235,6 +237,7 @@ func (s *ListService) GetBrewPackages() [][]string {
 					}
 				}
 				installReasonByName[f.Name] = reason
+				descriptionByName[f.Name] = f.Desc
 				pinnedByName[f.Name] = f.Pinned
 			}
 		}
@@ -252,7 +255,7 @@ func (s *ListService) GetBrewPackages() [][]string {
 		if pinnedByName[name] {
 			pinned = "true"
 		}
-		packages = append(packages, []string{name, version, "", reason, pinned})
+		packages = append(packages, []string{name, version, "", reason, pinned, descriptionByName[name]})
 	}
 
 	return packages
@@ -278,7 +281,7 @@ func extractCaskInstalledVersion(installed json.RawMessage) string {
 	return ""
 }
 
-// GetBrewCasks returns rows of name, installed version, size, pinned, and full name.
+// GetBrewCasks returns rows of name, installed version, size, pinned, full name, description, and app path.
 func (s *ListService) GetBrewCasks() [][]string {
 	if err := s.validateFunc(); err != nil {
 		return [][]string{{"Error", fmt.Sprintf("Homebrew validation failed: %v", err)}}
@@ -308,7 +311,7 @@ func (s *ListService) GetBrewCasks() [][]string {
 		if cask.Pinned {
 			pinned = "true"
 		}
-		casks = append(casks, []string{cask.Token, version, "", pinned, cask.FullToken})
+		casks = append(casks, []string{cask.Token, version, "", pinned, cask.FullToken, cask.Desc, cask.appPath()})
 	}
 	return casks
 }

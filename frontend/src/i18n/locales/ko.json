@@ -176,6 +176,8 @@
     "untap": "Untap \"{{name}}\"",
     "favorite": "\"{{name}}\"을(를) 즐겨찾기에 추가",
     "unfavorite": "\"{{name}}\"을(를) 즐겨찾기에서 제거",
+    "cardView": "카드 보기",
+    "listView": "목록 보기",
     "toggleFavoritesOnly": "즐겨찾기만 표시",
     "togglePinnedOnly": "고정된 항목만 표시",
     "pin": "\"{{name}}\" 고정 (업데이트 차단)",

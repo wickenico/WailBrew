@@ -176,6 +176,8 @@
     "untap": "Untap \"{{name}}\"",
     "favorite": "\"{{name}}\" öğesini favorilere ekle",
     "unfavorite": "\"{{name}}\" öğesini favorilerden kaldır",
+    "cardView": "Kart görünümü",
+    "listView": "Liste görünümü",
     "toggleFavoritesOnly": "Yalnızca favorileri göster",
     "togglePinnedOnly": "Yalnızca sabitlenenleri göster",
     "pin": "\"{{name}}\" öğesini sabitle (güncellemeleri engelle)",

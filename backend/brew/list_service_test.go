@@ -71,7 +71,7 @@ func TestGetBrewPackages_installReasonSurvivesStderrWarnings(t *testing.T) {
 // its pin toggle in the "unpin" state and the outdated check can exclude it.
 func TestGetBrewPackages_surfacesPinnedState(t *testing.T) {
 	const infoJSON = `{"formulae":[
-		{"name":"wget","pinned":true,"installed":[{"installed_on_request":true}]},
+		{"name":"wget","desc":"Download files","pinned":true,"installed":[{"installed_on_request":true}]},
 		{"name":"jq","pinned":false,"installed":[{"installed_on_request":true}]}
 	]}`
 
@@ -88,6 +88,9 @@ func TestGetBrewPackages_surfacesPinnedState(t *testing.T) {
 	if len(packages) != 2 {
 		t.Fatalf("expected 2 packages, got %v", packages)
 	}
+	if packages[0][5] != "Download files" {
+		t.Fatalf("missing formula description: %v", packages)
+	}
 	if pinned := packages[0][4]; pinned != "true" {
 		t.Fatalf("expected wget to be pinned, got %q", pinned)
 	}
@@ -100,10 +103,10 @@ func TestGetBrewPackages_surfacesPinnedState(t *testing.T) {
 // casks (Homebrew/brew#22276) symmetrically with formulae.
 func TestGetBrewCasks_surfacesPinnedState(t *testing.T) {
 	runner := &fakeRunner{stdout: map[string]string{
-		"info --json=v2 --installed": `{"casks":[{"token":"firefox","full_token":"firefox","pinned":true,"installed":"120.0"}]}`,
+		"info --json=v2 --installed": `{"casks":[{"token":"firefox","full_token":"firefox","desc":"Web browser","artifacts":[{"binary":["firefox"],"target":"/bin/firefox"},{"app":["Firefox.app"],"target":"/Applications/Firefox.app"}],"pinned":true,"installed":"120.0"}]}`,
 	}}
 	casks := newTestListService(runner, nil).GetBrewCasks()
-	if len(casks) != 1 || len(casks[0]) != 5 || casks[0][3] != "true" || casks[0][4] != "firefox" {
+	if len(casks) != 1 || len(casks[0]) != 7 || casks[0][6] != "/Applications/Firefox.app" || casks[0][5] != "Web browser" || casks[0][3] != "true" || casks[0][4] != "firefox" {
 		t.Fatalf("expected a pinned official cask: %v", casks)
 	}
 }
@@ -113,7 +116,7 @@ func TestGetBrewCasks_fullName(t *testing.T) {
 		"info --json=v2 --installed": `{"casks":[{"token":"orca","full_token":"stablyai/orca/orca","installed":"1.4.226","pinned":true}]}`,
 	}}
 	casks := newTestListService(runner, nil).GetBrewCasks()
-	want := [][]string{{"orca", "1.4.226", "", "true", "stablyai/orca/orca"}}
+	want := [][]string{{"orca", "1.4.226", "", "true", "stablyai/orca/orca", "", ""}}
 	if !reflect.DeepEqual(casks, want) {
 		t.Fatalf("got %v, want %v", casks, want)
 	}
