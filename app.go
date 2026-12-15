@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -1000,7 +1001,7 @@ func (a *App) SelectConfigDirectory() (string, error) {
 		dir = ""
 	}
 	return a.wailsApp.Dialog.OpenFileWithOptions(&application.OpenFileDialogOptions{
-		Title:                "Select Configuration Folder",
+		Title:                a.GetTranslation("settings.configDirectory.choose", nil),
 		Directory:            dir,
 		CanChooseDirectories: true,
 		CanChooseFiles:       false,
@@ -1201,15 +1202,15 @@ func (a *App) TestProxyConnection(proxyStr, targetUrl string) (string, error) {
 	targetUrl = strings.TrimSpace(targetUrl)
 
 	if proxyStr == "" {
-		return "", fmt.Errorf("proxy URL is empty")
+		return "", errors.New(a.GetTranslation("settings.errors.emptyProxyForTest", nil))
 	}
 	if targetUrl == "" {
-		return "", fmt.Errorf("target URL is empty")
+		return "", errors.New(a.GetTranslation("settings.errors.emptyTestUrl", nil))
 	}
 
 	proxyURL, err := url.Parse(proxyStr)
 	if err != nil {
-		return "", fmt.Errorf("invalid proxy URL: %v", err)
+		return "", fmt.Errorf("%s %w", a.GetTranslation("settings.errors.proxyTestFailed", nil), err)
 	}
 
 	client := &http.Client{
@@ -1221,14 +1222,15 @@ func (a *App) TestProxyConnection(proxyStr, targetUrl string) (string, error) {
 
 	resp, err := client.Get(targetUrl)
 	if err != nil {
-		return "", fmt.Errorf("connection failed: %v", err)
+		return "", fmt.Errorf("%s %w", a.GetTranslation("settings.errors.proxyTestFailed", nil), err)
 	}
 	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode >= 200 && resp.StatusCode < 300 {
-		return fmt.Sprintf("Success: HTTP %d", resp.StatusCode), nil
+		return fmt.Sprintf("%s (HTTP %d)", a.GetTranslation("settings.messages.proxyTestSuccess", nil), resp.StatusCode), nil
 	}
-	return fmt.Sprintf("Failed: HTTP %d", resp.StatusCode), fmt.Errorf("server returned error code: %d", resp.StatusCode)
+	message := fmt.Sprintf("%s (HTTP %d)", a.GetTranslation("settings.errors.proxyTestFailed", nil), resp.StatusCode)
+	return message, errors.New(message)
 }
 
 func (a *App) GetMirrorSource() map[string]string {
@@ -1401,7 +1403,7 @@ func (a *App) SelectCaskAppDir() (string, error) {
 	}
 
 	selectedDir, err := a.wailsApp.Dialog.OpenFileWithOptions(&application.OpenFileDialogOptions{
-		Title:                "Select Cask Application Directory",
+		Title:                a.GetTranslation("settings.caskAppDir.selectDirectory", nil),
 		Directory:            defaultDir,
 		CanChooseDirectories: true,
 		CanChooseFiles:       false,

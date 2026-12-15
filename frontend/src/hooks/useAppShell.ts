@@ -106,7 +106,7 @@ export function useAppShell(updatableCount: number) {
             setSessionLogs(logs || []);
         } catch (error) {
             console.error("Failed to get session logs:", error);
-            setSessionLogs(["Failed to load session logs."]);
+            setSessionLogs([i18n.t("errors.loadSessionLogs")]);
         }
         setShowSessionLogs(true);
     };

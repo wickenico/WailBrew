@@ -30,7 +30,10 @@ const RepositoryInfo: React.FC<RepositoryInfoProps> = ({ repository }) => {
                 <strong>{repository.name}</strong>
             </p>
             <p>
-                {t("repository.status")}: {repository.status || t("common.notAvailable")}
+                {t("repository.status")}:{" "}
+                {repository.status === "Active"
+                    ? t("repository.active")
+                    : repository.status || t("common.notAvailable")}
             </p>
             <p>
                 {t("repository.trusted")}: {trustedLabel}

@@ -504,6 +504,9 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
             }
             if (col.key === "installedVersion" || col.key === "latestVersion" || col.key === "size") {
                 const value = String(getFieldValue(pkg, col.key) ?? "");
+                if (col.key === "size" && (!value || value === "Unknown")) {
+                    return <span title={t("tableColumns.sizeUnavailable")}>—</span>;
+                }
                 return <span title={value}>{value}</span>;
             }
             return getFieldValue(pkg, col.key) as React.ReactNode;
@@ -613,7 +616,7 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
                                                             onMouseDown={(e) => handleResizeMouseDown(e, col.key)}
                                                             role="separator"
                                                             aria-orientation="vertical"
-                                                            aria-label={`Resize ${col.label} column`}
+                                                            aria-label={t("tableColumns.resize", { column: col.label })}
                                                             aria-valuenow={
                                                                 Number.parseFloat(
                                                                     columnWidths[col.key] ?? getColumnWidth(col.key),

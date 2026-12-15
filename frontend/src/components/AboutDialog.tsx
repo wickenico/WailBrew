@@ -1,7 +1,7 @@
 import { Browser } from "@wailsio/runtime";
 import type React from "react";
 import { useRef } from "react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import appIcon from "../assets/images/appicon_256.png";
 import { useModalA11y } from "../hooks/useModalA11y";
 
@@ -27,6 +27,16 @@ const AboutDialog: React.FC<AboutDialogProps> = ({ open, onClose, appVersion }) 
             Browser.OpenURL(url);
         }
     };
+
+    const projectLink = (url: string) => (
+        <span
+            className="clickable-link"
+            onClick={() => handleLinkClick(url)}
+            onKeyDown={(e) => handleKeyDown(e, url)}
+            role="button"
+            tabIndex={0}
+        />
+    );
 
     if (!open) return null;
 
@@ -64,17 +74,10 @@ const AboutDialog: React.FC<AboutDialogProps> = ({ open, onClose, appVersion }) 
                             <h3>{t("about.subtitle")}</h3>
                             <p>{t("about.createdBy")}</p>
                             <p>
-                                Developed with{" "}
-                                <span
-                                    className="clickable-link"
-                                    onClick={() => handleLinkClick("https://wails.io")}
-                                    onKeyDown={(e) => handleKeyDown(e, "https://wails.io")}
-                                    role="button"
-                                    tabIndex={0}
-                                >
-                                    Wails
-                                </span>{" "}
-                                and React
+                                <Trans
+                                    i18nKey="about.developedWith"
+                                    components={{ wails: projectLink("https://wails.io") }}
+                                />
                             </p>
                         </div>
 
@@ -124,19 +127,12 @@ const AboutDialog: React.FC<AboutDialogProps> = ({ open, onClose, appVersion }) 
                         <div className="about-acknowledgments">
                             <h4>{t("about.acknowledgments")}</h4>
                             <p>
-                                Inspired by{" "}
-                                <span
-                                    className="clickable-link"
-                                    onClick={() => handleLinkClick("https://github.com/brunophilipe/Cakebrew")}
-                                    onKeyDown={(e) => handleKeyDown(e, "https://github.com/brunophilipe/Cakebrew")}
-                                    role="button"
-                                    tabIndex={0}
-                                >
-                                    Cakebrew
-                                </span>{" "}
-                                by Bruno Philipe.
+                                <Trans
+                                    i18nKey="about.inspiredBy"
+                                    components={{ cakebrew: projectLink("https://github.com/brunophilipe/Cakebrew") }}
+                                />
                                 <br />
-                                Thanks for the great work on the original Homebrew GUI!
+                                {t("about.thanks")}
                             </p>
                         </div>
 
