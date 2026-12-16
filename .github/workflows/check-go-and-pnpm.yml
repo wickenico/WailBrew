@@ -6,6 +6,12 @@ on:
       - main
   pull_request:
 
+# A new push to a branch or PR cancels its older, now outdated run. Runs on
+# main are never cancelled, so every merged commit keeps its own result.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   build:
     # WailBrew ships for macOS only. Wails v3 compiles its Linux backend by
