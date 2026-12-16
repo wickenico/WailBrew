@@ -216,17 +216,29 @@ and launchers such as Raycast or Alfred can open it on a package:
 | `wailbrew://info/<name>` | Shows the package info |
 | `wailbrew://install/<name>` | Opens the install confirmation (or the info, if it is already installed) |
 | `wailbrew://update` | Opens the outdated packages and the "update all" confirmation |
+| `wailbrew://check` | Refreshes the package lists and shows the outdated packages |
+| `wailbrew://export` | Opens the "Export Brewfile" save dialog |
+| `wailbrew://import` | Opens the file picker for a Brewfile, then its preview and confirmation |
 
 Add `?cask` for a cask that shares its name with a formula, for example
 `wailbrew://install/docker?cask`. Tap packages work with their full name
 (`wailbrew://info/hashicorp/tap/terraform`).
 
-A link never changes anything on its own: installing and updating always wait
-for you to confirm in the app. From the terminal:
+A link never changes anything on its own: installing, updating and importing
+always wait for you to confirm in the app, and exporting asks where to save.
+From the terminal:
 
 ```bash
 open "wailbrew://install/wget"
 ```
+
+### Apple Shortcuts
+
+Add the **Open URLs** action to a shortcut and enter one of the links above, for
+example `wailbrew://check` for "Check for updates" or `wailbrew://export` for
+"Export Brewfile". Run it from the menu bar, Spotlight, a hotkey or an
+automation (e.g. every morning). Use **Ask for Input** before the action to build
+`wailbrew://install/<name>` from what you type.
 
 ## ❓ FAQ
 

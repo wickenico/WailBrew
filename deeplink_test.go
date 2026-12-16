@@ -18,6 +18,9 @@ func TestParseDeepLink(t *testing.T) {
 		{"wailbrew://info/libc++", DeepLink{Action: DeepLinkInfo, Name: "libc++"}},
 		{"wailbrew://update", DeepLink{Action: DeepLinkUpdate}},
 		{"wailbrew://update/", DeepLink{Action: DeepLinkUpdate}},
+		{"wailbrew://check", DeepLink{Action: DeepLinkCheck}},
+		{"wailbrew://export", DeepLink{Action: DeepLinkExport}},
+		{"wailbrew://import/", DeepLink{Action: DeepLinkImport}},
 		{"wailbrew:install/wget", DeepLink{Action: DeepLinkInstall, Name: "wget"}},
 		{"  wailbrew://info/gh  ", DeepLink{Action: DeepLinkInfo, Name: "gh"}},
 	}
@@ -44,6 +47,9 @@ func TestParseDeepLink(t *testing.T) {
 		"wailbrew://install/a/b/c/d",
 		"wailbrew://info/../etc",
 		"wailbrew://update/wget",
+		"wailbrew://check/wget",
+		"wailbrew://export/etc",
+		"wailbrew://import/Brewfile",
 		"wailbrew://",
 		"",
 	}
