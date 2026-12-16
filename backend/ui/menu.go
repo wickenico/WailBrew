@@ -1,7 +1,6 @@
 package ui
 
 import (
-	"fmt"
 	"runtime"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -11,7 +10,7 @@ import (
 type AppInterface interface {
 	OpenURL(url string)
 	GetTranslation(key string, params map[string]string) string
-	ExportBrewfile(filePath string) error
+	PromptExportBrewfile()
 	OpenConfigFile() error
 	ClearConfigFile() error
 }
@@ -98,21 +97,7 @@ func Build(wailsApp *application.App, app AppInterface) *application.Menu {
 	toolsMenu := menu.AddSubmenu(getT("menu.tools.title"))
 	add(toolsMenu, getT("menu.tools.refreshPackages"), "CmdOrCtrl+Shift+R", func() { emit("refreshPackagesData") })
 	toolsMenu.AddSeparator()
-	add(toolsMenu, getT("menu.tools.exportBrewfile"), "CmdOrCtrl+E", func() {
-		path, err := wailsApp.Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{
-			Title:                getT("menu.tools.exportBrewfile"),
-			Filename:             "Brewfile",
-			CanCreateDirectories: true,
-		}).PromptForSingleSelection()
-		if err != nil || path == "" {
-			return
-		}
-		if err := app.ExportBrewfile(path); err != nil {
-			showError(getT("menu.tools.exportFailed"), err.Error())
-			return
-		}
-		showInfo(getT("menu.tools.exportSuccess"), fmt.Sprintf(getT("menu.tools.exportMessage"), path))
-	})
+	add(toolsMenu, getT("menu.tools.exportBrewfile"), "CmdOrCtrl+E", app.PromptExportBrewfile)
 	// The import runs in the app: preview, confirmation and live output.
 	add(toolsMenu, getT("menu.tools.importBrewfile"), "CmdOrCtrl+Shift+I", func() { emit("importBrewfile") })
 	add(toolsMenu, getT("menu.tools.openConfigFile"), "", func() {

@@ -18,6 +18,9 @@ const (
 	DeepLinkInfo    = "info"    // wailbrew://info/<name>
 	DeepLinkInstall = "install" // wailbrew://install/<name>
 	DeepLinkUpdate  = "update"  // wailbrew://update
+	DeepLinkCheck   = "check"   // wailbrew://check: refreshes the lists, shows the updatable view
+	DeepLinkExport  = "export"  // wailbrew://export: opens the "save Brewfile" dialog
+	DeepLinkImport  = "import"  // wailbrew://import: opens the Brewfile picker and its preview
 )
 
 // DeepLink is a parsed wailbrew:// URL handed to the frontend.
@@ -57,7 +60,7 @@ func parseDeepLink(raw string) (DeepLink, error) {
 
 	link := DeepLink{Action: action}
 	switch action {
-	case DeepLinkUpdate:
+	case DeepLinkUpdate, DeepLinkCheck, DeepLinkExport, DeepLinkImport:
 		if name != "" {
 			return DeepLink{}, fmt.Errorf("%s takes no package name", action)
 		}
@@ -109,6 +112,9 @@ func (a *App) handleOpenURL(raw string) {
 		}
 		return
 	}
+	if a.runDeepLinkAction(link) {
+		return
+	}
 	a.deepLinks.put(link)
 
 	if a.mainWindow != nil {
@@ -119,6 +125,37 @@ func (a *App) handleOpenURL(raw string) {
 	if a.eventEmitter != nil {
 		a.eventEmitter.Emit("deepLinkPending", "")
 	}
+}
+
+// runDeepLinkAction handles the links that need no package lookup in the
+// frontend and reports whether it did. They reuse the menu's events and dialog,
+// so they behave exactly like the matching Tools menu entries.
+func (a *App) runDeepLinkAction(link DeepLink) bool {
+	switch link.Action {
+	case DeepLinkCheck, DeepLinkImport, DeepLinkExport:
+	default:
+		return false
+	}
+	if a.mainWindow != nil {
+		a.mainWindow.UnMinimise()
+		a.mainWindow.Show()
+		a.mainWindow.Focus()
+	}
+	switch link.Action {
+	case DeepLinkCheck:
+		if a.eventEmitter != nil {
+			a.eventEmitter.Emit("setView", "updatable")
+			a.eventEmitter.Emit("refreshPackagesData", "")
+		}
+	case DeepLinkImport:
+		if a.eventEmitter != nil {
+			a.eventEmitter.Emit("importBrewfile", "")
+		}
+	case DeepLinkExport:
+		// The save dialog blocks until it is closed.
+		go a.PromptExportBrewfile()
+	}
+	return true
 }
 
 // TakePendingDeepLink returns the link that opened or was sent to the app, at

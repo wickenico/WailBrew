@@ -905,6 +905,29 @@ func (a *App) ExportBrewfile(filePath string) error {
 	return a.brewService.ExportBrewfile(filePath)
 }
 
+// PromptExportBrewfile asks where to save the Brewfile and exports it there.
+// It backs the Tools menu entry and the wailbrew://export link.
+func (a *App) PromptExportBrewfile() {
+	if a.wailsApp == nil {
+		return
+	}
+	t := func(key string) string { return a.GetTranslation(key, nil) }
+	path, err := a.wailsApp.Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{
+		Title:                t("menu.tools.exportBrewfile"),
+		Filename:             "Brewfile",
+		CanCreateDirectories: true,
+	}).PromptForSingleSelection()
+	if err != nil || path == "" {
+		return
+	}
+	if err := a.ExportBrewfile(path); err != nil {
+		a.wailsApp.Dialog.Error().SetTitle(t("menu.tools.exportFailed")).SetMessage(err.Error()).Show()
+		return
+	}
+	a.wailsApp.Dialog.Info().SetTitle(t("menu.tools.exportSuccess")).
+		SetMessage(fmt.Sprintf(t("menu.tools.exportMessage"), path)).Show()
+}
+
 // SelectBrewfile asks for a Brewfile to import. It returns "" when the
 // dialog is cancelled.
 func (a *App) SelectBrewfile() (string, error) {

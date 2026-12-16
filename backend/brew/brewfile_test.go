@@ -51,6 +51,24 @@ func TestParseBrewfile(t *testing.T) {
 	}
 }
 
+// brew bundle dump writes mas lines as `mas "Name", id: 123`; hand-written
+// files may use parentheses, other quotes, or leave the id out.
+func TestParseBrewfileMasVariants(t *testing.T) {
+	entries, other := ParseBrewfile("mas \"Xcode\", id: 497799835\n" +
+		"mas(\"Things 3\", id: 904280696)\n" +
+		"mas 'Amphetamine', id:937984704\n" +
+		"mas \"No Id\"\n")
+	want := []BrewfileEntry{
+		{Kind: BrewfileMas, Name: "Xcode", MasID: "497799835"},
+		{Kind: BrewfileMas, Name: "Things 3", MasID: "904280696"},
+		{Kind: BrewfileMas, Name: "Amphetamine", MasID: "937984704"},
+		{Kind: BrewfileMas, Name: "No Id"},
+	}
+	if !reflect.DeepEqual(entries, want) || len(other) != 0 {
+		t.Errorf("entries = %+v, other = %q, want %+v", entries, other, want)
+	}
+}
+
 type fakeBrewfileRunner struct {
 	outputs map[string]string
 	fail    map[string]bool
