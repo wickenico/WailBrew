@@ -567,6 +567,14 @@ export function PreviewBrewfile(filePath: string): $CancellablePromise<$models.B
 }
 
 /**
+ * PromptExportBrewfile asks where to save the Brewfile and exports it there.
+ * It backs the Tools menu entry and the wailbrew://export link.
+ */
+export function PromptExportBrewfile(): $CancellablePromise<void> {
+    return $Call.ByID(1524480271);
+}
+
+/**
  * RemoveBrewPackage uninstalls a package. isCask comes from the list the
  * package was picked from, so a cask token that also matches a formula is
  * still uninstalled as the cask.
