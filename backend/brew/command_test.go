@@ -11,18 +11,21 @@ func TestBuildUninstallArgs(t *testing.T) {
 		pkg      string
 		zap      bool
 		isCask   bool
+		force    bool
 		expected []string
 	}{
-		{"formula", "wget", false, false, []string{"uninstall", "wget"}},
-		{"formula with zap requested", "wget", true, false, []string{"uninstall", "wget"}},
-		{"cask without zap", "firefox", false, true, []string{"uninstall", "--cask", "firefox"}},
-		{"cask sharing a renamed formula token", "onedrive", false, true, []string{"uninstall", "--cask", "onedrive"}},
-		{"cask with zap", "firefox", true, true, []string{"uninstall", "--zap", "--cask", "firefox"}},
+		{"formula", "wget", false, false, false, []string{"uninstall", "wget"}},
+		{"formula with zap requested", "wget", true, false, false, []string{"uninstall", "wget"}},
+		{"formula with force requested", "wget", false, false, true, []string{"uninstall", "wget"}},
+		{"cask without zap", "firefox", false, true, false, []string{"uninstall", "--cask", "firefox"}},
+		{"cask sharing a renamed formula token", "onedrive", false, true, false, []string{"uninstall", "--cask", "onedrive"}},
+		{"cask with zap", "firefox", true, true, false, []string{"uninstall", "--zap", "--cask", "firefox"}},
+		{"cask with zap and force", "openmtp", true, true, true, []string{"uninstall", "--zap", "--force", "--cask", "openmtp"}},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := BuildUninstallArgs(tt.pkg, tt.zap, tt.isCask)
+			got := BuildUninstallArgs(tt.pkg, tt.zap, tt.isCask, tt.force)
 			if !reflect.DeepEqual(got, tt.expected) {
 				t.Errorf("BuildUninstallArgs() = %v, want %v", got, tt.expected)
 			}

@@ -882,7 +882,8 @@
     "uninstall": {
       "start": "🔄 正在為 '{{name}}' 開始解除安裝...",
       "success": "✅ '{{name}}' 的解除安裝已成功完成！",
-      "failed": "❌ '{{name}}' 的解除安裝失敗：{{error}}"
+      "failed": "❌ '{{name}}' 的解除安裝失敗：{{error}}",
+      "retryingWithForce": "🔄 正在使用 --force 重試解除安裝 '{{name}}'（上次執行遺留的檔案）..."
     },
     "pin": {
       "success": "📌 '{{name}}' 現已釘選，不會被更新。",

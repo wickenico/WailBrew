@@ -882,7 +882,8 @@
     "uninstall": {
       "start": "🔄 '{{name}}' 제거 시작 중...",
       "success": "✅ '{{name}}' 제거가 성공적으로 완료되었습니다!",
-      "failed": "❌ '{{name}}' 제거 실패: {{error}}"
+      "failed": "❌ '{{name}}' 제거 실패: {{error}}",
+      "retryingWithForce": "🔄 '{{name}}' 제거를 --force로 재시도 중 (이전 실행의 잔여 파일)..."
     },
     "pin": {
       "success": "📌 '{{name}}'이(가) 고정되어 업데이트되지 않습니다.",

@@ -745,7 +745,7 @@ func (a *App) PreviewBrewCommand(action string, targets []string, isCask bool, z
 		if target == "" {
 			return ""
 		}
-		return brew.FormatCommand(brew.BuildUninstallArgs(target, zap, isCask))
+		return brew.FormatCommand(brew.BuildUninstallArgs(target, zap, isCask, false))
 	case "upgrade":
 		if target == "" {
 			return ""

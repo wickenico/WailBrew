@@ -33,12 +33,16 @@ func BuildInstallArgs(name string, isCask bool) []string {
 // BuildUninstallArgs builds the arguments for uninstalling a package. Casks
 // always get --cask so a token shared with a formula (or a renamed formula)
 // cannot resolve to the formula. --zap is only valid for casks and ignored for
-// formulae.
-func BuildUninstallArgs(name string, zap, isCask bool) []string {
+// formulae. force is only used for casks, to retry an uninstall that failed
+// because a leftover app already sits in the Caskroom.
+func BuildUninstallArgs(name string, zap, isCask, force bool) []string {
 	args := []string{"uninstall"}
 	if isCask {
 		if zap {
 			args = append(args, "--zap")
+		}
+		if force {
+			args = append(args, "--force")
 		}
 		args = append(args, "--cask")
 	}

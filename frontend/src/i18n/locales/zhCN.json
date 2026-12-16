@@ -939,7 +939,8 @@
     "uninstall": {
       "start": "🔄 正在为 '{{name}}' 开始卸载...",
       "success": "✅ '{{name}}' 的卸载已成功完成！",
-      "failed": "❌ '{{name}}' 的卸载失败：{{error}}"
+      "failed": "❌ '{{name}}' 的卸载失败：{{error}}",
+      "retryingWithForce": "🔄 正在使用 --force 重试卸载 '{{name}}'（上次运行遗留的文件）..."
     },
     "pin": {
       "success": "📌 已锁定“{{name}}”的版本，暂停更新。",

@@ -882,7 +882,8 @@
     "uninstall": {
       "start": "🔄 Démarrage de la désinstallation pour '{{name}}'...",
       "success": "✅ Désinstallation pour '{{name}}' terminée avec succès !",
-      "failed": "❌ Échec de la désinstallation pour '{{name}}' : {{error}}"
+      "failed": "❌ Échec de la désinstallation pour '{{name}}' : {{error}}",
+      "retryingWithForce": "🔄 Nouvelle tentative de désinstallation de '{{name}}' avec --force (fichiers résiduels d'une exécution précédente)..."
     },
     "pin": {
       "success": "📌 '{{name}}' est maintenant épinglé et ne sera pas mis à jour.",

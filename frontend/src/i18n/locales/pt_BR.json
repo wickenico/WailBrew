@@ -882,7 +882,8 @@
     "uninstall": {
       "start": "🔄 Iniciando a desinstalação de '{{name}}'...",
       "success": "✅ A desinstalação de '{{name}}' foi concluída com sucesso!",
-      "failed": "❌ A desinstalação de '{{name}}' falhou: {{error}}"
+      "failed": "❌ A desinstalação de '{{name}}' falhou: {{error}}",
+      "retryingWithForce": "🔄 Tentando novamente desinstalar '{{name}}' com --force (arquivos restantes de uma execução anterior)..."
     },
     "pin": {
       "success": "📌 '{{name}}' agora está fixado e não será atualizado.",

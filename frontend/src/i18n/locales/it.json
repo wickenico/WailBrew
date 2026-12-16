@@ -935,7 +935,8 @@
     "uninstall": {
       "start": "🔄 Avvio della disinstallazione di '{{name}}'…",
       "success": "✅ Disinstallazione di '{{name}}' completata!",
-      "failed": "❌ Disinstallazione di '{{name}}' non riuscita: {{error}}"
+      "failed": "❌ Disinstallazione di '{{name}}' non riuscita: {{error}}",
+      "retryingWithForce": "🔄 Nuovo tentativo di disinstallazione di '{{name}}' con --force (file residui di un'esecuzione precedente)…"
     },
     "pin": {
       "success": "📌 '{{name}}' è stato bloccato e non verrà aggiornato.",

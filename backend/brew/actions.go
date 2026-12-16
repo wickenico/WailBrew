@@ -294,16 +294,33 @@ func (s *ActionsService) RemoveBrewPackage(ctx context.Context, packageName stri
 	startMessage := s.getBackendMsg("backend.uninstall.start", map[string]string{"name": packageName})
 	s.eventEmitter.Emit("packageUninstallProgress", startMessage)
 
-	args := BuildUninstallArgs(packageName, zap, isCask)
-
-	cmd, cancel := operationCommand(ctx, s.brewPath, args...)
-	defer cancel()
-	system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
-
-	phase, stderrStr, err := runStreamingCommandLogged(s.logCallback, cmd,
-		func(line string) { s.eventEmitter.Emit("packageUninstallProgress", fmt.Sprintf("🗑️ %s", line)) },
-		func(line string) { s.eventEmitter.Emit("packageUninstallProgress", fmt.Sprintf("⚠️ %s", line)) },
+	force := false
+	var (
+		phase     streamPhase
+		stderrStr string
+		err       error
 	)
+	for {
+		args := BuildUninstallArgs(packageName, zap, isCask, force)
+
+		cmd, cancel := operationCommand(ctx, s.brewPath, args...)
+		system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
+
+		phase, stderrStr, err = runStreamingCommandLogged(s.logCallback, cmd,
+			func(line string) { s.eventEmitter.Emit("packageUninstallProgress", fmt.Sprintf("🗑️ %s", line)) },
+			func(line string) { s.eventEmitter.Emit("packageUninstallProgress", fmt.Sprintf("⚠️ %s", line)) },
+		)
+		cancel()
+
+		// A leftover app in the Caskroom (from an earlier interrupted run) makes
+		// Homebrew refuse to back the app up; retry once with --force.
+		if phase == phaseRun && !force && isCask && !errors.Is(err, ErrCancelled) && s.isAppExistsError(stderrStr) {
+			force = true
+			s.eventEmitter.Emit("packageUninstallProgress", s.getBackendMsg("backend.uninstall.retryingWithForce", map[string]string{"name": packageName}))
+			continue
+		}
+		break
+	}
 
 	switch phase {
 	case phaseStdoutPipe:

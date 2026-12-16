@@ -882,7 +882,8 @@
     "uninstall": {
       "start": "🔄 Iniciando desinstalación para '{{name}}'...",
       "success": "✅ Desinstalación para '{{name}}' completada exitosamente!",
-      "failed": "❌ Desinstalación para '{{name}}' fallida: {{error}}"
+      "failed": "❌ Desinstalación para '{{name}}' fallida: {{error}}",
+      "retryingWithForce": "🔄 Reintentando desinstalación de '{{name}}' con --force (archivos residuales de una ejecución anterior)..."
     },
     "pin": {
       "success": "📌 '{{name}}' está ahora anclado y no se actualizará.",

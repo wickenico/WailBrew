@@ -948,7 +948,8 @@
     "uninstall": {
       "start": "🔄 Starting uninstallation for '{{name}}'...",
       "success": "✅ Uninstallation for '{{name}}' completed successfully!",
-      "failed": "❌ Uninstallation for '{{name}}' failed: {{error}}"
+      "failed": "❌ Uninstallation for '{{name}}' failed: {{error}}",
+      "retryingWithForce": "🔄 Retrying uninstallation for '{{name}}' with --force (leftover files from an earlier run)..."
     },
     "pin": {
       "success": "📌 '{{name}}' is now pinned and won't be upgraded.",

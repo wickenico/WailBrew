@@ -882,7 +882,8 @@
     "uninstall": {
       "start": "🔄 '{{name}}' için kaldırma başlatılıyor...",
       "success": "✅ '{{name}}' için kaldırma başarıyla tamamlandı!",
-      "failed": "❌ '{{name}}' için kaldırma başarısız: {{error}}"
+      "failed": "❌ '{{name}}' için kaldırma başarısız: {{error}}",
+      "retryingWithForce": "🔄 '{{name}}' kaldırma işlemi --force ile yeniden deneniyor (önceki çalıştırmadan kalan dosyalar)..."
     },
     "pin": {
       "success": "📌 '{{name}}' artık sabitlendi ve güncellenmeyecek.",
