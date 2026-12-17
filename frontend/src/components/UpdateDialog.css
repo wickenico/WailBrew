@@ -89,7 +89,7 @@
 }
 
 .update-dialog-accent-icon {
-    color: var(--accent);
+    color: var(--accent-text);
 }
 
 .update-dialog-ok-icon {
@@ -145,7 +145,7 @@
 }
 
 .update-dialog-version-arrow {
-    color: var(--accent);
+    color: var(--accent-text);
     flex-shrink: 0;
 }
 
@@ -157,7 +157,7 @@
     background: none;
     border: none;
     border-radius: 6px;
-    color: var(--accent);
+    color: var(--accent-text);
     font-size: 0.88rem;
     cursor: pointer;
 }

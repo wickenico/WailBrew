@@ -49,6 +49,6 @@
 
 .language-switcher-option.active {
     background: var(--active-bg);
-    color: var(--accent);
+    color: var(--accent-text);
     font-weight: 600;
 }

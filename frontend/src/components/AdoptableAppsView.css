@@ -182,7 +182,7 @@
 }
 
 .adopt-homepage:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .adopt-item-actions {

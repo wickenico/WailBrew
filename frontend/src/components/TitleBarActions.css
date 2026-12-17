@@ -21,7 +21,7 @@
 
 .titlebar-action-btn:hover {
     background: var(--hover-bg);
-    color: var(--accent);
+    color: var(--accent-text);
 }
 
 .titlebar-sponsor-btn {
@@ -35,7 +35,7 @@
 
 /* Shown while an update, install or uninstall runs with its log dialog closed; reopens it. */
 .titlebar-running-operation-btn {
-    color: var(--accent);
+    color: var(--accent-text);
     animation: titlebar-running-operation-pulse 1.6s ease-in-out infinite;
 }
 

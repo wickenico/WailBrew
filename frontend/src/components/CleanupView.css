@@ -27,7 +27,7 @@
 .cleanup-estimate.has-space {
   border-color: transparent;
   background: var(--accent-light);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .cleanup-cards {
@@ -68,7 +68,7 @@
   height: 32px;
   border-radius: 10px;
   background: var(--accent-light);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .cleanup-card-text {
@@ -102,7 +102,7 @@
 .cleanup-btn:hover {
   background: var(--hover-bg);
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .cleanup-btn-primary {
@@ -149,6 +149,6 @@
 }
 
 .cleanup-clear:hover {
-  color: var(--accent);
+  color: var(--accent-text);
   border-color: var(--accent);
 }

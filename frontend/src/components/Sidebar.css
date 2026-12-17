@@ -210,7 +210,7 @@
 
 .sidebar-footer button:hover,
 .sidebar-footer button:focus-visible {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .sidebar-footer-version {
@@ -321,7 +321,7 @@
 
 .sidebar-nav-button:hover .sidebar-icon,
 .sidebar-nav-button.active .sidebar-icon {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .sidebar-label {
@@ -372,12 +372,12 @@
 .sidebar-nav-button:hover,
 .sidebar-nav-button:focus-visible {
   background: var(--hover-bg);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .sidebar-nav-button.active {
   background: var(--active-bg);
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -401,7 +401,7 @@
 
 .badge-attention {
   background: var(--accent-light);
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 700;
 }
 
