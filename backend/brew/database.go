@@ -2,6 +2,8 @@ package brew
 
 import (
 	"fmt"
+	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -21,6 +23,34 @@ type DatabaseService struct {
 	updateMutex      sync.Mutex
 	lastUpdateTime   time.Time
 	lastUpdateErr    error
+	missingTaps      []string
+}
+
+var tapNamePattern = regexp.MustCompile(`^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$`)
+
+// Only act on Homebrew's explicit untap advice, never a generic Git 404.
+func parseMissingTaps(output string) []string {
+	var taps []string
+	for line := range strings.SplitSeq(output, "\n") {
+		line = strings.TrimPrefix(strings.TrimSpace(line), "Error: ")
+		name, advice, ok := strings.Cut(line, " does not exist! ")
+		if !ok || !tapNamePattern.MatchString(name) || advice != "Run `brew untap "+name+"` to remove it." {
+			continue
+		}
+		tap := strings.Replace(name, "/homebrew-", "/", 1)
+		if !slices.Contains(taps, tap) {
+			taps = append(taps, strings.Clone(tap))
+		}
+	}
+	return taps
+}
+
+func (s *DatabaseService) invalidateMissingTap(tap string) {
+	s.updateMutex.Lock()
+	defer s.updateMutex.Unlock()
+	if slices.Contains(s.missingTaps, tap) {
+		s.lastUpdateTime = time.Time{}
+	}
 }
 
 // NewDatabaseService creates a new database service
@@ -42,6 +72,12 @@ func (s *DatabaseService) UpdateBrewDatabase() error {
 // UpdateBrewDatabaseWithOutput updates the Homebrew formula database and returns the output
 // This version captures the output to detect new packages
 func (s *DatabaseService) UpdateBrewDatabaseWithOutput() (string, error) {
+	output, _, err := s.updateDatabase()
+	return output, err
+}
+
+// Return the missing taps from the same update, including during the retry cooldown.
+func (s *DatabaseService) updateDatabase() (string, []string, error) {
 	s.updateMutex.Lock()
 	defer s.updateMutex.Unlock()
 
@@ -52,11 +88,12 @@ func (s *DatabaseService) UpdateBrewDatabaseWithOutput() (string, error) {
 		interval = brewUpdateRetryInterval
 	}
 	if time.Since(s.lastUpdateTime) < interval {
-		return "", s.lastUpdateErr
+		return "", slices.Clone(s.missingTaps), s.lastUpdateErr
 	}
 
 	// Run brew update to refresh the local formula database
-	output, err := s.executor.RunWithTimeout(brewUpdateTimeout, "update")
+	raw, err := s.executor.RunWithTimeout(brewUpdateTimeout, "update")
+	output := string(raw)
 
 	// Throttle both successes and failures, but allow failures to retry sooner.
 	s.lastUpdateTime = time.Now()
@@ -65,10 +102,13 @@ func (s *DatabaseService) UpdateBrewDatabaseWithOutput() (string, error) {
 	// Clear cache after database update so outdated checks get fresh data
 	// This ensures that brew outdated commands see the newly updated database
 	if err == nil {
+		s.missingTaps = nil
 		s.executor.ClearCache()
+	} else {
+		s.missingTaps = parseMissingTaps(output)
 	}
 
-	return string(output), err
+	return output, slices.Clone(s.missingTaps), err
 }
 
 // ParseNewPackagesFromUpdateOutput parses brew update output to extract new formulae and casks
