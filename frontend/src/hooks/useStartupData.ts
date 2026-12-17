@@ -21,6 +21,7 @@ interface StartupDataOptions {
     setAllPackages: SetEntries;
     setLeavesPackages: SetEntries;
     setRepositories: (entries: RepositoryEntry[]) => void;
+    setMissingTaps: (taps: string[]) => void;
     setUpdatableError: (message: string) => void;
     setLeavesError: (message: string) => void;
     setError: (message: string) => void;
@@ -80,6 +81,7 @@ export function useStartupData(options: StartupDataOptions) {
                 // available WailBrew update until the next app launch.
                 o().refreshAppUpdateInfo();
 
+                o().setMissingTaps(startupData?.missingTaps ?? []);
                 const parsed = parseStartupData(startupData, tRef.current);
 
                 o().setPackages(parsed.packages);

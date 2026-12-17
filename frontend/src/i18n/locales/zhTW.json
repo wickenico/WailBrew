@@ -1,4 +1,11 @@
 {
+  "missingTaps": {
+    "title": "部分軟體來源更新失敗",
+    "message": "無法存取下列軟體來源，更新結果可能不完整。",
+    "summary": "{{count}} 個軟體來源更新失敗",
+    "untap": "移除",
+    "empty": "暫未偵測到可用更新"
+  },
   "untrustedTaps": {
     "title": "來自未信任 tap 的套件已隱藏",
     "message": "Homebrew 會略過尚未信任的 tap 中的 formula 與 cask。信任某個 tap 後，其套件會顯示在這裡。",

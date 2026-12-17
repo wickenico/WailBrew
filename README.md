@@ -320,6 +320,7 @@ Please see [CONTRIBUTING.md](CONTRIBUTING.md) for detailed development setup, ho
 ### Common Issues
 - **Linux running problem**: Check this [post](https://github.com/wickenico/WailBrew/issues/138#issue-3660201918) from [dsmyth](https://github.com/dsmyth), thank you!
 - **Homebrew not found**: Ensure Homebrew is correctly installed
+- **Missing taps** can leave update results incomplete. If Homebrew recommends removing a tap you no longer need, choose **Untap** in the **Outdated** view and confirm to refresh the results.
 - **Permission errors**: May need to run the app with appropriate permissions
 - **Slow performance**: Close other resource-intensive applications
 

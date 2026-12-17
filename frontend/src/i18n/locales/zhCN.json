@@ -1,4 +1,11 @@
 {
+  "missingTaps": {
+    "title": "部分软件源更新失败",
+    "message": "以下软件源无法访问，更新结果可能不完整。",
+    "summary": "{{count}} 个软件源更新失败",
+    "untap": "移除",
+    "empty": "暂未检测到可用更新"
+  },
   "untrustedTaps": {
     "title": "已隐藏来自未受信任软件源的软件包",
     "message": "Homebrew 会跳过未受信任的软件源。信任软件源后，其中的 Formulae 和 Casks 就会显示在这里。",
