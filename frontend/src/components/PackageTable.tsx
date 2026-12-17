@@ -523,7 +523,7 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
                 {packages.length > 0 && (
                     <div className="table-split-wrapper">
                         <div className="table-scroll-x" ref={scrollContainerRef}>
-                            <table className="package-table">
+                            <table className="package-table" aria-rowcount={sortedPackages.length + 1}>
                                 <colgroup>
                                     {multiSelectMode && <col style={{ width: "50px" }} />}
                                     {columns.map((col) => (
@@ -534,7 +534,7 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
                                     ))}
                                 </colgroup>
                                 <thead>
-                                    <tr>
+                                    <tr aria-rowindex={1}>
                                         {multiSelectMode && (
                                             <th style={{ textAlign: "center" }}>
                                                 <button
@@ -651,6 +651,8 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
                                             <tr
                                                 key={pkg.name}
                                                 data-index={index}
+                                                aria-rowindex={index + 2}
+                                                aria-selected={isSelected}
                                                 ref={(el) => {
                                                     if (el) {
                                                         rowVirtualizer.measureElement(el);

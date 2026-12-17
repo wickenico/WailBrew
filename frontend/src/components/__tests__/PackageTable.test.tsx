@@ -53,6 +53,17 @@ describe("PackageTable", () => {
         expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ name: "node" }));
     });
 
+    it("exposes row count, row indexes and selection state to assistive tech", () => {
+        renderTable({ selectedPackage: packages[1] });
+        expect(screen.getByRole("table")).toHaveAttribute("aria-rowcount", String(packages.length + 1));
+        const rows = screen.getAllByRole("row");
+        expect(rows[0]).toHaveAttribute("aria-rowindex", "1");
+        expect(rows[1]).toHaveAttribute("aria-rowindex", "2");
+        const selected = rows.slice(1).filter((row) => row.getAttribute("aria-selected") === "true");
+        expect(selected).toHaveLength(1);
+        expect(within(selected[0]).getAllByRole("cell")[0]).toHaveTextContent("node");
+    });
+
     it("sorts by name ascending by default and reverses when the Name header is clicked", async () => {
         renderTable();
         expect(rowNames().join(",")).toMatch(/git.*node.*wget/);
