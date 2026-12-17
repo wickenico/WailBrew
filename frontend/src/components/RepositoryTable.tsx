@@ -282,6 +282,7 @@ const RepositoryTable: React.FC<RepositoryTableProps> = ({
                                                 if (el) rowRefs.current.set(index, el);
                                                 else rowRefs.current.delete(index);
                                             }}
+                                            aria-selected={selectedRepository?.name === repo.name}
                                             className={selectedRepository?.name === repo.name ? "selected" : ""}
                                             onClick={() => {
                                                 setFocusedRowIndex(index);

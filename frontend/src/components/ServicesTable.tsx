@@ -325,6 +325,7 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
                                                 if (el) rowRefs.current.set(index, el);
                                                 else rowRefs.current.delete(index);
                                             }}
+                                            aria-selected={selectedService?.name === service.name}
                                             className={selectedService?.name === service.name ? "selected" : ""}
                                             onClick={() => {
                                                 setFocusedRowIndex(index);
