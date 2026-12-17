@@ -2853,6 +2853,10 @@ body {
   background: rgba(255, 255, 255, 0.08);
 }
 
+.settings-item-header:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
 .settings-item-info {
   flex: 1;
   min-width: 0;
