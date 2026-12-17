@@ -1215,7 +1215,8 @@ const WailBrewApp = () => {
                             notices={
                                 <UpdateWarningBanner
                                     warning={updateWarning}
-                                    onUntap={(tap) => requestUntap({ name: tap, status: "Active" })}
+                                    repositories={repositories}
+                                    onUntap={requestUntap}
                                 />
                             }
                             content={

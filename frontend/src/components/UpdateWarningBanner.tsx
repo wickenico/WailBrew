@@ -1,6 +1,7 @@
 import { AlertTriangle, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { UpdateWarning } from "../hooks/useUpdateWarning";
+import type { RepositoryEntry } from "../types";
 
 /**
  * Shown when `brew update` failed: the update list may be incomplete. Names the
@@ -8,10 +9,12 @@ import type { UpdateWarning } from "../hooks/useUpdateWarning";
  */
 export default function UpdateWarningBanner({
     warning,
+    repositories,
     onUntap,
 }: {
     warning: UpdateWarning | null;
-    onUntap: (tap: string) => void;
+    repositories: RepositoryEntry[];
+    onUntap: (repo: RepositoryEntry) => void;
 }) {
     const { t } = useTranslation();
     if (!warning) return null;
@@ -30,22 +33,28 @@ export default function UpdateWarningBanner({
             </div>
             {warning.brokenTaps.length > 0 && (
                 <ul className="untrusted-taps-list">
-                    {warning.brokenTaps.map((tap) => (
-                        <li key={tap} className="untrusted-tap">
-                            <span className="untrusted-tap-name" title={tap}>
-                                {t("updateWarning.unreachableTap", { name: tap })}
-                            </span>
-                            <button
-                                type="button"
-                                className="untrusted-tap-trust"
-                                onClick={() => onUntap(tap)}
-                                title={t("buttons.untapRepository", { name: tap })}
-                            >
-                                <Trash2 size={12} />
-                                {t("updateWarning.untap")}
-                            </button>
-                        </li>
-                    ))}
+                    {warning.brokenTaps.map((tap) => {
+                        const repo = repositories.find((entry) => entry.name === tap);
+                        return (
+                            <li key={tap} className="untrusted-tap">
+                                <span className="untrusted-tap-name" title={tap}>
+                                    {t("updateWarning.unreachableTap", { name: tap })}
+                                </span>
+                                {repo && (
+                                    <button
+                                        type="button"
+                                        className="update-warning-untap"
+                                        onClick={() => onUntap(repo)}
+                                        aria-label={t("buttons.untap", { name: tap })}
+                                        title={t("buttons.untap", { name: tap })}
+                                    >
+                                        <Trash2 size={12} />
+                                        {t("updateWarning.untap")}
+                                    </button>
+                                )}
+                            </li>
+                        );
+                    })}
                 </ul>
             )}
         </section>
