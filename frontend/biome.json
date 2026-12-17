@@ -19,12 +19,12 @@
 		"rules": {
 			"preset": "recommended",
 			"a11y": {
-				"useButtonType": "warn",
-				"useKeyWithClickEvents": "warn",
-				"noStaticElementInteractions": "warn",
-				"noLabelWithoutControl": "warn",
+				"useButtonType": "error",
+				"useKeyWithClickEvents": "error",
+				"noStaticElementInteractions": "error",
+				"noLabelWithoutControl": "error",
 				"useSemanticElements": "warn",
-				"noNoninteractiveTabindex": "warn"
+				"noNoninteractiveTabindex": "error"
 			},
 			"correctness": {
 				"useExhaustiveDependencies": "warn"
