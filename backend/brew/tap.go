@@ -83,6 +83,7 @@ func ExtractUntrustedTap(output string) string {
 
 // TapService provides tap/untap repository functionality
 type TapService struct {
+	onUntap        func(string)
 	brewPath       string
 	getBrewEnvFunc func() []string
 	getBackendMsg  func(string, map[string]string) string
@@ -246,6 +247,10 @@ func (s *TapService) UntapBrewRepository(ctx context.Context, repositoryName str
 	}
 
 	// Success
+	// The completion listener immediately refreshes the package lists.
+	if s.onUntap != nil {
+		s.onUntap(repositoryName)
+	}
 	successMsg := s.getBackendMsg("backend.untap.success", map[string]string{"name": repositoryName})
 	s.eventEmitter.Emit("repositoryUntapProgress", successMsg)
 	s.eventEmitter.Emit("repositoryUntapComplete", successMsg)

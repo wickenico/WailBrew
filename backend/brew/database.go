@@ -3,6 +3,7 @@ package brew
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -19,13 +20,12 @@ type DatabaseService struct {
 	executor         *Executor
 	knownPackages    map[string]bool
 	knownPackagesMux sync.Mutex
-	updateMutex      sync.Mutex
+	updateMutex      sync.Mutex // serializes brew update commands
+	stateMutex       sync.Mutex // protects the cached result, never held during I/O
 	lastUpdateTime   time.Time
 	lastUpdateErr    error
-	// lastUpdateOutput is what the last failed `brew update` printed, so the
-	// failure can be explained (which tap, what to do) and stays available
-	// while the retry cooldown serves the cached error.
-	lastUpdateOutput string
+	lastWarning      *UpdateWarning
+	retryAfterUntap  bool
 }
 
 // UpdateWarning describes a failed `brew update`. Homebrew still lists the
@@ -39,27 +39,28 @@ type UpdateWarning struct {
 	BrokenTaps []string `json:"brokenTaps"`
 }
 
-// missingTapRe matches "Error: owner/homebrew-repo does not exist!".
-var missingTapRe = regexp.MustCompile(`(?m)Error:\s+([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+) does not exist!`)
+var tapNamePattern = regexp.MustCompile(`^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$`)
 
 // ParseUpdateWarning explains the output of a failed `brew update`.
 func ParseUpdateWarning(output string) *UpdateWarning {
 	warning := &UpdateWarning{BrokenTaps: []string{}}
 	seen := map[string]bool{}
-	for _, m := range missingTapRe.FindAllStringSubmatch(output, -1) {
-		owner, repo, _ := strings.Cut(m[1], "/")
+	for line := range strings.SplitSeq(output, "\n") {
+		line = strings.TrimSpace(line)
+		if warning.Message == "" && (strings.HasPrefix(line, "Error:") || strings.HasPrefix(line, "fatal:")) {
+			warning.Message = line
+		}
+		// Only offer removal when Homebrew names the same tap in its untap advice.
+		tap, advice, ok := strings.Cut(strings.TrimPrefix(line, "Error: "), " does not exist! ")
+		if !ok || !tapNamePattern.MatchString(tap) || advice != "Run `brew untap "+tap+"` to remove it." {
+			continue
+		}
+		owner, repo, _ := strings.Cut(tap, "/")
 		// Homebrew reports the repository name; taps are listed without "homebrew-".
 		name := owner + "/" + strings.TrimPrefix(repo, "homebrew-")
 		if !seen[name] {
 			seen[name] = true
 			warning.BrokenTaps = append(warning.BrokenTaps, name)
-		}
-	}
-	for _, line := range strings.Split(output, "\n") {
-		trimmed := strings.TrimSpace(line)
-		if strings.HasPrefix(trimmed, "Error:") || strings.HasPrefix(trimmed, "fatal:") {
-			warning.Message = trimmed
-			break
 		}
 	}
 	return warning
@@ -68,16 +69,22 @@ func ParseUpdateWarning(output string) *UpdateWarning {
 // UpdateWarning returns the warning for the last `brew update`, or nil when it
 // succeeded (or has not run yet).
 func (s *DatabaseService) UpdateWarning() *UpdateWarning {
-	s.updateMutex.Lock()
-	defer s.updateMutex.Unlock()
-	if s.lastUpdateErr == nil {
+	s.stateMutex.Lock()
+	defer s.stateMutex.Unlock()
+	if s.lastWarning == nil {
 		return nil
 	}
-	warning := ParseUpdateWarning(s.lastUpdateOutput)
-	if warning.Message == "" {
-		warning.Message = s.lastUpdateErr.Error()
+	warning := *s.lastWarning
+	warning.BrokenTaps = slices.Clone(warning.BrokenTaps)
+	return &warning
+}
+
+func (s *DatabaseService) invalidateMissingTap(tap string) {
+	s.stateMutex.Lock()
+	defer s.stateMutex.Unlock()
+	if s.lastWarning != nil && slices.Contains(s.lastWarning.BrokenTaps, tap) {
+		s.retryAfterUntap = true
 	}
-	return warning
 }
 
 // NewDatabaseService creates a new database service
@@ -104,24 +111,39 @@ func (s *DatabaseService) UpdateBrewDatabaseWithOutput() (string, error) {
 
 	// Keep successful updates for five minutes. Retry failures sooner, while
 	// preserving the error for callers during the short cooldown.
+	s.stateMutex.Lock()
 	interval := brewUpdateInterval
 	if s.lastUpdateErr != nil {
 		interval = brewUpdateRetryInterval
 	}
-	if time.Since(s.lastUpdateTime) < interval {
-		return "", s.lastUpdateErr
+	if !s.retryAfterUntap && time.Since(s.lastUpdateTime) < interval {
+		err := s.lastUpdateErr
+		s.stateMutex.Unlock()
+		return "", err
 	}
+	// Consume this retry before starting I/O so another untap can request the next one.
+	s.retryAfterUntap = false
+	s.stateMutex.Unlock()
 
 	// Run brew update to refresh the local formula database
-	output, err := s.executor.RunWithTimeout(brewUpdateTimeout, "update")
+	raw, err := s.executor.RunWithTimeout(brewUpdateTimeout, "update")
+	output := string(raw)
+	var warning *UpdateWarning
+	if err != nil {
+		warning = ParseUpdateWarning(output)
+		if warning.Message == "" {
+			warning.Message = err.Error()
+		}
+	}
 
-	// Throttle both successes and failures, but allow failures to retry sooner.
+	s.stateMutex.Lock()
+	if err == nil {
+		s.retryAfterUntap = false
+	}
 	s.lastUpdateTime = time.Now()
 	s.lastUpdateErr = err
-	s.lastUpdateOutput = ""
-	if err != nil {
-		s.lastUpdateOutput = string(output)
-	}
+	s.lastWarning = warning
+	s.stateMutex.Unlock()
 
 	// Clear cache after database update so outdated checks get fresh data
 	// This ensures that brew outdated commands see the newly updated database
@@ -129,7 +151,7 @@ func (s *DatabaseService) UpdateBrewDatabaseWithOutput() (string, error) {
 		s.executor.ClearCache()
 	}
 
-	return string(output), err
+	return output, err
 }
 
 // ParseNewPackagesFromUpdateOutput parses brew update output to extract new formulae and casks

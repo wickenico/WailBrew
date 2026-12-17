@@ -237,6 +237,7 @@ func NewService(
 
 	// Create tap service
 	tapService := NewTapService(brewPath, getBrewEnvFunc, getBackendMsg, eventEmitter, logFunc)
+	tapService.onUntap = databaseService.invalidateMissingTap
 
 	// Create services service
 	servicesService := NewServicesService(executor, brewPath, getBrewEnvFunc, getBackendMsg, eventEmitter, logFunc)

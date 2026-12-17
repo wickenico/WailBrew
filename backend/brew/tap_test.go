@@ -130,18 +130,15 @@ Error: abue-ammar/homebrew-tinycast does not exist! Run ` + "`brew untap abue-am
 }
 
 func TestUpdateWarningOnlyAfterFailure(t *testing.T) {
-	s := NewDatabaseService(nil)
+	s := NewDatabaseService(NewExecutor("/usr/bin/false", nil, nil))
 	if s.UpdateWarning() != nil {
 		t.Error("no update yet: want nil warning")
 	}
-	s.lastUpdateErr = errBoom{}
-	s.lastUpdateOutput = "Error: a/homebrew-b does not exist!"
+	if err := s.UpdateBrewDatabase(); err == nil {
+		t.Fatal("expected a failed update")
+	}
 	w := s.UpdateWarning()
-	if w == nil || len(w.BrokenTaps) != 1 || w.BrokenTaps[0] != "a/b" {
+	if w == nil || len(w.BrokenTaps) != 0 || w.Message == "" {
 		t.Errorf("UpdateWarning() = %+v", w)
 	}
 }
-
-type errBoom struct{}
-
-func (errBoom) Error() string { return "exit status 1" }
