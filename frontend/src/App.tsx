@@ -250,6 +250,9 @@ const WailBrewApp = () => {
         toggleSidebarCollapsed,
         isMacInsetTitleBar,
         handleResizeStart,
+        handleResizeKeyDown: handleSidebarResizeKeyDown,
+        minWidth: sidebarMinWidth,
+        maxWidth: sidebarMaxWidth,
     } = useSidebar();
 
     useEffect(() => {
@@ -924,7 +927,21 @@ const WailBrewApp = () => {
                     sidebarRef={sidebarRef}
                     isCollapsed={isSidebarCollapsed}
                 />
-                {!isSidebarCollapsed && <div className="sidebar-resize-handle" onMouseDown={handleResizeStart} />}
+                {!isSidebarCollapsed && (
+                    // biome-ignore lint/a11y/useSemanticElements: a focusable separator with aria-valuenow is the ARIA window-splitter pattern; <hr> cannot be focusable or adjustable
+                    <div
+                        className="sidebar-resize-handle"
+                        onMouseDown={handleResizeStart}
+                        onKeyDown={handleSidebarResizeKeyDown}
+                        role="separator"
+                        aria-orientation="vertical"
+                        aria-label={t("sidebar.resize")}
+                        aria-valuenow={sidebarWidth}
+                        aria-valuemin={sidebarMinWidth}
+                        aria-valuemax={sidebarMaxWidth}
+                        tabIndex={0}
+                    />
+                )}
                 <main className="content">
                     {hasXcodeLicenseError && <XcodeLicenseBanner onRetry={handleRefreshPackages} loading={loading} />}
                     <div

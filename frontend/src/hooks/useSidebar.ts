@@ -1,8 +1,12 @@
 import { System } from "@wailsio/runtime";
+import type React from "react";
 import { useEffect, useRef, useState } from "react";
 
 const MIN_WIDTH = 180;
 const MAX_WIDTH = 400;
+const KEYBOARD_STEP = 16;
+
+const clampWidth = (width: number) => Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, width));
 
 /** Sidebar width (drag to resize, persisted), collapsed state and the macOS inset title bar flag. */
 export function useSidebar() {
@@ -34,6 +38,31 @@ export function useSidebar() {
             localStorage.setItem("sidebarCollapsed", next.toString());
             return next;
         });
+    };
+
+    // Keyboard counterpart of the drag handle: arrows resize, Home/End jump to the limits.
+    const handleResizeKeyDown = (e: React.KeyboardEvent) => {
+        let next: number;
+        switch (e.key) {
+            case "ArrowLeft":
+                next = sidebarWidth - KEYBOARD_STEP;
+                break;
+            case "ArrowRight":
+                next = sidebarWidth + KEYBOARD_STEP;
+                break;
+            case "Home":
+                next = MIN_WIDTH;
+                break;
+            case "End":
+                next = MAX_WIDTH;
+                break;
+            default:
+                return;
+        }
+        e.preventDefault();
+        const width = clampWidth(next);
+        setSidebarWidth(width);
+        localStorage.setItem("sidebarWidth", width.toString());
     };
 
     useEffect(() => {
@@ -74,5 +103,8 @@ export function useSidebar() {
         toggleSidebarCollapsed,
         isMacInsetTitleBar,
         handleResizeStart: () => setIsResizing(true),
+        handleResizeKeyDown,
+        minWidth: MIN_WIDTH,
+        maxWidth: MAX_WIDTH,
     };
 }

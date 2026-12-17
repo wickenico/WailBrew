@@ -60,7 +60,8 @@
     "sponsor": "Unterstützen",
     "services": "Dienste",
     "collapse": "Seitenleiste einklappen",
-    "expand": "Seitenleiste ausklappen"
+    "expand": "Seitenleiste ausklappen",
+    "resize": "Seitenleiste in der Breite ändern"
   },
   "headers": {
     "installedFormulas": "Installierte Formeln",

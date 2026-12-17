@@ -469,3 +469,8 @@
 .sidebar.collapsed .sidebar-beta-badge {
   display: none;
 }
+
+.sidebar-resize-handle:focus-visible {
+  background: var(--accent);
+  outline: none;
+}

@@ -60,7 +60,8 @@
     "refresh": "Refresh",
     "sponsor": "Sponsor",
     "collapse": "Collapse sidebar",
-    "expand": "Expand sidebar"
+    "expand": "Expand sidebar",
+    "resize": "Resize sidebar"
   },
   "headers": {
     "installedFormulas": "Installed Formulae",
