@@ -15,7 +15,7 @@ const BackgroundCheckIndicator: React.FC<BackgroundCheckIndicatorProps> = ({ isR
     const [showTooltip, setShowTooltip] = useState(false);
     const [tooltipPosition, setTooltipPosition] = useState({ top: 0, left: 0 });
     const [tooltipText, setTooltipText] = useState("");
-    const iconRef = useRef<HTMLDivElement>(null);
+    const iconRef = useRef<HTMLButtonElement>(null);
 
     const formatCountdown = (seconds: number): string => {
         if (seconds <= 0) return t("backgroundCheck.checkingNow");
@@ -51,11 +51,25 @@ const BackgroundCheckIndicator: React.FC<BackgroundCheckIndicatorProps> = ({ isR
     }, [showTooltip]);
 
     return (
-        <div
+        <button
+            type="button"
             ref={iconRef}
             className="background-check-icon"
+            aria-label={
+                isRunning || !getSecondsUntilNextCheck
+                    ? t("backgroundCheck.checkingNow")
+                    : formatCountdown(getSecondsUntilNextCheck())
+            }
             onMouseEnter={() => setShowTooltip(true)}
             onMouseLeave={() => setShowTooltip(false)}
+            onFocus={() => setShowTooltip(true)}
+            onBlur={() => setShowTooltip(false)}
+            onKeyDown={(e) => {
+                if (e.key === "Escape" && showTooltip) {
+                    e.stopPropagation();
+                    setShowTooltip(false);
+                }
+            }}
         >
             {isRunning ? (
                 <Loader2 size={16} strokeWidth={2} style={{ animation: "spin 1s linear infinite" }} />
@@ -79,7 +93,7 @@ const BackgroundCheckIndicator: React.FC<BackgroundCheckIndicatorProps> = ({ isR
                     </div>,
                     document.body,
                 )}
-        </div>
+        </button>
     );
 };
 

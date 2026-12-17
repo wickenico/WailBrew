@@ -252,6 +252,7 @@ const RepositoryTable: React.FC<RepositoryTableProps> = ({
                                                     )}
                                                 </div>
                                                 {col.key !== "actions" && (
+                                                    // biome-ignore lint/a11y/useSemanticElements: a focusable separator with aria-valuenow is the ARIA window-splitter pattern; <hr> cannot be focusable or adjustable
                                                     <div
                                                         className="col-resize-handle"
                                                         onMouseDown={(e) => handleResizeMouseDown(e, col.key)}

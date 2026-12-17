@@ -93,8 +93,19 @@ const WarningIconTooltip: React.FC<WarningIconTooltipProps> = ({ warning }) => {
         left: 0,
         zIndex: 99999,
     });
-    const iconRef = useRef<HTMLSpanElement>(null);
+    const iconRef = useRef<HTMLButtonElement>(null);
     const tooltipRef = useRef<HTMLDivElement>(null);
+
+    const showTip = () => setShowTooltip(true);
+    const hideTip = () => {
+        setShowTooltip(false);
+        setTooltipStyle({
+            position: "fixed",
+            top: -9999,
+            left: 0,
+            zIndex: 99999,
+        });
+    };
 
     useLayoutEffect(() => {
         if (!showTooltip || !iconRef.current || !tooltipRef.current) return;
@@ -123,27 +134,34 @@ const WarningIconTooltip: React.FC<WarningIconTooltipProps> = ({ warning }) => {
 
     return (
         <>
-            <span
+            <button
+                type="button"
                 ref={iconRef}
                 className="warning-icon-wrapper"
+                aria-label={warning}
                 style={{
                     display: "inline-flex",
                     alignItems: "center",
                     cursor: "help",
+                    background: "none",
+                    border: "none",
+                    padding: 0,
+                    color: "inherit",
+                    font: "inherit",
                 }}
-                onMouseEnter={() => setShowTooltip(true)}
-                onMouseLeave={() => {
-                    setShowTooltip(false);
-                    setTooltipStyle({
-                        position: "fixed",
-                        top: -9999,
-                        left: 0,
-                        zIndex: 99999,
-                    });
+                onMouseEnter={showTip}
+                onMouseLeave={hideTip}
+                onFocus={showTip}
+                onBlur={hideTip}
+                onKeyDown={(e) => {
+                    if (e.key === "Escape" && showTooltip) {
+                        e.stopPropagation();
+                        hideTip();
+                    }
                 }}
             >
                 <TriangleAlert size={16} className="warning-icon" />
-            </span>
+            </button>
             {showTooltip &&
                 ReactDOM.createPortal(
                     <div ref={tooltipRef} className="warning-tooltip" style={tooltipStyle} role="tooltip">
@@ -611,6 +629,7 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
                                                         )}
                                                     </div>
                                                     {col.key !== "actions" && col.key !== "favorite" && (
+                                                        // biome-ignore lint/a11y/useSemanticElements: a focusable separator with aria-valuenow is the ARIA window-splitter pattern; <hr> cannot be focusable or adjustable
                                                         <div
                                                             className="col-resize-handle"
                                                             onMouseDown={(e) => handleResizeMouseDown(e, col.key)}

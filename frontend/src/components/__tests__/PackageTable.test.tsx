@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { PackageEntry } from "../../types";
@@ -62,6 +62,15 @@ describe("PackageTable", () => {
         const selected = rows.slice(1).filter((row) => row.getAttribute("aria-selected") === "true");
         expect(selected).toHaveLength(1);
         expect(within(selected[0]).getAllByRole("cell")[0]).toHaveTextContent("node");
+    });
+
+    it("shows a package warning on keyboard focus and hides it on Escape", async () => {
+        renderTable({ packages: [{ ...packages[0], warning: "Deprecated formula" }] });
+        const trigger = screen.getByRole("button", { name: "Deprecated formula" });
+        act(() => trigger.focus());
+        expect(screen.getByRole("tooltip")).toHaveTextContent("Deprecated formula");
+        await userEvent.keyboard("{Escape}");
+        expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
     });
 
     it("sorts by name ascending by default and reverses when the Name header is clicked", async () => {
