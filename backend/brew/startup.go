@@ -6,11 +6,12 @@ import (
 
 // StartupData contains all data needed for app initialization
 type StartupData struct {
-	Packages  [][]string `json:"packages"`
-	Casks     [][]string `json:"casks"`
-	Updatable [][]string `json:"updatable"`
-	Leaves    []string   `json:"leaves"`
-	Taps      [][]string `json:"taps"`
+	Packages    [][]string `json:"packages"`
+	Casks       [][]string `json:"casks"`
+	Updatable   [][]string `json:"updatable"`
+	Leaves      []string   `json:"leaves"`
+	Taps        [][]string `json:"taps"`
+	MissingTaps []string   `json:"missingTaps"`
 }
 
 // StartupService provides optimized startup data loading
@@ -80,8 +81,7 @@ func (s *StartupService) GetStartupDataWithUpdate() *StartupData {
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		// Update database - errors are ignored as we can still show current data
-		_, _ = s.databaseService.UpdateBrewDatabaseWithOutput()
+		_, result.MissingTaps, _ = s.databaseService.updateDatabase()
 	}()
 
 	// Fetch other data in parallel (these don't require fresh database)

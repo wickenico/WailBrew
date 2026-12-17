@@ -390,6 +390,7 @@ export class StartupData {
     "updatable": string[][];
     "leaves": string[];
     "taps": string[][];
+    "missingTaps": string[];
 
     /** Creates a new StartupData instance. */
     constructor($$source: Partial<StartupData> = {}) {
@@ -408,6 +409,9 @@ export class StartupData {
         if (!("taps" in $$source)) {
             this["taps"] = [];
         }
+        if (!("missingTaps" in $$source)) {
+            this["missingTaps"] = [];
+        }
 
         Object.assign(this, $$source);
     }
@@ -421,6 +425,7 @@ export class StartupData {
         const $$createField2_0 = $$createType11;
         const $$createField3_0 = $$createType4;
         const $$createField4_0 = $$createType11;
+        const $$createField5_0 = $$createType4;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("packages" in $$parsedSource) {
             $$parsedSource["packages"] = $$createField0_0($$parsedSource["packages"]);
@@ -436,6 +441,9 @@ export class StartupData {
         }
         if ("taps" in $$parsedSource) {
             $$parsedSource["taps"] = $$createField4_0($$parsedSource["taps"]);
+        }
+        if ("missingTaps" in $$parsedSource) {
+            $$parsedSource["missingTaps"] = $$createField5_0($$parsedSource["missingTaps"]);
         }
         return new StartupData($$parsedSource as Partial<StartupData>);
     }

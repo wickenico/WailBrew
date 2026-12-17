@@ -1,4 +1,11 @@
 {
+  "missingTaps": {
+    "title": "Échec de la mise à jour de certains dépôts",
+    "message": "Homebrew ne peut pas accéder aux dépôts suivants. La liste des mises à jour peut être incomplète.",
+    "summary": "Dépôts non mis à jour : {{count}}",
+    "untap": "Retirer",
+    "empty": "Aucune mise à jour trouvée"
+  },
   "untrustedTaps": {
     "title": "Les paquets des taps non approuvés sont masqués",
     "message": "Homebrew ignore les formules et casks des taps que vous n'avez pas encore approuvés. Approuvez un tap pour afficher ses paquets ici.",

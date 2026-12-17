@@ -44,6 +44,7 @@ interface RefreshOptions {
     setAllPackages: SetEntries;
     setAllCasksAll: SetEntries;
     setRepositories: (entries: RepositoryEntry[]) => void;
+    setMissingTaps: (taps: string[]) => void;
     resetCatalogs: () => void;
     resetServices: () => void;
     clearXcodeLicenseError: () => void;
@@ -77,6 +78,7 @@ export function usePackageRefresh(options: RefreshOptions) {
         setAllPackages,
         setAllCasksAll,
         setRepositories,
+        setMissingTaps,
         resetCatalogs,
         resetServices,
         clearXcodeLicenseError,
@@ -123,6 +125,7 @@ export function usePackageRefresh(options: RefreshOptions) {
             const safeUpdatable = startupData?.updatable || [];
             const safeLeaves = startupData?.leaves || [];
             const safeRepos = startupData?.taps || [];
+            setMissingTaps(startupData?.missingTaps ?? []);
 
             if (safeInstalled.length === 1 && safeInstalled[0][0] === "Error") {
                 setError(safeInstalled[0][1]);

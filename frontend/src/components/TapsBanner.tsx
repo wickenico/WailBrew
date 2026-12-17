@@ -1,6 +1,7 @@
-import { ChevronDown, ChevronUp, ShieldAlert, ShieldCheck } from "lucide-react";
-import { useState } from "react";
+import { ChevronDown, ChevronUp, CircleX, ShieldAlert, ShieldCheck, TriangleAlert } from "lucide-react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
+import type { RepositoryEntry } from "../types";
 
 // Beyond this many taps the list collapses, so the banner never pushes the
 // package list out of view (#658).
@@ -8,11 +9,9 @@ const COLLAPSED_LIMIT = 4;
 
 // Whether the user minimised the banner to a single line. Remembered, so it
 // stays out of the way until they choose to look at it again.
-const MINIMISED_KEY = "wailbrew.untrustedTapsBanner.minimised";
-
-function readMinimised(): boolean {
+function readMinimised(key: string): boolean {
     try {
-        return localStorage.getItem(MINIMISED_KEY) === "1";
+        return localStorage.getItem(key) === "1";
     } catch {
         return false;
     }
@@ -20,17 +19,87 @@ function readMinimised(): boolean {
 
 // Homebrew leaves packages from untrusted taps out of `brew formulae` and
 // `brew casks`, so the catalog views explain why they are missing.
-export default function UntrustedTapsBanner({ taps, onTrust }: { taps: string[]; onTrust: (tap: string) => void }) {
+export function UntrustedTapsBanner({ taps, onTrust }: { taps: string[]; onTrust: (tap: string) => void }) {
     const { t } = useTranslation();
+    return (
+        <TapsBanner
+            kind="untrustedTaps"
+            taps={taps}
+            action={(tap) => (
+                <button
+                    type="button"
+                    className="untrusted-tap-trust"
+                    onClick={() => onTrust(tap)}
+                    title={t("buttons.trustRepository", { name: tap })}
+                >
+                    <ShieldCheck size={12} />
+                    {t("buttons.trust")}
+                </button>
+            )}
+        />
+    );
+}
+
+export function MissingTapsBanner({
+    taps,
+    repositories,
+    onUntap,
+}: {
+    taps: string[];
+    repositories: RepositoryEntry[];
+    onUntap: (repo: RepositoryEntry) => void;
+}) {
+    const { t } = useTranslation();
+    return (
+        <TapsBanner
+            kind="missingTaps"
+            taps={taps}
+            action={(tap) => {
+                const repo = repositories.find((entry) => entry.name === tap);
+                if (!repo) return null;
+                return (
+                    <button
+                        type="button"
+                        className="repo-untrust-button"
+                        onClick={() => onUntap(repo)}
+                        aria-label={t("buttons.untap", { name: tap })}
+                        title={t("buttons.untap", { name: tap })}
+                    >
+                        <CircleX size={12} />
+                        {t("missingTaps.untap")}
+                    </button>
+                );
+            }}
+        />
+    );
+}
+
+function TapsBanner({
+    kind,
+    taps,
+    action,
+}: {
+    kind: "untrustedTaps" | "missingTaps";
+    taps: string[];
+    action: (tap: string) => ReactNode;
+}) {
+    const { t } = useTranslation();
+    const key = `wailbrew.${kind}Banner.minimised`;
     const [expanded, setExpanded] = useState(false);
-    const [minimised, setMinimised] = useState(readMinimised);
+    const [minimised, setMinimised] = useState(() => readMinimised(key));
     if (taps.length === 0) return null;
+    const icon =
+        kind === "missingTaps" ? (
+            <TriangleAlert size={16} className="warning-icon" />
+        ) : (
+            <ShieldAlert size={16} className="untrusted-taps-icon" />
+        );
 
     const toggleMinimised = () => {
         const next = !minimised;
         setMinimised(next);
         try {
-            localStorage.setItem(MINIMISED_KEY, next ? "1" : "0");
+            localStorage.setItem(key, next ? "1" : "0");
         } catch {
             // Storage unavailable: the choice just lasts for this session.
         }
@@ -43,8 +112,8 @@ export default function UntrustedTapsBanner({ taps, onTrust }: { taps: string[];
                 role="status"
             >
                 <div className="untrusted-taps-header">
-                    <ShieldAlert size={16} className="untrusted-taps-icon" />
-                    <span className="untrusted-taps-summary">{t("untrustedTaps.summary", { count: taps.length })}</span>
+                    {icon}
+                    <span className="untrusted-taps-summary">{t(`${kind}.summary`, { count: taps.length })}</span>
                     <button
                         type="button"
                         className="untrusted-taps-minimise"
@@ -65,10 +134,10 @@ export default function UntrustedTapsBanner({ taps, onTrust }: { taps: string[];
     return (
         <section className="brew-location-banner untrusted-taps-banner" role="status">
             <div className="untrusted-taps-header">
-                <ShieldAlert size={16} className="untrusted-taps-icon" />
+                {icon}
                 <div className="brew-location-banner-text">
-                    <strong>{t("untrustedTaps.title")}</strong>
-                    <span>{t("untrustedTaps.message")}</span>
+                    <strong>{t(`${kind}.title`)}</strong>
+                    <span>{t(`${kind}.message`)}</span>
                 </div>
                 <button type="button" className="untrusted-taps-minimise" aria-expanded onClick={toggleMinimised}>
                     <ChevronUp size={14} />
@@ -81,15 +150,7 @@ export default function UntrustedTapsBanner({ taps, onTrust }: { taps: string[];
                         <span className="untrusted-tap-name" title={tap}>
                             {tap}
                         </span>
-                        <button
-                            type="button"
-                            className="untrusted-tap-trust"
-                            onClick={() => onTrust(tap)}
-                            title={t("buttons.trustRepository", { name: tap })}
-                        >
-                            <ShieldCheck size={12} />
-                            {t("buttons.trust")}
-                        </button>
+                        {action(tap)}
                     </li>
                 ))}
                 {(hiddenCount > 0 || expanded) && taps.length > COLLAPSED_LIMIT && (

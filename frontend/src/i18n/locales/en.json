@@ -1,4 +1,11 @@
 {
+  "missingTaps": {
+    "title": "Some taps could not be updated",
+    "message": "Homebrew could not access the taps below. Update results may be incomplete.",
+    "summary": "Failed to update {{count}} tap(s)",
+    "untap": "Untap",
+    "empty": "No updates found"
+  },
   "untrustedTaps": {
     "title": "Packages from untrusted taps are hidden",
     "message": "Homebrew leaves out formulae and casks from taps you have not trusted yet. Trust a tap to list its packages here.",

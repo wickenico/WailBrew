@@ -1,9 +1,21 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import UntrustedTapsBanner from "../UntrustedTapsBanner";
+import { MissingTapsBanner, UntrustedTapsBanner } from "../TapsBanner";
 
 const taps = Array.from({ length: 7 }, (_, i) => `owner${i}/tap${i}`);
+
+it("only offers untap for a missing tap confirmed in the local repository list", async () => {
+    const onUntap = vi.fn();
+    const repo = { name: taps[1], status: "Active" };
+    render(<MissingTapsBanner taps={taps.slice(0, 2)} repositories={[repo]} onUntap={onUntap} />);
+    expect(screen.getByText(/results may be incomplete/i)).toBeInTheDocument();
+    expect(screen.getByText(taps[0])).toBeInTheDocument();
+    expect(screen.queryByTitle('Untap "owner0/tap0"')).not.toBeInTheDocument();
+    expect(onUntap).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByTitle('Untap "owner1/tap1"'));
+    expect(onUntap).toHaveBeenCalledWith(repo);
+});
 
 describe("UntrustedTapsBanner", () => {
     beforeEach(() => localStorage.clear());

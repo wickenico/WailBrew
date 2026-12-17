@@ -1188,6 +1188,13 @@ body {
   cursor: pointer;
 }
 
+.untrusted-tap .repo-untrust-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
 .repo-untrust-button:hover {
   color: var(--warning);
   border-color: var(--warning);
@@ -1269,6 +1276,10 @@ body {
 .all-up-to-date svg {
   color: #4ade80;
   opacity: 0.9;
+}
+
+.all-up-to-date .partial-update-icon {
+  color: var(--text-secondary);
 }
 
 .all-up-to-date p {

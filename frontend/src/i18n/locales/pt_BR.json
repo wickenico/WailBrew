@@ -1,4 +1,11 @@
 {
+  "missingTaps": {
+    "title": "Não foi possível atualizar alguns taps",
+    "message": "O Homebrew não conseguiu acessar os taps abaixo. A lista de atualizações pode estar incompleta.",
+    "summary": "Taps não atualizados: {{count}}",
+    "untap": "Remover",
+    "empty": "Nenhuma atualização encontrada"
+  },
   "untrustedTaps": {
     "title": "Pacotes de taps não confiáveis estão ocultos",
     "message": "O Homebrew omite fórmulas e casks de taps em que você ainda não confia. Confie em um tap para listar os pacotes dele aqui.",

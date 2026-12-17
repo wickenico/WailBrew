@@ -1,5 +1,5 @@
 import { Browser } from "@wailsio/runtime";
-import { PartyPopper } from "lucide-react";
+import { Package, PartyPopper } from "lucide-react";
 import type React from "react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
@@ -89,9 +89,9 @@ import SnapshotNameDialog from "./components/SnapshotNameDialog";
 import SnapshotsView from "./components/SnapshotsView";
 import SponsorDialog from "./components/SponsorDialog";
 import TapInputDialog from "./components/TapInputDialog";
+import { MissingTapsBanner, UntrustedTapsBanner } from "./components/TapsBanner";
 import TitleBar from "./components/TitleBar";
 import TrendingView from "./components/TrendingView";
-import UntrustedTapsBanner from "./components/UntrustedTapsBanner";
 import UpdateDialog from "./components/UpdateDialog";
 import UpgradeQueueList from "./components/UpgradeQueueList";
 import XcodeLicenseBanner from "./components/XcodeLicenseBanner";
@@ -116,6 +116,7 @@ const WailBrewApp = () => {
     const [updatablePackages, setUpdatablePackages] = useState<PackageEntry[]>([]);
     const [leavesPackages, setLeavesPackages] = useState<PackageEntry[]>([]);
     const [repositories, setRepositories] = useState<RepositoryEntry[]>([]);
+    const [missingTaps, setMissingTaps] = useState<string[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string>("");
     const { hasXcodeLicenseError, clearXcodeLicenseError } = useXcodeLicenseError();
@@ -270,6 +271,7 @@ const WailBrewApp = () => {
         setAllPackages,
         setLeavesPackages,
         setRepositories,
+        setMissingTaps,
         setUpdatableError,
         setLeavesError,
         setError,
@@ -847,6 +849,7 @@ const WailBrewApp = () => {
         setAllPackages,
         setAllCasksAll,
         setRepositories,
+        setMissingTaps,
         resetCatalogs,
         resetServices,
         clearXcodeLicenseError,
@@ -1207,14 +1210,25 @@ const WailBrewApp = () => {
                                 )
                             }
                             errors={[error, updatableError]}
+                            notices={
+                                <MissingTapsBanner
+                                    taps={missingTaps}
+                                    repositories={repositories}
+                                    onUntap={requestUntap}
+                                />
+                            }
                             content={
                                 updatablePackages.length === 0 &&
                                 !loading &&
                                 !switchingOutdatedMode &&
                                 !updatableError ? (
                                     <div className="all-up-to-date">
-                                        <PartyPopper size={48} strokeWidth={1.5} />
-                                        <p>{t("table.allUpToDate")}</p>
+                                        {missingTaps.length > 0 ? (
+                                            <Package size={48} strokeWidth={1.5} className="partial-update-icon" />
+                                        ) : (
+                                            <PartyPopper size={48} strokeWidth={1.5} />
+                                        )}
+                                        <p>{t(missingTaps.length > 0 ? "missingTaps.empty" : "table.allUpToDate")}</p>
                                     </div>
                                 ) : (
                                     <PackageTable

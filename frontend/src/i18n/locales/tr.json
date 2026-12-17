@@ -1,4 +1,11 @@
 {
+  "missingTaps": {
+    "title": "Bazı depolar güncellenemedi",
+    "message": "Homebrew aşağıdaki depolara erişemedi. Güncelleme listesi eksik olabilir.",
+    "summary": "Güncellenemeyen depo sayısı: {{count}}",
+    "untap": "Kaldır",
+    "empty": "Güncelleme bulunamadı"
+  },
   "untrustedTaps": {
     "title": "Güvenilmeyen tap'lerdeki paketler gizlendi",
     "message": "Homebrew, henüz güvenmediğiniz tap'lerdeki formülleri ve cask'leri listelemez. Paketlerini burada görmek için bir tap'e güvenin.",
