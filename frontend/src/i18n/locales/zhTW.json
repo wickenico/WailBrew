@@ -60,7 +60,8 @@
     "expand": "展開側邊欄",
     "snapshots": "快照",
     "dashboard": "儀表板",
-    "security": "安全性"
+    "security": "安全性",
+    "resize": "調整側邊欄大小"
   },
   "headers": {
     "installedFormulas": "已安裝套件",
@@ -183,7 +184,8 @@
     "newSnapshot": "新增快照",
     "yesAdopt": "是，接管",
     "yesReplace": "是，取代",
-    "openSystemSettings": "打開系統設定"
+    "openSystemSettings": "打開系統設定",
+    "forceUntap": "仍然取消連接"
   },
   "filters": {
     "packageType": "依套件類型篩選",
@@ -208,7 +210,8 @@
     "noLogs": "暫無日誌。",
     "reportBug": "回報錯誤",
     "cancel": "取消操作",
-    "cancelling": "正在取消…"
+    "cancelling": "正在取消…",
+    "failed": "失敗"
   },
   "packageInfo": {
     "loading": "(載入中…)",
@@ -239,7 +242,9 @@
     "latestVersion": "最新版本",
     "size": "大小",
     "status": "狀態",
-    "actions": "操作"
+    "actions": "操作",
+    "sizeUnavailable": "大小無法使用",
+    "resize": "調整「{{column}}」欄大小"
   },
   "footers": {
     "installedFormulas": "這些套件已安裝在您的系統中。",
@@ -462,7 +467,8 @@
     "confirmAdoptUncertain": "「{{name}}」僅依名稱比對，可能與「{{app}}」不是同一個 App。仍要接管嗎？",
     "confirmAdoptReplace": "由於已安裝版本與 cask「{{name}}」不同，Homebrew 未接管「{{app}}」。要用 cask 版本 {{version}} 取代此 App 嗎？只會取代 App 套件，你的設定和資料會保留。",
     "confirmAdoptReplaceOlder": "「{{app}}」（{{installed}}）比 cask「{{name}}」（{{version}}）舊。直接接管會登記 {{version}} 版本，而舊應用程式仍會保留，Homebrew 也不會提供更新。要以 cask 版本 {{version}} 取代此應用程式嗎？只會取代應用程式套件，你的設定與資料會保留。",
-    "appManagementRequired": "macOS 不允許 WailBrew 修改「{{app}}」。Homebrew 在接管時會調整 App 的權限，因此 WailBrew 需要「App 管理」權限。請在「系統設定 › 隱私權與安全性 › App 管理」中允許 WailBrew，然後重新啟動 WailBrew 再試一次。如果 WailBrew 是從終端機或 IDE 啟動的，請改為允許該 App 並將其重新啟動。"
+    "appManagementRequired": "macOS 不允許 WailBrew 修改「{{app}}」。Homebrew 在接管時會調整 App 的權限，因此 WailBrew 需要「App 管理」權限。請在「系統設定 › 隱私權與安全性 › App 管理」中允許 WailBrew，然後重新啟動 WailBrew 再試一次。如果 WailBrew 是從終端機或 IDE 啟動的，請改為允許該 App 並將其重新啟動。",
+    "untapBlockedHint": "只要上方的套件仍已安裝，Homebrew 就不會取消連接此儲存庫。點擊套件即可開啟並先解除安裝，或仍然取消連接：套件會保持安裝，但不再收到更新。"
   },
   "errors": {
     "loadingFormulas": "❌ 載入套件時發生錯誤！",
@@ -472,7 +478,13 @@
     "failedAllPackages": "取得所有套件失敗",
     "failedAllCasks": "取得所有 Casks 失敗",
     "failedLeaves": "取得獨立套件失敗",
-    "failedRepositories": "取得軟體庫失敗"
+    "failedRepositories": "取得軟體庫失敗",
+    "operationFailed": "❌ 操作失敗：{{error}}",
+    "loadPackageInfo": "❌ 載入套件資訊失敗：{{error}}",
+    "loadSessionLogs": "載入工作階段記錄失敗。",
+    "refreshPackages": "重新整理套件失敗",
+    "detail": "錯誤：{{error}}",
+    "startupHelp": "💡 這在全新安裝的 Homebrew 上很常見。請：\n• 確認 Homebrew 已正確安裝\n• 在終端機執行 'brew doctor' 檢查問題\n• 等待幾分鐘讓 Homebrew 完成設定，然後重新整理\n• 首次使用時，Homebrew 可能需要下載公式資料，這可能需要一些時間"
   },
   "about": {
     "title": "關於",
@@ -488,7 +500,10 @@
     "translationTitle": "翻譯貢獻者：",
     "translationThanks": "衷心感謝所有為翻譯做出貢獻的人！",
     "improveTranslations": "→ 協助改進翻譯",
-    "copyright": "Copyright © {{year}} Nico Wickersheim. All rights reserved."
+    "copyright": "Copyright © {{year}} Nico Wickersheim. All rights reserved.",
+    "developedWith": "使用 <wails>Wails</wails> 和 React 開發",
+    "inspiredBy": "靈感來自 Bruno Philipe 的 <cakebrew>Cakebrew</cakebrew>。",
+    "thanks": "感謝原版 Homebrew 圖形介面的出色工作！"
   },
   "language": {
     "switchLanguage": "切換語言",
@@ -579,7 +594,8 @@
     "service": "個服務",
     "services": "個服務",
     "loadingSnapshots": "正在載入快照…",
-    "noSnapshots": "尚無快照。建立一個以備份已安裝的 formula、cask 和 tap。"
+    "noSnapshots": "尚無快照。建立一個以備份已安裝的 formula、cask 和 tap。",
+    "updateCheckIncomplete": "無法可靠地檢查更新。請參閱上方提示。"
   },
   "repository": {
     "noSelection": "未選擇軟體庫",
@@ -626,7 +642,9 @@
   "common": {
     "dismiss": "忽略",
     "notAvailable": "--",
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "switchToDark": "切換至深色模式",
+    "switchToLight": "切換至淺色模式"
   },
   "updateDialog": {
     "title": "檢查更新",
@@ -1033,5 +1051,11 @@
     "cleanup": "檢視清理項目",
     "loading": "正在載入統計資料…",
     "empty": "尚未安裝任何套件。"
+  },
+  "updateWarning": {
+    "title": "Homebrew 無法重新整理全部內容",
+    "message": "`brew update` 失敗，因此更新清單可能不完整。",
+    "unreachableTap": "無法再連線到 {{name}}",
+    "untap": "取消連接"
   }
 }

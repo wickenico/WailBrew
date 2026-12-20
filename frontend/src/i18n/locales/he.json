@@ -60,7 +60,8 @@
     "expand": "הרחב סרגל צד",
     "snapshots": "תמונות מצב",
     "dashboard": "לוח בקרה",
-    "security": "אבטחה"
+    "security": "אבטחה",
+    "resize": "שינוי גודל סרגל הצד"
   },
   "headers": {
     "installedFormulas": "נוסחאות מותקנות",
@@ -183,7 +184,8 @@
     "newSnapshot": "תמונת מצב חדשה",
     "yesAdopt": "כן, לאמץ",
     "yesReplace": "כן, להחליף",
-    "openSystemSettings": "פתיחת הגדרות המערכת"
+    "openSystemSettings": "פתיחת הגדרות המערכת",
+    "forceUntap": "הסר בכל זאת"
   },
   "filters": {
     "packageType": "סינון לפי סוג חבילה",
@@ -208,7 +210,8 @@
     "noLogs": "אין יומנים זמינים.",
     "reportBug": "דווח על באג",
     "cancel": "בטל פעולה",
-    "cancelling": "מבטל…"
+    "cancelling": "מבטל…",
+    "failed": "נכשל"
   },
   "packageInfo": {
     "loading": "(טוען…)",
@@ -239,7 +242,9 @@
     "latestVersion": "גרסה אחרונה",
     "size": "גודל",
     "status": "מצב",
-    "actions": "פעולות"
+    "actions": "פעולות",
+    "sizeUnavailable": "הגודל אינו זמין",
+    "resize": "שינוי גודל העמודה {{column}}"
   },
   "footers": {
     "installedFormulas": "נוסחאות אלו כבר מותקנות במערכת שלך.",
@@ -462,7 +467,8 @@
     "confirmAdoptUncertain": "\"{{name}}\" נמצא רק לפי השם ועשוי להיות אפליקציה אחרת מ-\"{{app}}\". לאמץ בכל זאת?",
     "confirmAdoptReplace": "Homebrew לא אימץ את \"{{app}}\" כי הגרסה המותקנת שונה מה-cask \"{{name}}\". להחליף את האפליקציה בגרסת ה-cask {{version}}? רק חבילת האפליקציה מוחלפת, ההגדרות והנתונים שלך נשמרים.",
     "confirmAdoptReplaceOlder": "\"{{app}}\" ישנה יותר ({{installed}}) מה-cask \"{{name}}\" ({{version}}). אימוץ כמו שהיא ירשום את גרסה {{version}} בזמן שהאפליקציה הישנה נשארת מותקנת, ו-Homebrew לא יציע עדכון. להחליף את האפליקציה בגרסת ה-cask {{version}}? רק חבילת האפליקציה מוחלפת, ההגדרות והנתונים נשמרים.",
-    "appManagementRequired": "macOS לא מאפשר ל-WailBrew לשנות את \"{{app}}\". Homebrew משנה את ההרשאות של האפליקציה בזמן האימוץ, ולכן WailBrew צריך את ההרשאה \"ניהול אפליקציות\". יש לאשר את WailBrew בהגדרות המערכת › פרטיות ואבטחה › ניהול אפליקציות, להפעיל מחדש את WailBrew ולנסות שוב. אם WailBrew הופעל ממסוף או מ-IDE, יש לאשר את האפליקציה הזו במקום זאת ולהפעיל אותה מחדש."
+    "appManagementRequired": "macOS לא מאפשר ל-WailBrew לשנות את \"{{app}}\". Homebrew משנה את ההרשאות של האפליקציה בזמן האימוץ, ולכן WailBrew צריך את ההרשאה \"ניהול אפליקציות\". יש לאשר את WailBrew בהגדרות המערכת › פרטיות ואבטחה › ניהול אפליקציות, להפעיל מחדש את WailBrew ולנסות שוב. אם WailBrew הופעל ממסוף או מ-IDE, יש לאשר את האפליקציה הזו במקום זאת ולהפעיל אותה מחדש.",
+    "untapBlockedHint": "Homebrew לא יסיר את המאגר כל עוד החבילות שלמעלה מותקנות. לחץ על חבילה כדי לפתוח אותה ולהסיר אותה קודם, או הסר בכל זאת: החבילות יישארו מותקנות אך לא יקבלו עוד עדכונים."
   },
   "errors": {
     "loadingFormulas": "❌ שגיאה בטעינת נוסחאות!",
@@ -472,7 +478,13 @@
     "failedAllPackages": "נכשל בקבלת כל החבילות",
     "failedAllCasks": "נכשל בקבלת כל ה-casks",
     "failedLeaves": "נכשל בקבלת עלים",
-    "failedRepositories": "נכשל בקבלת מאגרים"
+    "failedRepositories": "נכשל בקבלת מאגרים",
+    "operationFailed": "❌ הפעולה נכשלה: {{error}}",
+    "loadPackageInfo": "❌ טעינת פרטי החבילה נכשלה: {{error}}",
+    "loadSessionLogs": "טעינת יומני ההפעלה נכשלה.",
+    "refreshPackages": "רענון החבילות נכשל",
+    "detail": "שגיאה: {{error}}",
+    "startupHelp": "💡 זה קורה לעיתים קרובות בהתקנות חדשות של Homebrew. אנא:\n• ודא ש-Homebrew מותקן כראוי\n• הרץ 'brew doctor' בטרמינל כדי לבדוק בעיות\n• המתן מספר דקות עד ש-Homebrew יסיים להתכונן, ואז רענן\n• בשימוש הראשון, Homebrew עשוי להצטרך להוריד נתוני נוסחאות, וזה עלול לקחת זמן"
   },
   "about": {
     "title": "אודות",
@@ -488,7 +500,10 @@
     "translationTitle": "תרגומים:",
     "translationThanks": "תודה ענקית לכל מי שתרם תרגומים!",
     "improveTranslations": "→ עזור לשפר תרגומים",
-    "copyright": "Copyright © {{year}} Nico Wickersheim. כל הזכויות שמורות."
+    "copyright": "Copyright © {{year}} Nico Wickersheim. כל הזכויות שמורות.",
+    "developedWith": "פותח באמצעות <wails>Wails</wails> ו-React",
+    "inspiredBy": "בהשראת <cakebrew>Cakebrew</cakebrew> מאת Bruno Philipe.",
+    "thanks": "תודה על העבודה המצוינת על ממשק Homebrew המקורי!"
   },
   "language": {
     "switchLanguage": "החלף שפה",
@@ -579,7 +594,8 @@
     "service": "שירות",
     "services": "שירותים",
     "loadingSnapshots": "טוען תמונות מצב…",
-    "noSnapshots": "אין עדיין תמונות מצב. צור אחת כדי לגבות את הנוסחאות, ה-cask-ים וה-tap-ים המותקנים שלך."
+    "noSnapshots": "אין עדיין תמונות מצב. צור אחת כדי לגבות את הנוסחאות, ה-cask-ים וה-tap-ים המותקנים שלך.",
+    "updateCheckIncomplete": "לא ניתן היה לבדוק עדכונים באופן אמין. ראה את ההודעה למעלה."
   },
   "repository": {
     "noSelection": "לא נבחר מאגר",
@@ -626,7 +642,9 @@
   "common": {
     "dismiss": "התעלם",
     "notAvailable": "--",
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "switchToDark": "מעבר למצב כהה",
+    "switchToLight": "מעבר למצב בהיר"
   },
   "updateDialog": {
     "title": "בדיקת עדכונים",
@@ -1033,5 +1051,11 @@
     "cleanup": "בדיקת ניקוי",
     "loading": "טוען סטטיסטיקות…",
     "empty": "עדיין לא הותקנו חבילות."
+  },
+  "updateWarning": {
+    "title": "Homebrew לא הצליח לרענן הכול",
+    "message": "`brew update` נכשל, ולכן רשימת העדכונים עשויה להיות חלקית.",
+    "unreachableTap": "לא ניתן עוד להגיע אל {{name}}",
+    "untap": "הסר"
   }
 }

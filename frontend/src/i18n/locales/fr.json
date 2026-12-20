@@ -60,7 +60,8 @@
     "expand": "Développer la barre latérale",
     "snapshots": "Instantanés",
     "dashboard": "Tableau de bord",
-    "security": "Sécurité"
+    "security": "Sécurité",
+    "resize": "Redimensionner la barre latérale"
   },
   "headers": {
     "installedFormulas": "Formules Installées",
@@ -183,7 +184,8 @@
     "newSnapshot": "Nouvel instantané",
     "yesAdopt": "Oui, adopter",
     "yesReplace": "Oui, remplacer",
-    "openSystemSettings": "Ouvrir Réglages Système"
+    "openSystemSettings": "Ouvrir Réglages Système",
+    "forceUntap": "Détapper quand même"
   },
   "filters": {
     "packageType": "Filtrer par type de paquet",
@@ -208,7 +210,8 @@
     "noLogs": "Aucun log disponible.",
     "reportBug": "Signaler un bug",
     "cancel": "Annuler l’opération",
-    "cancelling": "Annulation…"
+    "cancelling": "Annulation…",
+    "failed": "Échec"
   },
   "packageInfo": {
     "loading": "(Chargement…)",
@@ -239,7 +242,9 @@
     "latestVersion": "Dernière Version",
     "size": "Taille",
     "status": "Statut",
-    "actions": "Actions"
+    "actions": "Actions",
+    "sizeUnavailable": "Taille indisponible",
+    "resize": "Redimensionner la colonne {{column}}"
   },
   "footers": {
     "installedFormulas": "Ces formules sont déjà installées sur votre système.",
@@ -462,7 +467,8 @@
     "confirmAdoptUncertain": "\"{{name}}\" n'a été trouvé que par son nom et pourrait être une autre app que \"{{app}}\". L'adopter quand même ?",
     "confirmAdoptReplace": "Homebrew n'a pas adopté \"{{app}}\" car la version installée diffère du cask \"{{name}}\". Remplacer l'app par la version {{version}} du cask ? Seul le bundle de l'app est remplacé, vos réglages et données sont conservés.",
     "confirmAdoptReplaceOlder": "« {{app}} » est plus ancienne ({{installed}}) que le cask « {{name}} » ({{version}}). L'adopter telle quelle enregistrerait la version {{version}} alors que l'ancienne app reste installée, et Homebrew ne proposerait pas de mise à jour. Remplacer l'app par la version {{version}} du cask ? Seul le bundle de l'app est remplacé, vos réglages et données sont conservés.",
-    "appManagementRequired": "macOS n'autorise pas WailBrew à modifier \"{{app}}\". Homebrew ajuste les autorisations de l'app lors de l'adoption, WailBrew a donc besoin de l'autorisation Gestion des apps. Autorisez WailBrew dans Réglages Système › Confidentialité et sécurité › Gestion des apps, redémarrez WailBrew puis réessayez. Si WailBrew a été lancé depuis un terminal ou un IDE, autorisez plutôt cette app et redémarrez-la."
+    "appManagementRequired": "macOS n'autorise pas WailBrew à modifier \"{{app}}\". Homebrew ajuste les autorisations de l'app lors de l'adoption, WailBrew a donc besoin de l'autorisation Gestion des apps. Autorisez WailBrew dans Réglages Système › Confidentialité et sécurité › Gestion des apps, redémarrez WailBrew puis réessayez. Si WailBrew a été lancé depuis un terminal ou un IDE, autorisez plutôt cette app et redémarrez-la.",
+    "untapBlockedHint": "Homebrew ne détappera pas ce dépôt tant que les paquets ci-dessus sont installés. Cliquez sur un paquet pour l'ouvrir et le désinstaller d'abord, ou détappez quand même : les paquets restent installés mais ne reçoivent plus de mises à jour."
   },
   "errors": {
     "loadingFormulas": "❌ Erreur lors du chargement des formules !",
@@ -472,7 +478,13 @@
     "failedAllPackages": "Échec de la récupération de tous les paquets",
     "failedAllCasks": "Échec de la récupération de tous les casks",
     "failedLeaves": "Échec de la récupération des feuilles",
-    "failedRepositories": "Échec de la récupération des dépôts"
+    "failedRepositories": "Échec de la récupération des dépôts",
+    "operationFailed": "❌ L'opération a échoué : {{error}}",
+    "loadPackageInfo": "❌ Impossible de charger les informations du paquet : {{error}}",
+    "loadSessionLogs": "Impossible de charger les journaux de session.",
+    "refreshPackages": "Impossible d'actualiser les paquets",
+    "detail": "Erreur : {{error}}",
+    "startupHelp": "💡 Cela arrive souvent avec les nouvelles installations de Homebrew. Veuillez :\n• Vérifier que Homebrew est correctement installé\n• Exécuter 'brew doctor' dans le Terminal pour détecter des problèmes\n• Attendre quelques minutes que Homebrew termine sa configuration, puis actualiser\n• À la première utilisation, Homebrew peut devoir télécharger les données des formules, ce qui peut prendre du temps"
   },
   "about": {
     "title": "À propos",
@@ -488,7 +500,10 @@
     "translationTitle": "Traductions :",
     "translationThanks": "Un grand merci à tous ceux qui ont contribué aux traductions !",
     "improveTranslations": "→ Aider à améliorer les traductions",
-    "copyright": "Copyright © {{year}} Nico Wickersheim. Tous droits réservés."
+    "copyright": "Copyright © {{year}} Nico Wickersheim. Tous droits réservés.",
+    "developedWith": "Développé avec <wails>Wails</wails> et React",
+    "inspiredBy": "Inspiré de <cakebrew>Cakebrew</cakebrew> de Bruno Philipe.",
+    "thanks": "Merci pour l'excellent travail sur l'interface Homebrew d'origine !"
   },
   "language": {
     "switchLanguage": "Changer de langue",
@@ -579,7 +594,8 @@
     "service": "service",
     "services": "services",
     "loadingSnapshots": "Chargement des instantanés…",
-    "noSnapshots": "Aucun instantané pour le moment. Créez-en un pour sauvegarder vos formules, casks et taps installés."
+    "noSnapshots": "Aucun instantané pour le moment. Créez-en un pour sauvegarder vos formules, casks et taps installés.",
+    "updateCheckIncomplete": "Impossible de vérifier les mises à jour de façon fiable. Voir l'avis ci-dessus."
   },
   "repository": {
     "noSelection": "Aucun dépôt sélectionné",
@@ -626,7 +642,9 @@
   "common": {
     "dismiss": "Ignorer",
     "notAvailable": "--",
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "switchToDark": "Passer en mode sombre",
+    "switchToLight": "Passer en mode clair"
   },
   "updateDialog": {
     "title": "Vérifier les mises à jour",
@@ -1033,5 +1051,11 @@
     "cleanup": "Vérifier le nettoyage",
     "loading": "Chargement des statistiques…",
     "empty": "Aucun paquet installé pour le moment."
+  },
+  "updateWarning": {
+    "title": "Homebrew n'a pas pu tout actualiser",
+    "message": "`brew update` a échoué, la liste des mises à jour peut donc être incomplète.",
+    "unreachableTap": "{{name}} n'est plus joignable",
+    "untap": "Détapper"
   }
 }

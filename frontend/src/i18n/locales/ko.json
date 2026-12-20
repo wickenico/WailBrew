@@ -60,7 +60,8 @@
     "expand": "사이드바 펼치기",
     "snapshots": "스냅샷",
     "dashboard": "대시보드",
-    "security": "보안"
+    "security": "보안",
+    "resize": "사이드바 크기 조절"
   },
   "headers": {
     "installedFormulas": "설치된 Formulae",
@@ -183,7 +184,8 @@
     "newSnapshot": "새 스냅샷",
     "yesAdopt": "예, 가져오기",
     "yesReplace": "예, 교체",
-    "openSystemSettings": "시스템 설정 열기"
+    "openSystemSettings": "시스템 설정 열기",
+    "forceUntap": "그래도 Untap"
   },
   "filters": {
     "packageType": "패키지 유형으로 필터링",
@@ -208,7 +210,8 @@
     "noLogs": "사용 가능한 로그가 없습니다.",
     "reportBug": "버그 신고",
     "cancel": "작업 취소",
-    "cancelling": "취소 중…"
+    "cancelling": "취소 중…",
+    "failed": "실패"
   },
   "packageInfo": {
     "loading": "(로딩 중…)",
@@ -239,7 +242,9 @@
     "latestVersion": "최신 버전",
     "size": "크기",
     "status": "상태",
-    "actions": "동작"
+    "actions": "동작",
+    "sizeUnavailable": "크기를 사용할 수 없음",
+    "resize": "{{column}} 열 크기 조절"
   },
   "footers": {
     "installedFormulas": "시스템에 이미 설치된 Formulae입니다.",
@@ -462,7 +467,8 @@
     "confirmAdoptUncertain": "\"{{name}}\"은(는) 이름으로만 일치하며 \"{{app}}\"과(와) 다른 앱일 수 있습니다. 그래도 가져올까요?",
     "confirmAdoptReplace": "설치된 버전이 cask \"{{name}}\"과(와) 달라 Homebrew가 \"{{app}}\"을(를) 가져오지 않았습니다. 앱을 cask 버전 {{version}}(으)로 교체할까요? 앱 번들만 교체되며 설정과 데이터는 유지됩니다.",
     "confirmAdoptReplaceOlder": "\"{{app}}\"({{installed}})이(가) 캐스크 \"{{name}}\"({{version}})보다 오래되었습니다. 그대로 채택하면 이전 앱이 남아 있는데도 {{version}} 버전으로 등록되고 Homebrew가 업데이트를 제공하지 않습니다. 앱을 캐스크 버전 {{version}}(으)로 교체할까요? 앱 번들만 교체되며 설정과 데이터는 유지됩니다.",
-    "appManagementRequired": "macOS에서 WailBrew가 \"{{app}}\"을(를) 수정하도록 허용하지 않습니다. Homebrew는 가져오기 중에 앱의 권한을 조정하므로 WailBrew에 앱 관리 권한이 필요합니다. 시스템 설정 › 개인정보 보호 및 보안 › 앱 관리에서 WailBrew를 허용하고 WailBrew를 다시 시작한 다음 다시 시도하세요. 터미널이나 IDE에서 WailBrew를 실행했다면 대신 해당 앱을 허용하고 다시 시작하세요."
+    "appManagementRequired": "macOS에서 WailBrew가 \"{{app}}\"을(를) 수정하도록 허용하지 않습니다. Homebrew는 가져오기 중에 앱의 권한을 조정하므로 WailBrew에 앱 관리 권한이 필요합니다. 시스템 설정 › 개인정보 보호 및 보안 › 앱 관리에서 WailBrew를 허용하고 WailBrew를 다시 시작한 다음 다시 시도하세요. 터미널이나 IDE에서 WailBrew를 실행했다면 대신 해당 앱을 허용하고 다시 시작하세요.",
+    "untapBlockedHint": "위의 패키지가 설치되어 있는 동안에는 Homebrew가 이 저장소를 untap하지 않습니다. 패키지를 클릭해 열고 먼저 제거하거나, 그래도 untap하세요. 패키지는 설치된 채로 남지만 더 이상 업데이트를 받지 않습니다."
   },
   "errors": {
     "loadingFormulas": "❌ Formulae 로딩 오류!",
@@ -472,7 +478,13 @@
     "failedAllPackages": "전체 패키지를 가져오지 못했습니다",
     "failedAllCasks": "모든 Casks를 가져오지 못했습니다",
     "failedLeaves": "Leaves를 가져오지 못했습니다",
-    "failedRepositories": "Repositories를 가져오지 못했습니다"
+    "failedRepositories": "Repositories를 가져오지 못했습니다",
+    "operationFailed": "❌ 작업 실패: {{error}}",
+    "loadPackageInfo": "❌ 패키지 정보를 불러오지 못했습니다: {{error}}",
+    "loadSessionLogs": "세션 로그를 불러오지 못했습니다.",
+    "refreshPackages": "패키지를 새로 고치지 못했습니다",
+    "detail": "오류: {{error}}",
+    "startupHelp": "💡 새로 설치한 Homebrew에서 흔히 발생합니다. 다음을 확인해 주세요:\n• Homebrew가 올바르게 설치되어 있는지 확인\n• 터미널에서 'brew doctor'를 실행해 문제 확인\n• Homebrew가 설정을 마칠 때까지 몇 분 기다린 후 새로 고침\n• 처음 사용할 때는 Homebrew가 포뮬러 데이터를 내려받아야 해서 시간이 걸릴 수 있습니다"
   },
   "about": {
     "title": "정보",
@@ -488,7 +500,10 @@
     "translationTitle": "번역:",
     "translationThanks": "번역에 기여해 주신 모든 분들께 감사드립니다!",
     "improveTranslations": "→ 번역 개선에 참여하기",
-    "copyright": "Copyright © {{year}} Nico Wickersheim. All rights reserved."
+    "copyright": "Copyright © {{year}} Nico Wickersheim. All rights reserved.",
+    "developedWith": "<wails>Wails</wails>와 React로 개발되었습니다",
+    "inspiredBy": "Bruno Philipe의 <cakebrew>Cakebrew</cakebrew>에서 영감을 받았습니다.",
+    "thanks": "원래 Homebrew GUI를 훌륭하게 만들어 주셔서 감사합니다!"
   },
   "language": {
     "switchLanguage": "언어 변경",
@@ -579,7 +594,8 @@
     "service": "서비스",
     "services": "서비스",
     "loadingSnapshots": "스냅샷 불러오는 중…",
-    "noSnapshots": "아직 스냅샷이 없습니다. 설치된 포뮬러, 캐스크, 탭을 백업하려면 하나 생성하세요."
+    "noSnapshots": "아직 스냅샷이 없습니다. 설치된 포뮬러, 캐스크, 탭을 백업하려면 하나 생성하세요.",
+    "updateCheckIncomplete": "업데이트를 안정적으로 확인하지 못했습니다. 위의 알림을 확인하세요."
   },
   "repository": {
     "noSelection": "선택된 Repository 없음",
@@ -626,7 +642,9 @@
   "common": {
     "dismiss": "닫기",
     "notAvailable": "--",
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "switchToDark": "다크 모드로 전환",
+    "switchToLight": "라이트 모드로 전환"
   },
   "updateDialog": {
     "title": "업데이트 확인",
@@ -1033,5 +1051,11 @@
     "cleanup": "정리 항목 확인",
     "loading": "통계 불러오는 중…",
     "empty": "아직 설치된 패키지가 없습니다."
+  },
+  "updateWarning": {
+    "title": "Homebrew가 모든 것을 새로 고치지 못했습니다",
+    "message": "`brew update`가 실패하여 업데이트 목록이 불완전할 수 있습니다.",
+    "unreachableTap": "{{name}}에 더 이상 연결할 수 없습니다",
+    "untap": "Untap"
   }
 }

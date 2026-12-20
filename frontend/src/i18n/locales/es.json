@@ -60,7 +60,8 @@
     "expand": "Expandir barra lateral",
     "snapshots": "Instantáneas",
     "dashboard": "Panel",
-    "security": "Seguridad"
+    "security": "Seguridad",
+    "resize": "Cambiar el tamaño de la barra lateral"
   },
   "headers": {
     "installedFormulas": "Programas CLI instalados",
@@ -183,7 +184,8 @@
     "newSnapshot": "Nueva instantánea",
     "yesAdopt": "Sí, adoptar",
     "yesReplace": "Sí, reemplazar",
-    "openSystemSettings": "Abrir Ajustes del Sistema"
+    "openSystemSettings": "Abrir Ajustes del Sistema",
+    "forceUntap": "Remover de todos modos"
   },
   "filters": {
     "packageType": "Filtrar por tipo de paquete",
@@ -208,7 +210,8 @@
     "noLogs": "No hay logs disponibles.",
     "reportBug": "Informar de un error",
     "cancel": "Cancelar operación",
-    "cancelling": "Cancelando…"
+    "cancelling": "Cancelando…",
+    "failed": "Falló"
   },
   "packageInfo": {
     "loading": "(Cargando…)",
@@ -239,7 +242,9 @@
     "latestVersion": "Version más reciente",
     "size": "Tamaño",
     "status": "Estado",
-    "actions": "Acciones"
+    "actions": "Acciones",
+    "sizeUnavailable": "Tamaño no disponible",
+    "resize": "Cambiar el tamaño de la columna {{column}}"
   },
   "footers": {
     "installedFormulas": "Estos programas CLI están instalados en su sistema.",
@@ -462,7 +467,8 @@
     "confirmAdoptUncertain": "\"{{name}}\" solo coincide por nombre y podría ser una app distinta de \"{{app}}\". ¿Adoptarla de todos modos?",
     "confirmAdoptReplace": "Homebrew no adoptó \"{{app}}\" porque la versión instalada es distinta a la del cask \"{{name}}\". ¿Reemplazar la app por la versión {{version}} del cask? Solo se reemplaza el paquete de la app; tus ajustes y datos se conservan.",
     "confirmAdoptReplaceOlder": "\"{{app}}\" es más antigua ({{installed}}) que el cask \"{{name}}\" ({{version}}). Adoptarla tal cual registraría la versión {{version}} mientras la app antigua sigue instalada, y Homebrew no ofrecería actualización. ¿Reemplazar la app por la versión {{version}} del cask? Solo se reemplaza el paquete de la app; tus ajustes y datos se conservan.",
-    "appManagementRequired": "macOS no permite que WailBrew modifique \"{{app}}\". Homebrew ajusta los permisos de la app al adoptarla, así que WailBrew necesita el permiso de Gestión de apps. Permite WailBrew en Ajustes del Sistema › Privacidad y seguridad › Gestión de apps, reinicia WailBrew y vuelve a intentarlo. Si iniciaste WailBrew desde una terminal o un IDE, permite esa app en su lugar y reiníciala."
+    "appManagementRequired": "macOS no permite que WailBrew modifique \"{{app}}\". Homebrew ajusta los permisos de la app al adoptarla, así que WailBrew necesita el permiso de Gestión de apps. Permite WailBrew en Ajustes del Sistema › Privacidad y seguridad › Gestión de apps, reinicia WailBrew y vuelve a intentarlo. Si iniciaste WailBrew desde una terminal o un IDE, permite esa app en su lugar y reiníciala.",
+    "untapBlockedHint": "Homebrew no removerá este repositorio mientras los paquetes de arriba estén instalados. Haz clic en un paquete para abrirlo y desinstalarlo primero, o remuévelo de todos modos: los paquetes seguirán instalados pero ya no recibirán actualizaciones."
   },
   "errors": {
     "loadingFormulas": "❌ Error al cargar programas CLI!",
@@ -472,7 +478,13 @@
     "failedAllPackages": "Error al obtener todos los paquetes",
     "failedAllCasks": "Error al obtener todos los programas GUI",
     "failedLeaves": "Error al obtener leaves",
-    "failedRepositories": "Error al obtener repositorios"
+    "failedRepositories": "Error al obtener repositorios",
+    "operationFailed": "❌ La operación falló: {{error}}",
+    "loadPackageInfo": "❌ No se pudo cargar la información del paquete: {{error}}",
+    "loadSessionLogs": "No se pudieron cargar los registros de sesión.",
+    "refreshPackages": "No se pudieron actualizar los paquetes",
+    "detail": "Error: {{error}}",
+    "startupHelp": "💡 Esto es común en instalaciones nuevas de Homebrew. Por favor:\n• Asegúrate de que Homebrew esté bien instalado\n• Ejecuta 'brew doctor' en la Terminal para detectar problemas\n• Espera unos minutos a que Homebrew termine de configurarse y luego actualiza\n• En el primer uso, Homebrew puede necesitar descargar datos de fórmulas, lo que puede tardar"
   },
   "about": {
     "title": "Acerca de",
@@ -488,7 +500,10 @@
     "translationTitle": "Traducciones:",
     "translationThanks": "Gracias a todos los que contribuyeron a las traducciones!",
     "improveTranslations": "→ Ayuda a mejorar las traducciones",
-    "copyright": "Copyright © {{year}} Nico Wickersheim. Todos los derechos reservados."
+    "copyright": "Copyright © {{year}} Nico Wickersheim. Todos los derechos reservados.",
+    "developedWith": "Desarrollado con <wails>Wails</wails> y React",
+    "inspiredBy": "Inspirado en <cakebrew>Cakebrew</cakebrew> de Bruno Philipe.",
+    "thanks": "¡Gracias por el gran trabajo en la GUI original de Homebrew!"
   },
   "language": {
     "switchLanguage": "Cambiar idioma",
@@ -579,7 +594,8 @@
     "service": "servicio",
     "services": "servicios",
     "loadingSnapshots": "Cargando instantáneas…",
-    "noSnapshots": "Aún no hay instantáneas. Crea una para respaldar tus fórmulas, casks y taps instalados."
+    "noSnapshots": "Aún no hay instantáneas. Crea una para respaldar tus fórmulas, casks y taps instalados.",
+    "updateCheckIncomplete": "No se pudo comprobar las actualizaciones de forma fiable. Consulta el aviso de arriba."
   },
   "repository": {
     "noSelection": "No se seleccionó repositorio",
@@ -626,7 +642,9 @@
   "common": {
     "dismiss": "Descartar",
     "notAvailable": "--",
-    "loading": "Cargando..."
+    "loading": "Cargando...",
+    "switchToDark": "Cambiar al modo oscuro",
+    "switchToLight": "Cambiar al modo claro"
   },
   "updateDialog": {
     "title": "Buscar actualizaciones",
@@ -1033,5 +1051,11 @@
     "cleanup": "Revisar limpieza",
     "loading": "Cargando estadísticas…",
     "empty": "Aún no hay paquetes instalados."
+  },
+  "updateWarning": {
+    "title": "Homebrew no pudo actualizarlo todo",
+    "message": "`brew update` falló, por lo que la lista de actualizaciones puede estar incompleta.",
+    "unreachableTap": "Ya no se puede acceder a {{name}}",
+    "untap": "Remover"
   }
 }

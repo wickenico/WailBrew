@@ -242,7 +242,9 @@
     "latestVersion": "Aktuellste Version",
     "size": "Größe",
     "status": "Status",
-    "actions": "Aktionen"
+    "actions": "Aktionen",
+    "sizeUnavailable": "Größe nicht verfügbar",
+    "resize": "Spalte {{column}} anpassen"
   },
   "footers": {
     "installedFormulas": "Diese Formeln sind bereits auf Ihrem System installiert.",
@@ -476,7 +478,13 @@
     "failedAllPackages": "Fehler beim Laden aller Pakete",
     "failedAllCasks": "Failed to get all casks",
     "failedLeaves": "Fehler beim Laden der Blätter",
-    "failedRepositories": "Fehler beim Laden der Repositories"
+    "failedRepositories": "Fehler beim Laden der Repositories",
+    "operationFailed": "❌ Vorgang fehlgeschlagen: {{error}}",
+    "loadPackageInfo": "❌ Paketinfo konnte nicht geladen werden: {{error}}",
+    "loadSessionLogs": "Sitzungsprotokolle konnten nicht geladen werden.",
+    "refreshPackages": "Pakete konnten nicht aktualisiert werden",
+    "detail": "Fehler: {{error}}",
+    "startupHelp": "💡 Das passiert häufig bei frischen Homebrew-Installationen. Bitte:\n• Stelle sicher, dass Homebrew korrekt installiert ist\n• Führe 'brew doctor' im Terminal aus, um Probleme zu prüfen\n• Warte einige Minuten, bis Homebrew die Einrichtung abgeschlossen hat, und aktualisiere dann\n• Bei der ersten Nutzung muss Homebrew eventuell Formeldaten herunterladen, was dauern kann"
   },
   "about": {
     "title": "Über",
@@ -492,7 +500,10 @@
     "translationTitle": "Übersetzung:",
     "translationThanks": "Ein riesiges Dankeschön an alle, die bisher mitgewirkt haben!",
     "improveTranslations": "→ Übersetzungen verbessern",
-    "copyright": "Copyright © {{year}} Nico Wickersheim. Alle Rechte vorbehalten."
+    "copyright": "Copyright © {{year}} Nico Wickersheim. Alle Rechte vorbehalten.",
+    "developedWith": "Entwickelt mit <wails>Wails</wails> und React",
+    "inspiredBy": "Inspiriert von <cakebrew>Cakebrew</cakebrew> von Bruno Philipe.",
+    "thanks": "Danke für die großartige Arbeit an der ursprünglichen Homebrew-GUI!"
   },
   "language": {
     "switchLanguage": "Sprache wechseln",
@@ -631,7 +642,9 @@
   "common": {
     "dismiss": "Verwerfen",
     "notAvailable": "--",
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "switchToDark": "Zum dunklen Modus wechseln",
+    "switchToLight": "Zum hellen Modus wechseln"
   },
   "updateDialog": {
     "title": "Nach Updates suchen",

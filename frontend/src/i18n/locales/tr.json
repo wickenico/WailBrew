@@ -60,7 +60,8 @@
     "expand": "Kenar çubuğunu genişlet",
     "snapshots": "Anlık Görüntüler",
     "dashboard": "Pano",
-    "security": "Güvenlik"
+    "security": "Güvenlik",
+    "resize": "Kenar çubuğunu yeniden boyutlandır"
   },
   "headers": {
     "installedFormulas": "Yüklü Formüller",
@@ -183,7 +184,8 @@
     "newSnapshot": "Yeni Anlık Görüntü",
     "yesAdopt": "Evet, sahiplen",
     "yesReplace": "Evet, değiştir",
-    "openSystemSettings": "Sistem Ayarları'nı aç"
+    "openSystemSettings": "Sistem Ayarları'nı aç",
+    "forceUntap": "Yine de kaldır"
   },
   "filters": {
     "packageType": "Paket türüne göre filtrele",
@@ -208,7 +210,8 @@
     "noLogs": "Kullanılabilir günlük yok.",
     "reportBug": "Hata bildir",
     "cancel": "İşlemi iptal et",
-    "cancelling": "İptal ediliyor…"
+    "cancelling": "İptal ediliyor…",
+    "failed": "Başarısız"
   },
   "packageInfo": {
     "loading": "(Yükleniyor...)",
@@ -239,7 +242,9 @@
     "latestVersion": "Son sürüm",
     "size": "Boyut",
     "status": "Durum",
-    "actions": "Aksiyonlar"
+    "actions": "Aksiyonlar",
+    "sizeUnavailable": "Boyut kullanılamıyor",
+    "resize": "{{column}} sütununu yeniden boyutlandır"
   },
   "footers": {
     "installedFormulas": "Bu formüller zaten sisteminde yüklü.",
@@ -462,7 +467,8 @@
     "confirmAdoptUncertain": "\"{{name}}\" yalnızca adıyla eşleşti ve \"{{app}}\" uygulamasından farklı bir uygulama olabilir. Yine de sahiplenilsin mi?",
     "confirmAdoptReplace": "Yüklü sürüm \"{{name}}\" cask'inden farklı olduğu için Homebrew \"{{app}}\" uygulamasını sahiplenmedi. Uygulama {{version}} cask sürümüyle değiştirilsin mi? Yalnızca uygulama paketi değiştirilir, ayarlarınız ve verileriniz korunur.",
     "confirmAdoptReplaceOlder": "\"{{app}}\" ({{installed}}), \"{{name}}\" cask'inden ({{version}}) daha eski. Olduğu gibi benimsemek eski uygulama kurulu kalırken {{version}} sürümünü kaydeder ve Homebrew güncelleme sunmaz. Uygulama cask sürümü {{version}} ile değiştirilsin mi? Yalnızca uygulama paketi değiştirilir, ayarlarınız ve verileriniz korunur.",
-    "appManagementRequired": "macOS, WailBrew'un \"{{app}}\" uygulamasını değiştirmesine izin vermiyor. Homebrew sahiplenme sırasında uygulamanın izinlerini düzenlediği için WailBrew'un Uygulama Yönetimi iznine ihtiyacı var. Sistem Ayarları › Gizlilik ve Güvenlik › Uygulama Yönetimi bölümünde WailBrew'a izin verin, WailBrew'u yeniden başlatın ve tekrar deneyin. WailBrew bir terminalden veya IDE'den başlatıldıysa bunun yerine o uygulamaya izin verin ve yeniden başlatın."
+    "appManagementRequired": "macOS, WailBrew'un \"{{app}}\" uygulamasını değiştirmesine izin vermiyor. Homebrew sahiplenme sırasında uygulamanın izinlerini düzenlediği için WailBrew'un Uygulama Yönetimi iznine ihtiyacı var. Sistem Ayarları › Gizlilik ve Güvenlik › Uygulama Yönetimi bölümünde WailBrew'a izin verin, WailBrew'u yeniden başlatın ve tekrar deneyin. WailBrew bir terminalden veya IDE'den başlatıldıysa bunun yerine o uygulamaya izin verin ve yeniden başlatın.",
+    "untapBlockedHint": "Yukarıdaki paketler kurulu olduğu sürece Homebrew bu depoyu kaldırmaz. Bir pakete tıklayıp önce kaldırabilir ya da yine de kaldırabilirsiniz: paketler kurulu kalır ama artık güncelleme almaz."
   },
   "errors": {
     "loadingFormulas": "❌ Formüller yüklenirken bir hata oluştu.!",
@@ -472,7 +478,13 @@
     "failedAllPackages": "Tüm paketler alınamadı",
     "failedAllCasks": "Tüm casks alınamadı",
     "failedLeaves": "Yapraklar alınamadı",
-    "failedRepositories": "Depolar alınamadı"
+    "failedRepositories": "Depolar alınamadı",
+    "operationFailed": "❌ İşlem başarısız oldu: {{error}}",
+    "loadPackageInfo": "❌ Paket bilgisi yüklenemedi: {{error}}",
+    "loadSessionLogs": "Oturum günlükleri yüklenemedi.",
+    "refreshPackages": "Paketler yenilenemedi",
+    "detail": "Hata: {{error}}",
+    "startupHelp": "💡 Bu, yeni Homebrew kurulumlarında sık görülür. Lütfen:\n• Homebrew'un doğru kurulduğundan emin olun\n• Sorunları kontrol etmek için Terminal'de 'brew doctor' çalıştırın\n• Homebrew'un kurulumu tamamlaması için birkaç dakika bekleyin, sonra yenileyin\n• İlk kullanımda Homebrew'un formül verilerini indirmesi gerekebilir, bu zaman alabilir"
   },
   "about": {
     "title": "Hakkında",
@@ -488,7 +500,10 @@
     "translationTitle": "Çeviriler:",
     "translationThanks": "Çevirilere katkıda bulunan herkese çok teşekkürler!",
     "improveTranslations": "→ Çevirileri geliştirmeye yardımcı olun",
-    "copyright": "Telif Hakları © {{year}} Nico Wickersheim. Tüm hakları saklıdır."
+    "copyright": "Telif Hakları © {{year}} Nico Wickersheim. Tüm hakları saklıdır.",
+    "developedWith": "<wails>Wails</wails> ve React ile geliştirildi",
+    "inspiredBy": "Bruno Philipe'in <cakebrew>Cakebrew</cakebrew> uygulamasından esinlenildi.",
+    "thanks": "Orijinal Homebrew arayüzündeki harika çalışma için teşekkürler!"
   },
   "language": {
     "switchLanguage": "Dil değiştir",
@@ -579,7 +594,8 @@
     "service": "hizmet",
     "services": "hizmet",
     "loadingSnapshots": "Anlık görüntüler yükleniyor…",
-    "noSnapshots": "Henüz anlık görüntü yok. Yüklü formüllerinizi, cask'lerinizi ve tap'lerinizi yedeklemek için bir tane oluşturun."
+    "noSnapshots": "Henüz anlık görüntü yok. Yüklü formüllerinizi, cask'lerinizi ve tap'lerinizi yedeklemek için bir tane oluşturun.",
+    "updateCheckIncomplete": "Güncellemeler güvenilir şekilde denetlenemedi. Yukarıdaki bildirime bakın."
   },
   "repository": {
     "noSelection": "Hiçbir depo seçilmedi",
@@ -626,7 +642,9 @@
   "common": {
     "dismiss": "Yoksay",
     "notAvailable": "--",
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "switchToDark": "Koyu moda geç",
+    "switchToLight": "Açık moda geç"
   },
   "updateDialog": {
     "title": "Güncellemeleri denetle",
@@ -1033,5 +1051,11 @@
     "cleanup": "Temizliği gözden geçir",
     "loading": "İstatistikler yükleniyor…",
     "empty": "Henüz yüklü paket yok."
+  },
+  "updateWarning": {
+    "title": "Homebrew her şeyi yenileyemedi",
+    "message": "`brew update` başarısız oldu, bu yüzden güncelleme listesi eksik olabilir.",
+    "unreachableTap": "{{name}} artık erişilemiyor",
+    "untap": "Kaldır"
   }
 }

@@ -60,7 +60,8 @@
     "refresh": "Aggiorna",
     "sponsor": "Sostieni il progetto",
     "collapse": "Comprimi la barra laterale",
-    "expand": "Espandi la barra laterale"
+    "expand": "Espandi la barra laterale",
+    "resize": "Ridimensiona la barra laterale"
   },
   "headers": {
     "installedFormulas": "Formule installate",
@@ -183,7 +184,8 @@
     "newSnapshot": "Nuova istantanea",
     "yesAdopt": "Sì, adotta",
     "yesReplace": "Sì, sostituisci",
-    "openSystemSettings": "Apri Impostazioni di Sistema"
+    "openSystemSettings": "Apri Impostazioni di Sistema",
+    "forceUntap": "Rimuovi comunque"
   },
   "filters": {
     "packageType": "Filtra per tipo di pacchetto",
@@ -208,7 +210,8 @@
     "noLogs": "Nessun registro disponibile.",
     "reportBug": "Segnala un bug",
     "cancel": "Annulla operazione",
-    "cancelling": "Annullamento…"
+    "cancelling": "Annullamento…",
+    "failed": "Non riuscito"
   },
   "packageInfo": {
     "loading": "(Caricamento…)",
@@ -239,7 +242,9 @@
     "latestVersion": "Ultima versione",
     "size": "Dimensione",
     "status": "Stato",
-    "actions": "Azioni"
+    "actions": "Azioni",
+    "sizeUnavailable": "Dimensione non disponibile",
+    "resize": "Ridimensiona la colonna {{column}}"
   },
   "footers": {
     "installedFormulas": "Queste formule sono già installate nel sistema.",
@@ -462,7 +467,8 @@
     "confirmAdoptUncertain": "\"{{name}}\" è stato trovato solo tramite il nome e potrebbe essere un'app diversa da \"{{app}}\". Adottarla comunque?",
     "confirmAdoptReplace": "Homebrew non ha adottato \"{{app}}\" perché la versione installata è diversa dal cask \"{{name}}\". Sostituire l'app con la versione {{version}} del cask? Viene sostituito solo il bundle dell'app, impostazioni e dati vengono mantenuti.",
     "confirmAdoptReplaceOlder": "\"{{app}}\" è più vecchia ({{installed}}) del cask \"{{name}}\" ({{version}}). Adottarla così com'è registrerebbe la versione {{version}} mentre la vecchia app resta installata, e Homebrew non proporrebbe aggiornamenti. Sostituire l'app con la versione {{version}} del cask? Viene sostituito solo il bundle dell'app, impostazioni e dati restano.",
-    "appManagementRequired": "macOS non consente a WailBrew di modificare \"{{app}}\". Homebrew modifica i permessi dell'app durante l'adozione, quindi WailBrew ha bisogno dell'autorizzazione Gestione app. Consenti WailBrew in Impostazioni di Sistema › Privacy e sicurezza › Gestione app, riavvia WailBrew e riprova. Se WailBrew è stato avviato da un terminale o da un IDE, consenti invece quell'app e riavviala."
+    "appManagementRequired": "macOS non consente a WailBrew di modificare \"{{app}}\". Homebrew modifica i permessi dell'app durante l'adozione, quindi WailBrew ha bisogno dell'autorizzazione Gestione app. Consenti WailBrew in Impostazioni di Sistema › Privacy e sicurezza › Gestione app, riavvia WailBrew e riprova. Se WailBrew è stato avviato da un terminale o da un IDE, consenti invece quell'app e riavviala.",
+    "untapBlockedHint": "Homebrew non rimuoverà questo tap finché i pacchetti qui sopra sono installati. Fai clic su un pacchetto per aprirlo e disinstallarlo prima, oppure rimuovi comunque: i pacchetti restano installati ma non ricevono più aggiornamenti."
   },
   "errors": {
     "loadingFormulas": "❌ Errore durante il caricamento delle formule!",
@@ -472,7 +478,13 @@
     "failedAllPackages": "Impossibile recuperare tutti i pacchetti",
     "failedAllCasks": "Impossibile recuperare tutti i cask",
     "failedLeaves": "Impossibile recuperare i pacchetti indipendenti",
-    "failedRepositories": "Impossibile recuperare i repository"
+    "failedRepositories": "Impossibile recuperare i repository",
+    "operationFailed": "❌ Operazione non riuscita: {{error}}",
+    "loadPackageInfo": "❌ Impossibile caricare le informazioni del pacchetto: {{error}}",
+    "loadSessionLogs": "Impossibile caricare i log di sessione.",
+    "refreshPackages": "Impossibile aggiornare i pacchetti",
+    "detail": "Errore: {{error}}",
+    "startupHelp": "💡 Succede spesso con le nuove installazioni di Homebrew. Per favore:\n• Assicurati che Homebrew sia installato correttamente\n• Esegui 'brew doctor' nel Terminale per cercare problemi\n• Attendi qualche minuto che Homebrew finisca la configurazione, poi aggiorna\n• Al primo utilizzo Homebrew potrebbe dover scaricare i dati delle formule, il che può richiedere tempo"
   },
   "about": {
     "title": "Informazioni su",
@@ -488,7 +500,10 @@
     "translationTitle": "Traduzioni:",
     "translationThanks": "Un enorme grazie a tutte le persone che hanno contribuito alle traduzioni!",
     "improveTranslations": "→ Aiuta a migliorare le traduzioni",
-    "copyright": "Copyright © {{year}} Nico Wickersheim. Tutti i diritti riservati."
+    "copyright": "Copyright © {{year}} Nico Wickersheim. Tutti i diritti riservati.",
+    "developedWith": "Sviluppato con <wails>Wails</wails> e React",
+    "inspiredBy": "Ispirato a <cakebrew>Cakebrew</cakebrew> di Bruno Philipe.",
+    "thanks": "Grazie per l'ottimo lavoro sulla GUI originale di Homebrew!"
   },
   "language": {
     "switchLanguage": "Cambia lingua",
@@ -579,7 +594,8 @@
     "repository": "repository",
     "repositories": "repository",
     "service": "servizio",
-    "services": "servizi"
+    "services": "servizi",
+    "updateCheckIncomplete": "Impossibile verificare gli aggiornamenti in modo affidabile. Vedi l'avviso sopra."
   },
   "repository": {
     "noSelection": "Nessun repository selezionato",
@@ -679,7 +695,9 @@
   "common": {
     "dismiss": "Ignora",
     "notAvailable": "--",
-    "loading": "Caricamento…"
+    "loading": "Caricamento…",
+    "switchToDark": "Passa alla modalità scura",
+    "switchToLight": "Passa alla modalità chiara"
   },
   "updateDialog": {
     "title": "Controlla aggiornamenti",
@@ -1033,5 +1051,11 @@
     "cleanup": "Controlla la pulizia",
     "loading": "Caricamento statistiche…",
     "empty": "Nessun pacchetto installato."
+  },
+  "updateWarning": {
+    "title": "Homebrew non è riuscito ad aggiornare tutto",
+    "message": "`brew update` non è riuscito, quindi l'elenco degli aggiornamenti potrebbe essere incompleto.",
+    "unreachableTap": "{{name}} non è più raggiungibile",
+    "untap": "Rimuovi"
   }
 }

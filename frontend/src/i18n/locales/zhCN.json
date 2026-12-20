@@ -60,7 +60,8 @@
     "expand": "展开侧边栏",
     "snapshots": "快照",
     "dashboard": "仪表盘",
-    "security": "安全"
+    "security": "安全",
+    "resize": "调整侧边栏大小"
   },
   "headers": {
     "installedFormulas": "已安装的 Formulae",
@@ -183,7 +184,8 @@
     "newSnapshot": "新建快照",
     "yesAdopt": "纳入管理",
     "yesReplace": "是，替换",
-    "openSystemSettings": "打开系统设置"
+    "openSystemSettings": "打开系统设置",
+    "forceUntap": "仍然移除"
   },
   "filters": {
     "packageType": "按软件包类型筛选",
@@ -208,7 +210,8 @@
     "noLogs": "暂无日志。",
     "reportBug": "报告错误",
     "cancel": "取消操作",
-    "cancelling": "正在取消…"
+    "cancelling": "正在取消…",
+    "failed": "失败"
   },
   "infoInspector": {
     "title": "软件包详情",
@@ -508,7 +511,8 @@
     "confirmAdoptUncertain": "“{{name}}”仅在名称上与“{{app}}”匹配，可能并非同一应用。仍要纳入管理吗？",
     "confirmAdoptReplace": "由于版本与 Cask“{{name}}”不一致，Homebrew 无法将“{{app}}”纳入管理。要用 Cask 版本 {{version}} 替换该应用吗？此操作只替换应用包，保留设置和数据。",
     "confirmAdoptReplaceOlder": "“{{app}}”的已安装版本（{{installed}}）比 Cask“{{name}}”的版本（{{version}}）旧。直接纳入管理会将版本登记为 {{version}}，但旧版应用仍会保留，Homebrew 也不会提示更新。要用 Cask 版本 {{version}} 替换该应用吗？此操作只替换应用包，保留设置和数据。",
-    "appManagementRequired": "macOS 不允许 WailBrew 修改 “{{app}}”。Homebrew 将应用纳入管理时会调整应用的权限，因此 WailBrew 需要“App 管理”权限。请在“系统设置 › 隐私与安全性 › App 管理”中允许 WailBrew，然后重新启动 WailBrew 并重试。如果 WailBrew 是从终端或 IDE 启动的，请改为允许该应用并将其重新启动。"
+    "appManagementRequired": "macOS 不允许 WailBrew 修改 “{{app}}”。Homebrew 将应用纳入管理时会调整应用的权限，因此 WailBrew 需要“App 管理”权限。请在“系统设置 › 隐私与安全性 › App 管理”中允许 WailBrew，然后重新启动 WailBrew 并重试。如果 WailBrew 是从终端或 IDE 启动的，请改为允许该应用并将其重新启动。",
+    "untapBlockedHint": "只要上面的软件包仍已安装，Homebrew 就不会移除此软件源。点击软件包可打开并先卸载它，或仍然移除：软件包会保持安装，但不再收到更新。"
   },
   "errors": {
     "loadingFormulas": "❌ 加载 Formulae 失败！",
@@ -634,7 +638,8 @@
     "service": "个服务",
     "services": "个服务",
     "loadingSnapshots": "正在加载快照…",
-    "noSnapshots": "还没有快照。创建一个以备份已安装的 Formula、Cask 和软件源。"
+    "noSnapshots": "还没有快照。创建一个以备份已安装的 Formula、Cask 和软件源。",
+    "updateCheckIncomplete": "无法可靠地检查更新。请参阅上方提示。"
   },
   "repository": {
     "noSelection": "未选择软件源",
@@ -1090,5 +1095,11 @@
     "cleanup": "查看清理项",
     "loading": "正在加载统计信息…",
     "empty": "尚未安装任何软件包。"
+  },
+  "updateWarning": {
+    "title": "Homebrew 无法刷新全部内容",
+    "message": "`brew update` 失败，因此更新列表可能不完整。",
+    "unreachableTap": "无法再访问 {{name}}",
+    "untap": "移除"
   }
 }
