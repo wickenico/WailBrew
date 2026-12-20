@@ -820,8 +820,8 @@ export function UnpinBrewPackage(packageName: string): $CancellablePromise<strin
     return $Call.ByID(1157943479, packageName);
 }
 
-export function UntapBrewRepository(repositoryName: string): $CancellablePromise<string> {
-    return $Call.ByID(3873259531, repositoryName);
+export function UntapBrewRepository(repositoryName: string, force: boolean): $CancellablePromise<string> {
+    return $Call.ByID(3873259531, repositoryName, force);
 }
 
 /**

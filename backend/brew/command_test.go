@@ -154,7 +154,7 @@ func TestBuildTapArgs(t *testing.T) {
 }
 
 func TestBuildUntapAndTrustArgs(t *testing.T) {
-	if got, want := BuildUntapArgs("user/repo"), []string{"untap", "user/repo"}; !reflect.DeepEqual(got, want) {
+	if got, want := BuildUntapArgs("user/repo", false), []string{"untap", "user/repo"}; !reflect.DeepEqual(got, want) {
 		t.Errorf("BuildUntapArgs() = %v, want %v", got, want)
 	}
 	if got, want := BuildTrustArgs("user/repo"), []string{"trust", "user/repo"}; !reflect.DeepEqual(got, want) {

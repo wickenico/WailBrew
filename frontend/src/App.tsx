@@ -1,5 +1,5 @@
 import { Browser } from "@wailsio/runtime";
-import { PartyPopper } from "lucide-react";
+import { AlertTriangle, PartyPopper } from "lucide-react";
 import type React from "react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
@@ -43,6 +43,7 @@ import { useTaps } from "./hooks/useTaps";
 import { useUninstallOperation } from "./hooks/useUninstallOperation";
 import { useUpdatableSizes } from "./hooks/useUpdatableSizes";
 import { useUpdateOperations } from "./hooks/useUpdateOperations";
+import { useUpdateWarning } from "./hooks/useUpdateWarning";
 import { useVulnerabilityScan } from "./hooks/useVulnerabilityScan";
 import { useXcodeLicenseError } from "./hooks/useXcodeLicenseError";
 import { errorMessage } from "./utils/errors";
@@ -93,6 +94,7 @@ import TitleBar from "./components/TitleBar";
 import TrendingView from "./components/TrendingView";
 import UntrustedTapsBanner from "./components/UntrustedTapsBanner";
 import UpdateDialog from "./components/UpdateDialog";
+import UpdateWarningBanner from "./components/UpdateWarningBanner";
 import UpgradeQueueList from "./components/UpgradeQueueList";
 import XcodeLicenseBanner from "./components/XcodeLicenseBanner";
 import type { PackageEntry, RepositoryEntry, View } from "./types";
@@ -128,6 +130,7 @@ const WailBrewApp = () => {
         handleSwitchBrewPath,
         dismissBrewLocationSuggestion,
     } = useBrewLocation({ setError, refreshPackages: () => handleRefreshPackages() });
+    const updateWarning = useUpdateWarning();
     const {
         allPackages,
         setAllPackages,
@@ -322,6 +325,8 @@ const WailBrewApp = () => {
         handleUntapConfirmed,
         untapLogs,
         untapLogPackages,
+        untapFailed,
+        handleForceUntap,
         closeUntapLogs,
         showTapInput,
         openTapInput,
@@ -1207,15 +1212,29 @@ const WailBrewApp = () => {
                                 )
                             }
                             errors={[error, updatableError]}
+                            notices={
+                                <UpdateWarningBanner
+                                    warning={updateWarning}
+                                    onUntap={(tap) => requestUntap({ name: tap, status: "Active" })}
+                                />
+                            }
                             content={
                                 updatablePackages.length === 0 &&
                                 !loading &&
                                 !switchingOutdatedMode &&
                                 !updatableError ? (
-                                    <div className="all-up-to-date">
-                                        <PartyPopper size={48} strokeWidth={1.5} />
-                                        <p>{t("table.allUpToDate")}</p>
-                                    </div>
+                                    // A failed `brew update` means an empty list proves nothing (#690)
+                                    updateWarning ? (
+                                        <div className="all-up-to-date">
+                                            <AlertTriangle size={48} strokeWidth={1.5} style={{ color: "#f59e0b" }} />
+                                            <p>{t("table.updateCheckIncomplete")}</p>
+                                        </div>
+                                    ) : (
+                                        <div className="all-up-to-date">
+                                            <PartyPopper size={48} strokeWidth={1.5} />
+                                            <p>{t("table.allUpToDate")}</p>
+                                        </div>
+                                    )
                                 ) : (
                                     <PackageTable
                                         ref={view === "updatable" ? packageTableRef : null}
@@ -1722,10 +1741,20 @@ const WailBrewApp = () => {
                         }
                         log={untapLogs}
                         isRunning={false}
+                        failed={untapFailed}
                         clickablePackages={untapLogPackages}
                         onPackageClick={handleUntapPackageClick}
                         onClose={closeUntapLogs}
-                    />
+                    >
+                        {untapFailed && untapLogPackages.length > 0 && (
+                            <>
+                                <p className="log-dialog-hint">{t("dialogs.untapBlockedHint")}</p>
+                                <button type="button" className="log-dialog-btn" onClick={handleForceUntap}>
+                                    {t("buttons.forceUntap")}
+                                </button>
+                            </>
+                        )}
+                    </LogDialog>
                     <LogDialog
                         open={tapLogs !== null}
                         title={

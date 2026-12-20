@@ -11,7 +11,6 @@ import {
 import { NewPackagesToast, showAppToast } from "../components/AppToast";
 import type { RepositoryEntry } from "../types";
 import { errorMessage } from "../utils/errors";
-import { parseUntapBlockers } from "../utils/untap";
 import { useOperationListeners } from "./useOperationListeners";
 
 interface TapsOptions {
@@ -38,7 +37,9 @@ export function useTaps(options: TapsOptions) {
     const [showUntapConfirm, setShowUntapConfirm] = useState(false);
     const [showTapInput, setShowTapInput] = useState(false);
     const [untapLogs, setUntapLogs] = useState<string | null>(null);
+    // Installed packages that make Homebrew refuse the untap
     const [untapLogPackages, setUntapLogPackages] = useState<string[]>([]);
+    const [untapFailed, setUntapFailed] = useState(false);
     const [tapLogs, setTapLogs] = useState<string | null>(null);
     const [tappingRepository, setTappingRepository] = useState<string | null>(null);
     const [repositoryInfoLogs, setRepositoryInfoLogs] = useState<string | null>(null);
@@ -64,55 +65,68 @@ export function useTaps(options: TapsOptions) {
         optionsRef.current.requestUntrust(repo.name);
     };
 
-    const handleUntapConfirmed = async () => {
+    const runUntap = async (force: boolean) => {
         if (!selectedRepository) return;
         const name = selectedRepository.name;
         setShowUntapConfirm(false);
-        const initialLog = t("dialogs.untapping", { name });
-        setUntapLogs(initialLog);
+        setUntapLogPackages([]);
+        setUntapFailed(false);
+        setUntapLogs(t("dialogs.untapping", { name }));
 
-        // Accumulate logs in a holder so the full text can be inspected on completion
-        const logs = { current: initialLog };
+        // The backend reports the outcome with events, not through the log text
+        let failed = false;
 
         listeners.listen(
             "repositoryUntapProgress",
             (progress: string) => {
-                setUntapLogs((prevLogs) => {
-                    const next = prevLogs
-                        ? `${prevLogs}\n${progress}`
-                        : `${t("dialogs.untapLogs", { name })}\n${progress}`;
-                    logs.current = next;
-                    return next;
-                });
+                setUntapLogs((prevLogs) =>
+                    prevLogs ? `${prevLogs}\n${progress}` : `${t("dialogs.untapLogs", { name })}\n${progress}`,
+                );
             },
             "repositoryUntapComplete",
-            async (finalMessage: string) => {
-                const blockers = parseUntapBlockers(`${logs.current}\n${finalMessage}`);
-                if (blockers.length > 0) {
-                    // Keep the log open so the user can jump to the blocking packages
-                    setUntapLogPackages(blockers);
+            async () => {
+                if (failed) {
+                    // Keep the log open: it explains why the tap is still there
+                    setUntapFailed(true);
                     return;
                 }
-
                 await optionsRef.current.refreshPackages();
                 setUntapLogs(null);
-                setUntapLogPackages([]);
+            },
+            {
+                repositoryUntapFailed: () => {
+                    failed = true;
+                },
+                repositoryUntapBlocked: (payload: string) => {
+                    try {
+                        const names = JSON.parse(payload);
+                        if (Array.isArray(names)) setUntapLogPackages(names.map(String));
+                    } catch {
+                        // Without the list the log still shows Homebrew's own message
+                    }
+                },
             },
         );
 
         try {
-            await UntapBrewRepository(name);
+            await UntapBrewRepository(name, force);
         } catch (error) {
             // The backend call itself failed, so no "complete" event will come
             const message = t("errors.operationFailed", { error: String(error) });
             setUntapLogs((prevLogs) => (prevLogs ? `${prevLogs}\n${message}` : message));
+            setUntapFailed(true);
             listeners.stop();
         }
     };
 
+    const handleUntapConfirmed = () => runUntap(false);
+    /** Untaps although installed packages come from the tap (`brew untap --force`). */
+    const handleForceUntap = () => runUntap(true);
+
     const closeUntapLogs = () => {
         setUntapLogs(null);
         setUntapLogPackages([]);
+        setUntapFailed(false);
     };
 
     const handleTapConfirmed = async (tapName: string, tapURL: string) => {
@@ -225,6 +239,8 @@ export function useTaps(options: TapsOptions) {
         handleUntapConfirmed,
         untapLogs,
         untapLogPackages,
+        untapFailed,
+        handleForceUntap,
         closeUntapLogs,
         showTapInput,
         openTapInput: () => setShowTapInput(true),

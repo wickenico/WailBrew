@@ -2231,6 +2231,12 @@ body {
   color: #2196F3;
 }
 
+.log-dialog-badge.failed {
+  background-color: rgba(239, 83, 80, 0.1);
+  border: 1px solid rgba(239, 83, 80, 0.35);
+  color: #ef5350;
+}
+
 .log-content-wrapper {
   position: relative;
   flex: 1;
@@ -5269,4 +5275,25 @@ body {
 .upgrade-queue-remove:hover {
   color: var(--danger, #ef4444);
   background: var(--glass-border);
+}
+
+.update-warning-banner {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0.75rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 10px;
+}
+
+.update-warning-detail {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  word-break: break-word;
+}
+
+.log-dialog-hint {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--text-secondary);
 }

@@ -36,6 +36,8 @@ type Service interface {
 	// Database operations
 	UpdateBrewDatabase() error
 	UpdateBrewDatabaseWithOutput() (string, error)
+	// GetBrewUpdateWarning explains the last `brew update` when it failed, else nil.
+	GetBrewUpdateWarning() *UpdateWarning
 	ParseNewPackagesFromUpdateOutput(output string) *NewPackagesInfo
 	CheckForNewPackages() (*NewPackagesInfo, error)
 
@@ -58,7 +60,7 @@ type Service interface {
 
 	// Tap operations
 	TapBrewRepository(ctx context.Context, repositoryName, repositoryURL string) string
-	UntapBrewRepository(ctx context.Context, repositoryName string) string
+	UntapBrewRepository(ctx context.Context, repositoryName string, force bool) string
 	TrustBrewTap(ctx context.Context, tapName string) (string, error)
 	UntrustBrewTap(ctx context.Context, tapName string) (string, error)
 
@@ -341,6 +343,10 @@ func (s *serviceImpl) UpdateBrewDatabaseWithOutput() (string, error) {
 	return s.databaseService.UpdateBrewDatabaseWithOutput()
 }
 
+func (s *serviceImpl) GetBrewUpdateWarning() *UpdateWarning {
+	return s.databaseService.UpdateWarning()
+}
+
 func (s *serviceImpl) ParseNewPackagesFromUpdateOutput(output string) *NewPackagesInfo {
 	return s.databaseService.ParseNewPackagesFromUpdateOutput(output)
 }
@@ -462,8 +468,8 @@ func (s *serviceImpl) TapBrewRepository(ctx context.Context, repositoryName, rep
 	return s.tapService.TapBrewRepository(ctx, repositoryName, repositoryURL)
 }
 
-func (s *serviceImpl) UntapBrewRepository(ctx context.Context, repositoryName string) string {
-	return s.tapService.UntapBrewRepository(ctx, repositoryName)
+func (s *serviceImpl) UntapBrewRepository(ctx context.Context, repositoryName string, force bool) string {
+	return s.tapService.UntapBrewRepository(ctx, repositoryName, force)
 }
 
 func (s *serviceImpl) TrustBrewTap(ctx context.Context, tapName string) (string, error) {

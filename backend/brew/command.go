@@ -109,8 +109,12 @@ func BuildTapArgs(name, url string) []string {
 	return args
 }
 
-// BuildUntapArgs builds the arguments for untapping a repository.
-func BuildUntapArgs(name string) []string {
+// BuildUntapArgs builds the arguments for untapping a repository. force
+// untaps even while formulae or casks from the tap are installed.
+func BuildUntapArgs(name string, force bool) []string {
+	if force {
+		return []string{"untap", "--force", name}
+	}
 	return []string{"untap", name}
 }
 

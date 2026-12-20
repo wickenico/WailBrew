@@ -184,7 +184,8 @@
     "newSnapshot": "Neuer Schnappschuss",
     "yesAdopt": "Ja, adoptieren",
     "yesReplace": "Ja, ersetzen",
-    "openSystemSettings": "Systemeinstellungen öffnen"
+    "openSystemSettings": "Systemeinstellungen öffnen",
+    "forceUntap": "Trotzdem untappen"
   },
   "filters": {
     "packageType": "Nach Pakettyp filtern",
@@ -209,7 +210,8 @@
     "noLogs": "Keine Logs verfügbar.",
     "reportBug": "Fehler melden",
     "cancel": "Vorgang abbrechen",
-    "cancelling": "Wird abgebrochen…"
+    "cancelling": "Wird abgebrochen…",
+    "failed": "Fehlgeschlagen"
   },
   "packageInfo": {
     "loading": "(Lade…)",
@@ -463,7 +465,8 @@
     "confirmAdoptUncertain": "\"{{name}}\" wurde nur über den Namen gefunden und könnte eine andere App als \"{{app}}\" sein. Trotzdem adoptieren?",
     "confirmAdoptReplace": "Homebrew hat \"{{app}}\" nicht adoptiert, weil die installierte Version vom Cask \"{{name}}\" abweicht. App durch die Cask-Version {{version}} ersetzen? Nur das App-Bundle wird ersetzt, deine Einstellungen und Daten bleiben erhalten.",
     "confirmAdoptReplaceOlder": "\"{{app}}\" ist älter ({{installed}}) als der Cask \"{{name}}\" ({{version}}). Beim reinen Übernehmen würde Version {{version}} eingetragen, während die alte App installiert bleibt, und Homebrew böte kein Update an. App durch die Cask-Version {{version}} ersetzen? Nur das App-Bundle wird ersetzt, Einstellungen und Daten bleiben erhalten.",
-    "appManagementRequired": "macOS erlaubt WailBrew nicht, \"{{app}}\" zu verändern. Homebrew passt beim Adoptieren die Berechtigungen der App an, deshalb braucht WailBrew die Berechtigung „App-Verwaltung“. Erlaube WailBrew unter Systemeinstellungen › Datenschutz & Sicherheit › App-Verwaltung, starte WailBrew neu und versuche es erneut. Wurde WailBrew aus einem Terminal oder einer IDE gestartet, erlaube stattdessen diese App und starte sie neu."
+    "appManagementRequired": "macOS erlaubt WailBrew nicht, \"{{app}}\" zu verändern. Homebrew passt beim Adoptieren die Berechtigungen der App an, deshalb braucht WailBrew die Berechtigung „App-Verwaltung“. Erlaube WailBrew unter Systemeinstellungen › Datenschutz & Sicherheit › App-Verwaltung, starte WailBrew neu und versuche es erneut. Wurde WailBrew aus einem Terminal oder einer IDE gestartet, erlaube stattdessen diese App und starte sie neu.",
+    "untapBlockedHint": "Homebrew entfernt dieses Repository nicht, solange die Pakete oben installiert sind. Klicke auf ein Paket, um es zu öffnen und zuerst zu deinstallieren, oder untappe trotzdem: Die Pakete bleiben installiert, erhalten aber keine Updates mehr."
   },
   "errors": {
     "loadingFormulas": "❌ Fehler beim Laden der Formeln!",
@@ -580,7 +583,8 @@
     "service": "Dienst",
     "services": "Dienste",
     "loadingSnapshots": "Schnappschüsse werden geladen…",
-    "noSnapshots": "Noch keine Schnappschüsse. Erstelle einen, um deine installierten Formeln, Casks und Taps zu sichern."
+    "noSnapshots": "Noch keine Schnappschüsse. Erstelle einen, um deine installierten Formeln, Casks und Taps zu sichern.",
+    "updateCheckIncomplete": "Updates konnten nicht zuverlässig geprüft werden. Siehe den Hinweis oben."
   },
   "repository": {
     "noSelection": "Kein Repository ausgewählt",
@@ -1034,5 +1038,11 @@
     "cleanup": "Cleanup prüfen",
     "loading": "Statistiken werden geladen…",
     "empty": "Noch keine Pakete installiert."
+  },
+  "updateWarning": {
+    "title": "Homebrew konnte nicht alles aktualisieren",
+    "message": "`brew update` ist fehlgeschlagen, daher ist die Liste der Updates möglicherweise unvollständig.",
+    "unreachableTap": "{{name}} ist nicht mehr erreichbar",
+    "untap": "Untap"
   }
 }

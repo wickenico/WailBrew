@@ -2,6 +2,7 @@ package brew
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"regexp"
@@ -167,42 +168,81 @@ func (s *TapService) TapBrewRepository(ctx context.Context, repositoryName, repo
 	return successMsg
 }
 
-// UntapBrewRepository untaps a repository with live progress updates
-func (s *TapService) UntapBrewRepository(ctx context.Context, repositoryName string) string {
+// untapBlockerMarker is the line `brew untap` prints before the installed
+// formulae and casks that keep a tap from being removed.
+const untapBlockerMarker = "contains the following installed"
+
+// ParseUntapBlockers returns the installed formulae and casks that make
+// `brew untap` refuse, from its error output. Homebrew lists them as
+// "owner/repo/name"; only the name is returned, as shown in the package lists.
+// It returns nil for every other failure.
+func ParseUntapBlockers(output string) []string {
+	var blockers []string
+	seen := map[string]bool{}
+	inList := false
+	for _, line := range strings.Split(output, "\n") {
+		trimmed := strings.TrimSpace(line)
+		if strings.Contains(trimmed, untapBlockerMarker) {
+			inList = true
+			continue
+		}
+		if !inList {
+			continue
+		}
+		// The list ends at the first blank line or Homebrew's next message.
+		if trimmed == "" || strings.HasPrefix(trimmed, "==>") || strings.Contains(trimmed, " ") {
+			break
+		}
+		name := trimmed[strings.LastIndex(trimmed, "/")+1:]
+		if name != "" && !seen[name] {
+			seen[name] = true
+			blockers = append(blockers, name)
+		}
+	}
+	return blockers
+}
+
+// UntapBrewRepository untaps a repository with live progress updates. force
+// untaps even while formulae or casks from the tap are installed. When Homebrew
+// refuses because of installed packages, the "repositoryUntapBlocked" event
+// carries them as a JSON array before the complete event.
+func (s *TapService) UntapBrewRepository(ctx context.Context, repositoryName string, force bool) string {
 	// Emit initial progress
 	startMessage := s.getBackendMsg("backend.untap.start", map[string]string{"name": repositoryName})
 	s.eventEmitter.Emit("repositoryUntapProgress", startMessage)
 
-	cmd, cancel := operationCommand(ctx, s.brewPath, BuildUntapArgs(repositoryName)...)
+	// fail ends the operation. The "repositoryUntapFailed" event tells the UI to
+	// keep the log open: it must not guess the outcome from localized text.
+	fail := func(msg string) string {
+		s.eventEmitter.Emit("repositoryUntapFailed", msg)
+		s.eventEmitter.Emit("repositoryUntapProgress", msg)
+		s.eventEmitter.Emit("repositoryUntapComplete", msg)
+		return msg
+	}
+
+	cmd, cancel := operationCommand(ctx, s.brewPath, BuildUntapArgs(repositoryName, force)...)
 	defer cancel()
 	system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
 
-	phase, _, err := runStreamingCommandLogged(s.logCallback, cmd,
+	phase, stderrStr, err := runStreamingCommandLogged(s.logCallback, cmd,
 		func(line string) { s.eventEmitter.Emit("repositoryUntapProgress", fmt.Sprintf("🗑️ %s", line)) },
 		func(line string) { s.eventEmitter.Emit("repositoryUntapProgress", fmt.Sprintf("⚠️ %s", line)) },
 	)
 
 	switch phase {
 	case phaseStdoutPipe:
-		errorMsg := s.getBackendMsg("backend.errors.creatingPipe", map[string]string{"error": err.Error()})
-		s.eventEmitter.Emit("repositoryUntapProgress", errorMsg)
-		s.eventEmitter.Emit("repositoryUntapComplete", errorMsg)
-		return errorMsg
+		return fail(s.getBackendMsg("backend.errors.creatingPipe", map[string]string{"error": err.Error()}))
 	case phaseStderrPipe:
-		errorMsg := s.getBackendMsg("backend.errors.creatingErrorPipe", map[string]string{"error": err.Error()})
-		s.eventEmitter.Emit("repositoryUntapProgress", errorMsg)
-		s.eventEmitter.Emit("repositoryUntapComplete", errorMsg)
-		return errorMsg
+		return fail(s.getBackendMsg("backend.errors.creatingErrorPipe", map[string]string{"error": err.Error()}))
 	case phaseStart:
-		errorMsg := s.getBackendMsg("backend.errors.startingUntap", map[string]string{"error": err.Error()})
-		s.eventEmitter.Emit("repositoryUntapProgress", errorMsg)
-		s.eventEmitter.Emit("repositoryUntapComplete", errorMsg)
-		return errorMsg
+		return fail(s.getBackendMsg("backend.errors.startingUntap", map[string]string{"error": err.Error()}))
 	case phaseRun:
-		errorMsg := s.getBackendMsg("backend.untap.failed", map[string]string{"name": repositoryName, "error": err.Error()})
-		s.eventEmitter.Emit("repositoryUntapProgress", errorMsg)
-		s.eventEmitter.Emit("repositoryUntapComplete", errorMsg)
-		return errorMsg
+		if blockers := ParseUntapBlockers(stderrStr); len(blockers) > 0 {
+			if data, jsonErr := json.Marshal(blockers); jsonErr == nil {
+				s.eventEmitter.Emit("repositoryUntapBlocked", string(data))
+			}
+		}
+		return fail(s.getBackendMsg("backend.untap.failed", map[string]string{"name": repositoryName, "error": err.Error()}))
 	}
 
 	// Success

@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -507,7 +508,25 @@ func (a *App) GetStartupData() *StartupData {
 
 // GetStartupDataWithUpdate returns startup data after updating the database
 func (a *App) GetStartupDataWithUpdate() *StartupData {
-	return a.brewService.GetStartupDataWithUpdate()
+	data := a.brewService.GetStartupDataWithUpdate()
+	a.emitUpdateWarning()
+	return data
+}
+
+// emitUpdateWarning tells the UI whether the last `brew update` failed. The
+// payload is a JSON UpdateWarning, or empty when the update succeeded, so the
+// UI can drop an earlier warning.
+func (a *App) emitUpdateWarning() {
+	if a.eventEmitter == nil {
+		return
+	}
+	payload := ""
+	if warning := a.brewService.GetBrewUpdateWarning(); warning != nil {
+		if data, err := json.Marshal(warning); err == nil {
+			payload = string(data)
+		}
+	}
+	a.eventEmitter.Emit("brewUpdateWarning", payload)
 }
 
 // ClearBrewCache clears the brew command cache (useful after install/remove operations)
@@ -638,9 +657,11 @@ func (a *App) GetBrewUpdatablePackagesWithUpdate() [][]string {
 		}
 	*/
 	_ = updateOutput // Suppress unused variable warning
-	_ = err          // Suppress unused variable warning
+	_ = err          // Reported via the brewUpdateWarning event instead
 
-	return a.brewService.GetBrewUpdatablePackages()
+	packages := a.brewService.GetBrewUpdatablePackages()
+	a.emitUpdateWarning()
+	return packages
 }
 
 func (a *App) InstallBrewPackage(packageName string, isCask bool) string {
@@ -701,8 +722,8 @@ func (a *App) TapBrewRepository(repositoryName, repositoryURL string) string {
 	return a.brewService.TapBrewRepository(a.ctx, repositoryName, repositoryURL)
 }
 
-func (a *App) UntapBrewRepository(repositoryName string) string {
-	return a.brewService.UntapBrewRepository(a.ctx, repositoryName)
+func (a *App) UntapBrewRepository(repositoryName string, force bool) string {
+	return a.brewService.UntapBrewRepository(a.ctx, repositoryName, force)
 }
 
 // TrustBrewTap trusts a non-official tap so Homebrew 6 will load/install from it.
@@ -776,7 +797,7 @@ func (a *App) PreviewBrewCommand(action string, targets []string, isCask bool, z
 		if target == "" {
 			return ""
 		}
-		return brew.FormatCommand(brew.BuildUntapArgs(target))
+		return brew.FormatCommand(brew.BuildUntapArgs(target, false))
 	case "untrust":
 		if target == "" {
 			return ""

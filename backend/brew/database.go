@@ -2,6 +2,7 @@ package brew
 
 import (
 	"fmt"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -21,6 +22,62 @@ type DatabaseService struct {
 	updateMutex      sync.Mutex
 	lastUpdateTime   time.Time
 	lastUpdateErr    error
+	// lastUpdateOutput is what the last failed `brew update` printed, so the
+	// failure can be explained (which tap, what to do) and stays available
+	// while the retry cooldown serves the cached error.
+	lastUpdateOutput string
+}
+
+// UpdateWarning describes a failed `brew update`. Homebrew still lists the
+// packages it knows about, but they may be stale or incomplete, so the UI must
+// not present an empty outdated list as "everything is up to date".
+type UpdateWarning struct {
+	// Message is the most telling error line of the update output.
+	Message string `json:"message"`
+	// BrokenTaps are taps Homebrew could not reach any more (e.g. the remote
+	// repository was deleted). They are candidates for `brew untap`.
+	BrokenTaps []string `json:"brokenTaps"`
+}
+
+// missingTapRe matches "Error: owner/homebrew-repo does not exist!".
+var missingTapRe = regexp.MustCompile(`(?m)Error:\s+([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+) does not exist!`)
+
+// ParseUpdateWarning explains the output of a failed `brew update`.
+func ParseUpdateWarning(output string) *UpdateWarning {
+	warning := &UpdateWarning{BrokenTaps: []string{}}
+	seen := map[string]bool{}
+	for _, m := range missingTapRe.FindAllStringSubmatch(output, -1) {
+		owner, repo, _ := strings.Cut(m[1], "/")
+		// Homebrew reports the repository name; taps are listed without "homebrew-".
+		name := owner + "/" + strings.TrimPrefix(repo, "homebrew-")
+		if !seen[name] {
+			seen[name] = true
+			warning.BrokenTaps = append(warning.BrokenTaps, name)
+		}
+	}
+	for _, line := range strings.Split(output, "\n") {
+		trimmed := strings.TrimSpace(line)
+		if strings.HasPrefix(trimmed, "Error:") || strings.HasPrefix(trimmed, "fatal:") {
+			warning.Message = trimmed
+			break
+		}
+	}
+	return warning
+}
+
+// UpdateWarning returns the warning for the last `brew update`, or nil when it
+// succeeded (or has not run yet).
+func (s *DatabaseService) UpdateWarning() *UpdateWarning {
+	s.updateMutex.Lock()
+	defer s.updateMutex.Unlock()
+	if s.lastUpdateErr == nil {
+		return nil
+	}
+	warning := ParseUpdateWarning(s.lastUpdateOutput)
+	if warning.Message == "" {
+		warning.Message = s.lastUpdateErr.Error()
+	}
+	return warning
 }
 
 // NewDatabaseService creates a new database service
@@ -61,6 +118,10 @@ func (s *DatabaseService) UpdateBrewDatabaseWithOutput() (string, error) {
 	// Throttle both successes and failures, but allow failures to retry sooner.
 	s.lastUpdateTime = time.Now()
 	s.lastUpdateErr = err
+	s.lastUpdateOutput = ""
+	if err != nil {
+		s.lastUpdateOutput = string(output)
+	}
 
 	// Clear cache after database update so outdated checks get fresh data
 	// This ensures that brew outdated commands see the newly updated database

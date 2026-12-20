@@ -92,3 +92,56 @@ func TestCancelledInstallIsNotAFailure(t *testing.T) {
 		}
 	}
 }
+
+// The real stderr of `brew untap` refusing to remove a tap (#692).
+const untapRefusal = `Error: Refusing to untap pikachuexe/freetube because it contains the following installed casks:
+pikachuexe/freetube/pikachuexe-freetube
+`
+
+func TestParseUntapBlockers(t *testing.T) {
+	got := ParseUntapBlockers(untapRefusal)
+	if len(got) != 1 || got[0] != "pikachuexe-freetube" {
+		t.Errorf("ParseUntapBlockers() = %v, want [pikachuexe-freetube]", got)
+	}
+
+	multi := "Error: Refusing to untap a/b because it contains the following installed formulae:\na/b/one\na/b/two\n\nOther text\n"
+	if got := ParseUntapBlockers(multi); len(got) != 2 || got[0] != "one" || got[1] != "two" {
+		t.Errorf("ParseUntapBlockers(multi) = %v, want [one two]", got)
+	}
+
+	if got := ParseUntapBlockers("Error: No available tap a/b."); got != nil {
+		t.Errorf("ParseUntapBlockers(other failure) = %v, want nil", got)
+	}
+}
+
+func TestParseUpdateWarningFindsMissingTap(t *testing.T) {
+	output := `==> Updating Homebrew...
+remote: Repository not found.
+fatal: repository 'https://github.com/abue-ammar/homebrew-tinycast/' not found
+Error: abue-ammar/homebrew-tinycast does not exist! Run ` + "`brew untap abue-ammar/homebrew-tinycast`" + ` to remove it.
+`
+	w := ParseUpdateWarning(output)
+	if len(w.BrokenTaps) != 1 || w.BrokenTaps[0] != "abue-ammar/tinycast" {
+		t.Errorf("BrokenTaps = %v, want [abue-ammar/tinycast]", w.BrokenTaps)
+	}
+	if !strings.HasPrefix(w.Message, "fatal:") {
+		t.Errorf("Message = %q", w.Message)
+	}
+}
+
+func TestUpdateWarningOnlyAfterFailure(t *testing.T) {
+	s := NewDatabaseService(nil)
+	if s.UpdateWarning() != nil {
+		t.Error("no update yet: want nil warning")
+	}
+	s.lastUpdateErr = errBoom{}
+	s.lastUpdateOutput = "Error: a/homebrew-b does not exist!"
+	w := s.UpdateWarning()
+	if w == nil || len(w.BrokenTaps) != 1 || w.BrokenTaps[0] != "a/b" {
+		t.Errorf("UpdateWarning() = %+v", w)
+	}
+}
+
+type errBoom struct{}
+
+func (errBoom) Error() string { return "exit status 1" }

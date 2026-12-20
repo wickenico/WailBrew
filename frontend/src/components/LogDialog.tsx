@@ -24,6 +24,8 @@ interface LogDialogProps {
     log: string | null;
     onClose: () => void;
     isRunning?: boolean;
+    /** The operation did not succeed: the badge says so instead of "Completed". */
+    failed?: boolean;
     /** Shown as a "Cancel operation" button while `isRunning`; aborts the running command. */
     onCancel?: () => void;
     clickablePackages?: string[];
@@ -52,6 +54,7 @@ const LogDialog: React.FC<LogDialogProps> = ({
     log,
     onClose,
     isRunning = false,
+    failed = false,
     onCancel,
     clickablePackages = [],
     onPackageClick,
@@ -273,7 +276,11 @@ const LogDialog: React.FC<LogDialogProps> = ({
             >
                 {/* Announces when a running command finishes. */}
                 <span className="sr-only" role="status">
-                    {isRunning ? t("logDialog.running") : log ? t("logDialog.completed") : ""}
+                    {isRunning
+                        ? t("logDialog.running")
+                        : log
+                          ? t(failed ? "logDialog.failed" : "logDialog.completed")
+                          : ""}
                 </span>
                 {/* Title and badge - left aligned with badge beside */}
                 <div className="log-dialog-header">
@@ -298,9 +305,9 @@ const LogDialog: React.FC<LogDialogProps> = ({
                         </div>
                     )}
                     {!isRunning && log && (
-                        <div className="log-dialog-badge completed">
-                            <span>✓</span>
-                            <span>{t("logDialog.completed")}</span>
+                        <div className={`log-dialog-badge ${failed ? "failed" : "completed"}`}>
+                            <span>{failed ? "✕" : "✓"}</span>
+                            <span>{t(failed ? "logDialog.failed" : "logDialog.completed")}</span>
                         </div>
                     )}
                     {entries && entries.length > 0 && (
