@@ -487,7 +487,9 @@ const WailBrewApp = () => {
         updatablePackages.length,
     );
     useUpdatableSizes(updatablePackages, packages, casks, setUpdatablePackages);
-    useStartupUpdateToast(updatablePackages, loading, updatableError !== "", () => setShowUpdate(true));
+    useStartupUpdateToast(updatablePackages, loading, Boolean(error || updatableError), updateWarning, () =>
+        setShowUpdate(true),
+    );
     useBackendEvents({
         setView: (next) => setView(next as View),
         clearSelection: () => clearSelection(),
@@ -1214,7 +1216,7 @@ const WailBrewApp = () => {
                             errors={[error, updatableError]}
                             notices={
                                 <UpdateWarningBanner
-                                    warning={updateWarning}
+                                    warning={updateWarning ?? null}
                                     repositories={repositories}
                                     onUntap={requestUntap}
                                 />

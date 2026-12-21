@@ -24,8 +24,9 @@ export function parseUpdateWarning(payload: string | null | undefined): UpdateWa
  * every refresh; while it is set, the lists may be stale or incomplete, so an
  * empty outdated list must not read as "everything is up to date" (#690).
  */
-export function useUpdateWarning(): UpdateWarning | null {
-    const [warning, setWarning] = useState<UpdateWarning | null>(null);
+export function useUpdateWarning(): UpdateWarning | null | undefined {
+    // The startup list can arrive before this event. Only null means a confirmed success.
+    const [warning, setWarning] = useState<UpdateWarning | null>();
 
     useEffect(() => onEvent<string>("brewUpdateWarning", (payload) => setWarning(parseUpdateWarning(payload))), []);
 

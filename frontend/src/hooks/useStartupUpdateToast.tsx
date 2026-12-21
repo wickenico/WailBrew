@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { showAppToast, ToastCard } from "../components/AppToast";
 import type { PackageEntry } from "../types";
+import type { UpdateWarning } from "./useUpdateWarning";
 
 /**
  * Once the outdated list is known, toasts whether WailBrew itself is outdated.
@@ -15,6 +16,7 @@ export function useStartupUpdateToast(
     updatablePackages: PackageEntry[],
     loading: boolean,
     checkFailed: boolean,
+    updateWarning: UpdateWarning | null | undefined,
     onUpdateNow: () => void,
 ) {
     const { t } = useTranslation();
@@ -24,11 +26,12 @@ export function useStartupUpdateToast(
 
     // biome-ignore lint/correctness/useExhaustiveDependencies: runs once, when the first list arrives
     useEffect(() => {
-        if (done.current || (updatablePackages.length === 0 && loading)) return;
+        if (done.current || loading) return;
+        const wailbrewPackage = updatablePackages.find((pkg) => pkg.name.toLowerCase() === "wailbrew");
+        // A listed update is actionable even if brew update failed. An all-clear needs both results.
+        if (!checkFailed && !wailbrewPackage && updateWarning === undefined) return;
         done.current = true;
         if (checkFailed) return;
-
-        const wailbrewPackage = updatablePackages.find((pkg) => pkg.name.toLowerCase() === "wailbrew");
 
         if (wailbrewPackage) {
             toast.dismiss("startup-up-to-date");
@@ -46,7 +49,7 @@ export function useStartupUpdateToast(
                     }}
                 />
             ));
-        } else {
+        } else if (updateWarning === null) {
             toast.dismiss("startup-wailbrew-update");
             showAppToast("startup-up-to-date", 4000, (toastId) => (
                 <ToastCard
@@ -56,5 +59,5 @@ export function useStartupUpdateToast(
                 />
             ));
         }
-    }, [updatablePackages, loading, checkFailed]);
+    }, [updatablePackages, loading, checkFailed, updateWarning]);
 }
