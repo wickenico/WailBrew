@@ -37,6 +37,8 @@ export function useUninstallOperation(options: UninstallOptions) {
     const [zapUninstall, setZapUninstall] = useState(false);
     const [uninstallLogs, setUninstallLogs] = useState<string | null>(null);
     const [isUninstallRunning, setIsUninstallRunning] = useState(false);
+    // Set when macOS' App Management protection blocked the removal
+    const [appManagementBlockedApp, setAppManagementBlockedApp] = useState<string | null>(null);
     // Fixed when the operation starts, so selecting another package doesn't relabel the dialog
     const [uninstallLogTitle, setUninstallLogTitle] = useState<string | null>(null);
 
@@ -100,6 +102,7 @@ export function useUninstallOperation(options: UninstallOptions) {
         setUninstallLogs(t("dialogs.uninstalling", { name: packageName }));
         setIsUninstallRunning(true);
 
+        let appManagementApp: string | null = null;
         listeners.listen(
             "packageUninstallProgress",
             (progress: string) => {
@@ -118,6 +121,21 @@ export function useUninstallOperation(options: UninstallOptions) {
                 await optionsRef.current.refreshPackages();
                 await optionsRef.current.onUninstalled(packageName);
                 setIsUninstallRunning(false);
+                if (appManagementApp) setAppManagementBlockedApp(appManagementApp);
+            },
+            {
+                packageAppManagementRequired: (data: string) => {
+                    try {
+                        const { app } = JSON.parse(data) as { app?: string };
+                        appManagementApp =
+                            (app ?? "")
+                                .split("/")
+                                .pop()
+                                ?.replace(/\.app$/, "") || packageName;
+                    } catch {
+                        appManagementApp = packageName;
+                    }
+                },
             },
         );
 
@@ -162,6 +180,8 @@ export function useUninstallOperation(options: UninstallOptions) {
         uninstallLogs,
         uninstallLogTitle,
         isUninstallRunning,
+        appManagementBlockedApp,
+        dismissAppManagementBlocked: () => setAppManagementBlockedApp(null),
         uninstallOp,
         revealRunningUninstall,
         handleUninstallPackage,

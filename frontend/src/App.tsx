@@ -370,6 +370,8 @@ const WailBrewApp = () => {
         uninstallLogs,
         uninstallLogTitle,
         isUninstallRunning,
+        appManagementBlockedApp: uninstallBlockedApp,
+        dismissAppManagementBlocked: dismissUninstallBlocked,
         uninstallOp,
         revealRunningUninstall,
         handleUninstallPackage,
@@ -1640,6 +1642,16 @@ const WailBrewApp = () => {
                             void OpenAppManagementSettings();
                         }}
                         onCancel={dismissAppManagementBlocked}
+                        confirmLabel={t("buttons.openSystemSettings")}
+                    />
+                    <ConfirmDialog
+                        open={uninstallBlockedApp !== null}
+                        message={t("dialogs.appManagementRequiredUninstall", { app: uninstallBlockedApp })}
+                        onConfirm={() => {
+                            dismissUninstallBlocked();
+                            void OpenAppManagementSettings();
+                        }}
+                        onCancel={dismissUninstallBlocked}
                         confirmLabel={t("buttons.openSystemSettings")}
                     />
                     <ConfirmDialog
