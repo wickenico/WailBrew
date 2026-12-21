@@ -41,8 +41,8 @@ func TestUntapDuringUpdateDoesNotBlockOrLoseRetry(t *testing.T) {
 	go func() { done <- db.UpdateBrewDatabase() }()
 	select {
 	case <-started:
-	case <-done:
-		t.Fatal("first untap did not trigger a retry")
+	case err := <-done:
+		t.Fatalf("first untap did not trigger a retry (update result: %v)", err)
 	}
 	invalidated := make(chan struct{})
 	go func() {
@@ -53,8 +53,7 @@ func TestUntapDuringUpdateDoesNotBlockOrLoseRetry(t *testing.T) {
 	case <-invalidated:
 	case <-time.After(2 * time.Second):
 		close(release)
-		<-done
-		t.Fatal("untap waited for brew update")
+		t.Fatalf("untap waited for brew update (update result: %v)", <-done)
 	}
 	close(release)
 	if err := <-done; err == nil || !db.retryAfterUntap {
