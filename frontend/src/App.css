@@ -1706,7 +1706,7 @@ body {
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(30, 34, 40, 0.72);
+  background: var(--modal-overlay);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -1904,48 +1904,91 @@ body {
 .confirm-actions {
   margin-top: 22px;
   display: flex;
-  gap: 16px;
+  gap: 10px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.confirm-actions > button,
+.btn,
+.about-close-button {
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-}
-
-.confirm-actions button {
-  background: var(--accent);
-  border: none;
-  color: #fff;
-  padding: 9px 18px;
-  border-radius: var(--radius);
-  cursor: pointer;
-  font-size: 15px;
-  font-weight: 600;
-  transition: background var(--transition);
-  box-shadow: 0 1px 4px rgba(80, 180, 255, 0.07);
-}
-
-.confirm-actions button:hover {
-  background: var(--accent-hover);
-}
-
-.confirm-actions button:last-child {
+  gap: 7px;
+  min-height: 36px;
   background: transparent;
   border: 1px solid var(--glass-border-strong);
   color: var(--text-secondary);
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background var(--transition), color var(--transition), border-color var(--transition);
 }
 
-.confirm-actions button:last-child:hover {
+.confirm-actions > button:not(:disabled):hover,
+.btn:not(:disabled):hover,
+.about-close-button:hover {
   background: var(--hover-bg);
   border-color: var(--accent);
   color: var(--accent-text);
 }
 
-/* Destructive confirm button */
-.confirm-actions button.destructive {
-  background: #e53e3e;
-  color: #fff;
-  box-shadow: 0 1px 4px rgba(229, 62, 62, 0.3);
+.confirm-actions > button.primary,
+.btn.btn-primary,
+.about-close-button {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--text-inverse);
 }
 
-.confirm-actions button.destructive:hover {
-  background: #c53030;
+.confirm-actions > button.primary:not(:disabled):hover,
+.btn.btn-primary:not(:disabled):hover,
+.about-close-button:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--text-inverse);
+}
+
+[data-theme='light'] .confirm-actions > button.primary,
+[data-theme='light'] .btn.btn-primary,
+[data-theme='light'] .about-close-button {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+[data-theme='light'] .confirm-actions > button.primary:not(:disabled):hover,
+[data-theme='light'] .btn.btn-primary:not(:disabled):hover,
+[data-theme='light'] .about-close-button:hover {
+  background: var(--accent-text);
+  border-color: var(--accent-text);
+}
+
+.confirm-actions > button.destructive {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  color: #fff;
+}
+
+.confirm-actions > button.destructive:not(:disabled):hover {
+  background: #991b1b;
+  border-color: #991b1b;
+  color: #fff;
+}
+
+.confirm-actions > button:focus-visible,
+.btn:focus-visible,
+.about-close-button:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 3px;
+}
+
+.confirm-actions > button:disabled,
+.btn:disabled {
+  opacity: .6;
+  cursor: default;
 }
 
 @keyframes fadeIn {
@@ -2422,12 +2465,6 @@ body {
   border-color: rgba(80, 180, 255, 0.3);
   color: var(--accent-text);
   transform: translateY(-1px);
-}
-
-.log-copy-button.copied {
-  color: #4CAF50;
-  border-color: rgba(76, 175, 80, 0.35);
-  background: rgba(76, 175, 80, 0.12);
 }
 
 .log-report-bug-button {
@@ -2938,30 +2975,20 @@ body {
   padding: 16px 24px;
   background: rgba(255, 255, 255, 0.04);
   border-top: 1px solid var(--glass-border);
-  text-align: center;
-}
-
-.about-close-button {
-  background: var(--accent);
-  color: #fff;
-  border: none;
-  padding: 8px 24px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background var(--transition);
-}
-
-.about-close-button:hover {
-  background: var(--accent-hover);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .about-footer .action-buttons {
   display: flex;
-  gap: 1.5rem;
-  justify-content: center;
+  flex-direction: row;
+  gap: 10px;
+  justify-content: flex-end;
   align-items: center;
+  flex-wrap: wrap;
 }
 
 /* Shared dialog building blocks (also used by the Update dialog) */
@@ -2989,42 +3016,6 @@ body {
   100% {
     transform: rotate(360deg);
   }
-}
-
-.btn {
-  padding: 0.75rem 1.5rem;
-  border: none;
-  border-radius: var(--radius);
-  font-size: 0.95rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-}
-
-.btn-primary {
-  background: var(--accent);
-  color: white;
-}
-
-.btn-primary:hover {
-  background: var(--accent-hover);
-  transform: translateY(-1px);
-}
-
-.btn-secondary {
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--text-primary);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-.btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.15);
-  border-color: rgba(255, 255, 255, 0.3);
 }
 
 @media (max-width: 768px) {
@@ -4371,11 +4362,49 @@ body {
   display: none;
 }
 
+.settings-group-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-bottom: 8px;
+}
+
+.settings-group-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 7px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.settings-group-action:hover:not(:disabled) {
+  color: var(--accent-text);
+  background: var(--accent-light);
+}
+
+.settings-group-action:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.settings-group-action:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
 .settings-group-title {
   color: var(--text-secondary);
   font-size: 13px;
   font-weight: 650;
-  margin: 0 0 8px 3px;
+  margin: 0 0 0 3px;
 }
 
 .settings-group-rows {
@@ -4843,6 +4872,8 @@ button.settings-card-header:focus-visible {
   border-radius: 12px;
   padding: 12px;
   box-shadow: var(--glass-shadow-strong);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .toast-leading-icon {
@@ -4856,19 +4887,31 @@ button.settings-card-header:focus-visible {
 }
 
 .toast-action-btn {
-  padding: 0.5rem 1rem;
-  background: var(--accent);
-  border: none;
-  border-radius: 6px;
-  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 6px 12px;
+  background: var(--accent-light);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: 8px;
+  color: var(--accent-text);
   cursor: pointer;
-  font-size: 0.875rem;
-  font-weight: 500;
-  transition: background 0.2s;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background var(--transition), border-color var(--transition);
 }
 
 .toast-action-btn:hover {
-  background: var(--accent-hover);
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
+  border-color: var(--accent);
+}
+
+.toast-action-btn:focus-visible,
+.toast-dismiss-btn:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
 }
 
 .toast-dismiss-btn {
@@ -5457,11 +5500,14 @@ button.settings-card-header:focus-visible {
 }
 
 .toast-action-btn--success {
-  background: rgba(34, 197, 94, 0.8);
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+  border-color: color-mix(in srgb, var(--success) 40%, transparent);
+  color: var(--success);
 }
 
 .toast-action-btn--success:hover {
-  background: rgba(34, 197, 94, 1);
+  background: color-mix(in srgb, var(--success) 22%, transparent);
+  border-color: var(--success);
 }
 
 .toast-action-btn--update {
@@ -5471,15 +5517,6 @@ button.settings-card-header:focus-visible {
   gap: 0.5rem;
   width: 100%;
   margin-top: 0.25rem;
-  background: rgba(80, 180, 255, 0.2);
-  border: 1px solid rgba(80, 180, 255, 0.4);
-  color: var(--accent-text);
-  font-size: 0.85rem;
-}
-
-.toast-action-btn--update:hover {
-  background: rgba(80, 180, 255, 0.3);
-  border-color: rgba(80, 180, 255, 0.6);
 }
 
 /* Upgrade queue (#664): queued rows keep a distinct button, and the update
@@ -5621,4 +5658,15 @@ button.settings-card-header:focus-visible {
 .settings-mirror-error {
   color: var(--error-color, #ef4444);
   font-size: 12px;
+}
+
+
+.pid-copy-button {
+  display: inline-flex;
+  align-items: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px;
+  color: var(--text-secondary);
 }

@@ -70,6 +70,7 @@ import {
 import { useTheme } from "../context/ThemeContext";
 import { mapToSupportedLanguage } from "../i18n/languageUtils";
 import { LANDING_TABS } from "../utils/landingTabs";
+import ClipboardButton from "./ClipboardButton";
 import ConfigDirectorySetting from "./ConfigDirectorySetting";
 import { LANGUAGE_OPTIONS } from "./LanguageSwitcher";
 
@@ -100,10 +101,21 @@ const SETTINGS_CATEGORIES = [
     { id: "advanced", icon: Terminal },
 ] as const;
 
-function SettingsGroup({ title, children }: { title: string; children: React.ReactNode }) {
+function SettingsGroup({
+    title,
+    children,
+    action,
+}: {
+    title: string;
+    children: React.ReactNode;
+    action?: React.ReactNode;
+}) {
     return (
         <div className="settings-group">
-            <h3 className="settings-group-title">{title}</h3>
+            <div className="settings-group-heading">
+                <h3 className="settings-group-title">{title}</h3>
+                {action}
+            </div>
             <div className="settings-group-rows">{children}</div>
         </div>
     );
@@ -229,6 +241,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
     const [systemArchitecture, setSystemArchitecture] = useState<string>("");
     const [homebrewVersion, setHomebrewVersion] = useState<string>("");
     const [appVersion, setAppVersion] = useState<string>("");
+    const [systemInfoLoaded, setSystemInfoLoaded] = useState(false);
 
     const [proxy, setProxy] = useState<string>("");
     const [newProxy, setNewProxy] = useState<string>("");
@@ -695,8 +708,32 @@ const SettingsView: React.FC<SettingsViewProps> = ({
             setAppVersion(wailbrewVersion);
         } catch (error) {
             console.error("Failed to get system info:", error);
+        } finally {
+            setSystemInfoLoaded(true);
         }
     };
+
+    const osValue =
+        macOSVersion || macOSReleaseName
+            ? ["macOS", macOSReleaseName, macOSVersion].filter(Boolean).join(" ")
+            : t("common.notAvailable");
+    const chipValue =
+        systemArchitecture === "arm64"
+            ? "Apple Silicon (arm64)"
+            : systemArchitecture === "amd64" || systemArchitecture === "x86_64"
+              ? "Intel (x86_64)"
+              : systemArchitecture || t("common.notAvailable");
+    const brewValue = homebrewVersion || t("common.notAvailable");
+    const appValue = appVersion || t("common.notAvailable");
+
+    // Fixed support labels work across locales. Only public version and
+    // architecture values are copied, never paths or configuration.
+    const systemInfoText = [
+        `OS: ${osValue}`,
+        `Chip: ${chipValue}`,
+        `Homebrew: ${brewValue}`,
+        `WailBrew: ${appValue}`,
+    ].join("\n");
 
     const landingTabOptions = LANDING_TABS.map(({ id, labelKey }) => ({ id, label: t(labelKey) }));
 
@@ -998,36 +1035,40 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                             </div>
                         </div>
                     </SettingsGroup>
-                    <SettingsGroup title={t("settings.categories.systemInfo")}>
+                    <SettingsGroup
+                        title={t("settings.categories.systemInfo")}
+                        action={
+                            <ClipboardButton
+                                value={systemInfoText}
+                                className="settings-group-action"
+                                disabled={!systemInfoLoaded}
+                                label={t("settings.categories.copySystemInfo")}
+                                text={t("settings.categories.copySystemInfo")}
+                                successLabel={t("settings.categories.systemInfoCopied")}
+                                errorLabel={t("settings.categories.systemInfoCopyFailed")}
+                                showFeedbackText
+                            />
+                        }
+                    >
                         <SettingsInfoRow
                             icon={<Monitor size={18} />}
                             label={t("settings.categories.operatingSystem")}
-                            value={
-                                macOSVersion || macOSReleaseName
-                                    ? ["macOS", macOSReleaseName, macOSVersion].filter(Boolean).join(" ")
-                                    : t("common.notAvailable")
-                            }
+                            value={osValue}
                         />
                         <SettingsInfoRow
                             icon={<Cpu size={18} />}
                             label={t("settings.categories.chip")}
-                            value={
-                                systemArchitecture === "arm64"
-                                    ? "Apple Silicon (arm64)"
-                                    : systemArchitecture === "amd64" || systemArchitecture === "x86_64"
-                                      ? "Intel (x86_64)"
-                                      : systemArchitecture || t("common.notAvailable")
-                            }
+                            value={chipValue}
                         />
                         <SettingsInfoRow
                             icon={<Terminal size={18} />}
                             label={t("settings.categories.homebrewVersion")}
-                            value={homebrewVersion || t("common.notAvailable")}
+                            value={brewValue}
                         />
                         <SettingsInfoRow
                             icon={<Package size={18} />}
                             label={t("settings.categories.wailbrewVersion")}
-                            value={appVersion || t("common.notAvailable")}
+                            value={appValue}
                         />
                     </SettingsGroup>
                 </section>

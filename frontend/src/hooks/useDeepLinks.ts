@@ -21,6 +21,9 @@ interface DeepLinkOptions {
     updateAll: () => void;
     install: (pkg: PackageEntry) => void;
     showInfo: (pkg: PackageEntry) => void;
+    refreshPackages: (() => void) | (() => Promise<void>);
+    importBrewfile: (() => void) | (() => Promise<void>);
+    exportBrewfile: (() => void) | (() => Promise<void>);
 }
 
 /**
@@ -43,22 +46,56 @@ export function useDeepLinks(options: DeepLinkOptions) {
                 console.error("Failed to read deep link:", err);
             }
         };
-        void takeLink();
-        return onEvent("deepLinkPending", () => {
+        const unsubscribe = onEvent("deepLinkPending", () => {
             void takeLink();
         });
+        void takeLink();
+        return unsubscribe;
     }, []);
 
     // biome-ignore lint/correctness/useExhaustiveDependencies: run once per link, after loading
     useEffect(() => {
         if (!pendingDeepLink || options.loading) return;
         const link = pendingDeepLink;
-        if (link.action === "update" && options.startupUpdatePending) {
+        if ((link.action === "update" || link.action === "check") && options.startupUpdatePending) {
             optionsRef.current.showUpdatable();
             return;
         }
         setPendingDeepLink(null);
-        const { packages, casks, updatableCount, showUpdatable, updateAll, install, showInfo } = optionsRef.current;
+        const {
+            packages,
+            casks,
+            updatableCount,
+            showUpdatable,
+            updateAll,
+            install,
+            showInfo,
+            refreshPackages,
+            importBrewfile,
+            exportBrewfile,
+        } = optionsRef.current;
+
+        const run = (action: (() => void) | (() => Promise<void>)) => {
+            Promise.resolve()
+                .then(action)
+                .catch((error) => {
+                    console.error("Failed to handle deep link:", error);
+                    toast.error(String(error));
+                });
+        };
+        if (link.action === "check") {
+            showUpdatable();
+            run(refreshPackages);
+            return;
+        }
+        if (link.action === "import") {
+            run(importBrewfile);
+            return;
+        }
+        if (link.action === "export") {
+            run(exportBrewfile);
+            return;
+        }
 
         if (link.action === "update") {
             showUpdatable();

@@ -103,11 +103,11 @@ const BrewfileImportDialog: React.FC<BrewfileImportDialogProps> = ({
                 </div>
 
                 <div className="confirm-actions">
-                    <button type="button" className={cleanup ? "destructive" : ""} onClick={onConfirm}>
-                        {t("brewfileImport.confirm")}
-                    </button>
                     <button type="button" onClick={onCancel}>
                         {t("buttons.cancel")}
+                    </button>
+                    <button type="button" className={cleanup ? "destructive" : "primary"} onClick={onConfirm}>
+                        {t("brewfileImport.confirm")}
                     </button>
                 </div>
             </div>

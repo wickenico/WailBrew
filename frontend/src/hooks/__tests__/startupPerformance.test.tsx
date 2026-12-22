@@ -107,6 +107,9 @@ it("keeps a startup update deep link until the initial check completes", async (
                 updateAll,
                 install: vi.fn(),
                 showInfo: vi.fn(),
+                refreshPackages: vi.fn(),
+                importBrewfile: vi.fn(),
+                exportBrewfile: vi.fn(),
             }),
         { initialProps: { pending: true } },
     );

@@ -118,7 +118,7 @@ export function NewPackagesToast({ toastId, newFormulae, newCasks, onViewAll }: 
     return (
         <ToastCard
             toastId={toastId}
-            icon={<Sparkles size={20} color="#22C55E" />}
+            icon={<Sparkles size={20} color="var(--success)" />}
             title={t("toast.newPackagesDiscovered", { count: newFormulae.length + newCasks.length, message })}
             action={{ label: t("toast.viewAllPackages"), onClick: onViewAll, variant: "success" }}
         >

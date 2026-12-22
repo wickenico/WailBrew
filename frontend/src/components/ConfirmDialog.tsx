@@ -1,10 +1,10 @@
-import { Check, Copy, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
-import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { PreviewBrewCommand } from "../../bindings/WailBrew/app";
 import { useModalA11y } from "../hooks/useModalA11y";
+import ClipboardButton from "./ClipboardButton";
 
 export interface CommandSpec {
     action:
@@ -61,7 +61,6 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 }) => {
     const { t } = useTranslation();
     const [command, setCommand] = useState<string>("");
-    const [copied, setCopied] = useState(false);
     const boxRef = useRef<HTMLDivElement>(null);
 
     useModalA11y(open, onCancel, boxRef);
@@ -78,7 +77,6 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
     useEffect(() => {
         if (!open || !action) {
             setCommand("");
-            setCopied(false);
             return;
         }
 
@@ -103,24 +101,6 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 
     const defaultConfirmLabel = confirmLabel || t("buttons.yes");
     const defaultCancelLabel = cancelLabel || t("buttons.cancel");
-
-    const handleCopyCommand = async () => {
-        try {
-            await navigator.clipboard.writeText(command);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
-            toast.success(t("dialogs.commandCopied"), {
-                duration: 2000,
-                position: "bottom-center",
-            });
-        } catch (err) {
-            console.error("Failed to copy command:", err);
-            toast.error(t("logDialog.copyFailed"), {
-                duration: 2000,
-                position: "bottom-center",
-            });
-        }
-    };
 
     return (
         <div className="confirm-overlay">
@@ -169,24 +149,22 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                             <code className="confirm-command-text" dir="ltr">
                                 {command}
                             </code>
-                            <button
-                                type="button"
+                            <ClipboardButton
+                                key={command}
+                                value={command}
                                 className="confirm-command-copy"
-                                onClick={handleCopyCommand}
-                                title={t("dialogs.copyCommand")}
-                                aria-label={t("dialogs.copyCommand")}
-                            >
-                                {copied ? <Check size={14} /> : <Copy size={14} />}
-                            </button>
+                                label={t("dialogs.copyCommand")}
+                                successLabel={t("dialogs.commandCopied")}
+                            />
                         </div>
                     </div>
                 )}
                 <div className="confirm-actions">
-                    <button type="button" className={destructive ? "destructive" : ""} onClick={onConfirm}>
-                        {defaultConfirmLabel}
-                    </button>
                     <button type="button" onClick={onCancel}>
                         {defaultCancelLabel}
+                    </button>
+                    <button type="button" className={destructive ? "destructive" : "primary"} onClick={onConfirm}>
+                        {defaultConfirmLabel}
                     </button>
                 </div>
             </div>

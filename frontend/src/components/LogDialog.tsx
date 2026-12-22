@@ -1,11 +1,12 @@
 import { Browser, System } from "@wailsio/runtime";
-import { Bug, Check, Copy, LoaderCircle, Minus, Square } from "lucide-react";
+import { Bug, LoaderCircle, Minus, Square } from "lucide-react";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { useModalA11y } from "../hooks/useModalA11y";
 import type { OperationStatus } from "../utils/operationResult";
+import ClipboardButton from "./ClipboardButton";
 
 // GitHub silently truncates very long prefilled issue bodies, so the embedded
 // log is capped and cut from the end (the most recent, most relevant entries).
@@ -71,8 +72,6 @@ const LogDialog: React.FC<LogDialogProps> = ({
     const { t } = useTranslation();
     const logRef = useRef<HTMLDivElement>(null);
     const boxRef = useRef<HTMLDivElement>(null);
-    const [copiedEntryIndex, setCopiedEntryIndex] = useState<number | null>(null);
-    const [copiedLogs, setCopiedLogs] = useState(false);
     const [cancelling, setCancelling] = useState(false);
 
     // A new run starts with an enabled button again.
@@ -117,24 +116,6 @@ const LogDialog: React.FC<LogDialogProps> = ({
         }
     }, [log]);
 
-    const handleCopyEntry = async (entry: string, index: number) => {
-        try {
-            await navigator.clipboard.writeText(entry);
-            setCopiedEntryIndex(index);
-            setTimeout(() => setCopiedEntryIndex((current) => (current === index ? null : current)), 2000);
-            toast.success(t("logDialog.copiedToClipboard"), {
-                duration: 2000,
-                position: "bottom-center",
-            });
-        } catch (err) {
-            console.error("Failed to copy log entry:", err);
-            toast.error(t("logDialog.copyFailed"), {
-                duration: 2000,
-                position: "bottom-center",
-            });
-        }
-    };
-
     // Render each session log entry in its own hoverable, individually copyable row
     const renderEntries = () => {
         if (!entries || entries.length === 0) {
@@ -150,15 +131,13 @@ const LogDialog: React.FC<LogDialogProps> = ({
                         key={`entry-${index}-${entry.substring(0, 32)}`}
                     >
                         <span className="log-entry-text">{entry}</span>
-                        <button
-                            type="button"
+                        <ClipboardButton
+                            value={entry}
                             className="log-entry-copy-btn"
-                            onClick={() => handleCopyEntry(entry, index)}
-                            title={t("logDialog.copyEntry")}
-                            aria-label={t("logDialog.copyEntry")}
-                        >
-                            {copiedEntryIndex === index ? <Check size={13} /> : <Copy size={13} />}
-                        </button>
+                            label={t("logDialog.copyEntry")}
+                            successLabel={t("logDialog.copiedToClipboard")}
+                            size={13}
+                        />
                     </div>
                 ))}
             </div>
@@ -249,26 +228,6 @@ const LogDialog: React.FC<LogDialogProps> = ({
         );
     };
 
-    const handleCopyLogs = async () => {
-        if (!log) return;
-
-        try {
-            await navigator.clipboard.writeText(log);
-            setCopiedLogs(true);
-            setTimeout(() => setCopiedLogs(false), 2000);
-            toast.success(t("logDialog.copiedToClipboard"), {
-                duration: 2000,
-                position: "bottom-center",
-            });
-        } catch (err) {
-            console.error("Failed to copy logs:", err);
-            toast.error(t("logDialog.copyFailed"), {
-                duration: 2000,
-                position: "bottom-center",
-            });
-        }
-    };
-
     const handleStop = async () => {
         if (!onCancel || !isRunning || cancelling) return;
         setCancelling(true);
@@ -336,16 +295,14 @@ const LogDialog: React.FC<LogDialogProps> = ({
                 <div className="log-content-wrapper">
                     {renderLogContent()}
                     {log && (
-                        <button
-                            type="button"
-                            onClick={handleCopyLogs}
-                            className={`log-copy-button${copiedLogs ? " copied" : ""}`}
-                            title={copiedLogs ? t("logDialog.copiedToClipboard") : t("logDialog.copyToClipboard")}
-                            aria-label={copiedLogs ? t("logDialog.copiedToClipboard") : t("logDialog.copyToClipboard")}
-                        >
-                            {copiedLogs ? <Check size={16} /> : <Copy size={16} />}
-                            {t("logDialog.copy")}
-                        </button>
+                        <ClipboardButton
+                            value={log}
+                            className="log-copy-button"
+                            label={t("logDialog.copyToClipboard")}
+                            successLabel={t("logDialog.copiedToClipboard")}
+                            text={t("logDialog.copy")}
+                            size={16}
+                        />
                     )}
                 </div>
 

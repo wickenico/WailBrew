@@ -108,6 +108,24 @@ describe("SettingsView", () => {
         expect(screen.getByText("0.15.8")).toBeInTheDocument();
     });
 
+    it("copies only the displayed system information for support", async () => {
+        vi.mocked(GetMacOSVersion).mockResolvedValue("27.3");
+        vi.mocked(GetMacOSReleaseName).mockResolvedValue("Golden Gate");
+        vi.mocked(GetSystemArchitecture).mockResolvedValue("arm64");
+        vi.mocked(GetHomebrewVersion).mockResolvedValue("5.0.0");
+        vi.mocked(GetAppVersion).mockResolvedValue("0.15.8");
+        vi.mocked(GetProxy).mockResolvedValue("http://user:secret@example.com");
+
+        const user = userEvent.setup();
+        renderSettings();
+        await screen.findByText("macOS Golden Gate 27.3");
+        await user.click(screen.getByRole("button", { name: "Copy system information" }));
+        expect(await navigator.clipboard.readText()).toBe(
+            "OS: macOS Golden Gate 27.3\nChip: Apple Silicon (arm64)\nHomebrew: 5.0.0\nWailBrew: 0.15.8",
+        );
+        expect(screen.getByRole("button", { name: "System information copied" })).toBeInTheDocument();
+    });
+
     it("closes via the close button and Escape", async () => {
         const onClose = vi.fn();
         renderSettings({ onClose });

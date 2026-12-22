@@ -112,9 +112,8 @@ func (a *App) handleOpenURL(raw string) {
 		}
 		return
 	}
-	if a.runDeepLinkAction(link) {
-		return
-	}
+	// All links use the same hand-off, including check/import/export. Emitting
+	// menu events directly loses them when macOS launches a closed app.
 	a.deepLinks.put(link)
 
 	if a.mainWindow != nil {
@@ -125,37 +124,6 @@ func (a *App) handleOpenURL(raw string) {
 	if a.eventEmitter != nil {
 		a.eventEmitter.Emit("deepLinkPending", "")
 	}
-}
-
-// runDeepLinkAction handles the links that need no package lookup in the
-// frontend and reports whether it did. They reuse the menu's events and dialog,
-// so they behave exactly like the matching Tools menu entries.
-func (a *App) runDeepLinkAction(link DeepLink) bool {
-	switch link.Action {
-	case DeepLinkCheck, DeepLinkImport, DeepLinkExport:
-	default:
-		return false
-	}
-	if a.mainWindow != nil {
-		a.mainWindow.UnMinimise()
-		a.mainWindow.Show()
-		a.mainWindow.Focus()
-	}
-	switch link.Action {
-	case DeepLinkCheck:
-		if a.eventEmitter != nil {
-			a.eventEmitter.Emit("setView", "updatable")
-			a.eventEmitter.Emit("refreshPackagesData", "")
-		}
-	case DeepLinkImport:
-		if a.eventEmitter != nil {
-			a.eventEmitter.Emit("importBrewfile", "")
-		}
-	case DeepLinkExport:
-		// The save dialog blocks until it is closed.
-		go a.PromptExportBrewfile()
-	}
-	return true
 }
 
 // TakePendingDeepLink returns the link that opened or was sent to the app, at

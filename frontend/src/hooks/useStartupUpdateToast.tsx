@@ -41,7 +41,7 @@ export function useStartupUpdateToast(
             showAppToast("startup-wailbrew-update", 6000, (toastId) => (
                 <ToastCard
                     toastId={toastId}
-                    icon={<Sparkles size={20} color="#FFD700" />}
+                    icon={<Sparkles size={20} color="var(--accent-text)" />}
                     title={t("toast.updateAvailable")}
                     subtitle={t("toast.versionReady", { version: wailbrewPackage.latestVersion })}
                     action={{
@@ -57,7 +57,7 @@ export function useStartupUpdateToast(
             showAppToast("startup-up-to-date", 4000, (toastId) => (
                 <ToastCard
                     toastId={toastId}
-                    icon={<CheckSquare size={20} color="#4CAF50" />}
+                    icon={<CheckSquare size={20} color="var(--success)" />}
                     title={t("toast.upToDate")}
                 />
             ));

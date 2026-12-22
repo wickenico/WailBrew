@@ -86,3 +86,18 @@ func TestHandleOpenURLIgnoresInvalidLinks(t *testing.T) {
 		t.Fatalf("pending link = %+v", got)
 	}
 }
+
+func TestColdStartActionLinksAreQueued(t *testing.T) {
+	for _, action := range []string{DeepLinkCheck, DeepLinkImport, DeepLinkExport} {
+		t.Run(action, func(t *testing.T) {
+			app := &App{}
+			app.handleOpenURL("wailbrew://" + action)
+			if got := app.TakePendingDeepLink(); got == nil || got.Action != action {
+				t.Fatalf("pending link = %+v, want %s", got, action)
+			}
+			if app.TakePendingDeepLink() != nil {
+				t.Fatal("link was handled more than once")
+			}
+		})
+	}
+}

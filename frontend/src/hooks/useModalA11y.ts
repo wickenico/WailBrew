@@ -4,6 +4,20 @@ import { useEffect, useRef } from "react";
 const FOCUSABLE_SELECTOR =
     'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+// Dialogs can overlap (for example a confirmation over a running log).
+// Only the visually topmost modal may own Escape or the focus trap.
+const activeModals = new Set<HTMLElement>();
+
+function topModal() {
+    return [...activeModals]
+        .filter((modal) => modal.isConnected)
+        .sort((a, b) => {
+            const z = (el: HTMLElement) => Number(getComputedStyle(el.parentElement ?? el).zIndex) || 0;
+            return z(a) - z(b) || (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+        })
+        .at(-1);
+}
+
 /**
  * Wires up the a11y behavior expected of a modal dialog: Escape-to-close,
  * a focus trap cycling Tab/Shift+Tab within the dialog, initial focus on
@@ -20,6 +34,8 @@ export function useModalA11y(open: boolean, onClose: () => void, containerRef: R
         previouslyFocused.current = document.activeElement as HTMLElement | null;
 
         const container = containerRef.current;
+        if (!container) return;
+        activeModals.add(container);
         const getFocusable = (): HTMLElement[] =>
             container
                 ? Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
@@ -32,11 +48,13 @@ export function useModalA11y(open: boolean, onClose: () => void, containerRef: R
                 : [];
 
         const focusables = getFocusable();
-        (focusables[0] ?? container)?.focus({ preventScroll: true });
+        if (topModal() === container) (focusables[0] ?? container).focus({ preventScroll: true });
 
         const handleKeyDown = (e: KeyboardEvent) => {
+            if (topModal() !== container) return;
             if (e.key === "Escape") {
-                e.stopPropagation();
+                e.preventDefault();
+                e.stopImmediatePropagation();
                 onCloseRef.current();
                 return;
             }
@@ -68,7 +86,18 @@ export function useModalA11y(open: boolean, onClose: () => void, containerRef: R
         document.addEventListener("keydown", handleKeyDown, true);
         return () => {
             document.removeEventListener("keydown", handleKeyDown, true);
-            previouslyFocused.current?.focus?.({ preventScroll: true });
+            // The DOM may already have removed the closing modal; do not steal
+            // focus from another modal that remains open.
+            activeModals.delete(container);
+            const remaining = topModal();
+            const previous = previouslyFocused.current;
+            if (!remaining?.contains(document.activeElement)) {
+                if (previous?.isConnected && (!remaining || remaining.contains(previous))) {
+                    previous.focus({ preventScroll: true });
+                } else {
+                    remaining?.focus({ preventScroll: true });
+                }
+            }
         };
         // Only re-run when `open` changes — `onClose` is read via a ref so an
         // identity change on every parent render doesn't tear down and

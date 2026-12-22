@@ -9,6 +9,7 @@ import {
     GetLandingTab,
     OpenAppManagementSettings,
     OpenFullDiskAccessSettings,
+    PromptExportBrewfile,
     RetryFailedRefresh,
     TrustBrewTap,
     UntrustBrewTap,
@@ -932,6 +933,9 @@ const WailBrewApp = () => {
         updateAll: handleUpdateAll,
         install: handleInstallPackage,
         showInfo: handleShowInfoLogs,
+        refreshPackages: () => handleRefreshPackages(),
+        importBrewfile: handleStartBrewfileImport,
+        exportBrewfile: () => PromptExportBrewfile(),
     });
 
     const handleTrustUntrustedTap = (tap: string) => {
@@ -2109,8 +2113,15 @@ const WailBrewApp = () => {
                             },
                             success: {
                                 iconTheme: {
-                                    primary: "#4CAF50",
-                                    secondary: "#fff",
+                                    primary: "var(--success)",
+                                    secondary: "var(--toast-bg)",
+                                },
+                            },
+                            error: {
+                                duration: 6000,
+                                iconTheme: {
+                                    primary: "var(--error-color)",
+                                    secondary: "var(--toast-bg)",
                                 },
                             },
                         }}

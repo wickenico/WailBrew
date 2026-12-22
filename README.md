@@ -240,6 +240,30 @@ example `wailbrew://check` for "Check for updates" or `wailbrew://export` for
 automation (e.g. every morning). Use **Ask for Input** before the action to build
 `wailbrew://install/<name>` from what you type.
 
+### Compatibility from 1.0
+
+WailBrew treats the documented `wailbrew://` links as a public interface for
+Shortcuts, Raycast, Alfred and other automation clients. Existing actions,
+package names (including tap-qualified names) and the `?cask` flag are intended
+to remain compatible across 1.x. A link that changes installed packages still
+requires confirmation, including when it launches WailBrew from a closed state.
+
+- **Configuration:** Existing JSON settings, favorites and the selected
+  configuration location are retained on upgrade. Both the XDG and legacy
+  directory layouts described above remain supported; `WAILBREW_CONFIG_FILE`
+  is still honored. Back up your configuration before manually editing it.
+- **Snapshots and Brewfiles:** Snapshots remain standard Homebrew Brewfiles
+  under the `snapshots` directory next to the active configuration file.
+  Existing timestamped `.Brewfile` snapshots remain readable, and Brewfile
+  import continues to preview changes before confirmation.
+- **Preferences:** Theme, language, sidebar and package view preferences are
+  retained on normal upgrades using the same application identity.
+
+If an incompatible change becomes necessary, it will be documented in the
+release notes with migration guidance. These commitments concern WailBrew's
+public interfaces, not the internal Go/JavaScript bindings or changes made by
+Homebrew itself. Downgrading is not guaranteed to preserve newer settings.
+
 ## ❓ FAQ
 
 **Is WailBrew free?**

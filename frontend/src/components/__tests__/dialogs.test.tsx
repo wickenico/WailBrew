@@ -13,6 +13,23 @@ describe("ConfirmDialog", () => {
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
 
+    it("closes only the topmost dialog on Escape", async () => {
+        const closeBelow = vi.fn();
+        const closeAbove = vi.fn();
+        const { rerender } = render(
+            <ConfirmDialog open message="First dialog" onConfirm={vi.fn()} onCancel={closeBelow} />,
+        );
+        rerender(
+            <>
+                <ConfirmDialog open message="First dialog" onConfirm={vi.fn()} onCancel={closeBelow} />
+                <ConfirmDialog open message="Second dialog" onConfirm={vi.fn()} onCancel={closeAbove} />
+            </>,
+        );
+        await userEvent.keyboard("{Escape}");
+        expect(closeAbove).toHaveBeenCalledOnce();
+        expect(closeBelow).not.toHaveBeenCalled();
+    });
+
     it("confirms and cancels", async () => {
         const onConfirm = vi.fn();
         const onCancel = vi.fn();
@@ -87,6 +104,16 @@ describe("ConfirmDialog", () => {
 });
 
 describe("LogDialog", () => {
+    it("copies logs with a green check and without changing the visible button text", async () => {
+        const user = userEvent.setup();
+        render(<LogDialog open title="Install wget" log="==> Downloading" onClose={vi.fn()} />);
+        await user.click(screen.getByRole("button", { name: "Copy logs to clipboard" }));
+        expect(await navigator.clipboard.readText()).toBe("==> Downloading");
+        const button = screen.getByRole("button", { name: "Logs copied to clipboard!" });
+        expect(button.querySelector("svg")).toHaveAttribute("stroke", "var(--success)");
+        expect(button).toHaveTextContent("Copy");
+    });
+
     it("shows streamed output and the running state", () => {
         const { rerender } = render(
             <LogDialog open title="Install wget" log="==> Downloading" isRunning onClose={vi.fn()} />,

@@ -167,11 +167,11 @@ const TapInputDialog: React.FC<TapInputDialogProps> = ({ open, onConfirm, onCanc
                     </p>
                 </div>
                 <div className="confirm-actions">
-                    <button type="button" onClick={handleConfirm}>
-                        {t("buttons.tap")}
-                    </button>
                     <button type="button" onClick={onCancel}>
                         {t("buttons.cancel")}
+                    </button>
+                    <button type="button" className="primary" onClick={handleConfirm}>
+                        {t("buttons.tap")}
                     </button>
                 </div>
             </div>

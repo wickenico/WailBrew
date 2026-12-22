@@ -92,6 +92,9 @@ it.each(["pending", "failed", "incomplete", "complete"] as const)(
                 updateAll,
                 install: vi.fn(),
                 showInfo: vi.fn(),
+                refreshPackages: vi.fn(),
+                importBrewfile: vi.fn(),
+                exportBrewfile: vi.fn(),
             }),
         );
         await waitFor(() => expect(showUpdatable).toHaveBeenCalledOnce());
@@ -99,3 +102,36 @@ it.each(["pending", "failed", "incomplete", "complete"] as const)(
         expect(updateAll).not.toHaveBeenCalled();
     },
 );
+
+it.each(["check", "import", "export"] as const)("handles a pending %s link after startup", async (action) => {
+    vi.mocked(TakePendingDeepLink).mockResolvedValue({ action });
+    const refreshPackages = vi.fn();
+    const importBrewfile = vi.fn();
+    const exportBrewfile = vi.fn();
+    const showUpdatable = vi.fn();
+    const { rerender } = renderHook(
+        ({ loading }: { loading: boolean }) =>
+            useDeepLinks({
+                loading,
+                updateCheckStatus: "complete",
+                packages: [],
+                casks: [],
+                updatableCount: 0,
+                showUpdatable,
+                updateAll: vi.fn(),
+                install: vi.fn(),
+                showInfo: vi.fn(),
+                refreshPackages,
+                importBrewfile,
+                exportBrewfile,
+            }),
+        { initialProps: { loading: true } },
+    );
+    await waitFor(() => expect(TakePendingDeepLink).toHaveBeenCalled());
+    expect(refreshPackages).not.toHaveBeenCalled();
+    expect(importBrewfile).not.toHaveBeenCalled();
+    expect(exportBrewfile).not.toHaveBeenCalled();
+    rerender({ loading: false });
+    const callback = { check: refreshPackages, import: importBrewfile, export: exportBrewfile }[action];
+    await waitFor(() => expect(callback).toHaveBeenCalledOnce());
+});

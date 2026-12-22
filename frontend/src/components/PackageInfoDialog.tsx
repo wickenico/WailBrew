@@ -1,13 +1,13 @@
 import { Browser } from "@wailsio/runtime";
-import { ArrowRight, ArrowUpRight, Check, Copy, FolderTree, Package, Terminal, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, FolderTree, Package, Terminal, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { GetBrewPackageFiles, GetCaskIcon } from "../../bindings/WailBrew/app";
 import { useModalA11y } from "../hooks/useModalA11y";
 import type { PackageEntry } from "../types";
 import { packageTarget } from "../utils/packages";
 import { parseInfoLog } from "../utils/parseInfoLog";
+import ClipboardButton from "./ClipboardButton";
 
 interface Props {
     open: boolean;
@@ -33,7 +33,6 @@ export default function PackageInfoDialog({
     const { t } = useTranslation();
     const [view, setView] = useState<"overview" | "files" | "raw">("overview");
     const [files, setFiles] = useState<string | null>(null);
-    const [copied, setCopied] = useState(false);
     const [caskIcon, setCaskIcon] = useState("");
     const boxRef = useRef<HTMLDivElement>(null);
     const parsed = useMemo(() => parseInfoLog(log), [log]);
@@ -49,12 +48,10 @@ export default function PackageInfoDialog({
         if (open) {
             setView("overview");
             setFiles(null);
-            setCopied(false);
         }
     }, [open, name, packageEntry?.fullName, isCask]);
     const switchView = (next: typeof view) => {
         setView(next);
-        setCopied(false);
     };
     const filesTarget = packageEntry ? packageTarget(packageEntry) : name;
     useEffect(() => {
@@ -379,25 +376,14 @@ export default function PackageInfoDialog({
                         <Terminal size={13} />
                         {showFiles ? `brew ls ${isCask ? "--cask" : "--formula"} ${filesTarget}` : `brew info ${name}`}
                     </span>
-                    <button
-                        type="button"
+                    <ClipboardButton
+                        key={`${filesTarget}:${view}`}
+                        value={copyText || ""}
                         disabled={!copyText || isRunning}
-                        onClick={async () => {
-                            try {
-                                await navigator.clipboard.writeText(copyText || "");
-                                setCopied(true);
-                            } catch {
-                                toast.error(t("logDialog.copyFailed"));
-                            }
-                        }}
-                    >
-                        {copied ? <Check size={14} /> : <Copy size={14} />}{" "}
-                        {copied
-                            ? t("logDialog.copiedToClipboard")
-                            : showFiles
-                              ? label("copyFiles", "Copy file list")
-                              : label("copy", "Copy raw output")}
-                    </button>
+                        label={showFiles ? label("copyFiles", "Copy file list") : label("copy", "Copy raw output")}
+                        text={showFiles ? label("copyFiles", "Copy file list") : label("copy", "Copy raw output")}
+                        successLabel={t("logDialog.copiedToClipboard")}
+                    />
                 </footer>
             </div>
         </div>

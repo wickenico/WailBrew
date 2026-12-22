@@ -75,7 +75,7 @@ export function useBackendEvents(options: BackendEventOptions) {
                 showAppToast(refreshFailed ? refreshErrorToast : "session-log-error", 8000, (toastId) => (
                     <ToastCard
                         toastId={toastId}
-                        icon={<AlertTriangle size={20} color="#ef5350" />}
+                        icon={<AlertTriangle size={20} color="var(--error-color)" />}
                         title={t("toast.sessionLogError")}
                         action={{ label: t("toast.viewSessionLogs"), onClick: () => o().openSessionLogs() }}
                     />
