@@ -1060,5 +1060,20 @@
     "message": "`brew update` נכשל, ולכן רשימת העדכונים עשויה להיות חלקית.",
     "unreachableTap": "לא ניתן עוד להגיע אל {{name}}",
     "untap": "הסר"
+  },
+  "announcements": {
+    "welcome": {
+      "title": "ברוכים הבאים ל-WailBrew 1.0!",
+      "description": "ציון דרך משמעותי עבור WailBrew. תודה שאתם חלק מהקהילה שלנו ועזרתם להפוך את הגרסה הזו לאפשרית."
+    },
+    "notes": "הערות גרסה",
+    "star": "כוכב ב-GitHub",
+    "community": "קהילת Reddit",
+    "support": "תמיכה ב-WailBrew",
+    "continue": "בואו נתחיל",
+    "keepSettings": "שמירת ההגדרות הנוכחיות",
+    "preview": "תצוגה מקדימה של ההכרזה",
+    "loadError": "לא ניתן היה לטעון את תצוגת הפתיחה. ההגדרות יישארו ללא שינוי.",
+    "saving": "מתבצעת שמירה…"
   }
 }

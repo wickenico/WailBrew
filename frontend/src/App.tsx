@@ -15,6 +15,7 @@ import {
 } from "../bindings/WailBrew/app";
 import type * as main from "../bindings/WailBrew/models";
 import { useAdoptableScan } from "./hooks/useAdoptableScan";
+import { useAnnouncements } from "./hooks/useAnnouncements";
 import { useAppShell } from "./hooks/useAppShell";
 import { useBackendEvents } from "./hooks/useBackendEvents";
 import { useBackgroundUpdates } from "./hooks/useBackgroundUpdates";
@@ -62,6 +63,7 @@ import "./style.css";
 
 import AboutDialog from "./components/AboutDialog";
 import AdoptableAppsView from "./components/AdoptableAppsView";
+import AnnouncementDialog from "./components/AnnouncementDialog";
 import BrewfileImportDialog from "./components/BrewfileImportDialog";
 import CleanupView from "./components/CleanupView";
 import ConfirmDialog from "./components/ConfirmDialog";
@@ -486,9 +488,9 @@ const WailBrewApp = () => {
     const pendingDependencyRef = useRef<string | null>(null);
 
     const { showShortcuts, toggleShortcuts, closeShortcuts } = useKeyboardShortcuts(packageTableRef);
-    const { appVersion, showSessionLogs, sessionLogs, openSessionLogs, closeSessionLogs } = useAppShell(
-        updatablePackages.length,
-    );
+    const { appVersion, loadedAppVersion, showSessionLogs, sessionLogs, openSessionLogs, closeSessionLogs } =
+        useAppShell(updatablePackages.length);
+    const announcements = useAnnouncements(loadedAppVersion);
     useUpdatableSizes(updatablePackages, packages, casks, setUpdatablePackages);
     useStartupUpdateToast(
         updatablePackages,
@@ -912,6 +914,42 @@ const WailBrewApp = () => {
     const nothingOutdated = updatablePackages.length === 0 && !loading && !switchingOutdatedMode && !updatableError;
     const showUpdateModeFilter = !nothingOutdated || Object.values(outdatedCounts).some((count) => (count ?? 0) > 0);
     const showPackageTypeFilter = !nothingOutdated;
+
+    const otherDialogOpen = Boolean(
+        showConfirm ||
+            showInstallConfirm ||
+            showUpdateConfirm ||
+            showUpdateAllConfirm ||
+            showUpdateSelectedConfirm ||
+            showUntapConfirm ||
+            trustPrompt ||
+            untrustPrompt ||
+            appManagementBlockedApp ||
+            uninstallBlockedApp ||
+            fullDiskAccessRequired ||
+            adoptPrompt ||
+            brewfilePreview ||
+            (brewfileLogs !== null && brewfileLogOpen) ||
+            showSnapshotNameDialog ||
+            snapshotToRestore ||
+            snapshotToDelete ||
+            (updateLogs !== null && !updateOp.isHidden) ||
+            (installLogs !== null && !installOp.isHidden) ||
+            (uninstallLogs !== null && !uninstallOp.isHidden) ||
+            untapLogs !== null ||
+            tapLogs !== null ||
+            showTapInput ||
+            infoLogs ||
+            infoRepository ||
+            serviceActionLogs !== null ||
+            showServiceInfo ||
+            showSessionLogs ||
+            showAbout ||
+            showUpdate ||
+            showRestart ||
+            showShortcuts,
+    );
+    const showAnnouncement = !loading && !otherDialogOpen && Boolean(announcements.announcement);
 
     const renderInfoFooter = (footerKey: string) => (
         <PackageInfoFooter
@@ -1918,7 +1956,15 @@ const WailBrewApp = () => {
                         appVersion={appVersion}
                         onClose={closeSessionLogs}
                     />
-                    <AboutDialog open={showAbout} onClose={() => setShowAbout(false)} appVersion={appVersion} />
+                    <AboutDialog
+                        open={showAbout}
+                        onClose={() => setShowAbout(false)}
+                        appVersion={appVersion}
+                        onPreviewAnnouncement={() => {
+                            setShowAbout(false);
+                            announcements.preview("welcome-1.0");
+                        }}
+                    />
                     <UpdateDialog
                         isOpen={showUpdate}
                         onClose={() => setShowUpdate(false)}
@@ -1926,8 +1972,20 @@ const WailBrewApp = () => {
                         onChecked={setAppUpdateInfo}
                     />
                     <RestartDialog isOpen={showRestart} onClose={() => setShowRestart(false)} />
+                    {showAnnouncement && announcements.announcement && (
+                        <AnnouncementDialog
+                            key={announcements.announcement.id}
+                            announcement={announcements.announcement}
+                            isPreview={announcements.isPreview}
+                            onClose={announcements.dismiss}
+                            onNavigate={(nextView) => {
+                                if (view !== nextView) clearSelection();
+                                setView(nextView);
+                            }}
+                        />
+                    )}
                     <SponsorDialog
-                        isOpen={sponsorPrompt.isPending && updateLogs === null && !showRestart}
+                        isOpen={sponsorPrompt.isPending && !showAnnouncement && !otherDialogOpen && updateLogs === null}
                         updatedCount={sponsorPrompt.updatedCount}
                         onClose={sponsorPrompt.dismiss}
                     />

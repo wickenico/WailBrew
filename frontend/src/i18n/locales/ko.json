@@ -1060,5 +1060,20 @@
     "message": "`brew update`가 실패하여 업데이트 목록이 불완전할 수 있습니다.",
     "unreachableTap": "{{name}}에 더 이상 연결할 수 없습니다",
     "untap": "Untap"
+  },
+  "announcements": {
+    "welcome": {
+      "title": "WailBrew 1.0에 오신 것을 환영합니다!",
+      "description": "WailBrew의 큰 이정표입니다. 커뮤니티의 일원이 되어 이번 출시를 가능하게 해 주셔서 감사합니다."
+    },
+    "notes": "릴리스 노트",
+    "star": "GitHub에서 별표 표시",
+    "community": "Reddit 커뮤니티",
+    "support": "WailBrew 후원하기",
+    "continue": "시작하기",
+    "keepSettings": "현재 설정 유지",
+    "preview": "안내 미리 보기",
+    "loadError": "시작 화면을 불러올 수 없습니다. 기존 설정은 변경되지 않습니다.",
+    "saving": "저장 중…"
   }
 }

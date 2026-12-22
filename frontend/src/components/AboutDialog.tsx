@@ -9,9 +9,10 @@ interface AboutDialogProps {
     open: boolean;
     onClose: () => void;
     appVersion: string;
+    onPreviewAnnouncement?: () => void;
 }
 
-const AboutDialog: React.FC<AboutDialogProps> = ({ open, onClose, appVersion }) => {
+const AboutDialog: React.FC<AboutDialogProps> = ({ open, onClose, appVersion, onPreviewAnnouncement }) => {
     const { t } = useTranslation();
     const dialogRef = useRef<HTMLDivElement>(null);
 
@@ -161,6 +162,11 @@ const AboutDialog: React.FC<AboutDialogProps> = ({ open, onClose, appVersion }) 
                 </div>
 
                 <div className="about-footer">
+                    {import.meta.env.DEV && onPreviewAnnouncement && (
+                        <button type="button" className="btn btn-secondary" onClick={onPreviewAnnouncement}>
+                            {t("announcements.preview")}
+                        </button>
+                    )}
                     <button type="button" onClick={onClose} className="about-close-button">
                         {t("buttons.close")}
                     </button>

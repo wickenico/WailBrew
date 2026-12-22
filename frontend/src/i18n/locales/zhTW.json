@@ -1060,5 +1060,20 @@
     "message": "`brew update` 失敗，因此更新清單可能不完整。",
     "unreachableTap": "無法再連線到 {{name}}",
     "untap": "取消連接"
+  },
+  "announcements": {
+    "welcome": {
+      "title": "歡迎使用 WailBrew 1.0！",
+      "description": "這是 WailBrew 的重要里程碑。感謝你成為我們社群的一員，並協助我們推出這個版本。"
+    },
+    "notes": "版本說明",
+    "star": "在 GitHub 上加星",
+    "community": "Reddit 社群",
+    "support": "支持 WailBrew",
+    "continue": "開始使用",
+    "keepSettings": "保留目前設定",
+    "preview": "預覽公告",
+    "loadError": "無法載入啟動畫面。你的設定將維持不變。",
+    "saving": "正在儲存…"
   }
 }

@@ -17,7 +17,7 @@ import { mapToSupportedLanguage } from "../i18n/languageUtils";
  */
 export function useAppShell(updatableCount: number) {
     const { i18n } = useTranslation();
-    const [appVersion, setAppVersion] = useState("0.5.0");
+    const [loadedAppVersion, setAppVersion] = useState<string | null>(null);
     const [showSessionLogs, setShowSessionLogs] = useState(false);
     const [sessionLogs, setSessionLogs] = useState<string[]>([]);
     const lastSyncedLanguage = useRef<string | null>(null);
@@ -112,7 +112,8 @@ export function useAppShell(updatableCount: number) {
     };
 
     return {
-        appVersion,
+        appVersion: loadedAppVersion ?? "0.5.0",
+        loadedAppVersion,
         showSessionLogs,
         sessionLogs,
         openSessionLogs,

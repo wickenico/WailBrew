@@ -1060,5 +1060,20 @@
     "message": "`brew update` falhou, então a lista de atualizações pode estar incompleta.",
     "unreachableTap": "{{name}} não está mais acessível",
     "untap": "Remover"
+  },
+  "announcements": {
+    "welcome": {
+      "title": "Boas-vindas ao WailBrew 1.0!",
+      "description": "Um grande marco para o WailBrew. Obrigado por fazer parte da nossa comunidade e tornar esta versão possível."
+    },
+    "notes": "Notas da versão",
+    "star": "Dar uma estrela no GitHub",
+    "community": "Comunidade do Reddit",
+    "support": "Apoiar o WailBrew",
+    "continue": "Começar",
+    "keepSettings": "Manter configurações atuais",
+    "preview": "Prévia do anúncio",
+    "loadError": "Não foi possível carregar a tela inicial. Suas configurações não serão alteradas.",
+    "saving": "Salvando…"
   }
 }

@@ -1060,5 +1060,20 @@
     "message": "`brew update` başarısız oldu, bu yüzden güncelleme listesi eksik olabilir.",
     "unreachableTap": "{{name}} artık erişilemiyor",
     "untap": "Kaldır"
+  },
+  "announcements": {
+    "welcome": {
+      "title": "WailBrew 1.0'a hoş geldiniz!",
+      "description": "WailBrew için büyük bir dönüm noktası. Topluluğumuzun bir parçası olduğunuz ve bu sürümü mümkün kıldığınız için teşekkürler."
+    },
+    "notes": "Sürüm notları",
+    "star": "GitHub'da yıldız ver",
+    "community": "Reddit topluluğu",
+    "support": "WailBrew'i destekle",
+    "continue": "Başlayalım",
+    "keepSettings": "Mevcut ayarları koru",
+    "preview": "Duyuru önizlemesi",
+    "loadError": "Başlangıç görünümü yüklenemedi. Ayarlarınız değişmeyecek.",
+    "saving": "Kaydediliyor…"
   }
 }

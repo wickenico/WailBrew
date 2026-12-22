@@ -1104,5 +1104,20 @@
     "message": "`brew update` 失败，因此更新列表可能不完整。",
     "unreachableTap": "无法再访问 {{name}}",
     "untap": "移除"
+  },
+  "announcements": {
+    "welcome": {
+      "title": "欢迎使用 WailBrew 1.0！",
+      "description": "这是 WailBrew 的一个重要里程碑。感谢你加入我们的社区并帮助我们实现这一版本。"
+    },
+    "notes": "发行说明",
+    "star": "在 GitHub 上加星",
+    "community": "Reddit 社区",
+    "support": "支持 WailBrew",
+    "continue": "开始使用",
+    "keepSettings": "保留当前设置",
+    "preview": "预览公告",
+    "loadError": "无法加载启动视图。你的设置将保持不变。",
+    "saving": "正在保存…"
   }
 }

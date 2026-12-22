@@ -4332,7 +4332,7 @@ body {
 .settings-input-group select:focus {
   outline: none;
   border-color: rgba(80, 180, 255, 0.5);
-  background: rgba(0, 0, 0, 0.3);
+  background-color: rgba(0, 0, 0, 0.3);
   box-shadow: 0 0 0 3px rgba(80, 180, 255, 0.1);
 }
 
@@ -4349,6 +4349,10 @@ body {
   background-repeat: no-repeat;
   background-position: right 12px center;
   padding-right: 36px;
+}
+
+.settings-input-group select:hover:not(:disabled) {
+  border-color: var(--accent);
 }
 
 .settings-icon-btn {
@@ -4697,13 +4701,13 @@ body {
 
 [data-theme='light'] .settings-input-group input,
 [data-theme='light'] .settings-input-group select {
-  background: rgba(255, 255, 255, 0.8);
+  background-color: rgba(255, 255, 255, 0.8);
   border: 1px solid rgba(0, 0, 0, 0.15);
 }
 
 [data-theme='light'] .settings-input-group input:focus,
 [data-theme='light'] .settings-input-group select:focus {
-  background: rgba(255, 255, 255, 1);
+  background-color: rgba(255, 255, 255, 1);
   border-color: rgba(2, 136, 209, 0.5);
   box-shadow: 0 0 0 3px rgba(2, 136, 209, 0.1);
 }

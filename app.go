@@ -1111,6 +1111,7 @@ func (a *App) ClearConfigFile() error {
 // CONFIG OPERATIONS - Simple delegation to config
 
 var validLandingTabs = map[string]bool{
+	"dashboard":    true,
 	"installed":    true,
 	"casks":        true,
 	"updatable":    true,

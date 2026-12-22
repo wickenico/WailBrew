@@ -1060,5 +1060,20 @@
     "message": "`brew update` ist fehlgeschlagen, daher ist die Liste der Updates möglicherweise unvollständig.",
     "unreachableTap": "{{name}} ist nicht mehr erreichbar",
     "untap": "Entfernen"
+  },
+  "announcements": {
+    "welcome": {
+      "title": "Willkommen bei WailBrew 1.0!",
+      "description": "Ein großer Meilenstein für WailBrew. Danke, dass du Teil unserer Community bist und diese Version möglich gemacht hast."
+    },
+    "notes": "Versionshinweise",
+    "star": "Stern auf GitHub",
+    "community": "Reddit-Community",
+    "support": "WailBrew unterstützen",
+    "continue": "Loslegen",
+    "keepSettings": "Einstellungen beibehalten",
+    "preview": "Ankündigung als Vorschau",
+    "loadError": "Deine Startansicht konnte nicht geladen werden. Deine Einstellungen bleiben unverändert.",
+    "saving": "Speichern…"
   }
 }

@@ -58,6 +58,7 @@ import {
     TestProxyConnection,
 } from "../../bindings/WailBrew/app";
 
+import { LANDING_TABS } from "../utils/landingTabs";
 import ConfigDirectorySetting from "./ConfigDirectorySetting";
 
 interface SettingsViewProps {
@@ -549,19 +550,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onRefreshPackages, onSortFa
         }
     };
 
-    const landingTabOptions = [
-        { id: "installed", label: t("sidebar.installed") },
-        { id: "casks", label: t("sidebar.casks") },
-        { id: "updatable", label: t("sidebar.outdated") },
-        { id: "leaves", label: t("sidebar.leaves") },
-        { id: "repositories", label: t("sidebar.repositories") },
-        { id: "all", label: t("sidebar.allFormulae") },
-        { id: "allCasks", label: t("sidebar.allCasks") },
-        { id: "homebrew", label: t("sidebar.homebrew") },
-        { id: "doctor", label: t("sidebar.doctor") },
-        { id: "cleanup", label: t("sidebar.cleanup") },
-        { id: "security", label: t("sidebar.security") },
-    ];
+    const landingTabOptions = LANDING_TABS.map(({ id, labelKey }) => ({ id, label: t(labelKey) }));
 
     const loadLandingTab = async () => {
         try {

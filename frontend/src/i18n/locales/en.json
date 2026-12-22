@@ -1060,5 +1060,20 @@
     "message": "`brew update` failed, so the list of updates may be incomplete.",
     "unreachableTap": "{{name}} can no longer be reached",
     "untap": "Untap"
+  },
+  "announcements": {
+    "welcome": {
+      "title": "Welcome to WailBrew 1.0!",
+      "description": "A big milestone for WailBrew. Thank you for being part of our community and helping make this release possible."
+    },
+    "notes": "Release notes",
+    "star": "Star on GitHub",
+    "community": "Reddit community",
+    "support": "Support WailBrew",
+    "continue": "Get started",
+    "keepSettings": "Keep current settings",
+    "preview": "Preview announcement",
+    "loadError": "Could not load your start view. Your settings will remain unchanged.",
+    "saving": "Saving…"
   }
 }
