@@ -49,26 +49,11 @@ func writeLocation(path string) error {
 	if err := os.MkdirAll(filepath.Dir(locator), 0700); err != nil {
 		return err
 	}
-	f, err := os.CreateTemp(filepath.Dir(locator), ".location-*")
-	if err != nil {
-		return err
-	}
-	defer func() { _ = os.Remove(f.Name()) }()
 	data, err := json.Marshal(path)
-	if err == nil {
-		_, err = f.Write(data)
-	}
-	if err == nil {
-		err = f.Sync()
-	}
-	closeErr := f.Close()
 	if err != nil {
 		return err
 	}
-	if closeErr != nil {
-		return closeErr
-	}
-	return os.Rename(f.Name(), locator)
+	return writeJSONAtomic(locator, data)
 }
 
 // MoveToDirectory copies settings and snapshots before committing the new

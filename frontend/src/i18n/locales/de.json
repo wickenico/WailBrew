@@ -567,6 +567,7 @@
       "openConfigFile": "Konfigurationsdatei öffnen",
       "openConfigFailed": "Fehler beim Öffnen der Konfiguration",
       "clearConfigFile": "Konfigurationsdatei löschen",
+      "configReadOnly": "WailBrew konnte deine Einstellungen nicht lesen. Änderungen werden nicht gespeichert. Repariere die Datei oder stelle eine Sicherung wieder her und starte WailBrew neu.",
       "clearConfigConfirmTitle": "Konfigurationsdatei löschen?",
       "clearConfigConfirmMessage": "Damit löschst du alle gespeicherten Einstellungen dauerhaft, einschließlich Brew-Pfad, Proxy und Fensterposition. WailBrew verwendet danach wieder die Standardeinstellungen. Du kannst diesen Schritt nicht rückgängig machen.",
       "clearConfigFailed": "Fehler beim Löschen der Konfiguration",

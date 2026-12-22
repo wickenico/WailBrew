@@ -611,6 +611,7 @@
       "openConfigFile": "打开配置文件",
       "openConfigFailed": "无法打开配置文件",
       "clearConfigFile": "清除配置文件",
+      "configReadOnly": "WailBrew 无法读取设置。更改将不会保存。请修复文件或从备份恢复，然后重启 WailBrew。",
       "clearConfigConfirmTitle": "确定要清除配置文件吗？",
       "clearConfigConfirmMessage": "此操作将永久删除已保存的设置，包括 brew 路径、代理和窗口位置。WailBrew 将恢复为默认设置。此操作无法撤销。",
       "clearConfigFailed": "无法清除配置文件",

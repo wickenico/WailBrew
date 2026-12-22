@@ -567,6 +567,7 @@
       "openConfigFile": "Apri file di configurazione",
       "openConfigFailed": "Impossibile aprire la configurazione",
       "clearConfigFile": "Cancella file di configurazione",
+      "configReadOnly": "WailBrew non ha potuto leggere le impostazioni. Le modifiche non verranno salvate. Correggi il file o ripristina un backup, poi riavvia WailBrew.",
       "clearConfigConfirmTitle": "Cancellare il file di configurazione?",
       "clearConfigConfirmMessage": "Le impostazioni salvate verranno eliminate definitivamente, compresi il percorso di brew, il proxy e la posizione della finestra. WailBrew ripristinerà i valori predefiniti. L’operazione non può essere annullata.",
       "clearConfigFailed": "Impossibile cancellare la configurazione",

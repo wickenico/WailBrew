@@ -567,6 +567,7 @@
       "openConfigFile": "Open Config File",
       "openConfigFailed": "Failed to Open Config",
       "clearConfigFile": "Clear Config File",
+      "configReadOnly": "WailBrew couldn’t read your settings. Changes won’t be saved. Repair the file or restore a backup, then restart WailBrew.",
       "clearConfigConfirmTitle": "Clear Config File?",
       "clearConfigConfirmMessage": "This will permanently delete your saved settings, including brew path, proxy, and window position. WailBrew will fall back to its defaults. This cannot be undone.",
       "clearConfigFailed": "Failed to Clear Config",

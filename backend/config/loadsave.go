@@ -2,8 +2,10 @@ package config
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sync"
 )
 
@@ -42,6 +44,7 @@ type Config struct {
 	WindowY         int  `json:"windowY,omitempty"`
 	WindowMaximized bool `json:"windowMaximized,omitempty"`
 
+	loadErr      error
 	resolvedPath string // internal: remembers which file was loaded so Save() writes back to the same location
 }
 
@@ -80,8 +83,10 @@ func GetConfigPath() (string, error) {
 
 	// Return whichever existing file is found first
 	for _, p := range []string{xdgPath, legacyPath} {
-		if _, err := os.Stat(p); err == nil {
+		if _, err := os.Lstat(p); err == nil {
 			return p, nil
+		} else if !os.IsNotExist(err) {
+			return "", err
 		}
 	}
 
@@ -115,31 +120,87 @@ func (c *Config) resolvedConfigPath() (string, error) {
 	return GetConfigPath()
 }
 
-// Load reads the configuration from the resolved config path.
+// Load publishes only a complete configuration. A failed read blocks every
+// writer, including window geometry persistence, until a successful load or reset.
 func (c *Config) Load() error {
 	storageMu.Lock()
 	defer storageMu.Unlock()
-	// Seed defaults before reading. json.Unmarshal only overwrites keys that are
-	// actually present in the file, so a config that predates these fields (or no
-	// config file at all) keeps the intended default, while an explicit value in
-	// the file still wins.
-	c.AutoRelaunch = true // relaunch a running app after an upgrade by default
-
-	configPath, err := GetConfigPath()
+	path, err := GetConfigPath()
 	if err != nil {
+		c.loadErr = err
 		return err
 	}
-	c.resolvedPath = configPath
-
-	data, err := os.ReadFile(configPath)
-	if err != nil {
-		if os.IsNotExist(err) {
-			return nil // No config file yet, use defaults
+	next := &Config{resolvedPath: path, AutoRelaunch: true}
+	data, err := os.ReadFile(path)
+	if os.IsNotExist(err) {
+		// A dangling symlink is not a fresh install.
+		if _, statErr := os.Lstat(path); os.IsNotExist(statErr) {
+			err = nil
 		}
+	} else if err == nil {
+		if err = json.Unmarshal(data, &next); err == nil && next == nil {
+			err = fmt.Errorf("expected a configuration object")
+		}
+	}
+	if err != nil {
+		c.loadErr = fmt.Errorf("cannot load %s: %w", path, err)
+		return c.loadErr
+	}
+	*c = *next
+	return nil
+}
+
+func (c *Config) LoadError() error {
+	storageMu.Lock()
+	defer storageMu.Unlock()
+	return c.loadErr
+}
+
+func (c *Config) snapshot() Config {
+	next := *c
+	next.Favorites = slices.Clone(c.Favorites)
+	return next
+}
+
+func (c *Config) Snapshot() Config {
+	storageMu.Lock()
+	defer storageMu.Unlock()
+	return c.snapshot()
+}
+
+// Update commits a private copy only after persistence succeeds. The callback
+// runs under storageMu and must not call other configuration methods.
+func (c *Config) Update(change func(*Config)) error {
+	storageMu.Lock()
+	defer storageMu.Unlock()
+	if c.loadErr != nil {
+		return c.loadErr
+	}
+	next := c.snapshot()
+	change(&next)
+	if err := next.save(); err != nil {
 		return err
 	}
+	*c = next
+	return nil
+}
 
-	return json.Unmarshal(data, c)
+// Reset is only called after the user confirms clearing the configuration.
+func (c *Config) Reset() error {
+	storageMu.Lock()
+	defer storageMu.Unlock()
+	path, err := c.resolvedConfigPath()
+	if err != nil {
+		return err
+	}
+	if info, statErr := os.Lstat(path); statErr == nil && info.IsDir() {
+		return fmt.Errorf("configuration path is a directory: %s", path)
+	}
+	if err = os.Remove(path); err != nil && !os.IsNotExist(err) {
+		return err
+	}
+	*c = Config{AutoRelaunch: true, resolvedPath: path}
+	return nil
 }
 
 // Save writes the configuration back to the path that was resolved during Load.
@@ -151,6 +212,9 @@ func (c *Config) Save() error {
 }
 
 func (c *Config) save() error {
+	if c.loadErr != nil {
+		return c.loadErr
+	}
 	configPath := c.resolvedPath
 	if configPath == "" {
 		var err error
@@ -171,5 +235,45 @@ func (c *Config) save() error {
 		return err
 	}
 
-	return os.WriteFile(configPath, data, 0600)
+	// Rename the target, not a user-provided symlink to it.
+	if info, err := os.Lstat(configPath); err == nil {
+		if info.Mode()&os.ModeSymlink != 0 {
+			configPath, err = filepath.EvalSymlinks(configPath)
+			if err != nil {
+				return err
+			}
+			info, err = os.Stat(configPath)
+			if err != nil {
+				return err
+			}
+		}
+		if !info.Mode().IsRegular() {
+			return fmt.Errorf("not a regular configuration file: %s", configPath)
+		}
+	} else if !os.IsNotExist(err) {
+		return err
+	}
+	return writeJSONAtomic(configPath, data)
+}
+
+// Stage beside the destination so the final rename stays on one filesystem.
+// CreateTemp gives the new settings file owner-only permissions.
+func writeJSONAtomic(path string, data []byte) error {
+	f, err := os.CreateTemp(filepath.Dir(path), ".wailbrew-*")
+	if err != nil {
+		return err
+	}
+	defer func() { _ = os.Remove(f.Name()) }()
+	_, err = f.Write(data)
+	if err == nil {
+		err = f.Sync()
+	}
+	closeErr := f.Close()
+	if err != nil {
+		return err
+	}
+	if closeErr != nil {
+		return closeErr
+	}
+	return os.Rename(f.Name(), path)
 }

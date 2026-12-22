@@ -20,7 +20,7 @@ export function useAppShell(updatableCount: number) {
     const [appVersion, setAppVersion] = useState("0.5.0");
     const [showSessionLogs, setShowSessionLogs] = useState(false);
     const [sessionLogs, setSessionLogs] = useState<string[]>([]);
-    const lastSyncedLanguage = useRef("en");
+    const lastSyncedLanguage = useRef<string | null>(null);
 
     // Persist window geometry on resize/move so it survives force-quits and
     // crashes (where the Go shutdown hook may not run). Debounced to avoid

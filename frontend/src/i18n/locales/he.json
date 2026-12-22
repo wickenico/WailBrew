@@ -567,6 +567,7 @@
       "openConfigFile": "פתח קובץ הגדרות",
       "openConfigFailed": "פתיחת קובץ ההגדרות נכשלה",
       "clearConfigFile": "נקה קובץ הגדרות",
+      "configReadOnly": "לא ניתן לקרוא את הגדרות WailBrew. השינויים לא יישמרו. יש לתקן את הקובץ או לשחזר גיבוי ואז להפעיל מחדש את WailBrew.",
       "clearConfigConfirmTitle": "לנקות את קובץ ההגדרות?",
       "clearConfigConfirmMessage": "פעולה זו תמחק לצמיתות את ההגדרות השמורות שלך, כולל נתיב ה-brew, ה-proxy ומיקום החלון. WailBrew יחזור לברירות המחדל שלו. לא ניתן לבטל פעולה זו.",
       "clearConfigFailed": "ניקוי ההגדרות נכשל",

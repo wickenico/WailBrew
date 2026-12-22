@@ -567,6 +567,7 @@
       "openConfigFile": "Yapılandırma Dosyasını Aç",
       "openConfigFailed": "Yapılandırma Açılamadı",
       "clearConfigFile": "Yapılandırma Dosyasını Temizle",
+      "configReadOnly": "WailBrew ayarlarını okuyamadı. Değişiklikler kaydedilmeyecek. Dosyayı düzelt veya bir yedeği geri yükle ve WailBrew’u yeniden başlat.",
       "clearConfigConfirmTitle": "Yapılandırma Dosyası Temizlensin mi?",
       "clearConfigConfirmMessage": "Bu işlem, brew yolu, proxy ve pencere konumu dahil olmak üzere kaydedilmiş ayarlarınızı kalıcı olarak siler. WailBrew varsayılan ayarlara dönecektir. Bu işlem geri alınamaz.",
       "clearConfigFailed": "Yapılandırma Temizlenemedi",

@@ -567,6 +567,7 @@
       "openConfigFile": "Abrir Arquivo de Configuração",
       "openConfigFailed": "Falha ao Abrir Configuração",
       "clearConfigFile": "Limpar Arquivo de Configuração",
+      "configReadOnly": "O WailBrew não conseguiu ler suas configurações. As alterações não serão salvas. Corrija o arquivo ou restaure um backup e reinicie o WailBrew.",
       "clearConfigConfirmTitle": "Limpar Arquivo de Configuração?",
       "clearConfigConfirmMessage": "Isso excluirá permanentemente suas configurações salvas, incluindo caminho do brew, proxy e posição da janela. O WailBrew voltará aos valores padrão. Esta ação não pode ser desfeita.",
       "clearConfigFailed": "Falha ao Limpar Configuração",

@@ -85,6 +85,7 @@ type App struct {
 	missingBrewPath   string // configured path that was gone at startup, for the UI
 	currentLanguage   string
 	config            *config.Config
+	configWarningOnce sync.Once
 	askpassManager    *system.Manager
 	sessionLogManager *logging.Manager
 	brewExecutor      *brew.Executor
@@ -165,8 +166,8 @@ func detectBrewPath() string {
 // NewApp creates a new App application struct
 func NewApp() *App {
 	brewPath := detectBrewPath()
-	cfg := &config.Config{}
-	_ = cfg.Load() // Load config early; a zero-value config is a safe fallback
+	cfg := &config.Config{AutoRelaunch: true}
+	_ = cfg.Load() // Window setup needs the geometry. ServiceStartup reports any load error.
 
 	app := &App{
 		brewPath:          brewPath,
@@ -213,6 +214,7 @@ func brewEnvPathFor(brewPath string) string {
 
 // getBrewEnv returns the standard brew environment variables
 func (a *App) getBrewEnv() []string {
+	cfg := a.config.Snapshot()
 	env := []string{
 		brewEnvPathFor(a.brewPath),
 		brewEnvLang,
@@ -226,8 +228,8 @@ func (a *App) getBrewEnv() []string {
 	env = append(env, brew.HomebrewConfigEnv()...)
 
 	// Add proxy environment variables if configured
-	if a.config.Proxy != "" {
-		proxy := a.config.Proxy
+	if cfg.Proxy != "" {
+		proxy := cfg.Proxy
 		env = append(env, fmt.Sprintf("http_proxy=%s", proxy))
 		env = append(env, fmt.Sprintf("https_proxy=%s", proxy))
 		env = append(env, fmt.Sprintf("all_proxy=%s", proxy))
@@ -245,11 +247,11 @@ func (a *App) getBrewEnv() []string {
 	}
 
 	// Add mirror source environment variables if configured
-	if a.config.GitRemote != "" {
-		env = append(env, fmt.Sprintf("HOMEBREW_GIT_REMOTE=%s", a.config.GitRemote))
+	if cfg.GitRemote != "" {
+		env = append(env, fmt.Sprintf("HOMEBREW_GIT_REMOTE=%s", cfg.GitRemote))
 	}
-	if a.config.BottleDomain != "" {
-		env = append(env, fmt.Sprintf("HOMEBREW_BOTTLE_DOMAIN=%s", a.config.BottleDomain))
+	if cfg.BottleDomain != "" {
+		env = append(env, fmt.Sprintf("HOMEBREW_BOTTLE_DOMAIN=%s", cfg.BottleDomain))
 	}
 
 	// Build and add HOMEBREW_CASK_OPTS if cask options are configured
@@ -265,17 +267,18 @@ func (a *App) getBrewEnv() []string {
 // Note: --no-quarantine is intentionally NOT added here; it is deprecated by Homebrew (Sep 2025).
 // Quarantine removal is handled post-install via xattr(1) when NoQuarantine is enabled.
 func (a *App) buildCaskOpts() string {
+	cfg := a.config.Snapshot()
 	var opts []string
 
 	// Add UI-configured appdir if set
-	if a.config.CaskAppDir != "" {
-		opts = append(opts, fmt.Sprintf("--appdir=%s", a.config.CaskAppDir))
+	if cfg.CaskAppDir != "" {
+		opts = append(opts, fmt.Sprintf("--appdir=%s", cfg.CaskAppDir))
 	}
 
 	// Parse and append custom opts, but skip --appdir if already set via UI
-	if a.config.CustomCaskOpts != "" {
-		customParts := strings.Fields(a.config.CustomCaskOpts)
-		hasAppDir := a.config.CaskAppDir != ""
+	if cfg.CustomCaskOpts != "" {
+		customParts := strings.Fields(cfg.CustomCaskOpts)
+		hasAppDir := cfg.CaskAppDir != ""
 
 		for _, part := range customParts {
 			// Skip --appdir in custom opts if already set via UI setting
@@ -293,45 +296,27 @@ func (a *App) buildCaskOpts() string {
 func (a *App) ServiceStartup(ctx context.Context, _ application.ServiceOptions) error {
 	a.ctx = ctx
 
-	// Load config from file
-	if err := a.config.Load(); err != nil {
+	// NewApp loaded settings before window creation. Never persist defaults
+	// when the original file could not be read.
+	cfg := a.config.Snapshot()
+	if err := a.config.LoadError(); err != nil {
 		fmt.Fprintf(os.Stderr, "Warning: failed to load config: %v\n", err)
-	}
-
-	// Auto-detect and set brew path if not explicitly configured
-	if a.config.BrewPath == "" {
-		// User hasn't set a path in config, use the path detected in NewApp()
-		// This preserves workbrew and any custom paths that were found
-		// Only save if the detected path actually exists (validates the detection)
-		if a.brewPath != "" {
-			if _, err := os.Stat(a.brewPath); err == nil {
-				// Valid path detected, save it to config
-				a.config.BrewPath = a.brewPath
-				if err := a.config.Save(); err != nil {
-					fmt.Fprintf(os.Stderr, "Warning: failed to save auto-detected brew path: %v\n", err)
-				}
-			} else {
-				// Detected path doesn't exist, fall back to architecture default
-				archDefaultPath := getArchitectureDefaultPath()
-				if _, err := os.Stat(archDefaultPath); err == nil {
-					a.config.BrewPath = archDefaultPath
-					a.brewPath = archDefaultPath
-					if err := a.config.Save(); err != nil {
-						fmt.Fprintf(os.Stderr, "Warning: failed to save architecture default brew path: %v\n", err)
-					}
-				}
+	} else if cfg.BrewPath == "" {
+		for _, path := range []string{a.brewPath, getArchitectureDefaultPath()} {
+			if _, err := os.Stat(path); err != nil {
+				continue
 			}
+			a.brewPath = path
+			if err := a.config.Update(func(c *Config) { c.BrewPath = path }); err != nil {
+				fmt.Fprintf(os.Stderr, "Warning: failed to save auto-detected brew path: %v\n", err)
+			}
+			break
 		}
+	} else if _, err := os.Stat(cfg.BrewPath); err == nil {
+		a.brewPath = cfg.BrewPath
 	} else {
-		// User has explicitly set a path in config, use it and validate it
-		if _, err := os.Stat(a.config.BrewPath); err == nil {
-			a.brewPath = a.config.BrewPath
-		} else {
-			// Config path doesn't exist, fall back to detected path. The UI
-			// tells the user, who may now see a different Homebrew (#597).
-			fmt.Fprintf(os.Stderr, "Warning: configured brew path %s does not exist, using detected path %s\n", a.config.BrewPath, a.brewPath)
-			a.missingBrewPath = a.config.BrewPath
-		}
+		fmt.Fprintf(os.Stderr, "Warning: configured brew path %s does not exist, using detected path %s\n", cfg.BrewPath, a.brewPath)
+		a.missingBrewPath = cfg.BrewPath
 	}
 
 	// Set up the askpass helper
@@ -406,12 +391,13 @@ func (a *App) persistWindowGeometry() {
 // the window geometry survives force-quits and crashes where shutdown()
 // would not run.
 func (a *App) SaveWindowGeometry(width, height, x, y int, maximized bool) error {
-	a.config.WindowMaximized = maximized
-	if !maximized && width > 0 && height > 0 {
-		a.config.WindowWidth, a.config.WindowHeight = width, height
-		a.config.WindowX, a.config.WindowY = x, y
-	}
-	return a.config.Save()
+	return a.config.Update(func(c *Config) {
+		c.WindowMaximized = maximized
+		if !maximized && width > 0 && height > 0 {
+			c.WindowWidth, c.WindowHeight = width, height
+			c.WindowX, c.WindowY = x, y
+		}
+	})
 }
 
 // menu builds the application menu using the UI module
@@ -450,6 +436,13 @@ func (a *App) SetLanguage(language string) {
 		if err := a.i18nManager.LoadLanguage(language); err != nil {
 			fmt.Fprintf(os.Stderr, "Warning: failed to load translations for %s: %v\n", language, err)
 		}
+	}
+	// The frontend syncs the selected language on launch. Show the warning
+	// only once, after translations and the native window are ready.
+	if err := a.config.LoadError(); err != nil && a.wailsApp != nil {
+		a.configWarningOnce.Do(func() {
+			a.wailsApp.Dialog.Error().SetTitle("WailBrew").SetMessage(a.GetTranslation("menu.tools.configReadOnly", nil) + "\n\n" + err.Error()).Show()
+		})
 	}
 	// Rebuild the menu with new language
 	// Bound methods run off the main thread; AppKit menus must be built on it.
@@ -1108,23 +1101,9 @@ func (a *App) OpenConfigFile() error {
 }
 
 func (a *App) ClearConfigFile() error {
-	a.configFolderMu.RLock()
-	defer a.configFolderMu.RUnlock()
-	configPath, err := a.config.ResolvedPath()
-	if err != nil {
-		return fmt.Errorf("failed to get config path: %w", err)
-	}
-
-	if err := os.Remove(configPath); err != nil && !os.IsNotExist(err) {
-		return fmt.Errorf("failed to remove config file: %w", err)
-	}
-
-	*a.config = config.Config{}
-	if err := a.config.Load(); err != nil {
-		return fmt.Errorf("failed to reset config: %w", err)
-	}
-
-	return nil
+	a.configFolderMu.Lock()
+	defer a.configFolderMu.Unlock()
+	return a.config.Reset()
 }
 
 // CONFIG OPERATIONS - Simple delegation to config
@@ -1144,10 +1123,11 @@ var validLandingTabs = map[string]bool{
 }
 
 func (a *App) GetLandingTab() string {
-	if a.config.LandingTab == "" {
+	cfg := a.config.Snapshot()
+	if cfg.LandingTab == "" {
 		return "installed"
 	}
-	return a.config.LandingTab
+	return cfg.LandingTab
 }
 
 func (a *App) SetLandingTab(tab string) error {
@@ -1155,90 +1135,87 @@ func (a *App) SetLandingTab(tab string) error {
 	if !validLandingTabs[tab] {
 		return fmt.Errorf("invalid landing tab: %s", tab)
 	}
-	a.config.LandingTab = tab
-	return a.config.Save()
+	return a.config.Update(func(c *Config) { c.LandingTab = tab })
 }
 
 func (a *App) GetNoQuarantine() bool {
-	return a.config.NoQuarantine
+	return a.config.Snapshot().NoQuarantine
 }
 
 func (a *App) SetNoQuarantine(val bool) error {
-	a.config.NoQuarantine = val
-	return a.config.Save()
+	return a.config.Update(func(c *Config) { c.NoQuarantine = val })
 }
 
 // GetAutoRelaunch returns the current auto-relaunch setting.
 // When true (the default), WailBrew will quit a running cask app before upgrading
 // it and relaunch it after quarantine removal completes.
 func (a *App) GetAutoRelaunch() bool {
-	return a.config.AutoRelaunch
+	return a.config.Snapshot().AutoRelaunch
 }
 
 func (a *App) SetAutoRelaunch(val bool) error {
-	a.config.AutoRelaunch = val
-	return a.config.Save()
+	return a.config.Update(func(c *Config) { c.AutoRelaunch = val })
 }
 
 // GetAutoCleanupAfterUpgrade returns whether `brew cleanup` should run
 // automatically after an upgrade completes.
 func (a *App) GetAutoCleanupAfterUpgrade() bool {
-	return a.config.AutoCleanupAfterUpgrade
+	return a.config.Snapshot().AutoCleanupAfterUpgrade
 }
 
 func (a *App) SetAutoCleanupAfterUpgrade(val bool) error {
-	a.config.AutoCleanupAfterUpgrade = val
-	return a.config.Save()
+	return a.config.Update(func(c *Config) { c.AutoCleanupAfterUpgrade = val })
 }
 
 // GetUninstallCaskWithZap returns whether cask uninstalls should pass --zap,
 // which additionally removes preferences, caches and support files.
 func (a *App) GetUninstallCaskWithZap() bool {
-	return a.config.UninstallCaskWithZap
+	return a.config.Snapshot().UninstallCaskWithZap
 }
 
 func (a *App) SetUninstallCaskWithZap(val bool) error {
-	a.config.UninstallCaskWithZap = val
-	return a.config.Save()
+	return a.config.Update(func(c *Config) { c.UninstallCaskWithZap = val })
 }
 
 // GetFavorites returns the names of formulae/casks marked as favorites.
 func (a *App) GetFavorites() []string {
-	if a.config.Favorites == nil {
+	favorites := a.config.Snapshot().Favorites
+	if favorites == nil {
 		return []string{}
 	}
-	return a.config.Favorites
+	return favorites
 }
 
 // ToggleFavorite adds name to the favorites list if absent, or removes it if present.
 func (a *App) ToggleFavorite(name string) error {
-	for i, fav := range a.config.Favorites {
-		if fav == name {
-			a.config.Favorites = append(a.config.Favorites[:i], a.config.Favorites[i+1:]...)
-			return a.config.Save()
+	return a.config.Update(func(c *Config) {
+		for i, fav := range c.Favorites {
+			if fav == name {
+				c.Favorites = append(c.Favorites[:i], c.Favorites[i+1:]...)
+				return
+			}
 		}
-	}
-	a.config.Favorites = append(a.config.Favorites, name)
-	return a.config.Save()
+		c.Favorites = append(c.Favorites, name)
+	})
 }
 
 // GetSortFavoritesToTop returns whether favorited packages should be pinned to the top of package tables.
 func (a *App) GetSortFavoritesToTop() bool {
-	return a.config.SortFavoritesToTop
+	return a.config.Snapshot().SortFavoritesToTop
 }
 
 func (a *App) SetSortFavoritesToTop(val bool) error {
-	a.config.SortFavoritesToTop = val
-	return a.config.Save()
+	return a.config.Update(func(c *Config) { c.SortFavoritesToTop = val })
 }
 
 func (a *App) GetProxy() string {
-	return a.config.Proxy
+	return a.config.Snapshot().Proxy
 }
 
 func (a *App) SetProxy(proxy string) error {
-	a.config.Proxy = strings.TrimSpace(proxy)
-	if err := a.config.Save(); err != nil {
+	if err := a.config.Update(func(c *Config) {
+		c.Proxy = strings.TrimSpace(proxy)
+	}); err != nil {
 		return fmt.Errorf("failed to save config: %v", err)
 	}
 
@@ -1287,9 +1264,10 @@ func (a *App) TestProxyConnection(proxyStr, targetUrl string) (string, error) {
 }
 
 func (a *App) GetMirrorSource() map[string]string {
+	cfg := a.config.Snapshot()
 	return map[string]string{
-		"gitRemote":    a.config.GitRemote,
-		"bottleDomain": a.config.BottleDomain,
+		"gitRemote":    cfg.GitRemote,
+		"bottleDomain": cfg.BottleDomain,
 	}
 }
 
@@ -1305,10 +1283,10 @@ func (a *App) SetMirrorSource(gitRemote string, bottleDomain string) error {
 		}
 	}
 
-	a.config.GitRemote = gitRemote
-	a.config.BottleDomain = bottleDomain
-
-	if err := a.config.Save(); err != nil {
+	if err := a.config.Update(func(c *Config) {
+		c.GitRemote = gitRemote
+		c.BottleDomain = bottleDomain
+	}); err != nil {
 		return fmt.Errorf("failed to save config: %v", err)
 	}
 
@@ -1321,7 +1299,8 @@ func (a *App) SetMirrorSource(gitRemote string, bottleDomain string) error {
 }
 
 func (a *App) GetOutdatedFlag() string {
-	flag := a.config.OutdatedFlag
+	cfg := a.config.Snapshot()
+	flag := cfg.OutdatedFlag
 	if flag == "" {
 		return "greedy-auto-updates"
 	}
@@ -1338,9 +1317,9 @@ func (a *App) SetOutdatedFlag(flag string) error {
 		return fmt.Errorf("invalid outdated flag: must be 'none', 'greedy', or 'greedy-auto-updates'")
 	}
 
-	a.config.OutdatedFlag = flag
-
-	if err := a.config.Save(); err != nil {
+	if err := a.config.Update(func(c *Config) {
+		c.OutdatedFlag = flag
+	}); err != nil {
 		return fmt.Errorf("failed to save config: %v", err)
 	}
 
@@ -1348,8 +1327,9 @@ func (a *App) SetOutdatedFlag(flag string) error {
 }
 
 func (a *App) GetCaskAppDir() string {
-	if a.config.CaskAppDir != "" {
-		return a.config.CaskAppDir
+	cfg := a.config.Snapshot()
+	if cfg.CaskAppDir != "" {
+		return cfg.CaskAppDir
 	}
 
 	caskOpts := os.Getenv("HOMEBREW_CASK_OPTS")
@@ -1436,9 +1416,9 @@ func (a *App) SetCaskAppDir(appDir string) error {
 		appDir = strings.TrimSuffix(appDir, "/")
 	}
 
-	a.config.CaskAppDir = appDir
-
-	if err := a.config.Save(); err != nil {
+	if err := a.config.Update(func(c *Config) {
+		c.CaskAppDir = appDir
+	}); err != nil {
 		return fmt.Errorf("failed to save config: %v", err)
 	}
 
@@ -1477,13 +1457,13 @@ func (a *App) SelectCaskAppDir() (string, error) {
 }
 
 func (a *App) GetCustomCaskOpts() string {
-	return a.config.CustomCaskOpts
+	return a.config.Snapshot().CustomCaskOpts
 }
 
 func (a *App) SetCustomCaskOpts(opts string) error {
-	a.config.CustomCaskOpts = strings.TrimSpace(opts)
-
-	if err := a.config.Save(); err != nil {
+	if err := a.config.Update(func(c *Config) {
+		c.CustomCaskOpts = strings.TrimSpace(opts)
+	}); err != nil {
 		return fmt.Errorf("failed to save config: %v", err)
 	}
 
@@ -1496,13 +1476,13 @@ func (a *App) SetCustomCaskOpts(opts string) error {
 }
 
 func (a *App) GetCustomOutdatedArgs() string {
-	return a.config.CustomOutdatedArgs
+	return a.config.Snapshot().CustomOutdatedArgs
 }
 
 func (a *App) SetCustomOutdatedArgs(args string) error {
-	a.config.CustomOutdatedArgs = strings.TrimSpace(args)
-
-	if err := a.config.Save(); err != nil {
+	if err := a.config.Update(func(c *Config) {
+		c.CustomOutdatedArgs = strings.TrimSpace(args)
+	}); err != nil {
 		return fmt.Errorf("failed to save config: %v", err)
 	}
 
@@ -1597,9 +1577,10 @@ func (a *App) TakeMissingBrewPathNotice() string {
 }
 
 func (a *App) GetBrewPath() string {
+	cfg := a.config.Snapshot()
 	// Return from config if set, otherwise return current brewPath
-	if a.config.BrewPath != "" {
-		return a.config.BrewPath
+	if cfg.BrewPath != "" {
+		return cfg.BrewPath
 	}
 	return a.brewPath
 }
@@ -1613,14 +1594,10 @@ func (a *App) SetBrewPath(path string) error {
 		return fmt.Errorf("invalid brew executable: %s", path)
 	}
 
-	// Update both config and runtime path
-	a.config.BrewPath = path
-	a.brewPath = path
-
-	// Save to config file
-	if err := a.config.Save(); err != nil {
+	if err := a.config.Update(func(c *Config) { c.BrewPath = path }); err != nil {
 		return fmt.Errorf("failed to save brew path to config: %w", err)
 	}
+	a.brewPath = path
 
 	// Recreate the executor AND service so the new path fully propagates at
 	// runtime (the service holds its own executor reference). Only do this once

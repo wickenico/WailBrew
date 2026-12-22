@@ -567,6 +567,7 @@
       "openConfigFile": "구성 파일 열기",
       "openConfigFailed": "구성 열기 실패",
       "clearConfigFile": "구성 파일 지우기",
+      "configReadOnly": "WailBrew에서 설정을 읽지 못했습니다. 변경 사항이 저장되지 않습니다. 파일을 수정하거나 백업에서 복원한 후 WailBrew를 다시 시작하세요.",
       "clearConfigConfirmTitle": "구성 파일을 지우시겠습니까?",
       "clearConfigConfirmMessage": "brew 경로, 프록시, 창 위치를 포함한 저장된 설정이 영구적으로 삭제됩니다. WailBrew는 기본값으로 되돌아갑니다. 이 작업은 취소할 수 없습니다.",
       "clearConfigFailed": "구성 지우기 실패",
