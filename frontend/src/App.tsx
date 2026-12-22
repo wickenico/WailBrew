@@ -44,7 +44,7 @@ import { useTaps } from "./hooks/useTaps";
 import { useUninstallOperation } from "./hooks/useUninstallOperation";
 import { useUpdatableSizes } from "./hooks/useUpdatableSizes";
 import { useUpdateOperations } from "./hooks/useUpdateOperations";
-import { useUpdateWarning } from "./hooks/useUpdateWarning";
+import { getUpdateCheckStatus, useUpdateWarning } from "./hooks/useUpdateWarning";
 import { useVulnerabilityScan } from "./hooks/useVulnerabilityScan";
 import { useXcodeLicenseError } from "./hooks/useXcodeLicenseError";
 import { errorMessage } from "./utils/errors";
@@ -499,7 +499,9 @@ const WailBrewApp = () => {
         updatablePackages.length,
     );
     useUpdatableSizes(updatablePackages, packages, casks, setUpdatablePackages);
-    useStartupUpdateToast(updatablePackages, loading, updatableError !== "", updateWarning, () => setShowUpdate(true));
+    useStartupUpdateToast(updatablePackages, loading, Boolean(error || updatableError), updateWarning, () =>
+        setShowUpdate(true),
+    );
     useBackendEvents({
         inOutdatedView: view === "updatable",
         setView: (next) => setView(next as View),
@@ -829,7 +831,14 @@ const WailBrewApp = () => {
         handleShowInfoLogs(pkg);
     };
 
+    const updateCheckStatus = getUpdateCheckStatus(
+        updateWarning,
+        loading || background.isRunning || switchingOutdatedMode,
+        Boolean(error || updatableError),
+    );
+
     useDeepLinks({
+        updateCheckStatus,
         loading,
         packages,
         casks,
@@ -1247,7 +1256,7 @@ const WailBrewApp = () => {
                                 !loading &&
                                 !switchingOutdatedMode &&
                                 !updatableError ? (
-                                    <OutdatedEmptyState warning={error ? undefined : updateWarning} />
+                                    <OutdatedEmptyState status={updateCheckStatus} />
                                 ) : (
                                     <PackageTable
                                         ref={view === "updatable" ? packageTableRef : null}
@@ -1517,6 +1526,7 @@ const WailBrewApp = () => {
                     {view === "dashboard" && (
                         <Suspense fallback={null}>
                             <DashboardView
+                                updateCheckStatus={updateCheckStatus}
                                 formulae={packages}
                                 casks={casks}
                                 updatablePackages={updatablePackages}

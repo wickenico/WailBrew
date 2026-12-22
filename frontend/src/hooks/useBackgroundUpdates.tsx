@@ -1,14 +1,14 @@
 import { RefreshCw } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type Dispatch, type SetStateAction, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { GetBrewUpdatablePackagesWithUpdate } from "../../bindings/WailBrew/app";
 import { showAppToast, ToastCard } from "../components/AppToast";
-import { updatablePackageEntries } from "../utils/packages";
+import { carryOverSizes, updatablePackageEntries } from "../utils/packages";
 
 const CHECK_INTERVAL_MS = 15 * 60 * 1000;
 
 interface BackgroundUpdateOptions {
-    setUpdatablePackages: (entries: ReturnType<typeof updatablePackageEntries>) => void;
+    setUpdatablePackages: Dispatch<SetStateAction<ReturnType<typeof updatablePackageEntries>>>;
     setUpdatableError: (message: string) => void;
     /** Opens the "outdated packages" view from the toast action. */
     onViewOutdated: () => void;
@@ -46,7 +46,7 @@ export function useBackgroundUpdates(options: BackgroundUpdateOptions) {
         setIsRunning(true);
         try {
             // Use the "with update" version to ensure fresh data for background checks
-            const updatable = await GetBrewUpdatablePackagesWithUpdate();
+            const updatable = (await GetBrewUpdatablePackagesWithUpdate()) ?? [];
 
             if (updatable.length === 1 && updatable[0][0] === "Error") {
                 console.error("Background check failed:", updatable[0][1]);
@@ -57,10 +57,10 @@ export function useBackgroundUpdates(options: BackgroundUpdateOptions) {
             const currentCount = updatable.length;
             const previousCount = lastKnownOutdatedCount.current;
 
-            if (currentCount !== previousCount) {
-                setUpdatablePackages(updatablePackageEntries(updatable));
-                setUpdatableError("");
-            }
+            // Equal counts can hide different packages or new target versions.
+            const entries = updatablePackageEntries(updatable);
+            setUpdatablePackages((previous) => carryOverSizes(previous, entries).entries);
+            setUpdatableError("");
 
             // Show a toast only when new outdated packages are discovered
             if (currentCount > previousCount) {
@@ -82,6 +82,7 @@ export function useBackgroundUpdates(options: BackgroundUpdateOptions) {
             lastKnownOutdatedCount.current = currentCount;
         } catch (error) {
             console.error("Background update check error:", error);
+            setUpdatableError(`${t("errors.failedUpdatablePackages")}: ${String(error)}`);
         } finally {
             running.current = false;
             setIsRunning(false);

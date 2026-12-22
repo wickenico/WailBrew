@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { GetBrewPath, GetHomebrewVersion } from "../../bindings/WailBrew/app";
+import type { UpdateCheckStatus } from "../hooks/useUpdateWarning";
 import { mapToSupportedLanguage, toIntlLocale } from "../i18n/languageUtils";
 import type { PackageEntry, View } from "../types";
 import "./DashboardView.css";
@@ -12,6 +13,7 @@ interface DashboardViewProps {
     formulae: PackageEntry[];
     casks: PackageEntry[];
     updatablePackages: PackageEntry[];
+    updateCheckStatus: UpdateCheckStatus;
     securityCount: number;
     loading: boolean;
     onNavigate: (view: View) => void;
@@ -21,11 +23,17 @@ const DashboardView: React.FC<DashboardViewProps> = ({
     formulae,
     casks,
     updatablePackages,
+    updateCheckStatus,
     securityCount,
     loading,
     onNavigate,
 }) => {
     const { t, i18n } = useTranslation();
+    const statusLabels = {
+        pending: "backgroundCheck.checkingNow",
+        failed: "updateDialog.error",
+        incomplete: "updateWarning.title",
+    } as const;
     const total = formulae.length + casks.length;
     const [brewVersion, setBrewVersion] = useState("");
     const [brewPath, setBrewPath] = useState("");
@@ -77,6 +85,11 @@ const DashboardView: React.FC<DashboardViewProps> = ({
                     <RefreshCw size={15} /> {t("dashboard.viewUpdates")} <ArrowRight size={15} />
                 </button>
             </div>
+            {!loading && updateCheckStatus !== "complete" && (
+                <div className="dashboard-update-status" role="status">
+                    {t(statusLabels[updateCheckStatus])}
+                </div>
+            )}
             <div className="table-container">
                 {loading && (
                     <div className="table-loading-overlay">
@@ -102,7 +115,9 @@ const DashboardView: React.FC<DashboardViewProps> = ({
                             >
                                 <ArrowRight size={22} />
                                 <span className="dashboard-stat-copy">
-                                    <strong>{updatablePackages.length}</strong>
+                                    <strong>
+                                        {updatablePackages.length || (updateCheckStatus === "complete" ? 0 : "—")}
+                                    </strong>
                                     <span>{t("dashboard.updatesAvailable")}</span>
                                 </span>
                             </button>

@@ -8,6 +8,19 @@ export interface UpdateWarning {
     brokenTaps: string[];
 }
 
+export type UpdateCheckStatus = "pending" | "complete" | "incomplete" | "failed";
+
+export function getUpdateCheckStatus(
+    warning: UpdateWarning | null | undefined,
+    checking: boolean,
+    failed: boolean,
+): UpdateCheckStatus {
+    if (checking) return "pending";
+    if (failed) return "failed";
+    if (warning === undefined) return "pending";
+    return warning === null ? "complete" : "incomplete";
+}
+
 /** Parses the "brewUpdateWarning" payload: JSON for a failed update, empty for a successful one. */
 export function parseUpdateWarning(payload: string | null | undefined): UpdateWarning | null | undefined {
     if (payload === "") return null;

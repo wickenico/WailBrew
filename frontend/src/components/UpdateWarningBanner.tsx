@@ -1,6 +1,6 @@
 import { AlertTriangle, PartyPopper, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { UpdateWarning } from "../hooks/useUpdateWarning";
+import type { UpdateCheckStatus, UpdateWarning } from "../hooks/useUpdateWarning";
 
 /**
  * Shown when `brew update` failed: the update list may be incomplete. Names the
@@ -69,16 +69,24 @@ export default function UpdateWarningBanner({
 }
 
 /** Only an explicit success can give the all-clear, regardless of event order. */
-export function OutdatedEmptyState({ warning }: { warning: UpdateWarning | null | undefined }) {
+export function OutdatedEmptyState({ status }: { status: UpdateCheckStatus }) {
     const { t } = useTranslation();
+    if (status === "pending") {
+        return (
+            <div className="all-up-to-date" role="status">
+                {t("backgroundCheck.checkingNow")}
+            </div>
+        );
+    }
+    const complete = status === "complete";
     return (
-        <div className="all-up-to-date">
-            {warning === null ? (
+        <div className="all-up-to-date" role="status">
+            {complete ? (
                 <PartyPopper size={48} strokeWidth={1.5} />
             ) : (
                 <AlertTriangle size={48} strokeWidth={1.5} style={{ color: "#f59e0b" }} />
             )}
-            <p>{t(warning === null ? "table.allUpToDate" : "table.updateCheckIncomplete")}</p>
+            <p>{t(complete ? "table.allUpToDate" : "table.updateCheckIncomplete")}</p>
         </div>
     );
 }

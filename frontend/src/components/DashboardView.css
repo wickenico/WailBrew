@@ -1,3 +1,4 @@
+.dashboard-update-status { flex: 0 0 auto; padding: 10px 16px; border: 1px solid var(--glass-border); border-radius: var(--radius); background: var(--bg-card); color: var(--text-main); font-size: 14px; }
 .dashboard-content { height: 100%; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 18px; }
 .dashboard-empty { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--text-secondary); }
 .dashboard-refresh, .dashboard-link { display: inline-flex; align-items: center; gap: 7px; border: 0; background: transparent; color: var(--accent-text); cursor: pointer; font: inherit; }

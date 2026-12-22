@@ -18,12 +18,12 @@ beforeEach(() => {
 });
 
 it("reserves the empty all-clear for a confirmed refresh", () => {
-    const { rerender } = render(<OutdatedEmptyState warning={undefined} />);
+    const { rerender } = render(<OutdatedEmptyState status="pending" />);
     const success = i18n.t("table.allUpToDate");
     expect(screen.queryByText(success)).toBeNull();
-    rerender(<OutdatedEmptyState warning={failed} />);
+    rerender(<OutdatedEmptyState status="incomplete" />);
     expect(screen.queryByText(success)).toBeNull();
-    rerender(<OutdatedEmptyState warning={null} />);
+    rerender(<OutdatedEmptyState status="complete" />);
     expect(screen.getByText(success)).toBeInTheDocument();
 });
 

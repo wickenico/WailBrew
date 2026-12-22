@@ -32,10 +32,11 @@ export function carryOverSizes(
     previous: PackageEntry[],
     next: PackageEntry[],
 ): { entries: PackageEntry[]; needsSize: string[] } {
-    const previousByName = new Map(previous.map((pkg) => [pkg.name, pkg]));
+    const key = (pkg: PackageEntry) => `${pkg.isCask ? "c" : "f"}:${packageTarget(pkg)}`;
+    const previousByName = new Map(previous.map((pkg) => [key(pkg), pkg]));
     const needsSize: string[] = [];
     const entries = next.map((pkg) => {
-        const old = previousByName.get(pkg.name);
+        const old = previousByName.get(key(pkg));
         if (old?.size && old.installedVersion === pkg.installedVersion) {
             return { ...pkg, size: old.size };
         }

@@ -5,8 +5,10 @@ import { TakePendingDeepLink } from "../../bindings/WailBrew/app";
 import type { PackageEntry } from "../types";
 import { type DeepLink, resolveDeepLinkPackage } from "../utils/deepLink";
 import { onEvent } from "../utils/events";
+import type { UpdateCheckStatus } from "./useUpdateWarning";
 
 interface DeepLinkOptions {
+    updateCheckStatus: UpdateCheckStatus;
     /** Links run once the installed lists are loaded, so they see the real installed state. */
     loading: boolean;
     packages: PackageEntry[];
@@ -55,6 +57,8 @@ export function useDeepLinks(options: DeepLinkOptions) {
 
         if (link.action === "update") {
             showUpdatable();
+            // The list can still contain stale rows while a check runs or after a query error.
+            if (optionsRef.current.updateCheckStatus !== "complete") return;
             if (updatableCount > 0) {
                 updateAll();
             } else {
