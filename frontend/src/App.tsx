@@ -76,6 +76,7 @@ import PackageInfoFooter, { InfoFooter } from "./components/PackageInfoFooter";
 import {
     FavoritesFilterButton,
     PackageListLayout,
+    PackageViewToggle,
     PinnedFilterButton,
     RefreshButton,
 } from "./components/PackageListLayout";
@@ -125,6 +126,26 @@ const WailBrewApp = () => {
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string>("");
     const { hasXcodeLicenseError, clearXcodeLicenseError } = useXcodeLicenseError();
+    const [cards, setCards] = useState(() => {
+        try {
+            return localStorage.getItem("wailbrew_package_view") === "cards";
+        } catch {
+            return false;
+        }
+    });
+    const changePackageView = (value: boolean) => {
+        setCards(value);
+        try {
+            localStorage.setItem("wailbrew_package_view", value ? "cards" : "list");
+        } catch {
+            // The current session still retains the preference.
+        }
+    };
+    const installedFormulaMetadata = useMemo(
+        () => new Map(packages.map((pkg) => [packageTarget(pkg), pkg])),
+        [packages],
+    );
+    const installedCaskMetadata = useMemo(() => new Map(casks.map((pkg) => [packageTarget(pkg), pkg])), [casks]);
     const [view, setInitialView] = useState<View>("installed");
     const navigatedRef = useRef(false);
     const setView = useCallback((next: View) => {
@@ -953,16 +974,19 @@ const WailBrewApp = () => {
     );
     const showAnnouncement = !loading && !otherDialogOpen && Boolean(announcements.announcement);
 
-    const renderInfoFooter = (footerKey: string) => (
-        <PackageInfoFooter
-            footer={t(footerKey)}
-            packageEntry={selectedPackage}
-            loadingDetailsFor={loadingDetailsFor}
-            view={view}
-            onSelectDependency={handleSelectDependency}
-            vulnerabilities={openVulnerabilities(vulnerabilityReport, selectedPackage)}
-        />
-    );
+    const renderInfoFooter = (footerKey: string, hideDetails = false) =>
+        hideDetails ? (
+            <InfoFooter footer={t(footerKey)} />
+        ) : (
+            <PackageInfoFooter
+                footer={t(footerKey)}
+                packageEntry={selectedPackage}
+                loadingDetailsFor={loadingDetailsFor}
+                view={view}
+                onSelectDependency={handleSelectDependency}
+                vulnerabilities={openVulnerabilities(vulnerabilityReport, selectedPackage)}
+            />
+        );
 
     return (
         <div style={{ display: "flex", flexDirection: "column", height: "100vh", width: "100vw" }}>
@@ -1095,6 +1119,7 @@ const WailBrewApp = () => {
                             title={t("headers.installedFormulas", { count: packages.length })}
                             actions={
                                 <>
+                                    <PackageViewToggle cards={cards} onChange={changePackageView} />
                                     <FavoritesFilterButton
                                         active={showFavoritesOnly}
                                         onToggle={() => setShowFavoritesOnly((prev) => !prev)}
@@ -1138,6 +1163,7 @@ const WailBrewApp = () => {
                             content={
                                 <PackageTable
                                     ref={view === "installed" ? packageTableRef : null}
+                                    cards={cards}
                                     packages={filteredPackages}
                                     onToggleFavorite={handleToggleFavorite}
                                     onTogglePin={handleTogglePin}
@@ -1150,7 +1176,7 @@ const WailBrewApp = () => {
                                     onShowInfo={handleShowPackageInfo}
                                 />
                             }
-                            infoFooter={renderInfoFooter("footers.installedFormulas")}
+                            infoFooter={renderInfoFooter("footers.installedFormulas", cards)}
                         />
                     )}
                     {view === "casks" && (
@@ -1158,6 +1184,7 @@ const WailBrewApp = () => {
                             title={t("headers.installedCasks", { count: casks.length })}
                             actions={
                                 <>
+                                    <PackageViewToggle cards={cards} onChange={changePackageView} />
                                     <FavoritesFilterButton
                                         active={showFavoritesOnly}
                                         onToggle={() => setShowFavoritesOnly((prev) => !prev)}
@@ -1175,6 +1202,7 @@ const WailBrewApp = () => {
                             content={
                                 <PackageTable
                                     ref={view === "casks" ? packageTableRef : null}
+                                    cards={cards}
                                     packages={filteredPackages}
                                     onToggleFavorite={handleToggleFavorite}
                                     onTogglePin={handleTogglePin}
@@ -1187,7 +1215,7 @@ const WailBrewApp = () => {
                                     onShowInfo={handleShowPackageInfo}
                                 />
                             }
-                            infoFooter={renderInfoFooter("footers.installedCasks")}
+                            infoFooter={renderInfoFooter("footers.installedCasks", cards)}
                         />
                     )}
                     {view === "updatable" && (
@@ -1348,6 +1376,7 @@ const WailBrewApp = () => {
                             title={t("headers.allFormulas", { count: allPackages.length })}
                             actions={
                                 <>
+                                    <PackageViewToggle cards={cards} onChange={changePackageView} />
                                     <FavoritesFilterButton
                                         active={showFavoritesOnly}
                                         onToggle={() => setShowFavoritesOnly((prev) => !prev)}
@@ -1366,6 +1395,8 @@ const WailBrewApp = () => {
                             content={
                                 <PackageTable
                                     ref={view === "all" ? packageTableRef : null}
+                                    cards={cards}
+                                    cardMetadata={installedFormulaMetadata}
                                     packages={filteredPackages}
                                     onToggleFavorite={handleToggleFavorite}
                                     sortFavoritesToTop={sortFavoritesToTop}
@@ -1377,7 +1408,7 @@ const WailBrewApp = () => {
                                     onInstall={handleInstallPackage}
                                 />
                             }
-                            infoFooter={renderInfoFooter("footers.allFormulas")}
+                            infoFooter={renderInfoFooter("footers.allFormulas", cards)}
                         />
                     )}
                     {view === "allCasks" && (
@@ -1385,6 +1416,7 @@ const WailBrewApp = () => {
                             title={t("headers.allCasks", { count: allCasksAll.length })}
                             actions={
                                 <>
+                                    <PackageViewToggle cards={cards} onChange={changePackageView} />
                                     <FavoritesFilterButton
                                         active={showFavoritesOnly}
                                         onToggle={() => setShowFavoritesOnly((prev) => !prev)}
@@ -1403,6 +1435,8 @@ const WailBrewApp = () => {
                             content={
                                 <PackageTable
                                     ref={view === "allCasks" ? packageTableRef : null}
+                                    cards={cards}
+                                    cardMetadata={installedCaskMetadata}
                                     packages={filteredPackages}
                                     onToggleFavorite={handleToggleFavorite}
                                     sortFavoritesToTop={sortFavoritesToTop}
@@ -1414,7 +1448,7 @@ const WailBrewApp = () => {
                                     onInstall={handleInstallPackage}
                                 />
                             }
-                            infoFooter={renderInfoFooter("footers.allCasks")}
+                            infoFooter={renderInfoFooter("footers.allCasks", cards)}
                         />
                     )}
                     {view === "leaves" && (

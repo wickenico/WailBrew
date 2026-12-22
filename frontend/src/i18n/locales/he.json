@@ -139,6 +139,8 @@
     }
   },
   "buttons": {
+    "listView": "תצוגת רשימה",
+    "cardView": "תצוגת כרטיסים",
     "uninstall": "הסרת \"{{name}}\"",
     "install": "התקנת \"{{name}}\"",
     "update": "עדכון \"{{name}}\"",
@@ -236,6 +238,11 @@
     "labelDeps": "תלויות",
     "labelLatest": "חדש",
     "labelConflicts": "קונפליקטים"
+  },
+  "cardView": {
+    "sorted": "{{column}}, מיון {{direction}}",
+    "ascending": "עולה",
+    "descending": "יורד"
   },
   "tableColumns": {
     "name": "שם",

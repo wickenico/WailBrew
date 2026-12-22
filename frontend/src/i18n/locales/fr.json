@@ -139,6 +139,8 @@
     }
   },
   "buttons": {
+    "listView": "Vue en liste",
+    "cardView": "Vue en cartes",
     "uninstall": "Désinstaller \"{{name}}\"",
     "install": "Installer \"{{name}}\"",
     "update": "Mettre à jour \"{{name}}\"",
@@ -236,6 +238,11 @@
     "labelDeps": "Dépend.",
     "labelLatest": "Récent",
     "labelConflicts": "Conflits"
+  },
+  "cardView": {
+    "sorted": "{{column}}, ordre {{direction}}",
+    "ascending": "croissant",
+    "descending": "décroissant"
   },
   "tableColumns": {
     "name": "Nom",

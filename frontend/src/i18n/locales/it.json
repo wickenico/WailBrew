@@ -139,6 +139,8 @@
     }
   },
   "buttons": {
+    "listView": "Vista elenco",
+    "cardView": "Vista schede",
     "uninstall": "Disinstalla \"{{name}}\"",
     "install": "Installa \"{{name}}\"",
     "update": "Aggiorna \"{{name}}\"",
@@ -236,6 +238,11 @@
     "labelDeps": "Dipendenze",
     "labelLatest": "Più recente",
     "labelConflicts": "Conflitti"
+  },
+  "cardView": {
+    "sorted": "{{column}}, ordine {{direction}}",
+    "ascending": "crescente",
+    "descending": "decrescente"
   },
   "tableColumns": {
     "name": "Nome",

@@ -26,12 +26,15 @@ import type { PackageEntry } from "../types";
 import { packageTarget } from "../utils/packages";
 import { formatShortcut } from "../utils/shortcuts";
 import { compareSortValues, getFieldValue, toSortValue } from "../utils/tableSort";
+import PackageGrid from "./PackageGrid";
 
 // Estimated row height in px, used as a starting point before rows are measured.
 const ESTIMATED_ROW_HEIGHT = 41;
 
 interface PackageTableProps {
     packages: PackageEntry[];
+    cards?: boolean;
+    cardMetadata?: ReadonlyMap<string, PackageEntry>;
     selectedPackage: PackageEntry | null;
     loading: boolean;
     onSelect: (pkg: PackageEntry) => void;
@@ -178,6 +181,8 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
     (
         {
             packages,
+            cards = false,
+            cardMetadata,
             selectedPackage,
             loading,
             onSelect,
@@ -201,6 +206,7 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
         ref,
     ) => {
         const { t } = useTranslation();
+        const gridRef = useRef<PackageTableRef>(null);
         const selectedRowRef = useRef<HTMLTableRowElement>(null);
         const firstRowRef = useRef<HTMLTableRowElement>(null);
         const tableContainerRef = useRef<HTMLDivElement>(null);
@@ -282,6 +288,7 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
         // Virtualize rows so only the visible slice of a potentially huge (thousands of
         // formulae) list is mounted in the DOM at any time.
         const rowVirtualizer = useVirtualizer({
+            enabled: !cards || multiSelectMode,
             count: sortedPackages.length,
             getScrollElement: () => scrollContainerRef.current,
             estimateSize: () => ESTIMATED_ROW_HEIGHT,
@@ -309,6 +316,10 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
             ref,
             (): PackageTableRef => ({
                 focus: () => {
+                    if (cards && !multiSelectMode) {
+                        gridRef.current?.focus();
+                        return;
+                    }
                     if (sortedPackages.length > 0) {
                         setFocusedRowIndex(0);
                         focusRow(0, "center");
@@ -337,11 +348,15 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
 
         // Scroll to selected row when selectedPackage changes (but not during keyboard navigation)
         const prevSelectedPackageRef = useRef<PackageEntry | null>(null);
+        const previousCardsRef = useRef(cards);
         useEffect(() => {
             // Only scroll if selectedPackage actually changed (not just sortedPackages)
-            const selectedPackageChanged = prevSelectedPackageRef.current?.name !== selectedPackage?.name;
+            const selectedPackageChanged =
+                prevSelectedPackageRef.current?.name !== selectedPackage?.name || previousCardsRef.current !== cards;
+            previousCardsRef.current = cards;
 
             if (
+                !cards &&
                 selectedPackage &&
                 sortedPackages.length > 0 &&
                 selectedPackageChanged &&
@@ -354,7 +369,7 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
                 }
             }
             prevSelectedPackageRef.current = selectedPackage;
-        }, [selectedPackage, sortedPackages, rowVirtualizer]);
+        }, [cards, selectedPackage, sortedPackages, rowVirtualizer]);
 
         const virtualRows = rowVirtualizer.getVirtualItems();
         const columnCount = multiSelectMode ? columns.length + 1 : columns.length;
@@ -540,233 +555,260 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
                 )}
                 {packages.length > 0 && (
                     <div className="table-split-wrapper">
-                        <div className="table-scroll-x" ref={scrollContainerRef}>
-                            <table className="package-table" aria-rowcount={sortedPackages.length + 1}>
-                                <colgroup>
-                                    {multiSelectMode && <col style={{ width: "50px" }} />}
-                                    {columns.map((col) => (
-                                        <col
-                                            key={`col-${col.key}`}
-                                            style={{ width: columnWidths[col.key] ?? getColumnWidth(col.key) }}
-                                        />
-                                    ))}
-                                </colgroup>
-                                <thead>
-                                    <tr aria-rowindex={1}>
-                                        {multiSelectMode && (
-                                            <th style={{ textAlign: "center" }}>
-                                                <button
-                                                    type="button"
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        if (allVisibleSelected) {
-                                                            onDeselectAllPackages?.();
-                                                        } else {
-                                                            onSelectAllPackages?.();
-                                                        }
-                                                    }}
-                                                    style={{
-                                                        display: "flex",
-                                                        alignItems: "center",
-                                                        justifyContent: "center",
-                                                        background: "none",
-                                                        border: "none",
-                                                        cursor: "pointer",
-                                                        margin: "0 auto",
-                                                        padding: 0,
-                                                    }}
-                                                    title={
-                                                        allVisibleSelected
-                                                            ? t("buttons.deselectAll")
-                                                            : t("buttons.selectAll")
-                                                    }
-                                                >
-                                                    {allVisibleSelected ? (
-                                                        <CheckSquare size={16} />
-                                                    ) : (
-                                                        <Square size={16} style={{ opacity: 0.7 }} />
-                                                    )}
-                                                </button>
-                                            </th>
-                                        )}
-                                        {columns.map((col) => {
-                                            const isSortable =
-                                                col.sortable !== false &&
-                                                col.key !== "actions" &&
-                                                col.key !== "favorite";
-                                            const isCurrentSort = sortKey === col.key;
-
-                                            return (
-                                                <th
-                                                    key={col.key}
-                                                    onClick={() => handleSort(col.key, isSortable)}
-                                                    aria-sort={
-                                                        isSortable
-                                                            ? isCurrentSort
-                                                                ? sortDirection === "asc"
-                                                                    ? "ascending"
-                                                                    : "descending"
-                                                                : "none"
-                                                            : undefined
-                                                    }
-                                                    style={{
-                                                        cursor: isSortable ? "pointer" : "default",
-                                                        userSelect: "none",
-                                                    }}
-                                                >
-                                                    <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
-                                                        {col.label}
-                                                        {isSortable && !isCurrentSort && (
-                                                            <div style={{ opacity: 0.3 }}>
-                                                                <ArrowUp size={14} />
-                                                            </div>
-                                                        )}
-                                                        {isSortable && isCurrentSort && sortDirection === "asc" && (
-                                                            <ArrowUp size={14} />
-                                                        )}
-                                                        {isSortable && isCurrentSort && sortDirection === "desc" && (
-                                                            <ArrowDown size={14} />
-                                                        )}
-                                                    </div>
-                                                    {col.key !== "actions" && col.key !== "favorite" && (
-                                                        // biome-ignore lint/a11y/useSemanticElements: a focusable separator with aria-valuenow is the ARIA window-splitter pattern; <hr> cannot be focusable or adjustable
-                                                        <div
-                                                            className="col-resize-handle"
-                                                            onMouseDown={(e) => handleResizeMouseDown(e, col.key)}
-                                                            role="separator"
-                                                            aria-orientation="vertical"
-                                                            aria-label={t("tableColumns.resize", { column: col.label })}
-                                                            aria-valuenow={
-                                                                Number.parseFloat(
-                                                                    columnWidths[col.key] ?? getColumnWidth(col.key),
-                                                                ) || 150
-                                                            }
-                                                            tabIndex={0}
-                                                            onKeyDown={(e) => handleResizeKeyDown(e, col.key)}
-                                                        />
-                                                    )}
-                                                </th>
-                                            );
-                                        })}
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {virtualRows.length > 0 && virtualRows[0].start > 0 && (
-                                        <tr className="virtual-row-spacer">
-                                            <td
-                                                colSpan={columnCount}
-                                                style={{ height: virtualRows[0].start, padding: 0, border: "none" }}
+                        {cards && !multiSelectMode ? (
+                            <PackageGrid
+                                ref={gridRef}
+                                packages={sortedPackages}
+                                selectedPackage={selectedPackage}
+                                onSelect={onSelect}
+                                columns={columns}
+                                sortKey={sortKey}
+                                sortDirection={sortDirection}
+                                onSort={handleSort}
+                                renderCell={renderCellContent}
+                                metadata={cardMetadata}
+                            />
+                        ) : (
+                            <div className="table-scroll-x" ref={scrollContainerRef}>
+                                <table className="package-table" aria-rowcount={sortedPackages.length + 1}>
+                                    <colgroup>
+                                        {multiSelectMode && <col style={{ width: "50px" }} />}
+                                        {columns.map((col) => (
+                                            <col
+                                                key={`col-${col.key}`}
+                                                style={{ width: columnWidths[col.key] ?? getColumnWidth(col.key) }}
                                             />
-                                        </tr>
-                                    )}
-                                    {virtualRows.map((virtualRow) => {
-                                        const index = virtualRow.index;
-                                        const pkg = sortedPackages[index];
-                                        const isSelected = multiSelectMode
-                                            ? selectedPackages.has(pkg.name)
-                                            : selectedPackage?.name === pkg.name;
-                                        const isFocused = focusedRowIndex === index;
-                                        return (
-                                            <tr
-                                                key={pkg.name}
-                                                data-index={index}
-                                                aria-rowindex={index + 2}
-                                                aria-selected={isSelected}
-                                                ref={(el) => {
-                                                    if (el) {
-                                                        rowVirtualizer.measureElement(el);
-                                                        rowRefs.current.set(index, el);
-                                                        if (index === 0) {
-                                                            firstRowRef.current = el;
+                                        ))}
+                                    </colgroup>
+                                    <thead>
+                                        <tr aria-rowindex={1}>
+                                            {multiSelectMode && (
+                                                <th style={{ textAlign: "center" }}>
+                                                    <button
+                                                        type="button"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            if (allVisibleSelected) {
+                                                                onDeselectAllPackages?.();
+                                                            } else {
+                                                                onSelectAllPackages?.();
+                                                            }
+                                                        }}
+                                                        style={{
+                                                            display: "flex",
+                                                            alignItems: "center",
+                                                            justifyContent: "center",
+                                                            background: "none",
+                                                            border: "none",
+                                                            cursor: "pointer",
+                                                            margin: "0 auto",
+                                                            padding: 0,
+                                                        }}
+                                                        title={
+                                                            allVisibleSelected
+                                                                ? t("buttons.deselectAll")
+                                                                : t("buttons.selectAll")
                                                         }
-                                                        if (!multiSelectMode && selectedPackage?.name === pkg.name) {
-                                                            selectedRowRef.current = el;
+                                                    >
+                                                        {allVisibleSelected ? (
+                                                            <CheckSquare size={16} />
+                                                        ) : (
+                                                            <Square size={16} style={{ opacity: 0.7 }} />
+                                                        )}
+                                                    </button>
+                                                </th>
+                                            )}
+                                            {columns.map((col) => {
+                                                const isSortable =
+                                                    col.sortable !== false &&
+                                                    col.key !== "actions" &&
+                                                    col.key !== "favorite";
+                                                const isCurrentSort = sortKey === col.key;
+
+                                                return (
+                                                    <th
+                                                        key={col.key}
+                                                        onClick={() => handleSort(col.key, isSortable)}
+                                                        aria-sort={
+                                                            isSortable
+                                                                ? isCurrentSort
+                                                                    ? sortDirection === "asc"
+                                                                        ? "ascending"
+                                                                        : "descending"
+                                                                    : "none"
+                                                                : undefined
                                                         }
-                                                        if (pendingFocusIndexRef.current === index) {
-                                                            el.focus();
-                                                            pendingFocusIndexRef.current = null;
-                                                        }
-                                                    } else {
-                                                        rowRefs.current.delete(index);
-                                                    }
-                                                }}
-                                                className={`${isSelected ? "selected" : ""} ${index % 2 === 1 ? "row-stripe" : ""}`.trim()}
-                                                onClick={() => {
-                                                    setFocusedRowIndex(index);
-                                                    onSelect(pkg);
-                                                }}
-                                                tabIndex={isFocused ? 0 : -1}
-                                                onKeyDown={(e) => {
-                                                    if (e.key === "Enter" || e.key === " ") {
-                                                        e.preventDefault();
-                                                        setFocusedRowIndex(index);
-                                                        onSelect(pkg);
-                                                    } else if (e.key === "ArrowDown") {
-                                                        e.preventDefault();
-                                                        handleArrowKeyNavigation(index, "down");
-                                                    } else if (e.key === "ArrowUp") {
-                                                        e.preventDefault();
-                                                        handleArrowKeyNavigation(index, "up");
-                                                    }
-                                                }}
-                                                onFocus={() => setFocusedRowIndex(index)}
-                                            >
-                                                {multiSelectMode && (
-                                                    <td style={{ textAlign: "center" }}>
-                                                        <button
-                                                            type="button"
-                                                            onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                onTogglePackageSelect?.(pkg.name);
-                                                            }}
+                                                        style={{
+                                                            cursor: isSortable ? "pointer" : "default",
+                                                            userSelect: "none",
+                                                        }}
+                                                    >
+                                                        <div
                                                             style={{
                                                                 display: "flex",
                                                                 alignItems: "center",
-                                                                justifyContent: "center",
-                                                                background: "none",
-                                                                border: "none",
-                                                                cursor: "pointer",
-                                                                margin: "0 auto",
-                                                                padding: 0,
+                                                                gap: "4px",
                                                             }}
-                                                            title={
-                                                                selectedPackages.has(pkg.name)
-                                                                    ? t("buttons.deselectAll")
-                                                                    : t("buttons.selectAll")
-                                                            }
                                                         >
-                                                            {selectedPackages.has(pkg.name) ? (
-                                                                <CheckSquare
-                                                                    size={20}
-                                                                    color={isSelected ? "#ffffff" : "#4fc3f7"}
-                                                                />
-                                                            ) : (
-                                                                <Square
-                                                                    size={20}
-                                                                    color={isSelected ? "#ffffff" : undefined}
-                                                                    style={{ opacity: isSelected ? 0.8 : 0.6 }}
-                                                                />
+                                                            {col.label}
+                                                            {isSortable && !isCurrentSort && (
+                                                                <div style={{ opacity: 0.3 }}>
+                                                                    <ArrowUp size={14} />
+                                                                </div>
                                                             )}
-                                                        </button>
-                                                    </td>
-                                                )}
-                                                {columns.map((col) => (
-                                                    <td key={col.key}>{renderCellContent(pkg, col)}</td>
-                                                ))}
-                                            </tr>
-                                        );
-                                    })}
-                                    {virtualRows.length > 0 && bottomSpacerHeight > 0 && (
-                                        <tr className="virtual-row-spacer">
-                                            <td
-                                                colSpan={columnCount}
-                                                style={{ height: bottomSpacerHeight, padding: 0, border: "none" }}
-                                            />
+                                                            {isSortable && isCurrentSort && sortDirection === "asc" && (
+                                                                <ArrowUp size={14} />
+                                                            )}
+                                                            {isSortable &&
+                                                                isCurrentSort &&
+                                                                sortDirection === "desc" && <ArrowDown size={14} />}
+                                                        </div>
+                                                        {col.key !== "actions" && col.key !== "favorite" && (
+                                                            // biome-ignore lint/a11y/useSemanticElements: a focusable separator with aria-valuenow is the ARIA window-splitter pattern; <hr> cannot be focusable or adjustable
+                                                            <div
+                                                                className="col-resize-handle"
+                                                                onMouseDown={(e) => handleResizeMouseDown(e, col.key)}
+                                                                role="separator"
+                                                                aria-orientation="vertical"
+                                                                aria-label={t("tableColumns.resize", {
+                                                                    column: col.label,
+                                                                })}
+                                                                aria-valuenow={
+                                                                    Number.parseFloat(
+                                                                        columnWidths[col.key] ??
+                                                                            getColumnWidth(col.key),
+                                                                    ) || 150
+                                                                }
+                                                                tabIndex={0}
+                                                                onKeyDown={(e) => handleResizeKeyDown(e, col.key)}
+                                                            />
+                                                        )}
+                                                    </th>
+                                                );
+                                            })}
                                         </tr>
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
+                                    </thead>
+                                    <tbody>
+                                        {virtualRows.length > 0 && virtualRows[0].start > 0 && (
+                                            <tr className="virtual-row-spacer">
+                                                <td
+                                                    colSpan={columnCount}
+                                                    style={{ height: virtualRows[0].start, padding: 0, border: "none" }}
+                                                />
+                                            </tr>
+                                        )}
+                                        {virtualRows.map((virtualRow) => {
+                                            const index = virtualRow.index;
+                                            const pkg = sortedPackages[index];
+                                            const isSelected = multiSelectMode
+                                                ? selectedPackages.has(pkg.name)
+                                                : selectedPackage?.name === pkg.name;
+                                            const isFocused = focusedRowIndex === index;
+                                            return (
+                                                <tr
+                                                    key={pkg.name}
+                                                    data-index={index}
+                                                    aria-rowindex={index + 2}
+                                                    aria-selected={isSelected}
+                                                    ref={(el) => {
+                                                        if (el) {
+                                                            rowVirtualizer.measureElement(el);
+                                                            rowRefs.current.set(index, el);
+                                                            if (index === 0) {
+                                                                firstRowRef.current = el;
+                                                            }
+                                                            if (
+                                                                !multiSelectMode &&
+                                                                selectedPackage?.name === pkg.name
+                                                            ) {
+                                                                selectedRowRef.current = el;
+                                                            }
+                                                            if (pendingFocusIndexRef.current === index) {
+                                                                el.focus();
+                                                                pendingFocusIndexRef.current = null;
+                                                            }
+                                                        } else {
+                                                            rowRefs.current.delete(index);
+                                                        }
+                                                    }}
+                                                    className={`${isSelected ? "selected" : ""} ${index % 2 === 1 ? "row-stripe" : ""}`.trim()}
+                                                    onClick={() => {
+                                                        setFocusedRowIndex(index);
+                                                        onSelect(pkg);
+                                                    }}
+                                                    tabIndex={isFocused ? 0 : -1}
+                                                    onKeyDown={(e) => {
+                                                        if (e.key === "Enter" || e.key === " ") {
+                                                            e.preventDefault();
+                                                            setFocusedRowIndex(index);
+                                                            onSelect(pkg);
+                                                        } else if (e.key === "ArrowDown") {
+                                                            e.preventDefault();
+                                                            handleArrowKeyNavigation(index, "down");
+                                                        } else if (e.key === "ArrowUp") {
+                                                            e.preventDefault();
+                                                            handleArrowKeyNavigation(index, "up");
+                                                        }
+                                                    }}
+                                                    onFocus={() => setFocusedRowIndex(index)}
+                                                >
+                                                    {multiSelectMode && (
+                                                        <td style={{ textAlign: "center" }}>
+                                                            <button
+                                                                type="button"
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    onTogglePackageSelect?.(pkg.name);
+                                                                }}
+                                                                style={{
+                                                                    display: "flex",
+                                                                    alignItems: "center",
+                                                                    justifyContent: "center",
+                                                                    background: "none",
+                                                                    border: "none",
+                                                                    cursor: "pointer",
+                                                                    margin: "0 auto",
+                                                                    padding: 0,
+                                                                }}
+                                                                title={
+                                                                    selectedPackages.has(pkg.name)
+                                                                        ? t("buttons.deselectAll")
+                                                                        : t("buttons.selectAll")
+                                                                }
+                                                            >
+                                                                {selectedPackages.has(pkg.name) ? (
+                                                                    <CheckSquare
+                                                                        size={20}
+                                                                        color={isSelected ? "#ffffff" : "#4fc3f7"}
+                                                                    />
+                                                                ) : (
+                                                                    <Square
+                                                                        size={20}
+                                                                        color={isSelected ? "#ffffff" : undefined}
+                                                                        style={{ opacity: isSelected ? 0.8 : 0.6 }}
+                                                                    />
+                                                                )}
+                                                            </button>
+                                                        </td>
+                                                    )}
+                                                    {columns.map((col) => (
+                                                        <td key={col.key}>{renderCellContent(pkg, col)}</td>
+                                                    ))}
+                                                </tr>
+                                            );
+                                        })}
+                                        {virtualRows.length > 0 && bottomSpacerHeight > 0 && (
+                                            <tr className="virtual-row-spacer">
+                                                <td
+                                                    colSpan={columnCount}
+                                                    style={{ height: bottomSpacerHeight, padding: 0, border: "none" }}
+                                                />
+                                            </tr>
+                                        )}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
                         <div className="table-footer">
                             <div className="table-footer-content">
                                 <span>

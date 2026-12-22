@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import PackageInfo from "./PackageInfo";
 
 /** A details panel with the view's footer line below. */
-export const InfoFooter: React.FC<{ footer: string; children: ReactNode }> = ({ footer, children }) => (
+export const InfoFooter: React.FC<{ footer: string; children?: ReactNode }> = ({ footer, children }) => (
     <div className="info-footer-container">
-        <div className="package-info">{children}</div>
+        {children != null && <div className="package-info">{children}</div>}
         <div className="package-footer">{footer}</div>
     </div>
 );

@@ -1,8 +1,10 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useRef } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { useKeyboardShortcuts } from "../../hooks/useKeyboardShortcuts";
 import type { PackageEntry } from "../../types";
-import PackageTable from "../PackageTable";
+import PackageTable, { type PackageTableRef } from "../PackageTable";
 
 const columns = [
     { key: "name", label: "Name", sortable: true },
@@ -29,6 +31,25 @@ function renderTable(props: Partial<React.ComponentProps<typeof PackageTable>> =
         />,
     );
     return { onSelect, ...utils };
+}
+
+function ShortcutHarness({ onSelect }: { onSelect: (pkg: PackageEntry) => void }) {
+    const ref = useRef<PackageTableRef>(null);
+    useKeyboardShortcuts(ref);
+    return (
+        <>
+            <input aria-label="Search" className="search-input" defaultValue="test" />
+            <PackageTable
+                ref={ref}
+                cards
+                packages={packages}
+                columns={columns}
+                onSelect={onSelect}
+                loading={false}
+                selectedPackage={null}
+            />
+        </>
+    );
 }
 
 const rowNames = () =>
@@ -122,6 +143,37 @@ describe("PackageTable", () => {
         await userEvent.click(within(nodeRow).getAllByRole("button")[0]);
         expect(onTogglePackageSelect).toHaveBeenCalledWith("node");
         expect(onSelect).not.toHaveBeenCalled();
+    });
+
+    it("focuses the first card via Cmd+T from the search field and supports keyboard navigation", async () => {
+        vi.stubGlobal(
+            "ResizeObserver",
+            class {
+                observe() {}
+                disconnect() {}
+            },
+        );
+        const onSelect = vi.fn();
+        const { unmount } = render(<ShortcutHarness onSelect={onSelect} />);
+        try {
+            const search = screen.getByRole("textbox", { name: "Search" });
+            act(() => search.focus());
+            fireEvent.keyDown(search, { key: "t", metaKey: true });
+            const first = screen.getByRole("button", { name: /git/ });
+            const second = screen.getByRole("button", { name: /node/ });
+            expect(first).toHaveFocus();
+            expect(first).toHaveAttribute("tabindex", "0");
+            expect(search).toHaveValue("test");
+            await userEvent.keyboard("{ArrowDown}");
+            expect(second).toHaveFocus();
+            await userEvent.keyboard("{Enter}");
+            expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ name: "node" }));
+            fireEvent.keyDown(second, { key: "t", metaKey: true });
+            expect(first).toHaveFocus();
+        } finally {
+            unmount();
+            vi.unstubAllGlobals();
+        }
     });
 
     it("shows a loading state instead of rows", () => {

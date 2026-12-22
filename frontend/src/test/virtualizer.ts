@@ -19,6 +19,7 @@ export function useVirtualizer({ count }: { count: number }) {
             })),
         getTotalSize: () => count * ROW_HEIGHT,
         measureElement: () => {},
+        measure: () => {},
         scrollToIndex: () => {},
     };
 }

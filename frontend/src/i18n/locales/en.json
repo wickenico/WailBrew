@@ -139,6 +139,8 @@
     }
   },
   "buttons": {
+    "listView": "List view",
+    "cardView": "Card view",
     "uninstall": "Uninstall \"{{name}}\"",
     "install": "Install \"{{name}}\"",
     "update": "Update \"{{name}}\"",
@@ -236,6 +238,11 @@
     "labelDeps": "Deps",
     "labelLatest": "Latest",
     "labelConflicts": "Conflicts"
+  },
+  "cardView": {
+    "sorted": "{{column}}, sorted {{direction}}",
+    "ascending": "ascending",
+    "descending": "descending"
   },
   "tableColumns": {
     "name": "Name",

@@ -139,6 +139,8 @@
     }
   },
   "buttons": {
+    "listView": "Список",
+    "cardView": "Карточки",
     "uninstall": "Удалить \"{{name}}\"",
     "install": "Установить \"{{name}}\"",
     "update": "Обновить \"{{name}}\"",
@@ -236,6 +238,11 @@
     "labelDeps": "Завис.",
     "labelLatest": "Новая",
     "labelConflicts": "Конфликты"
+  },
+  "cardView": {
+    "sorted": "{{column}}, сортировка {{direction}}",
+    "ascending": "по возрастанию",
+    "descending": "по убыванию"
   },
   "tableColumns": {
     "name": "Название",

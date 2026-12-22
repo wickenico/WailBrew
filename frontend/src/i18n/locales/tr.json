@@ -139,6 +139,8 @@
     }
   },
   "buttons": {
+    "listView": "Liste görünümü",
+    "cardView": "Kart görünümü",
     "uninstall": "\"{{name}}\" kaldır",
     "install": "\"{{name}}\" indir",
     "update": "\"{{name}}\" güncelle",
@@ -236,6 +238,11 @@
     "labelDeps": "Bağıml.",
     "labelLatest": "Son",
     "labelConflicts": "Çakışma"
+  },
+  "cardView": {
+    "sorted": "{{column}}, {{direction}} sıralama",
+    "ascending": "artan",
+    "descending": "azalan"
   },
   "tableColumns": {
     "name": "İsim",

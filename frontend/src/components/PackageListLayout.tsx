@@ -1,4 +1,4 @@
-import { Pin, RefreshCw, Star } from "lucide-react";
+import { LayoutGrid, List, Pin, RefreshCw, Star } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import HeaderRow from "./HeaderRow";
@@ -116,5 +116,34 @@ export function RefreshButton({
         >
             <RefreshCw size={18} className={spinning ? "spinning" : ""} />
         </button>
+    );
+}
+
+/** Presentation only: does not change the active view or its filters. */
+export function PackageViewToggle({ cards, onChange }: { cards: boolean; onChange: (value: boolean) => void }) {
+    const { t } = useTranslation();
+    return (
+        <div className="package-view-toggle">
+            <button
+                type="button"
+                className="package-view-button"
+                aria-pressed={!cards}
+                title={t("buttons.listView")}
+                aria-label={t("buttons.listView")}
+                onClick={() => onChange(false)}
+            >
+                <List size={16} />
+            </button>
+            <button
+                type="button"
+                className="package-view-button"
+                aria-pressed={cards}
+                title={t("buttons.cardView")}
+                aria-label={t("buttons.cardView")}
+                onClick={() => onChange(true)}
+            >
+                <LayoutGrid size={16} />
+            </button>
+        </div>
     );
 }

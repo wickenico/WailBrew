@@ -139,6 +139,8 @@
     }
   },
   "buttons": {
+    "listView": "목록 보기",
+    "cardView": "카드 보기",
     "uninstall": "\"{{name}}\" 제거",
     "install": "\"{{name}}\" 설치",
     "update": "\"{{name}}\" 업데이트",
@@ -236,6 +238,11 @@
     "labelDeps": "의존성",
     "labelLatest": "최신",
     "labelConflicts": "충돌"
+  },
+  "cardView": {
+    "sorted": "{{column}}, {{direction}} 정렬",
+    "ascending": "오름차순",
+    "descending": "내림차순"
   },
   "tableColumns": {
     "name": "이름",

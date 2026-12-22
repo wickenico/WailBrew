@@ -9,6 +9,7 @@ export interface PackageEntry {
     latestVersion?: string;
     size?: string;
     desc?: string;
+    appBundle?: string;
     homepage?: string;
     dependencies?: string[];
     conflicts?: string[];

@@ -1,0 +1,194 @@
+.package-view-toggle {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 2px;
+    flex-shrink: 0;
+}
+.package-view-button,
+.package-grid-sort button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font: inherit;
+    padding: 6px 9px;
+}
+.package-view-button {
+    box-sizing: border-box;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 30px;
+    padding: 0;
+    border-radius: 7px;
+}
+.package-view-button svg {
+    display: block;
+    flex-shrink: 0;
+}
+.package-view-button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+.package-view-button[aria-pressed="true"],
+.package-grid-sort button[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
+    color: var(--accent-text);
+}
+.package-view-button:not([aria-pressed="true"]):hover,
+.package-grid-sort button:not([aria-pressed="true"]):hover {
+    background: var(--bg-secondary-strong);
+    color: var(--text-main);
+}
+.package-grid-sort {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--glass-border);
+}
+.package-grid-scroll {
+    padding: 8px 8px 0;
+}
+.package-grid-row {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    display: grid;
+    gap: 8px;
+    padding-bottom: 8px;
+    box-sizing: border-box;
+}
+.package-grid-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    background: var(--bg-card);
+    overflow: hidden;
+}
+.package-grid-card:hover {
+    border-color: var(--accent);
+}
+.package-grid-card.selected {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, var(--bg-card));
+}
+.package-card-select {
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    text-align: start;
+    color: var(--text-main);
+    background: transparent;
+    border: 0;
+    font: inherit;
+    padding: 9px;
+    min-width: 0;
+    cursor: pointer;
+}
+/* Match the table's visible programmatic focus, even when WebKit does not
+   classify Cmd+T as :focus-visible. Highlight the whole card, not just its text. */
+.package-card-select:focus {
+    outline: none;
+}
+.package-grid-card:has(.package-card-select:focus) {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    background: color-mix(in srgb, var(--accent) 15%, var(--bg-card));
+}
+.package-card-icon {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px;
+    color: var(--text-secondary);
+    background: var(--bg-secondary-strong);
+}
+.package-card-icon img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+}
+.package-card-details {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.package-card-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-weight: 650;
+    font-size: .95em;
+    line-height: 1.3;
+}
+.package-card-description,
+.package-card-meta {
+    color: var(--text-secondary);
+    font-size: .82em;
+    line-height: 1.35;
+}
+.package-card-description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
+.package-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+}
+.package-card-label {
+    color: var(--text-secondary);
+}
+.package-card-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+    color: var(--text-secondary);
+    font-size: .9em;
+}
+.package-card-warning svg {
+    flex-shrink: 0;
+}
+.package-card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 2px 6px;
+    border-top: 1px solid var(--glass-border);
+}
+.package-card-actions .action-buttons {
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: flex-end;
+}
+
+.package-card-actions .action-button {
+    min-width: 26px;
+    height: 26px;
+    padding: 3px 5px;
+}
+.package-card-actions .action-button svg {
+    width: 16px;
+    height: 16px;
+}

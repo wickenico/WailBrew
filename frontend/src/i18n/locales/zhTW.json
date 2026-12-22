@@ -139,6 +139,8 @@
     }
   },
   "buttons": {
+    "listView": "列表檢視",
+    "cardView": "卡片檢視",
     "uninstall": "解除安裝 \"{{name}}\"",
     "install": "安裝 \"{{name}}\"",
     "update": "更新 \"{{name}}\"",
@@ -236,6 +238,11 @@
     "labelDeps": "相依",
     "labelLatest": "最新",
     "labelConflicts": "衝突"
+  },
+  "cardView": {
+    "sorted": "{{column}}，{{direction}}排序",
+    "ascending": "升冪",
+    "descending": "降冪"
   },
   "tableColumns": {
     "name": "名稱",

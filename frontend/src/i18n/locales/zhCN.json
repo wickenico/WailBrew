@@ -139,6 +139,8 @@
     }
   },
   "buttons": {
+    "listView": "列表视图",
+    "cardView": "卡片视图",
     "uninstall": "卸载 \"{{name}}\"",
     "install": "安装 \"{{name}}\"",
     "update": "更新 \"{{name}}\"",
@@ -280,6 +282,11 @@
     "labelDeps": "依赖",
     "labelLatest": "最新",
     "labelConflicts": "冲突"
+  },
+  "cardView": {
+    "sorted": "{{column}}，{{direction}}排序",
+    "ascending": "升序",
+    "descending": "降序"
   },
   "tableColumns": {
     "name": "名称",
