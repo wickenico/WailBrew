@@ -37,7 +37,7 @@ export function useUninstallOperation(options: UninstallOptions) {
     const [zapUninstall, setZapUninstall] = useState(false);
     const [uninstallLogs, setUninstallLogs] = useState<string | null>(null);
     const [isUninstallRunning, setIsUninstallRunning] = useState(false);
-    const [fullDiskAccessRequired, setFullDiskAccessRequired] = useState(false);
+    const [diskAccessPaths, setDiskAccessPaths] = useState<string[] | null>(null);
     const [blockingPackages, setBlockingPackages] = useState<string[]>([]);
     const [retryTarget, setRetryTarget] = useState<PackageEntry | null>(null);
     const [appManagementBlockedApp, setAppManagementBlockedApp] = useState<string | null>(null);
@@ -104,9 +104,11 @@ export function useUninstallOperation(options: UninstallOptions) {
         setUninstallLogs(t("dialogs.uninstalling", { name: packageName }));
         setIsUninstallRunning(true);
 
+        setDiskAccessPaths(null);
+        setAppManagementBlockedApp(null);
         setRetryTarget({ ...selectedPackage, isCask: uninstallIsCask });
         setBlockingPackages(uninstallDependents);
-        let needsDiskAccess = false;
+        let deniedPaths: string[] | null = null;
         let appManagementApp: string | null = null;
         listeners.listen(
             "packageUninstallProgress",
@@ -128,13 +130,24 @@ export function useUninstallOperation(options: UninstallOptions) {
                     if (status === "completed") await optionsRef.current.onUninstalled(packageName);
                 } finally {
                     setIsUninstallRunning(false);
-                    if (needsDiskAccess) setFullDiskAccessRequired(true);
-                    else if (appManagementApp) setAppManagementBlockedApp(appManagementApp);
+                    if (status === "failed" && deniedPaths !== null) setDiskAccessPaths(deniedPaths);
+                    else if (status === "failed" && appManagementApp) setAppManagementBlockedApp(appManagementApp);
                 }
             },
             {
-                packageFullDiskAccessRequired: (name: string) => {
-                    needsDiskAccess = name === packageName;
+                packageFullDiskAccessRequired: (data: string) => {
+                    try {
+                        const payload = JSON.parse(data) as { package?: string; paths?: unknown };
+                        if (payload?.package !== packageName) return;
+                        deniedPaths = Array.isArray(payload.paths)
+                            ? payload.paths.filter(
+                                  (path): path is string => typeof path === "string" && path.startsWith("/"),
+                              )
+                            : [];
+                    } catch {
+                        // Older backend payloads contained just the package target.
+                        if (data === packageName) deniedPaths = [];
+                    }
                 },
                 packageAppManagementRequired: (data: string) => {
                     try {
@@ -188,8 +201,9 @@ export function useUninstallOperation(options: UninstallOptions) {
     return {
         uninstallStatus: listeners.status,
         blockingPackages,
-        fullDiskAccessRequired,
-        dismissFullDiskAccess: () => setFullDiskAccessRequired(false),
+        fullDiskAccessRequired: diskAccessPaths !== null,
+        diskAccessPaths: diskAccessPaths ?? [],
+        dismissFullDiskAccess: () => setDiskAccessPaths(null),
         retryUninstall: () => {
             if (!retryTarget || isUninstallRunning) return;
             closeUninstallLogs();

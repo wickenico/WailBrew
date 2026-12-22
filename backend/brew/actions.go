@@ -212,6 +212,24 @@ func AppManagementDeniedPath(stderr string) (string, bool) {
 	return match[1], true
 }
 
+// diskAccessDeniedPaths extracts paths explicitly named in filesystem permission
+// errors. Homebrew often emits only a generic Full Disk Access message; in that
+// case leave the list empty rather than guessing which folder to authorize.
+var diskAccessDeniedPath = regexp.MustCompile(`(?m)^[^:\r\n]+: (/[^\r\n]+): (?:Operation not permitted|Permission denied)\r?$`)
+
+func diskAccessDeniedPaths(stderr string) []string {
+	paths := []string{}
+	seen := make(map[string]bool)
+	for _, match := range diskAccessDeniedPath.FindAllStringSubmatch(stderr, -1) {
+		path := match[1]
+		if !seen[path] {
+			paths = append(paths, path)
+			seen[path] = true
+		}
+	}
+	return paths
+}
+
 // IsAdoptMismatchError reports whether brew refused --adopt because the
 // existing app bundle is not the version the cask would install.
 func IsAdoptMismatchError(stderr string) bool {
@@ -347,7 +365,12 @@ func (s *ActionsService) RemoveBrewPackage(ctx context.Context, packageName stri
 		// Full Disk Access is a broader permission. Only mention it when
 		// Homebrew explicitly requests it, never for a generic EPERM.
 		if strings.Contains(stderrStr, "Unable to remove some files. Please enable Full Disk Access") {
-			s.eventEmitter.Emit("packageFullDiskAccessRequired", packageName)
+			if payload, jsonErr := json.Marshal(struct {
+				Package string   `json:"package"`
+				Paths   []string `json:"paths"`
+			}{packageName, diskAccessDeniedPaths(stderrStr)}); jsonErr == nil {
+				s.eventEmitter.Emit("packageFullDiskAccessRequired", string(payload))
+			}
 		} else if appPath, denied := AppManagementDeniedPath(stderrStr); denied {
 			if payload, jsonErr := json.Marshal(map[string]string{"package": packageName, "app": appPath}); jsonErr == nil {
 				s.eventEmitter.Emit("packageAppManagementRequired", string(payload))

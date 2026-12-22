@@ -514,6 +514,9 @@
     "confirmAdoptReplaceOlder": "“{{app}}”的已安装版本（{{installed}}）比 Cask“{{name}}”的版本（{{version}}）旧。直接纳入管理会将版本登记为 {{version}}，但旧版应用仍会保留，Homebrew 也不会提示更新。要用 Cask 版本 {{version}} 替换该应用吗？此操作只替换应用包，保留设置和数据。",
     "appManagementRequired": "macOS 不允许 WailBrew 修改 “{{app}}”。Homebrew 将应用纳入管理时会调整应用的权限，因此 WailBrew 需要“App 管理”权限。请在“系统设置 › 隐私与安全性 › App 管理”中允许 WailBrew，然后重新启动 WailBrew 并重试。如果 WailBrew 是从终端或 IDE 启动的，请改为允许该应用并将其重新启动。",
     "fullDiskAccessRequired": "Homebrew 请求完全磁盘访问权限以删除部分文件。请先检查日志。若确有需要且信任该应用，请授权 WailBrew 或启动它的终端，重新启动后再试。",
+    "granularDiskAccessRequired": "Homebrew 无法删除部分文件。请查看日志并打开“隐私与安全性”。添加 WailBrew（或启动它的终端或 IDE）。如果 macOS 提供文件夹选择功能，请仅允许访问此操作所需的受保护文件夹。仅在信任该应用且别无选择时授予完全磁盘访问权限。重新启动应用后重试。",
+    "granularAppAccessRequired": "macOS 阻止了对“{{app}}”的修改。在“隐私与安全性 › 系统与 App 保护覆盖”（原“App 管理”）中，如果提供相关选项，请仅允许 WailBrew 或启动它的终端或 IDE 管理此 App。重新启动后重试。",
+    "permissionDeniedPaths": "权限错误中报告的路径：",
     "appManagementRequiredUninstall": "macOS 不允许 WailBrew 移除 “{{app}}”。要卸载它，WailBrew 需要“App 管理”权限。请在“系统设置 › 隐私与安全性 › App 管理”中允许 WailBrew，然后重新启动 WailBrew 并重试。如果 WailBrew 是从终端或 IDE 启动的，请改为允许该应用并将其重新启动。",
     "untapBlockedHint": "只要上面的软件包仍已安装，Homebrew 就不会移除此软件源。点击软件包可打开并先卸载它，或仍然移除：软件包会保持安装，但不再收到更新。"
   },

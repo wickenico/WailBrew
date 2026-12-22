@@ -92,11 +92,21 @@ describe("useUninstallOperation", () => {
         const { result } = setup(firefox);
         await act(() => result.current.handleUninstallPackage(firefox));
         await act(async () => result.current.confirmUninstall());
-        await act(() => emit("packageFullDiskAccessRequired", "firefox"));
+        await act(() =>
+            emit("packageFullDiskAccessRequired", JSON.stringify({ package: "other", paths: ["/not-this-package"] })),
+        );
+        await act(() =>
+            emit(
+                "packageFullDiskAccessRequired",
+                JSON.stringify({ package: "firefox", paths: ["/Users/example/Library/Application Support/Firefox"] }),
+            ),
+        );
         await act(() => emit("packageUninstallComplete", JSON.stringify({ status: "failed", message: "error" })));
         expect(result.current.fullDiskAccessRequired).toBe(true);
+        expect(result.current.diskAccessPaths).toEqual(["/Users/example/Library/Application Support/Firefox"]);
         expect(result.current.appManagementBlockedApp).toBeNull();
         act(() => result.current.dismissFullDiskAccess());
+        expect(result.current.diskAccessPaths).toEqual([]);
         await act(async () => {
             await result.current.retryUninstall();
         });

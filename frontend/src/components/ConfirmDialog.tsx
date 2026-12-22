@@ -40,6 +40,7 @@ interface ConfirmDialogProps {
     checkboxChecked?: boolean;
     onCheckboxChange?: (checked: boolean) => void;
     commandSpec?: CommandSpec;
+    children?: React.ReactNode;
 }
 
 const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
@@ -56,6 +57,7 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
     checkboxChecked,
     onCheckboxChange,
     commandSpec,
+    children,
 }) => {
     const { t } = useTranslation();
     const [command, setCommand] = useState<string>("");
@@ -131,6 +133,7 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                 tabIndex={-1}
             >
                 <p id="confirm-dialog-message">{message}</p>
+                {children}
                 {dependents && dependents.length > 0 && (
                     <div className="confirm-dependents-warning">
                         <span className="confirm-dependents-title">

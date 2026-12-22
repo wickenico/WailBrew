@@ -80,6 +80,7 @@ import {
     RefreshButton,
 } from "./components/PackageListLayout";
 import PackageTable from "./components/PackageTable";
+import PermissionDialog from "./components/PermissionDialog";
 import RepositoryInfo from "./components/RepositoryInfo";
 import RepositoryTable from "./components/RepositoryTable";
 import RestartDialog from "./components/RestartDialog";
@@ -385,6 +386,7 @@ const WailBrewApp = () => {
         uninstallStatus,
         isUninstallRunning,
         fullDiskAccessRequired,
+        diskAccessPaths,
         dismissFullDiskAccess,
         retryUninstall,
         blockingPackages,
@@ -1711,23 +1713,21 @@ const WailBrewApp = () => {
                             targets: untrustPrompt ? [untrustPrompt] : [],
                         }}
                     />
-                    <ConfirmDialog
+                    <PermissionDialog
                         open={appManagementBlockedApp !== null}
-                        message={t("dialogs.appManagementRequired", { app: appManagementBlockedApp })}
+                        kind="adopt"
+                        app={appManagementBlockedApp ?? undefined}
                         onConfirm={() => {
                             dismissAppManagementBlocked();
-                            void OpenAppManagementSettings();
+                            void OpenAppManagementSettings().catch((err) => toast.error(String(err)));
                         }}
                         onCancel={dismissAppManagementBlocked}
-                        confirmLabel={t("buttons.openSystemSettings")}
                     />
-                    <ConfirmDialog
+                    <PermissionDialog
                         open={uninstallBlockedApp !== null || fullDiskAccessRequired}
-                        message={
-                            fullDiskAccessRequired
-                                ? t("dialogs.fullDiskAccessRequired")
-                                : t("dialogs.appManagementRequiredUninstall", { app: uninstallBlockedApp })
-                        }
+                        kind={fullDiskAccessRequired ? "disk" : "uninstall"}
+                        app={uninstallBlockedApp ?? undefined}
+                        paths={diskAccessPaths}
                         onConfirm={() => {
                             dismissUninstallBlocked();
                             dismissFullDiskAccess();
@@ -1739,7 +1739,6 @@ const WailBrewApp = () => {
                             dismissUninstallBlocked();
                             dismissFullDiskAccess();
                         }}
-                        confirmLabel={t("buttons.openSystemSettings")}
                     />
                     <ConfirmDialog
                         open={adoptPrompt !== null}

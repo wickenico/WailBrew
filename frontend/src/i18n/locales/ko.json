@@ -470,6 +470,9 @@
     "confirmAdoptReplaceOlder": "\"{{app}}\"({{installed}})이(가) 캐스크 \"{{name}}\"({{version}})보다 오래되었습니다. 그대로 채택하면 이전 앱이 남아 있는데도 {{version}} 버전으로 등록되고 Homebrew가 업데이트를 제공하지 않습니다. 앱을 캐스크 버전 {{version}}(으)로 교체할까요? 앱 번들만 교체되며 설정과 데이터는 유지됩니다.",
     "appManagementRequired": "macOS에서 WailBrew가 \"{{app}}\"을(를) 수정하도록 허용하지 않습니다. Homebrew는 가져오기 중에 앱의 권한을 조정하므로 WailBrew에 앱 관리 권한이 필요합니다. 시스템 설정 › 개인정보 보호 및 보안 › 앱 관리에서 WailBrew를 허용하고 WailBrew를 다시 시작한 다음 다시 시도하세요. 터미널이나 IDE에서 WailBrew를 실행했다면 대신 해당 앱을 허용하고 다시 시작하세요.",
     "fullDiskAccessRequired": "Homebrew가 일부 파일을 삭제하기 위해 전체 디스크 접근 권한을 요청했습니다. 먼저 로그를 확인하세요. 필요한 경우 신뢰하는 WailBrew 또는 실행에 사용한 터미널에 권한을 부여하고 다시 시작한 후 재시도하세요.",
+    "granularDiskAccessRequired": "Homebrew가 일부 파일을 삭제하지 못했습니다. 로그를 확인하고 개인정보 보호 및 보안을 여세요. WailBrew(또는 WailBrew를 실행한 터미널이나 IDE)를 추가하세요. macOS에서 폴더를 선택할 수 있다면 이 작업에 필요한 보호된 폴더만 허용하세요. 앱을 신뢰하는 경우에만 마지막 수단으로 전체 디스크 접근 권한을 부여하세요. 앱을 다시 시작하고 재시도하세요.",
+    "granularAppAccessRequired": "macOS가 “{{app}}”의 변경을 차단했습니다. 개인정보 보호 및 보안 › 시스템 및 앱 보호 기능 오버라이드(이전 앱 관리)에서 해당 옵션이 제공되면 WailBrew 또는 WailBrew를 실행한 터미널이나 IDE가 이 앱만 관리하도록 허용하세요. 다시 시작하고 재시도하세요.",
+    "permissionDeniedPaths": "권한 오류에 표시된 경로:",
     "appManagementRequiredUninstall": "macOS에서 WailBrew가 \"{{app}}\"을(를) 제거하도록 허용하지 않습니다. 제거하려면 WailBrew에 앱 관리 권한이 필요합니다. 시스템 설정 › 개인정보 보호 및 보안 › 앱 관리에서 WailBrew를 허용하고 WailBrew를 다시 시작한 다음 다시 시도하세요. 터미널이나 IDE에서 WailBrew를 실행했다면 대신 해당 앱을 허용하고 다시 시작하세요.",
     "untapBlockedHint": "위의 패키지가 설치되어 있는 동안에는 Homebrew가 이 저장소를 untap하지 않습니다. 패키지를 클릭해 열고 먼저 제거하거나, 그래도 untap하세요. 패키지는 설치된 채로 남지만 더 이상 업데이트를 받지 않습니다."
   },

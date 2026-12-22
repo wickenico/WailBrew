@@ -1,6 +1,8 @@
 package brew
 
 import (
+	"encoding/json"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -23,6 +25,35 @@ func TestUninstallPermissionOutcomes(t *testing.T) {
 				t.Errorf("wrong outcome %v", got)
 			}
 		})
+	}
+}
+
+func TestUninstallDiskAccessPaths(t *testing.T) {
+	// Only explicit path-bearing permission errors are included, once per path.
+	path := "/Users/example/Library/Application Support/Example"
+	stderr := "rm: " + path + ": Operation not permitted\n" +
+		"rm: " + path + ": Operation not permitted\n" +
+		"rm: /Users/example/Library/Caches/Example: Permission denied\n" +
+		"rm: /tmp/missing: No such file or directory\n" +
+		"Error: Unable to remove some files. Please enable Full Disk Access for your terminal under System Settings"
+	service, events, _ := newImportTestService(t, "#!/bin/sh\necho '"+stderr+"' >&2\nexit 1\n")
+	service.RemoveBrewPackage(t.Context(), "example", true, true)
+	payloads := events.data("packageFullDiskAccessRequired")
+	if len(payloads) != 1 {
+		t.Fatalf("unexpected payloads: %v", payloads)
+	}
+	var payload struct {
+		Package string   `json:"package"`
+		Paths   []string `json:"paths"`
+	}
+	if err := json.Unmarshal([]byte(payloads[0]), &payload); err != nil {
+		t.Fatal(err)
+	}
+	if payload.Package != "example" || !slices.Equal(payload.Paths, []string{path, "/Users/example/Library/Caches/Example"}) {
+		t.Fatalf("unexpected payload: %+v", payload)
+	}
+	if paths := diskAccessDeniedPaths("Error: Unable to remove some files. Please enable Full Disk Access"); len(paths) != 0 {
+		t.Fatalf("invented paths: %v", paths)
 	}
 }
 

@@ -1655,6 +1655,35 @@ body {
   color: var(--accent-text);
 }
 
+.permission-paths {
+  margin-top: 16px;
+  padding: 10px 12px;
+  text-align: start;
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.permission-paths ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+.permission-paths li {
+  overflow-wrap: anywhere;
+  color: var(--text-main);
+  text-align: left;
+}
+
+.permission-paths li + li {
+  margin-top: 6px;
+}
+
 .confirm-dependents-warning {
   margin-top: 16px;
   padding: 10px 12px;

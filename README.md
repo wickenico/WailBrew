@@ -257,6 +257,16 @@ WailBrew is an actively maintained, modern alternative with cask and services ma
 **Does WailBrew run my commands safely?**
 Yes - WailBrew simply calls the `brew` CLI. Every command is transparent, and session logging lets you see exactly what runs.
 
+**Why does macOS ask for access when I uninstall or adopt a cask?**
+WailBrew does not require Full Disk Access for everyday package management. Homebrew can encounter protected files when removing an app or its leftovers (especially with `--zap`), and macOS can block changes to app bundles independently of file access.
+
+- On macOS 27.3 and later, open System Settings › Privacy & Security when prompted. If macOS offers a folder selection, authorize only the protected folders required by the specific operation. For app bundle changes, use System & App Protection Override and allow only the affected app if offered.
+- On earlier macOS versions, use App Management for app bundle changes or Full Disk Access only if Homebrew cannot remove protected files and you trust the requesting app.
+- Check the uninstall log for the affected paths. WailBrew shows explicitly reported paths when available; Homebrew may also return only a generic error. Cask cleanup locations vary, so there is no universal list of required folders.
+- Add WailBrew (or the terminal/IDE that launched it), restart the relevant app if needed, and retry. Review or revoke permissions after the operation if you no longer need them.
+
+WailBrew does not grant these permissions itself or bypass system protections. For more information see [Apple's privacy permission guide](https://support.apple.com/en-us/149699) and [Homebrew's Cask Cookbook](https://docs.brew.sh/Cask-Cookbook#stanza-zap).
+
 **Is it available for Linux or Windows?**
 WailBrew targets macOS. There is partial Linux support; see the troubleshooting note below.
 
