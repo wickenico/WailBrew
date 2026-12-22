@@ -213,6 +213,18 @@ const WailBrewApp = () => {
     // for the same tap again, trusting did not help, so the prompt would only
     // loop; an error is shown instead (#597).
     const [untrustPrompt, setUntrustPrompt] = useState<string | null>(null);
+    const pendingTrustRef = useRef(new Set<string>());
+    const [pendingTrustTaps, setPendingTrustTaps] = useState<ReadonlySet<string>>(() => new Set());
+    const beginTrustOperation = (tap: string) => {
+        if (pendingTrustRef.current.has(tap)) return false;
+        pendingTrustRef.current.add(tap);
+        setPendingTrustTaps(new Set(pendingTrustRef.current));
+        return true;
+    };
+    const endTrustOperation = (tap: string) => {
+        pendingTrustRef.current.delete(tap);
+        setPendingTrustTaps(new Set(pendingTrustRef.current));
+    };
     const lastTrustedRef = useRef<{ tap: string; at: number } | null>(null);
     const requestTrust = (tap: string, retry: () => void | Promise<void>) => {
         const last = lastTrustedRef.current;
@@ -221,6 +233,7 @@ const WailBrewApp = () => {
             toast.error(t("dialogs.trustDidNotHelp", { name: tap }));
             return;
         }
+        if (pendingTrustRef.current.has(tap)) return;
         setTrustPrompt({ tap, retry });
     };
     const { infoLogs, infoPackage, isInfoRunning, handleShowInfoLogs, closePackageInfo, resetPackageInfo } =
@@ -396,7 +409,9 @@ const WailBrewApp = () => {
     } = useTaps({
         refreshPackages: () => handleRefreshPackages(),
         requestTrust,
-        requestUntrust: setUntrustPrompt,
+        requestUntrust: (tap) => {
+            if (!pendingTrustRef.current.has(tap)) setUntrustPrompt(tap);
+        },
         onViewAllPackages: () => setView("all"),
     });
 
@@ -855,34 +870,43 @@ const WailBrewApp = () => {
         if (!trustPrompt) return;
         const { tap, retry } = trustPrompt;
         setTrustPrompt(null);
-        if (tap) {
-            try {
-                // Rejects when brew trust failed; retrying would only fail again.
-                const message = await TrustBrewTap(tap);
-                lastTrustedRef.current = { tap, at: Date.now() };
-                if (message) toast.success(message);
-            } catch (error) {
-                toast.error(t("dialogs.trustFailed", { name: tap, error: errorMessage(error) }));
-                return;
-            }
-        }
+        if (!beginTrustOperation(tap)) return;
         try {
-            await retry();
-        } catch (error) {
-            toast.error(errorMessage(error));
+            if (tap) {
+                try {
+                    // Rejects when brew trust failed; retrying would only fail again.
+                    const message = await TrustBrewTap(tap);
+                    lastTrustedRef.current = { tap, at: Date.now() };
+                    if (message) toast.success(message);
+                } catch (error) {
+                    toast.error(t("dialogs.trustFailed", { name: tap, error: errorMessage(error) }));
+                    return;
+                }
+            }
+            try {
+                await retry();
+            } catch (error) {
+                toast.error(errorMessage(error));
+            }
+        } finally {
+            endTrustOperation(tap);
         }
     };
 
     const handleUntrustConfirmed = async () => {
         const tap = untrustPrompt;
         setUntrustPrompt(null);
-        if (!tap) return;
+        if (!tap || !beginTrustOperation(tap)) return;
         try {
             const message = await UntrustBrewTap(tap);
+            // An explicit revoke invalidates the previous successful trust attempt.
+            if (lastTrustedRef.current?.tap === tap) lastTrustedRef.current = null;
             if (message) toast.success(message);
             await handleRefreshPackages();
         } catch (error) {
             toast.error(t("dialogs.untrustFailed", { name: tap, error: errorMessage(error) }));
+        } finally {
+            endTrustOperation(tap);
         }
     };
 
@@ -1531,6 +1555,7 @@ const WailBrewApp = () => {
                                     onSelect={handleRepositorySelect}
                                     onUntap={requestUntap}
                                     onShowInfo={handleShowRepositoryInfo}
+                                    pendingTrustTaps={pendingTrustTaps}
                                     onTrust={requestTrustForRepository}
                                     onUntrust={requestUntrustForRepository}
                                 />

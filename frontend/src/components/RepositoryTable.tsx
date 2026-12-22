@@ -1,4 +1,15 @@
-import { ArrowDown, ArrowUp, CircleCheckBig, CircleX, Info, ShieldAlert, ShieldCheck } from "lucide-react";
+import {
+    ArrowDown,
+    ArrowUp,
+    CircleCheckBig,
+    CircleX,
+    Info,
+    LoaderCircle,
+    ShieldAlert,
+    ShieldCheck,
+    ShieldMinus,
+    ShieldPlus,
+} from "lucide-react";
 import type React from "react";
 import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -13,6 +24,7 @@ interface RepositoryTableProps {
     onSelect: (repo: RepositoryEntry) => void;
     onUntap?: (repo: RepositoryEntry) => void;
     onShowInfo?: (repo: RepositoryEntry) => void;
+    pendingTrustTaps?: ReadonlySet<string>;
     onTrust?: (repo: RepositoryEntry) => void;
     onUntrust?: (repo: RepositoryEntry) => void;
 }
@@ -24,6 +36,7 @@ const RepositoryTable: React.FC<RepositoryTableProps> = ({
     onSelect,
     onUntap,
     onShowInfo,
+    pendingTrustTaps,
     onTrust,
     onUntrust,
 }) => {
@@ -39,14 +52,15 @@ const RepositoryTable: React.FC<RepositoryTableProps> = ({
         { key: "status", label: t("tableColumns.status"), sortable: false },
     ];
 
-    if (onUntap || onShowInfo) {
+    const hasTrustActions = Boolean(onTrust || onUntrust);
+    if (onUntap || onShowInfo || hasTrustActions) {
         columns.push({ key: "actions", label: t("tableColumns.actions"), sortable: false });
     }
 
     const getColumnWidth = (key: string): string => {
         if (key === "name") return "auto";
-        if (key === "status") return "280px";
-        if (key === "actions") return "110px";
+        if (key === "status") return "240px";
+        if (key === "actions") return hasTrustActions ? "140px" : "110px";
         return "auto";
     };
 
@@ -98,8 +112,38 @@ const RepositoryTable: React.FC<RepositoryTableProps> = ({
 
     const renderCellContent = (repo: RepositoryEntry, col: { key: string; label: string }) => {
         if (col.key === "actions") {
+            const trustAction = repo.trusted === true ? onUntrust : repo.trusted === false ? onTrust : undefined;
+            const trustPending = pendingTrustTaps?.has(repo.name) ?? false;
+            const trustLabel = t(repo.trusted ? "buttons.revokeTrustRepository" : "buttons.trustRepository", {
+                name: repo.name,
+            });
             return (
-                <div className="action-buttons">
+                <div className="action-buttons repository-actions">
+                    {hasTrustActions &&
+                        (trustAction ? (
+                            <button
+                                type="button"
+                                className={`action-button repository-trust-action ${repo.trusted ? "revoke" : "grant"}`}
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    trustAction(repo);
+                                }}
+                                disabled={trustPending}
+                                aria-busy={trustPending}
+                                aria-label={trustLabel}
+                                title={trustPending ? t("common.loading") : trustLabel}
+                            >
+                                {trustPending ? (
+                                    <LoaderCircle className="spin" size={20} aria-hidden="true" />
+                                ) : repo.trusted ? (
+                                    <ShieldMinus size={20} aria-hidden="true" />
+                                ) : (
+                                    <ShieldPlus size={20} aria-hidden="true" />
+                                )}
+                            </button>
+                        ) : (
+                            <span className="repository-trust-placeholder" aria-hidden="true" />
+                        ))}
                     {onShowInfo && (
                         <button
                             type="button"
@@ -137,44 +181,16 @@ const RepositoryTable: React.FC<RepositoryTableProps> = ({
                         {t("repository.active")}
                     </span>
                     {repo.trusted === false && (
-                        <>
-                            <span className="repo-trust-badge untrusted" title={t("repository.untrustedHint")}>
-                                <ShieldAlert size={14} />
-                                {t("repository.untrusted")}
-                            </span>
-                            {onTrust && (
-                                <button
-                                    type="button"
-                                    className="repo-trust-button"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        onTrust(repo);
-                                    }}
-                                    title={t("buttons.trustRepository", { name: repo.name })}
-                                >
-                                    {t("buttons.trust")}
-                                </button>
-                            )}
-                        </>
+                        <span className="repo-trust-badge untrusted" title={t("repository.untrustedHint")}>
+                            <ShieldAlert size={14} />
+                            {t("repository.untrusted")}
+                        </span>
                     )}
                     {repo.trusted === true && (
                         <span className="repo-trust-badge trusted" title={t("repository.trustedHint")}>
                             <ShieldCheck size={14} />
                             {t("repository.trusted")}
                         </span>
-                    )}
-                    {repo.trusted === true && onUntrust && (
-                        <button
-                            type="button"
-                            className="repo-untrust-button"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                onUntrust(repo);
-                            }}
-                            title={t("buttons.revokeTrustRepository", { name: repo.name })}
-                        >
-                            {t("buttons.revokeTrust")}
-                        </button>
                     )}
                 </span>
             );
@@ -291,6 +307,7 @@ const RepositoryTable: React.FC<RepositoryTableProps> = ({
                                             }}
                                             tabIndex={isFocused ? 0 : -1}
                                             onKeyDown={(e) => {
+                                                if (e.target !== e.currentTarget) return;
                                                 if (e.key === "Enter" || e.key === " ") {
                                                     e.preventDefault();
                                                     setFocusedRowIndex(index);
