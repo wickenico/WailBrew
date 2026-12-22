@@ -9,6 +9,7 @@ import type { UpdateCheckStatus } from "./useUpdateWarning";
 
 interface DeepLinkOptions {
     updateCheckStatus: UpdateCheckStatus;
+    startupUpdatePending?: boolean;
     /** Links run once the installed lists are loaded, so they see the real installed state. */
     loading: boolean;
     packages: PackageEntry[];
@@ -52,6 +53,10 @@ export function useDeepLinks(options: DeepLinkOptions) {
     useEffect(() => {
         if (!pendingDeepLink || options.loading) return;
         const link = pendingDeepLink;
+        if (link.action === "update" && options.startupUpdatePending) {
+            optionsRef.current.showUpdatable();
+            return;
+        }
         setPendingDeepLink(null);
         const { packages, casks, updatableCount, showUpdatable, updateAll, install, showInfo } = optionsRef.current;
 
@@ -77,5 +82,5 @@ export function useDeepLinks(options: DeepLinkOptions) {
             toast(t("deepLink.alreadyInstalled", { name: pkg.name }));
         }
         showInfo(pkg);
-    }, [pendingDeepLink, options.loading]);
+    }, [pendingDeepLink, options.loading, options.startupUpdatePending]);
 }

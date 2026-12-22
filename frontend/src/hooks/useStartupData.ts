@@ -1,7 +1,7 @@
 import type { Dispatch, SetStateAction } from "react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { GetStartupDataWithUpdate } from "../../bindings/WailBrew/app";
+import { GetStartupLocalData } from "../../bindings/WailBrew/app";
 import type { PackageEntry, RepositoryEntry } from "../types";
 import { loadSizesInBackground } from "../utils/packageSizes";
 import { parseStartupData } from "../utils/startupData";
@@ -30,22 +30,21 @@ interface StartupDataOptions {
     /** Looks for brew in other locations (used when nothing is installed or loading failed). */
     checkBrewLocation: () => void;
     rememberInstalledState: () => void;
-    /** Refreshes the app's own update info (the startup `brew update` makes it current). */
-    refreshAppUpdateInfo: () => void;
-    noteOutdatedCount: (count: number) => void;
+    /** Starts the first update check after the local lists are available. */
+    checkInitialUpdates: () => Promise<void>;
     startBackgroundChecks: () => void;
     stopBackgroundChecks: () => void;
     markInitialLoadDone: () => void;
 }
 
 /**
- * Loads everything the app needs on launch with a single backend call (which
- * also runs `brew update`), fills the lists, and starts background checks
- * once the load has settled.
+ * Load installed state first, then refresh outdated packages independently.
+ * The local lists stay usable while Homebrew checks for updates.
  */
 export function useStartupData(options: StartupDataOptions) {
     const { t } = useTranslation();
-    const startupDataPromise = useRef<ReturnType<typeof GetStartupDataWithUpdate> | null>(null);
+    const [startupUpdatePending, setStartupUpdatePending] = useState(true);
+    const startupDataPromise = useRef<ReturnType<typeof GetStartupLocalData> | null>(null);
 
     // The effect runs once; it calls through refs to see the current closures.
     const optionsRef = useRef(options);
@@ -64,7 +63,7 @@ export function useStartupData(options: StartupDataOptions) {
         // React Strict Mode re-runs effects in development. Reuse the same
         // request so the second setup subscribes to the existing startup work
         // instead of launching another complete set of Homebrew commands.
-        startupDataPromise.current ??= GetStartupDataWithUpdate();
+        startupDataPromise.current ??= GetStartupLocalData();
         o().rememberInstalledState();
         let cancelled = false;
 
@@ -73,19 +72,12 @@ export function useStartupData(options: StartupDataOptions) {
         };
 
         startupDataPromise.current
-            .then((startupData) => {
+            .then(async (startupData) => {
                 if (cancelled) return;
-                // Check after startup's Homebrew database refresh. Checking on
-                // mount can read the previous cask metadata and miss a newly
-                // available WailBrew update until the next app launch.
-                o().refreshAppUpdateInfo();
-
                 const parsed = parseStartupData(startupData, tRef.current);
 
                 o().setPackages(parsed.packages);
                 o().setCasks(parsed.casks);
-                o().setUpdatablePackages(parsed.updatable);
-                o().setUpdatableError(parsed.updatableError);
                 o().setLeavesError(parsed.leavesError);
                 o().setLeavesPackages(parsed.leaves);
                 o().setRepositories(parsed.repositories);
@@ -101,8 +93,6 @@ export function useStartupData(options: StartupDataOptions) {
                 o().setLoading(false);
                 lingerLoadingTimer();
 
-                o().noteOutdatedCount(parsed.updatable.length);
-
                 // Mark initial load as complete after a short delay to allow backend events to fire
                 setTimeout(() => o().markInitialLoadDone(), INITIAL_LOAD_GRACE_MS);
 
@@ -113,12 +103,22 @@ export function useStartupData(options: StartupDataOptions) {
                     setLeavesPackages: o().setLeavesPackages,
                     setCasks: o().setCasks,
                 });
+
+                await o()
+                    .checkInitialUpdates()
+                    .catch((err) => {
+                        // The local load has completed. Never discard it if a
+                        // background check fails unexpectedly.
+                        console.error("Initial update check failed:", err);
+                        o().setUpdatableError(`${tRef.current("errors.failedUpdatablePackages")}: ${String(err)}`);
+                    });
             })
             .catch((err) => {
                 if (cancelled) return;
                 console.error("Error loading packages:", err);
                 // Empty lists show empty tables instead of crashing
                 o().setPackages([]);
+                o().setCasks([]);
                 o().setUpdatablePackages([]);
                 o().setAllPackages([]);
                 o().setLeavesPackages([]);
@@ -141,6 +141,7 @@ export function useStartupData(options: StartupDataOptions) {
             })
             .finally(() => {
                 if (!cancelled) {
+                    setStartupUpdatePending(false);
                     o().startBackgroundChecks();
                 }
             });
@@ -150,4 +151,6 @@ export function useStartupData(options: StartupDataOptions) {
             o().stopBackgroundChecks();
         };
     }, []);
+
+    return startupUpdatePending;
 }

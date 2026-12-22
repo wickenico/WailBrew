@@ -25,7 +25,7 @@ interface BackgroundUpdateOptions {
 export function useBackgroundUpdates(options: BackgroundUpdateOptions) {
     const { t } = useTranslation();
     const [isRunning, setIsRunning] = useState(false);
-    const running = useRef(false);
+    const running = useRef<Promise<void> | null>(null);
     const lastKnownOutdatedCount = useRef(0);
     const interval = useRef<ReturnType<typeof setInterval> | null>(null);
     const nextCheckTime = useRef(Date.now() + CHECK_INTERVAL_MS);
@@ -37,59 +37,66 @@ export function useBackgroundUpdates(options: BackgroundUpdateOptions) {
     const tRef = useRef(t);
     tRef.current = t;
 
-    const check = useCallback(async () => {
-        if (running.current) return;
-        const { setUpdatablePackages, setUpdatableError, onViewOutdated, onCheckFinished } = optionsRef.current;
-        const t = tRef.current;
+    const check = useCallback((initial = false): Promise<void> => {
+        if (running.current) return running.current;
+        const run = async () => {
+            const { setUpdatablePackages, setUpdatableError, onViewOutdated, onCheckFinished } = optionsRef.current;
+            const t = tRef.current;
 
-        running.current = true;
+            try {
+                // Use the "with update" version to ensure fresh data for background checks
+                const updatable = (await GetBrewUpdatablePackagesWithUpdate()) ?? [];
+
+                if (updatable.length === 1 && updatable[0][0] === "Error") {
+                    console.error("Background check failed:", updatable[0][1]);
+                    setUpdatableError(`${t("errors.failedUpdatablePackages")}: ${updatable[0][1]}`);
+                    return;
+                }
+
+                const currentCount = updatable.length;
+                const previousCount = lastKnownOutdatedCount.current;
+
+                // Equal counts can hide different packages or new target versions.
+                const entries = updatablePackageEntries(updatable);
+                setUpdatablePackages((previous) => carryOverSizes(previous, entries).entries);
+                setUpdatableError("");
+
+                // Show a toast only when new outdated packages are discovered
+                if (!initial && currentCount > previousCount) {
+                    const newPackagesCount = currentCount - previousCount;
+                    showAppToast("startup-outdated-discovered", 8000, (toastId) => (
+                        <ToastCard
+                            toastId={toastId}
+                            icon={<RefreshCw size={20} color="var(--accent)" />}
+                            title={
+                                newPackagesCount === 1
+                                    ? t("toast.newOutdatedPackages_one", { count: newPackagesCount })
+                                    : t("toast.newOutdatedPackages_other", { count: newPackagesCount })
+                            }
+                            action={{ label: t("toast.viewOutdated"), onClick: onViewOutdated }}
+                        />
+                    ));
+                }
+
+                lastKnownOutdatedCount.current = currentCount;
+            } catch (error) {
+                console.error("Background update check error:", error);
+                setUpdatableError(`${t("errors.failedUpdatablePackages")}: ${String(error)}`);
+            } finally {
+                running.current = null;
+                setIsRunning(false);
+                onCheckFinished();
+                nextCheckTime.current = Date.now() + CHECK_INTERVAL_MS;
+            }
+        };
+        // Defer execution until the promise has been published for other callers.
         setIsRunning(true);
-        try {
-            // Use the "with update" version to ensure fresh data for background checks
-            const updatable = (await GetBrewUpdatablePackagesWithUpdate()) ?? [];
-
-            if (updatable.length === 1 && updatable[0][0] === "Error") {
-                console.error("Background check failed:", updatable[0][1]);
-                setUpdatableError(`${t("errors.failedUpdatablePackages")}: ${updatable[0][1]}`);
-                return;
-            }
-
-            const currentCount = updatable.length;
-            const previousCount = lastKnownOutdatedCount.current;
-
-            // Equal counts can hide different packages or new target versions.
-            const entries = updatablePackageEntries(updatable);
-            setUpdatablePackages((previous) => carryOverSizes(previous, entries).entries);
-            setUpdatableError("");
-
-            // Show a toast only when new outdated packages are discovered
-            if (currentCount > previousCount) {
-                const newPackagesCount = currentCount - previousCount;
-                showAppToast("startup-outdated-discovered", 8000, (toastId) => (
-                    <ToastCard
-                        toastId={toastId}
-                        icon={<RefreshCw size={20} color="var(--accent)" />}
-                        title={
-                            newPackagesCount === 1
-                                ? t("toast.newOutdatedPackages_one", { count: newPackagesCount })
-                                : t("toast.newOutdatedPackages_other", { count: newPackagesCount })
-                        }
-                        action={{ label: t("toast.viewOutdated"), onClick: onViewOutdated }}
-                    />
-                ));
-            }
-
-            lastKnownOutdatedCount.current = currentCount;
-        } catch (error) {
-            console.error("Background update check error:", error);
-            setUpdatableError(`${t("errors.failedUpdatablePackages")}: ${String(error)}`);
-        } finally {
-            running.current = false;
-            setIsRunning(false);
-            onCheckFinished();
-            nextCheckTime.current = Date.now() + CHECK_INTERVAL_MS;
-        }
+        running.current = Promise.resolve().then(run);
+        return running.current;
     }, []);
+
+    const checkInitialUpdates = useCallback(() => check(true), [check]);
+    const waitForCheck = useCallback(() => running.current, []);
 
     /** Starts the timer. Startup already refreshed everything, so the first check is a full interval away. */
     const start = useCallback(() => {
@@ -127,5 +134,14 @@ export function useBackgroundUpdates(options: BackgroundUpdateOptions) {
         [],
     );
 
-    return { isRunning, start, stop, runIfOverdue, noteOutdatedCount, getSecondsUntilNextCheck };
+    return {
+        isRunning,
+        checkInitialUpdates,
+        waitForCheck,
+        start,
+        stop,
+        runIfOverdue,
+        noteOutdatedCount,
+        getSecondsUntilNextCheck,
+    };
 }

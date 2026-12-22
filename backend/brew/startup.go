@@ -33,6 +33,19 @@ func NewStartupService(
 	}
 }
 
+// GetStartupLocalData loads installed state before starting any database update.
+// Keep leaves after the parallel reads to avoid contention on Homebrew locks.
+func (s *StartupService) GetStartupLocalData() *StartupData {
+	var wg sync.WaitGroup
+	result := &StartupData{}
+	wg.Go(func() { result.Packages = s.listService.GetBrewPackages() })
+	wg.Go(func() { result.Casks = s.listService.GetBrewCasks() })
+	wg.Go(func() { result.Taps = s.listService.GetBrewTaps() })
+	wg.Wait()
+	result.Leaves = s.listService.GetBrewLeaves()
+	return result
+}
+
 // GetStartupData fetches all startup data in parallel with deduplication
 // This replaces multiple individual calls from the frontend
 func (s *StartupService) GetStartupData() *StartupData {

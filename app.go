@@ -496,6 +496,11 @@ func (a *App) GetStartupData() *StartupData {
 	return a.brewService.GetStartupData()
 }
 
+// GetStartupLocalData loads installed state without waiting for brew update.
+func (a *App) GetStartupLocalData() *StartupData {
+	return a.brewService.GetStartupLocalData()
+}
+
 // RetryFailedRefresh allows the next manual refresh to retry immediately.
 func (a *App) RetryFailedRefresh() { a.brewService.RetryFailedRefresh() }
 

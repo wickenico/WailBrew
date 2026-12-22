@@ -17,6 +17,7 @@ import (
 type Service interface {
 	// Startup - optimized data loading for app initialization
 	GetStartupData() *StartupData
+	GetStartupLocalData() *StartupData
 	GetStartupDataWithUpdate() *StartupData
 
 	// Package listing
@@ -278,6 +279,10 @@ func NewService(
 // Startup methods
 func (s *serviceImpl) GetStartupData() *StartupData {
 	return s.startupService.GetStartupData()
+}
+
+func (s *serviceImpl) GetStartupLocalData() *StartupData {
+	return s.startupService.GetStartupLocalData()
 }
 
 func (s *serviceImpl) GetStartupDataWithUpdate() *StartupData {

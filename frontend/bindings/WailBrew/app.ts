@@ -439,6 +439,15 @@ export function GetStartupDataWithUpdate(): $CancellablePromise<$models.StartupD
 }
 
 /**
+ * GetStartupLocalData loads installed state without waiting for brew update.
+ */
+export function GetStartupLocalData(): $CancellablePromise<$models.StartupData | null> {
+    return $Call.ByID(337416675).then(($result: any) => {
+        return $$createType16($result);
+    });
+}
+
+/**
  * GetSystemArchitecture returns the system architecture
  */
 export function GetSystemArchitecture(): $CancellablePromise<string> {

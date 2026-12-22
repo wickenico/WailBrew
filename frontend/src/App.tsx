@@ -267,7 +267,7 @@ const WailBrewApp = () => {
             .catch(() => {});
     }, []);
 
-    useStartupData({
+    const startupUpdatePending = useStartupData({
         setPackages,
         setCasks,
         setUpdatablePackages,
@@ -282,8 +282,7 @@ const WailBrewApp = () => {
         clearBrewLocationSuggestion: dismissBrewLocationSuggestion,
         checkBrewLocation: () => void checkBrewLocation(),
         rememberInstalledState: () => rememberInstalledState(),
-        refreshAppUpdateInfo: () => void refreshAppUpdateInfo(),
-        noteOutdatedCount: background.noteOutdatedCount,
+        checkInitialUpdates: background.checkInitialUpdates,
         startBackgroundChecks: background.start,
         stopBackgroundChecks: background.stop,
         markInitialLoadDone: () => {
@@ -499,8 +498,12 @@ const WailBrewApp = () => {
         updatablePackages.length,
     );
     useUpdatableSizes(updatablePackages, packages, casks, setUpdatablePackages);
-    useStartupUpdateToast(updatablePackages, loading, Boolean(error || updatableError), updateWarning, () =>
-        setShowUpdate(true),
+    useStartupUpdateToast(
+        updatablePackages,
+        loading || startupUpdatePending,
+        Boolean(error || updatableError),
+        updateWarning,
+        () => setShowUpdate(true),
     );
     useBackendEvents({
         inOutdatedView: view === "updatable",
@@ -523,7 +526,7 @@ const WailBrewApp = () => {
 
     const { outdatedMode, outdatedCounts, switchingOutdatedMode, switchOutdatedMode } = useOutdatedMode({
         active: view === "updatable",
-        loading,
+        loading: loading || background.isRunning,
         updatablePackages,
         setUpdatablePackages,
         setUpdatableError,
@@ -833,12 +836,13 @@ const WailBrewApp = () => {
 
     const updateCheckStatus = getUpdateCheckStatus(
         updateWarning,
-        loading || background.isRunning || switchingOutdatedMode,
+        loading || startupUpdatePending || background.isRunning || switchingOutdatedMode,
         Boolean(error || updatableError),
     );
 
     useDeepLinks({
         updateCheckStatus,
+        startupUpdatePending,
         loading,
         packages,
         casks,
@@ -858,7 +862,8 @@ const WailBrewApp = () => {
 
     const { handleRefreshPackages, rememberInstalledState } = usePackageRefresh({
         loading,
-        operationRunning: isUpdateRunning || isInstallRunning || isUninstallRunning,
+        operationRunning: isUpdateRunning || isInstallRunning || isUninstallRunning || background.isRunning,
+        waitForBackgroundCheck: background.waitForCheck,
         packages,
         casks,
         allPackagesLoaded,
@@ -1179,7 +1184,7 @@ const WailBrewApp = () => {
                                                 <span>{t("filters.updateMode")}</span>
                                                 <select
                                                     value={outdatedMode}
-                                                    disabled={switchingOutdatedMode}
+                                                    disabled={switchingOutdatedMode || background.isRunning}
                                                     onChange={(event) =>
                                                         void switchOutdatedMode(
                                                             event.target.value as typeof outdatedMode,

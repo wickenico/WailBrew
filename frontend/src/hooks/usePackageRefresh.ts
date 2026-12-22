@@ -28,6 +28,7 @@ interface RefreshOptions {
     loading: boolean;
     /** An update, install or uninstall is running and refreshes the lists itself. */
     operationRunning: boolean;
+    waitForBackgroundCheck: () => Promise<void> | null;
     packages: PackageEntry[];
     casks: PackageEntry[];
     allPackagesLoaded: boolean;
@@ -61,6 +62,7 @@ export function usePackageRefresh(options: RefreshOptions) {
     const {
         loading,
         operationRunning,
+        waitForBackgroundCheck,
         packages,
         casks,
         allPackagesLoaded,
@@ -110,6 +112,8 @@ export function usePackageRefresh(options: RefreshOptions) {
         resetServices();
 
         try {
+            // Let the running update query publish its result before reloading.
+            await waitForBackgroundCheck();
             // Clear cache to ensure fresh data on manual refresh
             await ClearBrewCache();
             rememberInstalledState();
