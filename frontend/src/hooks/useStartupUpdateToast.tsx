@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { showAppToast, ToastCard } from "../components/AppToast";
 import type { PackageEntry } from "../types";
+import type { UpdateWarning } from "./useUpdateWarning";
 
 /**
  * Once the outdated list is known, toasts whether WailBrew itself is outdated.
@@ -15,6 +16,7 @@ export function useStartupUpdateToast(
     updatablePackages: PackageEntry[],
     loading: boolean,
     checkFailed: boolean,
+    warning: UpdateWarning | null | undefined,
     onUpdateNow: () => void,
 ) {
     const { t } = useTranslation();
@@ -25,11 +27,15 @@ export function useStartupUpdateToast(
     // biome-ignore lint/correctness/useExhaustiveDependencies: runs once, when the first list arrives
     useEffect(() => {
         if (done.current || (updatablePackages.length === 0 && loading)) return;
-        done.current = true;
-        if (checkFailed) return;
+        if (checkFailed) {
+            done.current = true;
+            return;
+        }
 
         const wailbrewPackage = updatablePackages.find((pkg) => pkg.name.toLowerCase() === "wailbrew");
 
+        if (!wailbrewPackage && warning === undefined) return;
+        done.current = true;
         if (wailbrewPackage) {
             toast.dismiss("startup-up-to-date");
             showAppToast("startup-wailbrew-update", 6000, (toastId) => (
@@ -46,7 +52,7 @@ export function useStartupUpdateToast(
                     }}
                 />
             ));
-        } else {
+        } else if (warning === null) {
             toast.dismiss("startup-wailbrew-update");
             showAppToast("startup-up-to-date", 4000, (toastId) => (
                 <ToastCard
@@ -56,5 +62,5 @@ export function useStartupUpdateToast(
                 />
             ));
         }
-    }, [updatablePackages, loading, checkFailed]);
+    }, [updatablePackages, loading, checkFailed, warning]);
 }

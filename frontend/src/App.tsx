@@ -1,5 +1,4 @@
 import { Browser } from "@wailsio/runtime";
-import { AlertTriangle, PartyPopper } from "lucide-react";
 import type React from "react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
@@ -9,6 +8,7 @@ import {
     CheckForUpdates,
     GetLandingTab,
     OpenAppManagementSettings,
+    RetryFailedRefresh,
     TrustBrewTap,
     UntrustBrewTap,
 } from "../bindings/WailBrew/app";
@@ -94,7 +94,7 @@ import TitleBar from "./components/TitleBar";
 import TrendingView from "./components/TrendingView";
 import UntrustedTapsBanner from "./components/UntrustedTapsBanner";
 import UpdateDialog from "./components/UpdateDialog";
-import UpdateWarningBanner from "./components/UpdateWarningBanner";
+import UpdateWarningBanner, { OutdatedEmptyState } from "./components/UpdateWarningBanner";
 import UpgradeQueueList from "./components/UpgradeQueueList";
 import XcodeLicenseBanner from "./components/XcodeLicenseBanner";
 import type { PackageEntry, RepositoryEntry, View } from "./types";
@@ -489,8 +489,9 @@ const WailBrewApp = () => {
         updatablePackages.length,
     );
     useUpdatableSizes(updatablePackages, packages, casks, setUpdatablePackages);
-    useStartupUpdateToast(updatablePackages, loading, updatableError !== "", () => setShowUpdate(true));
+    useStartupUpdateToast(updatablePackages, loading, updatableError !== "", updateWarning, () => setShowUpdate(true));
     useBackendEvents({
+        inOutdatedView: view === "updatable",
         setView: (next) => setView(next as View),
         clearSelection: () => clearSelection(),
         refreshPackages: () => handleRefreshPackages(),
@@ -1217,6 +1218,16 @@ const WailBrewApp = () => {
                             notices={
                                 <UpdateWarningBanner
                                     warning={updateWarning}
+                                    repositories={repositories}
+                                    onManage={() => setView("repositories")}
+                                    onRetry={async () => {
+                                        try {
+                                            await RetryFailedRefresh();
+                                            await handleRefreshPackages();
+                                        } catch (err) {
+                                            toast.error(String(err));
+                                        }
+                                    }}
                                     onUntap={(tap) => requestUntap({ name: tap, status: "Active" })}
                                 />
                             }
@@ -1225,18 +1236,7 @@ const WailBrewApp = () => {
                                 !loading &&
                                 !switchingOutdatedMode &&
                                 !updatableError ? (
-                                    // A failed `brew update` means an empty list proves nothing (#690)
-                                    updateWarning ? (
-                                        <div className="all-up-to-date">
-                                            <AlertTriangle size={48} strokeWidth={1.5} style={{ color: "#f59e0b" }} />
-                                            <p>{t("table.updateCheckIncomplete")}</p>
-                                        </div>
-                                    ) : (
-                                        <div className="all-up-to-date">
-                                            <PartyPopper size={48} strokeWidth={1.5} />
-                                            <p>{t("table.allUpToDate")}</p>
-                                        </div>
-                                    )
+                                    <OutdatedEmptyState warning={error ? undefined : updateWarning} />
                                 ) : (
                                     <PackageTable
                                         ref={view === "updatable" ? packageTableRef : null}

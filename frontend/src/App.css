@@ -1128,6 +1128,7 @@ body {
   color: var(--text-main);
 }
 
+.update-warning-action,
 .untrusted-tap-trust,
 .repo-trust-button {
   display: inline-flex;
@@ -1144,6 +1145,7 @@ body {
   cursor: pointer;
 }
 
+.update-warning-action:hover,
 .untrusted-tap-trust:hover,
 .repo-trust-button:hover {
   background: var(--accent-hover);
@@ -5296,4 +5298,10 @@ body {
   margin: 0 0 12px;
   font-size: 13px;
   color: var(--text-secondary);
+}
+
+.update-warning-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
 }

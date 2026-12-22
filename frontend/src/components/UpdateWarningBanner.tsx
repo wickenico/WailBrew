@@ -1,4 +1,4 @@
-import { AlertTriangle, Trash2 } from "lucide-react";
+import { AlertTriangle, PartyPopper, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { UpdateWarning } from "../hooks/useUpdateWarning";
 
@@ -9,8 +9,14 @@ import type { UpdateWarning } from "../hooks/useUpdateWarning";
 export default function UpdateWarningBanner({
     warning,
     onUntap,
+    repositories,
+    onRetry,
+    onManage,
 }: {
-    warning: UpdateWarning | null;
+    warning: UpdateWarning | null | undefined;
+    repositories: { name: string }[];
+    onRetry: () => void;
+    onManage: () => void;
     onUntap: (tap: string) => void;
 }) {
     const { t } = useTranslation();
@@ -35,19 +41,44 @@ export default function UpdateWarningBanner({
                             <span className="untrusted-tap-name" title={tap}>
                                 {t("updateWarning.unreachableTap", { name: tap })}
                             </span>
-                            <button
-                                type="button"
-                                className="untrusted-tap-trust"
-                                onClick={() => onUntap(tap)}
-                                title={t("buttons.untapRepository", { name: tap })}
-                            >
-                                <Trash2 size={12} />
-                                {t("updateWarning.untap")}
-                            </button>
+                            {repositories.some((repo) => repo.name === tap) && (
+                                <button
+                                    type="button"
+                                    className="update-warning-action"
+                                    onClick={() => onUntap(tap)}
+                                    title={t("buttons.untap", { name: tap })}
+                                >
+                                    <Trash2 size={12} />
+                                    {t("updateWarning.untap")}
+                                </button>
+                            )}
                         </li>
                     ))}
                 </ul>
             )}
+            <div className="update-warning-actions">
+                <button type="button" className="update-warning-action" onClick={onRetry}>
+                    {t("brewLocation.retry")}
+                </button>
+                <button type="button" className="update-warning-action" onClick={onManage}>
+                    {t("sidebar.repositories")}
+                </button>
+            </div>
         </section>
+    );
+}
+
+/** Only an explicit success can give the all-clear, regardless of event order. */
+export function OutdatedEmptyState({ warning }: { warning: UpdateWarning | null | undefined }) {
+    const { t } = useTranslation();
+    return (
+        <div className="all-up-to-date">
+            {warning === null ? (
+                <PartyPopper size={48} strokeWidth={1.5} />
+            ) : (
+                <AlertTriangle size={48} strokeWidth={1.5} style={{ color: "#f59e0b" }} />
+            )}
+            <p>{t(warning === null ? "table.allUpToDate" : "table.updateCheckIncomplete")}</p>
+        </div>
     );
 }

@@ -4,7 +4,7 @@ import { parseUpdateWarning } from "../useUpdateWarning";
 describe("parseUpdateWarning", () => {
     it("is empty after a successful update", () => {
         expect(parseUpdateWarning("")).toBeNull();
-        expect(parseUpdateWarning(undefined)).toBeNull();
+        expect(parseUpdateWarning(undefined)).toBeUndefined();
     });
 
     it("reads the broken taps of a failed update", () => {
@@ -17,6 +17,6 @@ describe("parseUpdateWarning", () => {
 
     it("tolerates a payload without taps and ignores garbage", () => {
         expect(parseUpdateWarning('{"message":"x"}')).toEqual({ message: "x", brokenTaps: [] });
-        expect(parseUpdateWarning("not json")).toBeNull();
+        expect(parseUpdateWarning("not json")).toBeUndefined();
     });
 });

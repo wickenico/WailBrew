@@ -135,7 +135,7 @@ func TestUpdateWarningOnlyAfterFailure(t *testing.T) {
 		t.Error("no update yet: want nil warning")
 	}
 	s.lastUpdateErr = errBoom{}
-	s.lastUpdateOutput = "Error: a/homebrew-b does not exist!"
+	s.lastUpdateOutput = "Error: a/homebrew-b does not exist! Run `brew untap a/homebrew-b` to remove it."
 	w := s.UpdateWarning()
 	if w == nil || len(w.BrokenTaps) != 1 || w.BrokenTaps[0] != "a/b" {
 		t.Errorf("UpdateWarning() = %+v", w)

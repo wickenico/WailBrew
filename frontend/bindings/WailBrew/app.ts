@@ -603,6 +603,13 @@ export function RestoreSnapshot(fileName: string, cleanup: boolean): $Cancellabl
 }
 
 /**
+ * RetryFailedRefresh allows the next manual refresh to retry immediately.
+ */
+export function RetryFailedRefresh(): $CancellablePromise<void> {
+    return $Call.ByID(3177657131);
+}
+
+/**
  * RevealSnapshot opens Finder (or the platform equivalent) with the given
  * snapshot file selected.
  */

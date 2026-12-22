@@ -506,8 +506,14 @@ func (a *App) GetStartupData() *StartupData {
 	return a.brewService.GetStartupData()
 }
 
+// RetryFailedRefresh allows the next manual refresh to retry immediately.
+func (a *App) RetryFailedRefresh() { a.brewService.RetryFailedRefresh() }
+
 // GetStartupDataWithUpdate returns startup data after updating the database
 func (a *App) GetStartupDataWithUpdate() *StartupData {
+	if a.eventEmitter != nil {
+		a.eventEmitter.Emit("brewUpdatePending", "")
+	}
 	data := a.brewService.GetStartupDataWithUpdate()
 	a.emitUpdateWarning()
 	return data
@@ -613,6 +619,9 @@ func (a *App) GetOutdatedCounts() map[string]int {
 // GetBrewUpdatablePackagesWithUpdate updates the database first, then gets updatable packages
 // Use this for manual refresh when you want to ensure fresh data
 func (a *App) GetBrewUpdatablePackagesWithUpdate() [][]string {
+	if a.eventEmitter != nil {
+		a.eventEmitter.Emit("brewUpdatePending", "")
+	}
 	// Update the formula database first to get latest information
 	updateOutput, err := a.brewService.UpdateBrewDatabaseWithOutput()
 	// DISABLED: New packages detection and toast notification disabled

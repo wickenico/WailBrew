@@ -38,6 +38,7 @@ type Service interface {
 	UpdateBrewDatabaseWithOutput() (string, error)
 	// GetBrewUpdateWarning explains the last `brew update` when it failed, else nil.
 	GetBrewUpdateWarning() *UpdateWarning
+	RetryFailedRefresh()
 	ParseNewPackagesFromUpdateOutput(output string) *NewPackagesInfo
 	CheckForNewPackages() (*NewPackagesInfo, error)
 
@@ -237,6 +238,7 @@ func NewService(
 
 	// Create tap service
 	tapService := NewTapService(brewPath, getBrewEnvFunc, getBackendMsg, eventEmitter, logFunc)
+	tapService.onUntap = databaseService.invalidateFailure
 
 	// Create services service
 	servicesService := NewServicesService(executor, brewPath, getBrewEnvFunc, getBackendMsg, eventEmitter, logFunc)
@@ -342,6 +344,8 @@ func (s *serviceImpl) UpdateBrewDatabase() error {
 func (s *serviceImpl) UpdateBrewDatabaseWithOutput() (string, error) {
 	return s.databaseService.UpdateBrewDatabaseWithOutput()
 }
+
+func (s *serviceImpl) RetryFailedRefresh() { s.databaseService.invalidateFailure("") }
 
 func (s *serviceImpl) GetBrewUpdateWarning() *UpdateWarning {
 	return s.databaseService.UpdateWarning()

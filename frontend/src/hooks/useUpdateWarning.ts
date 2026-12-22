@@ -9,13 +9,19 @@ export interface UpdateWarning {
 }
 
 /** Parses the "brewUpdateWarning" payload: JSON for a failed update, empty for a successful one. */
-export function parseUpdateWarning(payload: string | null | undefined): UpdateWarning | null {
-    if (!payload) return null;
+export function parseUpdateWarning(payload: string | null | undefined): UpdateWarning | null | undefined {
+    if (payload === "") return null;
+    if (!payload) return undefined;
     try {
         const parsed = JSON.parse(payload) as Partial<UpdateWarning>;
-        return { message: parsed.message ?? "", brokenTaps: parsed.brokenTaps ?? [] };
+        return {
+            message: typeof parsed.message === "string" ? parsed.message : "",
+            brokenTaps: Array.isArray(parsed.brokenTaps)
+                ? parsed.brokenTaps.filter((tap) => typeof tap === "string")
+                : [],
+        };
     } catch {
-        return null;
+        return undefined;
     }
 }
 
@@ -24,10 +30,17 @@ export function parseUpdateWarning(payload: string | null | undefined): UpdateWa
  * every refresh; while it is set, the lists may be stale or incomplete, so an
  * empty outdated list must not read as "everything is up to date" (#690).
  */
-export function useUpdateWarning(): UpdateWarning | null {
-    const [warning, setWarning] = useState<UpdateWarning | null>(null);
+export function useUpdateWarning(): UpdateWarning | null | undefined {
+    const [warning, setWarning] = useState<UpdateWarning | null>();
 
-    useEffect(() => onEvent<string>("brewUpdateWarning", (payload) => setWarning(parseUpdateWarning(payload))), []);
+    useEffect(() => {
+        const pending = onEvent("brewUpdatePending", () => setWarning(undefined));
+        const result = onEvent<string>("brewUpdateWarning", (payload) => setWarning(parseUpdateWarning(payload)));
+        return () => {
+            pending();
+            result();
+        };
+    }, []);
 
     return warning;
 }

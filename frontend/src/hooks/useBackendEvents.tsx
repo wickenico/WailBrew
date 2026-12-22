@@ -6,7 +6,10 @@ import { NewPackagesToast, showAppToast, ToastCard } from "../components/AppToas
 import { onEvent } from "../utils/events";
 import { isXcodeLicenseError } from "../utils/xcodeLicense";
 
+const refreshErrorToast = "session-log-refresh-error";
+
 interface BackendEventOptions {
+    inOutdatedView: boolean;
     setView: (view: string) => void;
     clearSelection: () => void;
     refreshPackages: () => Promise<void>;
@@ -25,6 +28,12 @@ export function useBackendEvents(options: BackendEventOptions) {
     const { t } = useTranslation();
     const optionsRef = useRef(options);
     optionsRef.current = options;
+
+    // A refresh error can arrive before the list or while changing views.
+    // The Outdated view explains it inline. Keep unrelated log alerts visible.
+    useEffect(() => {
+        if (options.inOutdatedView) toast.dismiss(refreshErrorToast);
+    }, [options.inOutdatedView]);
 
     // biome-ignore lint/correctness/useExhaustiveDependencies: subscribed once; handlers read the latest options
     useEffect(() => {
@@ -59,7 +68,11 @@ export function useBackendEvents(options: BackendEventOptions) {
             onEvent("showSessionLogs", () => o().openSessionLogs()),
             onEvent("sessionLogError", (entry: string) => {
                 if (isXcodeLicenseError(entry)) return;
-                showAppToast("session-log-error", 8000, (toastId) => (
+                const refreshFailed =
+                    entry.startsWith("ERROR: brew update failed:") ||
+                    /^ERROR: Command timed out after [^:]+: brew \[update\]$/.test(entry);
+                if (refreshFailed && o().inOutdatedView) return;
+                showAppToast(refreshFailed ? refreshErrorToast : "session-log-error", 8000, (toastId) => (
                     <ToastCard
                         toastId={toastId}
                         icon={<AlertTriangle size={20} color="#ef5350" />}
