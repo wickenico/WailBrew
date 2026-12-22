@@ -76,3 +76,8 @@ it.each(["zh-Hant", "zh-Hant-TW", "zh_Hant_HK", "zh-hk", "zh-MO"])("resolves %s 
     expect(mapToSupportedLanguage(code)).toBe("zhTW");
     expect(mapToSupportedLanguage("zh-Hans-TW")).toBe("zhCN");
 });
+
+it("uses informal address throughout the German locale", async () => {
+    const { default: german } = await import("../locales/de.json");
+    expect(JSON.stringify(german).match(/\b(?:Sie|Ihnen|Ihr(?:e[nrms]?)?)\b/g)).toBeNull();
+});

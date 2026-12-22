@@ -163,7 +163,7 @@
     "yesUpdate": "Ja, aktualisieren",
     "yesUpdateAll": "Ja, alle aktualisieren",
     "yesUpdateSelected": "Ja, {{count}} ausgewählte aktualisieren",
-    "yesUntap": "Ja, enttappen",
+    "yesUntap": "Ja, entfernen",
     "yesTrust": "Ja, vertrauen",
     "trustRepository": "\"{{name}}\" vertrauen",
     "trust": "Vertrauen",
@@ -174,7 +174,7 @@
     "close": "Schließen",
     "updateHomebrew": "Homebrew aktualisieren",
     "uninstallDeprecated": "Veraltete Formel \"{{name}}\" deinstallieren",
-    "untap": "Untap \"{{name}}\"",
+    "untap": "Repository „{{name}}“ entfernen",
     "favorite": "\"{{name}}\" zu Favoriten hinzufügen",
     "unfavorite": "\"{{name}}\" aus Favoriten entfernen",
     "toggleFavoritesOnly": "Nur Favoriten anzeigen",
@@ -185,7 +185,7 @@
     "yesAdopt": "Ja, adoptieren",
     "yesReplace": "Ja, ersetzen",
     "openSystemSettings": "Systemeinstellungen öffnen",
-    "forceUntap": "Trotzdem untappen"
+    "forceUntap": "Trotzdem entfernen"
   },
   "filters": {
     "packageType": "Nach Pakettyp filtern",
@@ -248,18 +248,18 @@
     "resize": "Spalte {{column}} anpassen"
   },
   "footers": {
-    "installedFormulas": "Diese Formeln sind bereits auf Ihrem System installiert.",
-    "installedCasks": "Diese Casks (GUI-Anwendungen) sind bereits auf Ihrem System installiert.",
+    "installedFormulas": "Diese Formeln sind bereits auf deinem Mac installiert.",
+    "installedCasks": "Diese Casks (GUI-Apps) sind bereits auf deinem Mac installiert.",
     "outdatedFormulas": "Einige Formeln können aktualisiert werden.",
     "allFormulas": "Alle verfügbaren Homebrew-Formeln. Grüne Markierung zeigt installierte Formeln an.",
     "allCasks": "Alle verfügbaren Homebrew-Casks (GUI-Anwendungen, Schriften, Plugins). Grüne Markierung zeigt installierte Casks an.",
     "leaves": "Blätter sind Formeln, die nicht als Abhängigkeit von anderen installierten Formeln benötigt werden.",
     "repositories": "Repositories (Taps) sind Quellen für Formeln. Diese enthalten zusätzliche Pakete neben dem Standard-Repository.",
-    "homebrew": "Homebrew selbst verwalten und aktualisieren. Überprüfen Sie die installierte Version und aktualisieren Sie Homebrew-Core, wenn eine neuere Version verfügbar ist.",
+    "homebrew": "Prüfe hier deine Homebrew-Version und aktualisiere Homebrew, wenn eine neue Version verfügbar ist.",
     "doctor": "Doctor ist ein Feature von Homebrew, welches die häufigsten Fehlerursachen erkennen kann.",
     "cleanup": "Cleanup entfernt veraltete Downloads und Cache-Dateien, um Speicherplatz freizugeben.",
     "autoremove": "Autoremove deinstalliert Abhängigkeiten, die von keinem installierten Paket mehr benötigt werden.",
-    "services": "Dienste sind Hintergrundprozesse (über launchd), die von Homebrew verwaltet werden. Starten, stoppen, starten Sie neu oder führen Sie den Dienst einer Formel aus.",
+    "services": "Homebrew verwaltet Dienste als Hintergrundprozesse über launchd. Hier kannst du sie starten, stoppen, neu starten oder einmalig ausführen.",
     "snapshots": "Schnappschüsse sind gespeicherte Brewfiles, die du später auf diesem oder einem anderen Mac wiederherstellen kannst, um dieselben Formeln, Casks und Taps erneut zu installieren.",
     "security": "Prüft installierte Formulae gegen die OSV.dev-Datenbank. Ein vollständiger Scan garantiert nicht, dass keine Schwachstellen vorhanden sind. Casks werden nicht geprüft."
   },
@@ -391,15 +391,15 @@
     "footerIdle": "Meistinstallierte Pakete laut den öffentlichen Homebrew-Statistiken"
   },
   "dialogs": {
-    "confirmUninstall": "Möchten Sie \"{{name}}\" wirklich deinstallieren?",
+    "confirmUninstall": "Möchtest du „{{name}}“ wirklich deinstallieren?",
     "zapUninstall": "Auch alle App-Daten entfernen (--zap)",
     "zapUninstallHint": "Löscht Einstellungen, Caches und Support-Dateien, die die App hinterlassen hat.",
     "dependentsWarning": "Wird von {{count}} installierten Formeln benötigt",
-    "confirmInstall": "Möchten Sie \"{{name}}\" wirklich installieren?",
-    "confirmUpdate": "Möchten Sie \"{{name}}\" wirklich aktualisieren?",
-    "confirmUpdateAll": "Möchten Sie wirklich alle veralteten Pakete aktualisieren?",
-    "confirmUpdateSelected": "Möchten Sie wirklich {{count}} ausgewählte(s) Paket(e) aktualisieren?",
-    "confirmUntap": "Möchten Sie \"{{name}}\" wirklich enttappen?",
+    "confirmInstall": "Möchtest du „{{name}}“ wirklich installieren?",
+    "confirmUpdate": "Möchtest du „{{name}}“ wirklich aktualisieren?",
+    "confirmUpdateAll": "Möchtest du wirklich alle veralteten Pakete aktualisieren?",
+    "confirmUpdateSelected": "Möchtest du deine Auswahl aktualisieren ({{count}})?",
+    "confirmUntap": "Möchtest du das Repository „{{name}}“ wirklich entfernen?",
     "confirmTrustTap": "Dem Tap \"{{name}}\" wird von Homebrew nicht vertraut. Wenn du ihm vertraust, darf Homebrew Code aus diesem Tap ausführen. Möchtest du ihm vertrauen und fortfahren?",
     "commandPreview": "Auszuführender Befehl",
     "copyCommand": "Befehl kopieren",
@@ -411,26 +411,26 @@
     "updateLogs": "Update-Logs für {{name}}",
     "updateAllLogs": "Update-Logs für alle Pakete",
     "updateSelectedLogs": "Update-Logs für {{count}} ausgewählte(s) Paket(e)",
-    "updateAlreadyRunning": "Es läuft bereits ein Update. Bitte warten Sie, bis es abgeschlossen ist, bevor Sie ein weiteres starten.",
+    "updateAlreadyRunning": "Ein Update läuft bereits. Warte, bis es abgeschlossen ist, bevor du ein weiteres startest.",
     "showRunningUpdate": "Laufendes Update anzeigen",
-    "installAlreadyRunning": "Es läuft bereits eine Installation. Bitte warten Sie, bis sie abgeschlossen ist, bevor Sie eine weitere starten.",
-    "uninstallAlreadyRunning": "Es läuft bereits eine Deinstallation. Bitte warten Sie, bis sie abgeschlossen ist, bevor Sie eine weitere starten.",
+    "installAlreadyRunning": "Eine Installation läuft bereits. Warte, bis sie abgeschlossen ist, bevor du eine weitere startest.",
+    "uninstallAlreadyRunning": "Eine Deinstallation läuft bereits. Warte, bis sie abgeschlossen ist, bevor du eine weitere startest.",
     "showRunningInstall": "Laufende Installation anzeigen",
     "showRunningUninstall": "Laufende Deinstallation anzeigen",
     "installLogs": "Installations-Logs für {{name}}",
     "uninstallLogs": "Deinstallations-Logs für {{name}}",
-    "untapLogs": "Enttapp-Logs für {{name}}",
-    "untapping": "Enttappe \"{{name}}\"...\nBitte warten...",
+    "untapLogs": "Protokoll zum Entfernen von {{name}}",
+    "untapping": "Repository „{{name}}“ wird entfernt …\nBitte warte …",
     "tapLogs": "Tapp-Logs für {{name}}",
     "tapping": "Tappe \"{{name}}\"...\nBitte warten...",
     "tapInputTitle": "Repository tappen",
     "tapInputPlaceholder": "benutzer/repo (z.B. homebrew/cask)",
     "tapInputHint": "Repository-Name im Format eingeben: benutzer/repo",
-    "tapInputEmpty": "Bitte geben Sie einen Repository-Namen ein",
+    "tapInputEmpty": "Gib einen Repository-Namen ein.",
     "tapInputInvalid": "Ungültiges Format. Repository-Name muss im Format sein: benutzer/repo",
     "tapInputUrlPlaceholder": "https://github.com/benutzer/repo (optional)",
     "tapInputUrlHint": "Optional. Erforderlich, wenn die Tap-Quelle nicht am Standard-GitHub-Ort homebrew-* liegt.",
-    "tapInputUrlInvalid": "Ungültiges URL-Format. Verwenden Sie https://, git@, ssh:// oder ähnliches.",
+    "tapInputUrlInvalid": "Ungültiges URL-Format. Verwende zum Beispiel https://, git@ oder ssh://.",
     "repositoryInfo": "Info für {{name}}",
     "packageInfo": "Info für {{name}}",
     "sessionLogs": "Sitzungsprotokolle",
@@ -451,9 +451,9 @@
     "runningAutoremoveDryRun": "Suche nach ungenutzten Abhängigkeiten…\nBitte warten...",
     "runningAutoremove": "Führe brew autoremove aus…\nBitte warten...",
     "runningDryRun": "Führe brew cleanup --dry-run aus…\nBitte warten...",
-    "noHomebrewOutput": "Noch keine Ausgabe. Klicken Sie auf \"Homebrew aktualisieren\".",
-    "noDoctorOutput": "Noch keine Ausgabe. Klicken Sie auf \"Doctor ausführen\".",
-    "noCleanupOutput": "Noch keine Ausgabe. Klicken Sie auf \"Cleanup ausführen\".",
+    "noHomebrewOutput": "Noch keine Ausgabe. Klicke auf „Homebrew aktualisieren“.",
+    "noDoctorOutput": "Noch keine Ausgabe. Klicke auf „Doctor ausführen“.",
+    "noCleanupOutput": "Noch keine Ausgabe. Klicke auf „Cleanup ausführen“.",
     "serviceActionLogs": "Dienst: {{name}}",
     "serviceInfo": "Dienst-Infos für {{name}}",
     "confirmRestoreSnapshot": "Schnappschuss \"{{name}}\" wiederherstellen? Dabei werden alle enthaltenen Formeln, Casks und Taps installiert.",
@@ -471,7 +471,7 @@
     "appManagementRequired": "macOS erlaubt WailBrew nicht, \"{{app}}\" zu verändern. Homebrew passt beim Adoptieren die Berechtigungen der App an, deshalb braucht WailBrew die Berechtigung „App-Verwaltung“. Erlaube WailBrew unter Systemeinstellungen › Datenschutz & Sicherheit › App-Verwaltung, starte WailBrew neu und versuche es erneut. Wurde WailBrew aus einem Terminal oder einer IDE gestartet, erlaube stattdessen diese App und starte sie neu.",
     "fullDiskAccessRequired": "Homebrew konnte einige Dateien nicht entfernen und fordert Festplattenvollzugriff an. Prüfe zuerst das Protokoll. Wenn du der App vertraust und diese Dateien entfernen möchtest, erlaube WailBrew oder dem Terminal, aus dem du es gestartet hast, den Zugriff. Starte die App neu und versuche es erneut.",
     "appManagementRequiredUninstall": "macOS erlaubt WailBrew nicht, \"{{app}}\" zu entfernen. Zum Deinstallieren braucht WailBrew die Berechtigung „App-Verwaltung“. Erlaube WailBrew unter Systemeinstellungen › Datenschutz & Sicherheit › App-Verwaltung, starte WailBrew neu und versuche es erneut. Wurde WailBrew aus einem Terminal oder einer IDE gestartet, erlaube stattdessen diese App und starte sie neu.",
-    "untapBlockedHint": "Homebrew entfernt dieses Repository nicht, solange die Pakete oben installiert sind. Klicke auf ein Paket, um es zu öffnen und zuerst zu deinstallieren, oder untappe trotzdem: Die Pakete bleiben installiert, erhalten aber keine Updates mehr."
+    "untapBlockedHint": "Klicke oben auf ein Paket, um es zu öffnen und zuerst zu deinstallieren. Wenn du das Repository trotzdem entfernst, bleiben die Pakete installiert, erhalten aber keine Updates mehr."
   },
   "errors": {
     "loadingFormulas": "❌ Fehler beim Laden der Formeln!",
@@ -568,7 +568,7 @@
       "openConfigFailed": "Fehler beim Öffnen der Konfiguration",
       "clearConfigFile": "Konfigurationsdatei löschen",
       "clearConfigConfirmTitle": "Konfigurationsdatei löschen?",
-      "clearConfigConfirmMessage": "Dadurch werden Ihre gespeicherten Einstellungen dauerhaft gelöscht, einschließlich Brew-Pfad, Proxy und Fensterposition. WailBrew verwendet danach wieder die Standardeinstellungen. Dies kann nicht rückgängig gemacht werden.",
+      "clearConfigConfirmMessage": "Damit löschst du alle gespeicherten Einstellungen dauerhaft, einschließlich Brew-Pfad, Proxy und Fensterposition. WailBrew verwendet danach wieder die Standardeinstellungen. Du kannst diesen Schritt nicht rückgängig machen.",
       "clearConfigFailed": "Fehler beim Löschen der Konfiguration",
       "clearConfigSuccess": "Konfiguration gelöscht",
       "clearConfigSuccessMessage": "Die Konfigurationsdatei wurde entfernt. Ab jetzt werden die Standardeinstellungen verwendet.",
@@ -656,13 +656,13 @@
     "available": "Update verfügbar!",
     "currentVersion": "Aktuelle Version",
     "newVersion": "Neue Version",
-    "upToDate": "Sie sind auf dem neuesten Stand!",
+    "upToDate": "Du bist auf dem neuesten Stand!",
     "currentVersionIs": "Version {{version}} ist die aktuelle Version.",
     "tryAgain": "Erneut versuchen",
     "updateNow": "Jetzt aktualisieren",
     "later": "Später",
-    "updateNowHint": "WailBrew aktualisiert sich über Homebrew. Danach werden Sie gefragt, ob Sie neu starten möchten.",
-    "notInstalledViaHomebrew": "Diese WailBrew-Installation wird nicht von Homebrew verwaltet und kann sich daher nicht selbst aktualisieren. Laden Sie die neue Version von der Release-Seite herunter.",
+    "updateNowHint": "WailBrew aktualisiert sich über Homebrew. Danach kannst du entscheiden, ob du die App neu starten möchtest.",
+    "notInstalledViaHomebrew": "Homebrew verwaltet diese WailBrew-Installation nicht. Lade die neue Version deshalb von der Release-Seite herunter.",
     "releaseNotes": "Neu in {{version}}",
     "openReleasePage": "Release-Seite öffnen",
     "titleBarAvailable": "WailBrew {{version}} ist verfügbar"
@@ -670,7 +670,7 @@
   "restartDialog": {
     "title": "Neustart erforderlich",
     "message": "WailBrew wurde aktualisiert!",
-    "description": "WailBrew wurde erfolgreich aktualisiert. Bitte starten Sie die Anwendung neu, um die neue Version zu verwenden.",
+    "description": "WailBrew wurde erfolgreich aktualisiert. Starte die App neu, um die neue Version zu verwenden.",
     "restartNow": "Jetzt neu starten",
     "later": "Später"
   },
@@ -685,7 +685,7 @@
   "toast": {
     "updateAvailable": "Update verfügbar!",
     "versionReady": "v{{version}} ist bereit",
-    "upToDate": "Sie verwenden die neueste Version!",
+    "upToDate": "Du verwendest die neueste Version!",
     "newOutdatedPackages_one": "{{count}} neues veraltetes Paket gefunden",
     "newOutdatedPackages_other": "{{count}} neue veraltete Pakete gefunden",
     "viewOutdated": "Veraltete anzeigen",
@@ -723,10 +723,10 @@
     "title": "Einstellungen",
     "subtitle": "Passe dein Homebrew-Erlebnis an",
     "loading": "Einstellungen werden geladen...",
-    "footer": "Konfigurieren Sie WailBrew-Einstellungen, um Ihr Homebrew-Erlebnis anzupassen.",
+    "footer": "Passe WailBrew an deine Bedürfnisse an.",
     "landingTab": {
       "title": "Start-Tab",
-      "description": "Wählen Sie, welcher Tab beim Start von WailBrew angezeigt wird.",
+      "description": "Wähle aus, welchen Tab WailBrew beim Start öffnet.",
       "label": "Starten mit"
     },
     "noQuarantine": {
@@ -735,7 +735,7 @@
     },
     "brewPath": {
       "title": "Homebrew-Pfad-Konfiguration",
-      "description": "Geben Sie den Pfad zu Ihrer Homebrew-Installation an. WailBrew verwendet diesen Pfad, um alle Homebrew-Befehle auszuführen.",
+      "description": "Gib den Pfad zu deiner Homebrew-Installation an. WailBrew verwendet ihn für alle Homebrew-Befehle.",
       "currentPath": "Homebrew-Pfad",
       "placeholder": "/opt/homebrew/bin/brew",
       "autoDetect": "Brew-Pfad automatisch erkennen",
@@ -765,29 +765,29 @@
     },
     "errors": {
       "failedToGetPath": "Aktueller Brew-Pfad konnte nicht abgerufen werden.",
-      "emptyPath": "Bitte geben Sie einen gültigen Brew-Pfad ein.",
-      "invalidPath": "Ungültiger Brew-Pfad. Bitte überprüfen Sie, dass der Pfad existiert und eine gültige Brew-Ausführungsdatei ist.",
-      "autoDetectionFailed": "Brew-Pfad konnte nicht automatisch erkannt werden. Bitte geben Sie den Pfad manuell ein.",
-      "failedToSetMirrorSource": "Spiegelquelle konnte nicht gesetzt werden. Bitte überprüfen Sie Ihre Konfiguration.",
-      "failedToSetOutdatedFlag": "Einstellung für veraltete Pakete konnte nicht gesetzt werden. Bitte überprüfen Sie Ihre Konfiguration.",
-      "failedToSetCaskAppDir": "Einstellung für Cask-Anwendungsverzeichnis konnte nicht gesetzt werden. Bitte überprüfen Sie Ihre Konfiguration.",
+      "emptyPath": "Gib einen gültigen Brew-Pfad ein.",
+      "invalidPath": "Ungültiger Brew-Pfad. Prüfe, ob der Pfad auf eine ausführbare brew-Datei verweist.",
+      "autoDetectionFailed": "WailBrew konnte den Brew-Pfad nicht automatisch erkennen. Gib ihn manuell ein.",
+      "failedToSetMirrorSource": "Die Spiegelquelle konnte nicht gespeichert werden. Prüfe deine Konfiguration.",
+      "failedToSetOutdatedFlag": "Die Einstellung für veraltete Pakete konnte nicht gespeichert werden. Prüfe deine Konfiguration.",
+      "failedToSetCaskAppDir": "Das Cask-Verzeichnis konnte nicht gespeichert werden. Prüfe deine Konfiguration.",
       "failedToSelectDirectory": "Verzeichnisauswahl fehlgeschlagen.",
-      "failedToSetCustomCaskOpts": "Benutzerdefinierte Cask-Optionen konnten nicht gesetzt werden. Bitte überprüfen Sie Ihre Eingabe.",
-      "failedToSetCustomOutdatedArgs": "Benutzerdefinierte Outdated-Argumente konnten nicht gesetzt werden. Bitte überprüfen Sie Ihre Eingabe.",
-      "failedToSetProxy": "Proxy-Verbindung konnte nicht gesetzt werden. Bitte überprüfen Sie Ihre Eingabe.",
-      "emptyTestUrl": "Bitte geben Sie eine Test-URL ein.",
-      "emptyProxyForTest": "Bitte geben Sie eine Proxy-URL zum Testen ein.",
+      "failedToSetCustomCaskOpts": "Die Cask-Optionen konnten nicht gespeichert werden. Prüfe deine Eingabe.",
+      "failedToSetCustomOutdatedArgs": "Die Argumente für „brew outdated“ konnten nicht gespeichert werden. Prüfe deine Eingabe.",
+      "failedToSetProxy": "Die Proxy-Verbindung konnte nicht eingerichtet werden. Prüfe deine Eingabe.",
+      "emptyTestUrl": "Gib eine Test-URL ein.",
+      "emptyProxyForTest": "Gib eine Proxy-URL zum Testen ein.",
       "proxyTestFailed": "Proxy-Verbindungstest fehlgeschlagen.",
-      "failedToSetLandingTab": "Start-Tab konnte nicht gesetzt werden. Bitte überprüfen Sie Ihre Konfiguration."
+      "failedToSetLandingTab": "Der Start-Tab konnte nicht gespeichert werden. Prüfe deine Konfiguration."
     },
     "mirrorSource": {
       "title": "Homebrew Spiegelquelle",
-      "description": "Wechseln Sie Homebrew-Spiegelquellen, um Download-Geschwindigkeiten in Regionen mit Netzwerkproblemen zu verbessern. Dies konfiguriert die Umgebungsvariablen HOMEBREW_GIT_REMOTE und HOMEBREW_BOTTLE_DOMAIN.",
+      "description": "Wenn Downloads langsam sind, kannst du die Homebrew-Spiegelquelle wechseln. Damit änderst du die Umgebungsvariablen HOMEBREW_GIT_REMOTE und HOMEBREW_BOTTLE_DOMAIN.",
       "selectMirror": "Spiegelquelle auswählen",
       "custom": "Benutzerdefiniert",
       "customGitRemote": "Benutzerdefinierte Git-Remote-URL",
       "customBottleDomain": "Benutzerdefinierte Bottle-Domain-URL",
-      "note": "Hinweis: Das Ändern der Spiegelquelle wirkt sich auf alle Homebrew-Operationen aus. Starten Sie die App neu oder aktualisieren Sie Pakete nach der Änderung.",
+      "note": "Die Spiegelquelle gilt für alle Homebrew-Vorgänge. Starte nach der Änderung die App neu oder aktualisiere deine Pakete.",
       "mirrors": {
         "official": "Offiziell (Standard)",
         "tsinghua": "Tsinghua-Universität (China)",
@@ -798,7 +798,7 @@
     },
     "outdatedFlag": {
       "title": "Erkennung veralteter Pakete",
-      "description": "Konfigurieren Sie, wie WailBrew veraltete Pakete erkennt. Diese Einstellung steuert, welche Flags mit dem 'brew outdated' Befehl verwendet werden.",
+      "description": "Lege fest, wie WailBrew veraltete Pakete erkennt. Damit bestimmst du die Optionen für „brew outdated“.",
       "selectFlag": "Erkennungsmodus für veraltete Pakete",
       "note": "Hinweis: Das Ändern dieser Einstellung aktualisiert die Liste der veralteten Pakete, um den neuen Erkennungsmodus widerzuspiegeln.",
       "options": {
@@ -814,7 +814,7 @@
     },
     "caskAppDir": {
       "title": "Cask-Anwendungsverzeichnis",
-      "description": "Konfigurieren Sie das Verzeichnis, in dem Homebrew Cask-Anwendungen installiert werden. Dies setzt die Umgebungsvariable HOMEBREW_CASK_OPTS mit der Option --appdir.",
+      "description": "Wähle das Verzeichnis, in dem Homebrew Cask-Apps installiert. WailBrew setzt dafür die Option --appdir in der Umgebungsvariablen HOMEBREW_CASK_OPTS.",
       "currentDir": "Anwendungsverzeichnis",
       "default": "Standard (/Applications)",
       "selectDirectory": "Verzeichnis auswählen",
@@ -824,7 +824,7 @@
     "proxy": {
       "title": "Proxy-Einstellungen",
       "none": "Keiner",
-      "description": "Konfigurieren Sie einen HTTP-Proxy für Homebrew. Unterstützt Benutzername und Passwort (z.B. http://user:pass@127.0.0.1:7890).",
+      "description": "Richte einen HTTP-Proxy für Homebrew ein. Du kannst auch Benutzername und Passwort angeben (z. B. http://user:pass@127.0.0.1:7890).",
       "currentProxy": "Aktueller Proxy",
       "placeholder": "http://127.0.0.1:7890",
       "note": "Ein Neustart kann erforderlich sein, damit einige Änderungen vollständig wirksam werden, aber die meisten Brew-Befehle übernehmen dies sofort.",
@@ -836,8 +836,8 @@
     "advancedOptions": {
       "title": "Erweiterte Optionen",
       "subtitle": "Für fortgeschrittene Benutzer",
-      "description": "Konfigurieren Sie zusätzliche Homebrew-Befehlsoptionen direkt. Diese Einstellungen ermöglichen es Ihnen, benutzerdefinierte Argumente und Optionen an Homebrew-Befehle zu übergeben.",
-      "warning": "⚠️ Nur für fortgeschrittene Benutzer: Falsche Optionen können dazu führen, dass Homebrew-Befehle fehlschlagen. Konsultieren Sie die Homebrew-Dokumentation für gültige Optionen.",
+      "description": "Hier kannst du zusätzliche Argumente und Optionen für Homebrew-Befehle festlegen.",
+      "warning": "⚠️ Falsche Optionen können dazu führen, dass Homebrew-Befehle fehlschlagen. Prüfe in der Homebrew-Dokumentation, welche Optionen gültig sind.",
       "none": "(keine)",
       "customCaskOpts": {
         "label": "Benutzerdefinierte Cask-Optionen",
@@ -866,7 +866,7 @@
     },
     "sortFavoritesToTop": {
       "title": "Favoriten nach oben sortieren",
-      "description": "Heftet die von Ihnen als Favoriten markierten Pakete oben in den Pakettabellen an, vor der regulären Sortierreihenfolge."
+      "description": "Zeigt deine Favoriten unabhängig von der Sortierung ganz oben in den Pakettabellen an."
     }
   },
   "backend": {
@@ -1003,7 +1003,7 @@
       "info": "Infos zu \"{{name}}\" anzeigen"
     },
     "hints": {
-      "bootstrapFailed": "💡 launchd konnte diesen Dienst nicht starten. Möglicherweise ist er bereits geladen oder benötigt Root-Rechte für privilegierte Ports (z. B. 80/443). Versuchen Sie „Stoppen“ und dann erneut „Starten“, oder führen Sie ihn als Root-Dienst im Terminal aus: sudo brew services start {{name}}"
+      "bootstrapFailed": "💡 launchd konnte diesen Dienst nicht starten. Vielleicht läuft er bereits oder benötigt Root-Rechte für einen privilegierten Port (z. B. 80 oder 443). Klicke auf „Stoppen“ und dann auf „Starten“. Falls der Dienst Root-Rechte benötigt, kannst du ihn im Terminal mit „sudo brew services start {{name}}“ starten."
     }
   },
   "snapshots": {
@@ -1059,6 +1059,6 @@
     "title": "Homebrew konnte nicht alles aktualisieren",
     "message": "`brew update` ist fehlgeschlagen, daher ist die Liste der Updates möglicherweise unvollständig.",
     "unreachableTap": "{{name}} ist nicht mehr erreichbar",
-    "untap": "Untap"
+    "untap": "Entfernen"
   }
 }
