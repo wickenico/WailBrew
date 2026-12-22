@@ -317,9 +317,71 @@ body {
   gap: 8px;
 }
 
+/* Search headers keep the title on the left and all controls together on the
+   right. Wrap the toolbar as a unit when the content area gets too narrow. */
+.header-row--search {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+
+.header-row--search .header-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.header-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+  margin-inline-start: auto;
+}
+
+.header-tools .header-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
+}
+
+.package-toolbar-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.package-view-toggle + .package-toolbar-group,
+.package-toolbar-group + .package-toolbar-group {
+  position: relative;
+  padding-inline-start: 9px;
+}
+
+.package-view-toggle + .package-toolbar-group::before,
+.package-toolbar-group + .package-toolbar-group::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 50%;
+  width: 1px;
+  height: 22px;
+  transform: translateY(-50%);
+  background: var(--glass-border-strong);
+}
+
 .search-container-wrapper {
   position: relative;
-  margin-right: 18px;
+  width: 240px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.search-container-wrapper .search-input {
+  box-sizing: border-box;
 }
 
 .search-container {
@@ -1360,42 +1422,46 @@ body {
   color: #ef5350;
 }
 
-/* Refresh button */
-.refresh-button {
+/* Compact icon-only package toolbar controls. */
+.package-toolbar-button {
   background: transparent;
   border: none;
   color: var(--text-main);
-  padding: 8px 12px;
-  border-radius: var(--radius);
+  box-sizing: border-box;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  flex: 0 0 34px;
+  border-radius: 7px;
   cursor: pointer;
-  font-size: 16px;
-  transition: all var(--transition);
-  display: flex;
+  transition: color var(--transition), background var(--transition);
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 40px;
-  height: 40px;
 }
 
-.refresh-button:hover:not(:disabled) {
-  background: transparent;
+.package-toolbar-button:hover:not(:disabled) {
+  background: var(--bg-secondary-strong);
   color: var(--accent-text);
-  transform: rotate(90deg);
 }
 
-.refresh-button:disabled {
+.package-toolbar-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.package-toolbar-button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.refresh-button[aria-busy="true"] svg {
   animation: spin 1s linear infinite;
 }
 
-.refresh-button.active {
+.package-filter-button.active,
+.package-filter-button.active:hover:not(:disabled) {
   color: #ffc107;
-}
-
-.refresh-button.active:hover:not(:disabled) {
-  color: #ffc107;
-  transform: none;
 }
 
 @keyframes spin {
@@ -5233,7 +5299,7 @@ body {
   .loading-spinner,
   .security-spinner,
   .doctor-command-spinner,
-  .refresh-button:disabled,
+  .refresh-button[aria-busy="true"] svg,
   [style*="spin 1s"] {
     animation-duration: 1s !important;
     animation-iteration-count: infinite !important;

@@ -76,6 +76,7 @@ import PackageInfoFooter, { InfoFooter } from "./components/PackageInfoFooter";
 import {
     FavoritesFilterButton,
     PackageListLayout,
+    PackageToolbarGroup,
     PackageViewToggle,
     PinnedFilterButton,
     RefreshButton,
@@ -1120,14 +1121,16 @@ const WailBrewApp = () => {
                             actions={
                                 <>
                                     <PackageViewToggle cards={cards} onChange={changePackageView} />
-                                    <FavoritesFilterButton
-                                        active={showFavoritesOnly}
-                                        onToggle={() => setShowFavoritesOnly((prev) => !prev)}
-                                    />
-                                    <PinnedFilterButton
-                                        active={showPinnedOnly}
-                                        onToggle={() => setShowPinnedOnly((prev) => !prev)}
-                                    />
+                                    <PackageToolbarGroup>
+                                        <FavoritesFilterButton
+                                            active={showFavoritesOnly}
+                                            onToggle={() => setShowFavoritesOnly((prev) => !prev)}
+                                        />
+                                        <PinnedFilterButton
+                                            active={showPinnedOnly}
+                                            onToggle={() => setShowPinnedOnly((prev) => !prev)}
+                                        />
+                                    </PackageToolbarGroup>
                                     <RefreshButton onClick={handleRefreshPackages} disabled={loading} />
                                 </>
                             }
@@ -1185,14 +1188,16 @@ const WailBrewApp = () => {
                             actions={
                                 <>
                                     <PackageViewToggle cards={cards} onChange={changePackageView} />
-                                    <FavoritesFilterButton
-                                        active={showFavoritesOnly}
-                                        onToggle={() => setShowFavoritesOnly((prev) => !prev)}
-                                    />
-                                    <PinnedFilterButton
-                                        active={showPinnedOnly}
-                                        onToggle={() => setShowPinnedOnly((prev) => !prev)}
-                                    />
+                                    <PackageToolbarGroup>
+                                        <FavoritesFilterButton
+                                            active={showFavoritesOnly}
+                                            onToggle={() => setShowFavoritesOnly((prev) => !prev)}
+                                        />
+                                        <PinnedFilterButton
+                                            active={showPinnedOnly}
+                                            onToggle={() => setShowPinnedOnly((prev) => !prev)}
+                                        />
+                                    </PackageToolbarGroup>
                                     <RefreshButton onClick={handleRefreshPackages} disabled={loading} />
                                 </>
                             }
@@ -1223,10 +1228,12 @@ const WailBrewApp = () => {
                             title={t("headers.outdatedFormulas", { count: updatablePackages.length })}
                             actions={
                                 <>
-                                    <FavoritesFilterButton
-                                        active={showFavoritesOnly}
-                                        onToggle={() => setShowFavoritesOnly((prev) => !prev)}
-                                    />
+                                    <PackageToolbarGroup>
+                                        <FavoritesFilterButton
+                                            active={showFavoritesOnly}
+                                            onToggle={() => setShowFavoritesOnly((prev) => !prev)}
+                                        />
+                                    </PackageToolbarGroup>
                                     <RefreshButton
                                         onClick={handleRefreshPackages}
                                         disabled={loading || switchingOutdatedMode}
@@ -1378,10 +1385,12 @@ const WailBrewApp = () => {
                             actions={
                                 <>
                                     <PackageViewToggle cards={cards} onChange={changePackageView} />
-                                    <FavoritesFilterButton
-                                        active={showFavoritesOnly}
-                                        onToggle={() => setShowFavoritesOnly((prev) => !prev)}
-                                    />
+                                    <PackageToolbarGroup>
+                                        <FavoritesFilterButton
+                                            active={showFavoritesOnly}
+                                            onToggle={() => setShowFavoritesOnly((prev) => !prev)}
+                                        />
+                                    </PackageToolbarGroup>
                                     <RefreshButton
                                         onClick={loadAllPackages}
                                         disabled={loadingAllPackages}
@@ -1418,10 +1427,12 @@ const WailBrewApp = () => {
                             actions={
                                 <>
                                     <PackageViewToggle cards={cards} onChange={changePackageView} />
-                                    <FavoritesFilterButton
-                                        active={showFavoritesOnly}
-                                        onToggle={() => setShowFavoritesOnly((prev) => !prev)}
-                                    />
+                                    <PackageToolbarGroup>
+                                        <FavoritesFilterButton
+                                            active={showFavoritesOnly}
+                                            onToggle={() => setShowFavoritesOnly((prev) => !prev)}
+                                        />
+                                    </PackageToolbarGroup>
                                     <RefreshButton
                                         onClick={loadAllCasks}
                                         disabled={loadingAllCasks}
@@ -1456,10 +1467,12 @@ const WailBrewApp = () => {
                         <PackageListLayout
                             title={t("headers.leaves", { count: leavesPackages.length })}
                             actions={
-                                <FavoritesFilterButton
-                                    active={showFavoritesOnly}
-                                    onToggle={() => setShowFavoritesOnly((prev) => !prev)}
-                                />
+                                <PackageToolbarGroup>
+                                    <FavoritesFilterButton
+                                        active={showFavoritesOnly}
+                                        onToggle={() => setShowFavoritesOnly((prev) => !prev)}
+                                    />
+                                </PackageToolbarGroup>
                             }
                             searchQuery={searchQuery}
                             onSearchChange={setSearchQuery}

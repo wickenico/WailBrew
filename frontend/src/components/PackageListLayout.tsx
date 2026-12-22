@@ -58,6 +58,11 @@ export function PackageListLayout({
     );
 }
 
+/** Keep related actions together, even when the toolbar wraps at small widths. */
+export function PackageToolbarGroup({ children }: { children: ReactNode }) {
+    return <div className="package-toolbar-group">{children}</div>;
+}
+
 interface ToggleButtonProps {
     active: boolean;
     onToggle: () => void;
@@ -68,7 +73,7 @@ export function FavoritesFilterButton({ active, onToggle }: ToggleButtonProps) {
     return (
         <button
             type="button"
-            className={`refresh-button ${active ? "active" : ""}`}
+            className={`package-toolbar-button package-filter-button${active ? " active" : ""}`}
             onClick={onToggle}
             title={t("buttons.toggleFavoritesOnly")}
             aria-label={t("buttons.toggleFavoritesOnly")}
@@ -84,7 +89,7 @@ export function PinnedFilterButton({ active, onToggle }: ToggleButtonProps) {
     return (
         <button
             type="button"
-            className={`refresh-button ${active ? "active" : ""}`}
+            className={`package-toolbar-button package-filter-button${active ? " active" : ""}`}
             onClick={onToggle}
             title={t("buttons.togglePinnedOnly")}
             aria-label={t("buttons.togglePinnedOnly")}
@@ -106,16 +111,19 @@ export function RefreshButton({
 }) {
     const { t } = useTranslation();
     return (
-        <button
-            type="button"
-            className="refresh-button"
-            onClick={onClick}
-            disabled={disabled}
-            title={t("buttons.refresh")}
-            aria-label={t("buttons.refresh")}
-        >
-            <RefreshCw size={18} className={spinning ? "spinning" : ""} />
-        </button>
+        <PackageToolbarGroup>
+            <button
+                type="button"
+                className="package-toolbar-button refresh-button"
+                onClick={onClick}
+                disabled={disabled}
+                title={t("buttons.refresh")}
+                aria-label={t("buttons.refresh")}
+                aria-busy={!!spinning || !!disabled}
+            >
+                <RefreshCw size={18} />
+            </button>
+        </PackageToolbarGroup>
     );
 }
 
@@ -132,7 +140,7 @@ export function PackageViewToggle({ cards, onChange }: { cards: boolean; onChang
                 aria-label={t("buttons.listView")}
                 onClick={() => onChange(false)}
             >
-                <List size={16} />
+                <List size={18} />
             </button>
             <button
                 type="button"
@@ -142,7 +150,7 @@ export function PackageViewToggle({ cards, onChange }: { cards: boolean; onChang
                 aria-label={t("buttons.cardView")}
                 onClick={() => onChange(true)}
             >
-                <LayoutGrid size={16} />
+                <LayoutGrid size={18} />
             </button>
         </div>
     );
