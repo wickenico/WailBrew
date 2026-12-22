@@ -212,8 +212,11 @@
     "copyEntry": "העתק רשומה זו",
     "noLogs": "אין יומנים זמינים.",
     "reportBug": "דווח על באג",
-    "cancel": "בטל פעולה",
-    "cancelling": "מבטל…",
+    "cancel": "עצירת הפעולה",
+    "cancelling": "הפעולה נעצרת…",
+    "hide": "הסתרה",
+    "done": "סיום",
+    "cancelFailed": "לא ניתן לעצור את הפעולה",
     "failed": "נכשל"
   },
   "packageInfo": {

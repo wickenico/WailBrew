@@ -212,8 +212,11 @@
     "copyEntry": "이 항목 복사",
     "noLogs": "사용 가능한 로그가 없습니다.",
     "reportBug": "버그 신고",
-    "cancel": "작업 취소",
-    "cancelling": "취소 중…",
+    "cancel": "작업 중지",
+    "cancelling": "중지 중…",
+    "hide": "숨기기",
+    "done": "완료",
+    "cancelFailed": "작업을 중지하지 못했습니다",
     "failed": "실패"
   },
   "packageInfo": {

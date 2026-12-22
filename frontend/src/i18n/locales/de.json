@@ -214,6 +214,9 @@
     "reportBug": "Fehler melden",
     "cancel": "Vorgang abbrechen",
     "cancelling": "Wird abgebrochen…",
+    "hide": "Ausblenden",
+    "done": "Fertig",
+    "cancelFailed": "Vorgang konnte nicht abgebrochen werden",
     "failed": "Fehlgeschlagen"
   },
   "packageInfo": {

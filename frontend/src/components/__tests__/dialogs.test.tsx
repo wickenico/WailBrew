@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { PreviewBrewCommand } from "../../../bindings/WailBrew/app";
@@ -106,6 +106,7 @@ describe("LogDialog", () => {
         );
         expect(screen.getByText(/✅ Done/)).toBeInTheDocument();
         expect(screen.getAllByText("Completed").length).toBeGreaterThan(0);
+        expect(screen.getByRole("button", { name: "Done" })).toHaveClass("log-dialog-btn--done");
     });
 
     it("offers to cancel a running operation once", async () => {
@@ -121,10 +122,13 @@ describe("LogDialog", () => {
             />,
         );
 
-        const cancel = screen.getByRole("button", { name: "Cancel operation" });
+        const cancel = screen.getByRole("button", { name: "Stop operation" });
         await userEvent.click(cancel);
         expect(onCancel).toHaveBeenCalledTimes(1);
-        expect(screen.getByRole("button", { name: "Cancelling…" })).toBeDisabled();
+        expect(screen.getByRole("button", { name: "Stopping…" })).toBeDisabled();
+        expect(screen.getByRole("status")).toHaveTextContent("Stopping…");
+        await userEvent.click(screen.getByRole("button", { name: "Stopping…" }));
+        expect(onCancel).toHaveBeenCalledTimes(1);
 
         rerender(
             <LogDialog
@@ -136,17 +140,58 @@ describe("LogDialog", () => {
                 onClose={vi.fn()}
             />,
         );
-        expect(screen.queryByRole("button", { name: /Cancel/ })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: /Stop/ })).not.toBeInTheDocument();
+    });
+
+    it("hides a running operation without stopping it", async () => {
+        const onClose = vi.fn();
+        const onCancel = vi.fn();
+        render(
+            <LogDialog
+                open
+                title="Install wget"
+                log="==> Downloading"
+                isRunning
+                canHideWhileRunning
+                onCancel={onCancel}
+                onClose={onClose}
+            />,
+        );
+        await userEvent.click(screen.getByRole("button", { name: "Hide" }));
+        expect(onClose).toHaveBeenCalledOnce();
+        expect(onCancel).not.toHaveBeenCalled();
+    });
+
+    it("re-enables Stop when the stop request fails", async () => {
+        const onCancel = vi.fn().mockRejectedValue(new Error("stop failed"));
+        const errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
+        try {
+            render(
+                <LogDialog
+                    open
+                    title="Install wget"
+                    log="==> Downloading"
+                    isRunning
+                    onCancel={onCancel}
+                    onClose={vi.fn()}
+                />,
+            );
+            await userEvent.click(screen.getByRole("button", { name: "Stop operation" }));
+            await waitFor(() => expect(screen.getByRole("button", { name: "Stop operation" })).toBeEnabled());
+            expect(screen.getByRole("status")).toHaveTextContent("Running...");
+        } finally {
+            errorLog.mockRestore();
+        }
     });
 
     it("shows no cancel button without onCancel or when nothing is running", () => {
         const { rerender } = render(
             <LogDialog open title="Install wget" log="==> Downloading" isRunning onClose={vi.fn()} />,
         );
-        expect(screen.queryByRole("button", { name: "Cancel operation" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Stop operation" })).not.toBeInTheDocument();
 
         rerender(<LogDialog open title="Install wget" log="done" onCancel={vi.fn()} onClose={vi.fn()} />);
-        expect(screen.queryByRole("button", { name: "Cancel operation" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Stop operation" })).not.toBeInTheDocument();
     });
 
     it("shows an error line from a failed operation", () => {
@@ -162,15 +207,17 @@ describe("LogDialog", () => {
         expect(screen.getByText(/Operation failed: Error: boom/)).toBeInTheDocument();
         expect(screen.getByRole("status")).toHaveTextContent("Failed");
         expect(screen.queryByText("Completed")).toBeNull();
+        expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
     });
 
     it("uses the explicit status even if an earlier log line says success", () => {
         render(<LogDialog open title="Batch" log="✅ Previous step" status="cancelled" onClose={vi.fn()} />);
         expect(screen.getByRole("status")).toHaveTextContent("Cancelled");
         expect(screen.queryByText("Completed")).toBeNull();
+        expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
     });
 
-    it("places the destructive follow-up beside OK and hides it during the retry", async () => {
+    it("places the destructive follow-up beside Close and hides it during the retry", async () => {
         const onForce = vi.fn();
         const onClose = vi.fn();
         const props = {
@@ -182,9 +229,9 @@ describe("LogDialog", () => {
         };
         const { rerender } = render(<LogDialog {...props} status="failed" />);
         const force = screen.getByRole("button", { name: "Untap anyway" });
-        const ok = screen.getByRole("button", { name: "OK" });
+        const close = screen.getByRole("button", { name: "Close" });
         expect(force).toHaveClass("log-dialog-btn--destructive");
-        expect(force.parentElement).toBe(ok.parentElement);
+        expect(force.parentElement).toBe(close.parentElement);
         await userEvent.click(force);
         expect(onForce).toHaveBeenCalledOnce();
         expect(onClose).not.toHaveBeenCalled();

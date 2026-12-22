@@ -212,8 +212,11 @@
     "copyEntry": "Copiar esta entrada",
     "noLogs": "No hay logs disponibles.",
     "reportBug": "Informar de un error",
-    "cancel": "Cancelar operación",
-    "cancelling": "Cancelando…",
+    "cancel": "Detener operación",
+    "cancelling": "Deteniendo…",
+    "hide": "Ocultar",
+    "done": "Listo",
+    "cancelFailed": "No se pudo detener la operación",
     "failed": "Falló"
   },
   "packageInfo": {

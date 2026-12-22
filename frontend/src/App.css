@@ -2372,6 +2372,12 @@ body {
   color: #2196F3;
 }
 
+.log-dialog-badge.stopping {
+  background-color: color-mix(in srgb, var(--warning) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warning) 40%, transparent);
+  color: var(--warning);
+}
+
 .log-dialog-badge.cancelled {
   background-color: rgba(245, 158, 11, 0.12);
   border: 1px solid rgba(245, 158, 11, 0.4);
@@ -2449,6 +2455,23 @@ body {
   margin-top: 12px;
   margin-bottom: 0;
   flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.log-dialog-actions .log-dialog-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+.log-dialog-actions .log-dialog-btn:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
 }
 
 .package-info-tabs {
@@ -2582,9 +2605,42 @@ body {
   cursor: default;
 }
 
-.log-dialog-btn--cancel:hover:not(:disabled) {
-  border-color: var(--error-color, #ef4444) !important;
-  color: var(--error-color, #ef4444) !important;
+.log-dialog-btn.log-dialog-btn--cancel {
+  margin-inline-end: auto;
+  background: color-mix(in srgb, var(--error-color) 7%, transparent) !important;
+  border-color: color-mix(in srgb, var(--error-color) 45%, transparent) !important;
+  color: color-mix(in srgb, var(--error-color) 75%, var(--text-main)) !important;
+}
+
+.log-dialog-btn.log-dialog-btn--cancel:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--error-color) 15%, transparent) !important;
+  border-color: var(--error-color) !important;
+}
+
+.log-dialog-btn.log-dialog-btn--cancel:disabled {
+  cursor: wait;
+}
+
+.log-dialog-btn.log-dialog-btn--done {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: var(--text-inverse) !important;
+  min-width: 90px;
+}
+
+.log-dialog-btn.log-dialog-btn--done:hover {
+  background: var(--accent-hover) !important;
+  border-color: var(--accent-hover) !important;
+}
+
+[data-theme='light'] .log-dialog-btn.log-dialog-btn--done {
+  background: var(--accent-hover) !important;
+  border-color: var(--accent-hover) !important;
+}
+
+[data-theme='light'] .log-dialog-btn.log-dialog-btn--done:hover {
+  background: var(--accent-text) !important;
+  border-color: var(--accent-text) !important;
 }
 
 .log-dialog-btn.log-dialog-btn--destructive {

@@ -113,9 +113,7 @@ const DashboardView = lazy(() => import("./components/DashboardView"));
 const TRUST_RETRY_WINDOW_MS = 60_000;
 
 /** Aborts the running install, upgrade or uninstall; the backend reports it as cancelled through the usual events. */
-const cancelRunningOperations = () => {
-    CancelRunningOperations().catch((error) => console.error("Failed to cancel operation:", error));
-};
+const cancelRunningOperations = () => CancelRunningOperations();
 
 const WailBrewApp = () => {
     const { t } = useTranslation();
@@ -1862,6 +1860,7 @@ const WailBrewApp = () => {
                         isRunning={isBrewfileImportRunning}
                         status={brewfileStatus}
                         onCancel={cancelRunningOperations}
+                        canHideWhileRunning
                         onClose={handleCloseBrewfileLog}
                     />
                     <SnapshotNameDialog
@@ -1901,8 +1900,9 @@ const WailBrewApp = () => {
                         onCancel={() => {
                             // Cancelling stops the whole batch, not just the running package.
                             clearUpgradeQueue();
-                            cancelRunningOperations();
+                            return cancelRunningOperations();
                         }}
+                        canHideWhileRunning
                         onClose={closeUpdateLogs}
                     >
                         <UpgradeQueueList
@@ -1918,6 +1918,7 @@ const WailBrewApp = () => {
                         isRunning={isInstallRunning}
                         status={installStatus}
                         onCancel={cancelRunningOperations}
+                        canHideWhileRunning
                         onClose={closeInstallLogs}
                     />
                     <LogDialog
@@ -1932,6 +1933,7 @@ const WailBrewApp = () => {
                         isRunning={isUninstallRunning}
                         status={uninstallStatus}
                         onCancel={cancelRunningOperations}
+                        canHideWhileRunning
                         onClose={closeUninstallLogs}
                     >
                         {!isUninstallRunning && uninstallStatus === "failed" && (

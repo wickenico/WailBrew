@@ -212,8 +212,11 @@
     "copyEntry": "Bu girişi kopyala",
     "noLogs": "Kullanılabilir günlük yok.",
     "reportBug": "Hata bildir",
-    "cancel": "İşlemi iptal et",
-    "cancelling": "İptal ediliyor…",
+    "cancel": "İşlemi durdur",
+    "cancelling": "Durduruluyor…",
+    "hide": "Gizle",
+    "done": "Bitti",
+    "cancelFailed": "İşlem durdurulamadı",
     "failed": "Başarısız"
   },
   "packageInfo": {

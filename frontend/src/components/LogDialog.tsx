@@ -1,5 +1,5 @@
 import { Browser, System } from "@wailsio/runtime";
-import { Bug, Check, Copy } from "lucide-react";
+import { Bug, Check, Copy, LoaderCircle, Minus, Square } from "lucide-react";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
@@ -26,8 +26,10 @@ interface LogDialogProps {
     onClose: () => void;
     isRunning?: boolean;
     status?: OperationStatus | null;
-    /** Shown as a "Cancel operation" button while `isRunning`; aborts the running command. */
-    onCancel?: () => void;
+    /** Stops the running command; the operation reports its final status separately. */
+    onCancel?: (() => void) | (() => Promise<unknown>);
+    /** The close callback hides the log without discarding the active operation. */
+    canHideWhileRunning?: boolean;
     clickablePackages?: string[];
     onPackageClick?: (packageName: string) => void;
     /** When provided, each entry is rendered in its own hoverable, individually copyable row. */
@@ -58,6 +60,7 @@ const LogDialog: React.FC<LogDialogProps> = ({
     isRunning = false,
     status = null,
     onCancel,
+    canHideWhileRunning = false,
     clickablePackages = [],
     onPackageClick,
     entries,
@@ -266,7 +269,24 @@ const LogDialog: React.FC<LogDialogProps> = ({
         }
     };
 
+    const handleStop = async () => {
+        if (!onCancel || !isRunning || cancelling) return;
+        setCancelling(true);
+        try {
+            await onCancel();
+            // The final operation event, not the stop request, resets this state.
+        } catch (error) {
+            console.error("Failed to stop operation:", error);
+            setCancelling(false);
+            toast.error(t("logDialog.cancelFailed"));
+        }
+    };
+
     if (!open) return null;
+
+    const hideWhileRunning = isRunning && canHideWhileRunning;
+    const completed = !isRunning && status === "completed";
+    const runningLabel = t(cancelling ? "logDialog.cancelling" : "logDialog.running");
 
     return (
         <div className="confirm-overlay">
@@ -280,7 +300,7 @@ const LogDialog: React.FC<LogDialogProps> = ({
             >
                 {/* Announces when a running command finishes. */}
                 <span className="sr-only" role="status">
-                    {isRunning ? t("logDialog.running") : log && status ? t(`logDialog.${status}`) : ""}
+                    {isRunning ? runningLabel : log && status ? t(`logDialog.${status}`) : ""}
                 </span>
                 {/* Title and badge - left aligned with badge beside */}
                 <div className="log-dialog-header">
@@ -288,20 +308,9 @@ const LogDialog: React.FC<LogDialogProps> = ({
                         <strong>{title}</strong>
                     </p>
                     {isRunning && (
-                        <div className="log-dialog-badge running">
-                            <span
-                                className="spinner"
-                                style={{
-                                    display: "inline-block",
-                                    width: "12px",
-                                    height: "12px",
-                                    border: "2px solid rgba(33, 150, 243, 0.3)",
-                                    borderTopColor: "var(--accent-text)",
-                                    borderRadius: "50%",
-                                    animation: "spin 1s linear infinite",
-                                }}
-                            ></span>
-                            <span>{t("logDialog.running")}</span>
+                        <div className={`log-dialog-badge ${cancelling ? "stopping" : "running"}`}>
+                            <LoaderCircle className="spin" size={14} aria-hidden="true" />
+                            <span>{runningLabel}</span>
                         </div>
                     )}
                     {!isRunning && log && status && (
@@ -349,11 +358,14 @@ const LogDialog: React.FC<LogDialogProps> = ({
                             type="button"
                             className="log-dialog-btn log-dialog-btn--cancel"
                             disabled={cancelling}
-                            onClick={() => {
-                                setCancelling(true);
-                                onCancel();
-                            }}
+                            aria-busy={cancelling}
+                            onClick={handleStop}
                         >
+                            {cancelling ? (
+                                <LoaderCircle size={16} className="spin" aria-hidden="true" />
+                            ) : (
+                                <Square size={15} aria-hidden="true" />
+                            )}
                             {cancelling ? t("logDialog.cancelling") : t("logDialog.cancel")}
                         </button>
                     )}
@@ -366,8 +378,13 @@ const LogDialog: React.FC<LogDialogProps> = ({
                             {destructiveAction.label}
                         </button>
                     )}
-                    <button type="button" onClick={onClose} className="log-dialog-btn">
-                        {t("buttons.ok")}
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        className={`log-dialog-btn${completed ? " log-dialog-btn--done" : ""}`}
+                    >
+                        {hideWhileRunning && <Minus size={16} aria-hidden="true" />}
+                        {t(hideWhileRunning ? "logDialog.hide" : completed ? "logDialog.done" : "buttons.close")}
                     </button>
                 </div>
             </div>

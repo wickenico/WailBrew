@@ -212,8 +212,11 @@
     "copyEntry": "Copia questa voce",
     "noLogs": "Nessun registro disponibile.",
     "reportBug": "Segnala un bug",
-    "cancel": "Annulla operazione",
-    "cancelling": "Annullamento…",
+    "cancel": "Interrompi operazione",
+    "cancelling": "Interruzione in corso…",
+    "hide": "Nascondi",
+    "done": "Fatto",
+    "cancelFailed": "Impossibile interrompere l’operazione",
     "failed": "Non riuscito"
   },
   "packageInfo": {
