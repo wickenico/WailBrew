@@ -704,7 +704,8 @@ const WailBrewApp = () => {
         setSearchQuery("");
 
         // Try to find the package in installed packages first
-        let pkg = packages.find((p) => p.name === packageName);
+        const cask = casks.find((p) => p.name === packageName);
+        let pkg = packages.find((p) => p.name === packageName) ?? cask;
 
         // If not found in installed packages, check all packages
         if (!pkg) {
@@ -720,8 +721,7 @@ const WailBrewApp = () => {
             };
         }
 
-        // Switch to "installed" view to show installed packages
-        setView("installed");
+        setView(pkg === cask ? "casks" : "installed");
 
         // Use setTimeout to ensure view renders and then select & scroll to package
         const target = pkg;

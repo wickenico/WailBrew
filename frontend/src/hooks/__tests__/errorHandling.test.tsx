@@ -8,6 +8,7 @@ import {
     GetUntrustedTaps,
     RunBrewCleanupDryRun,
     RunBrewDoctor,
+    UntapBrewRepository,
     UpdateHomebrew,
 } from "../../../bindings/WailBrew/app";
 import i18n from "../../i18n";
@@ -112,4 +113,28 @@ describe("error handling", () => {
         expect(GetAllBrewPackages).toHaveBeenCalledTimes(1);
         expect(setError.mock.calls[0][0]).toContain("offline");
     });
+});
+
+it("keeps a blocked FreeTube untap open and retries only after explicit force", async () => {
+    resetEventBus();
+    const refreshPackages = vi.fn().mockResolvedValue(undefined);
+    const { result } = renderHook(() =>
+        useTaps({ refreshPackages, requestTrust: vi.fn(), requestUntrust: vi.fn(), onViewAllPackages: vi.fn() }),
+    );
+    const name = "pikachuexe/freetube";
+    vi.mocked(UntapBrewRepository).mockReset().mockResolvedValue("");
+    act(() => result.current.requestUntap({ name, status: "Active" }));
+    await act(() => result.current.handleUntapConfirmed());
+    await act(() => emit("repositoryUntapBlocked", JSON.stringify(["pikachuexe-freetube"])));
+    await act(() => emit("repositoryUntapComplete", JSON.stringify({ status: "failed", message: "blocked" })));
+    expect(result.current.untapStatus).toBe("failed");
+    expect(result.current.untapLogPackages).toEqual(["pikachuexe-freetube"]);
+    expect(result.current.untapLogs).not.toBeNull();
+    expect(refreshPackages).not.toHaveBeenCalled();
+    expect(UntapBrewRepository).toHaveBeenCalledExactlyOnceWith(name, false);
+    await act(() => result.current.handleForceUntap());
+    expect(UntapBrewRepository).toHaveBeenLastCalledWith(name, true);
+    await act(() => emit("repositoryUntapComplete", JSON.stringify({ status: "completed", message: "done" })));
+    expect(refreshPackages).toHaveBeenCalledOnce();
+    expect(result.current.untapLogs).toBeNull();
 });
