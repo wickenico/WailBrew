@@ -84,6 +84,9 @@ export function mapToSupportedLanguage(lng?: string | null): SupportedLanguage {
         return "en";
     }
 
+    // A script tag takes precedence over the region, e.g. zh-Hans-TW.
+    if (/^zh[-_]hans(?:[-_]|$)/i.test(lng)) return "zhCN";
+    if (/^zh[-_](hant|tw|hk|mo)(?:[-_]|$)/i.test(lng)) return "zhTW";
     const direct = explicitMappings[lng];
     if (direct) {
         return direct;

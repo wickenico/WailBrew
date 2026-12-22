@@ -5,18 +5,18 @@ import { mapToSupportedLanguage } from "../i18n/languageUtils";
 import "./LanguageSwitcher.css";
 
 const LANGUAGE_OPTIONS = {
-    en: { flag: "🇬🇧", nameKey: "language.english" },
-    de: { flag: "🇩🇪", nameKey: "language.german" },
-    fr: { flag: "🇫🇷", nameKey: "language.french" },
-    tr: { flag: "🇹🇷", nameKey: "language.turkish" },
-    zhCN: { flag: "🇨🇳", nameKey: "language.simplified_chinese" },
-    zhTW: { flag: "🇹🇼", nameKey: "language.traditional_chinese" },
-    pt_BR: { flag: "🇧🇷", nameKey: "language.brazilian_portuguese" },
-    ru: { flag: "🇷🇺", nameKey: "language.russian" },
-    ko: { flag: "🇰🇷", nameKey: "language.korean" },
-    he: { flag: "🇮🇱", nameKey: "language.hebrew" },
-    es: { flag: "🇪🇸", nameKey: "language.spanish" },
-    it: { flag: "🇮🇹", nameKey: "language.italian" },
+    en: { symbol: "🇬🇧", nameKey: "language.english" },
+    de: { symbol: "🇩🇪", nameKey: "language.german" },
+    fr: { symbol: "🇫🇷", nameKey: "language.french" },
+    tr: { symbol: "🇹🇷", nameKey: "language.turkish" },
+    zhCN: { symbol: "🇨🇳", nameKey: "language.simplified_chinese" },
+    zhTW: { symbol: "繁", nameKey: "language.traditional_chinese" },
+    pt_BR: { symbol: "🇧🇷", nameKey: "language.brazilian_portuguese" },
+    ru: { symbol: "🇷🇺", nameKey: "language.russian" },
+    ko: { symbol: "🇰🇷", nameKey: "language.korean" },
+    he: { symbol: "🇮🇱", nameKey: "language.hebrew" },
+    es: { symbol: "🇪🇸", nameKey: "language.spanish" },
+    it: { symbol: "🇮🇹", nameKey: "language.italian" },
 } as const;
 
 const LanguageSwitcher: React.FC = () => {
@@ -42,12 +42,13 @@ const LanguageSwitcher: React.FC = () => {
 
     const changeLanguage = async (lng: string) => {
         const normalized = mapToSupportedLanguage(lng);
+        setIsOpen(false);
+        if (normalized === currentLanguage) return;
         try {
             await i18n.changeLanguage(normalized);
         } catch (error) {
             console.error("Failed to change frontend language:", error);
         }
-        setIsOpen(false);
     };
 
     return (
@@ -64,18 +65,23 @@ const LanguageSwitcher: React.FC = () => {
                 aria-label={t("language.switchLanguage")}
                 aria-expanded={isOpen}
             >
-                <span className="language-switcher-flag">{LANGUAGE_OPTIONS[currentLanguage].flag}</span>
+                <span className="language-switcher-symbol" aria-hidden="true">
+                    {LANGUAGE_OPTIONS[currentLanguage].symbol}
+                </span>
             </button>
             {isOpen && (
                 <div className="language-switcher-menu">
-                    {Object.entries(LANGUAGE_OPTIONS).map(([code, { flag, nameKey }]) => (
+                    {Object.entries(LANGUAGE_OPTIONS).map(([code, { symbol, nameKey }]) => (
                         <button
                             type="button"
                             key={code}
                             className={`language-switcher-option${code === currentLanguage ? " active" : ""}`}
+                            aria-pressed={code === currentLanguage}
                             onClick={() => changeLanguage(code)}
                         >
-                            <span className="language-switcher-flag">{flag}</span>
+                            <span className="language-switcher-symbol" aria-hidden="true">
+                                {symbol}
+                            </span>
                             <span>{t(nameKey)}</span>
                         </button>
                     ))}

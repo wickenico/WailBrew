@@ -45,6 +45,7 @@ export const i18nReady = i18n
             escapeValue: false,
         },
         detection: {
+            convertDetectedLanguage: mapToSupportedLanguage,
             order: ["localStorage", "navigator", "htmlTag"],
             caches: ["localStorage"],
         },

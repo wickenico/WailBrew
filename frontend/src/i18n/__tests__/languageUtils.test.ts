@@ -71,3 +71,8 @@ describe("lazy translations", () => {
         expect(i18n.t("common.dismiss")).toBe("忽略");
     });
 });
+
+it.each(["zh-Hant", "zh-Hant-TW", "zh_Hant_HK", "zh-hk", "zh-MO"])("resolves %s as Traditional Chinese", (code) => {
+    expect(mapToSupportedLanguage(code)).toBe("zhTW");
+    expect(mapToSupportedLanguage("zh-Hans-TW")).toBe("zhCN");
+});
