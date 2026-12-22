@@ -787,6 +787,7 @@
       "selectMirror": "Seleccionar fuente para descargar paquetes",
       "custom": "Personalizado",
       "customBottleDomain": "URL Dominio Botella",
+      "invalidBottleDomain": "Introduce una URL HTTP o HTTPS sin credenciales, parámetros de consulta ni fragmentos.",
       "note": "Selecciona la fuente predeterminada y guarda para restaurarla. El cambio se aplica a la próxima descarga.",
       "mirrors": {
         "official": "Oficial (Por defecto)",

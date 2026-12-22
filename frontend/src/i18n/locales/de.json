@@ -787,6 +787,7 @@
       "selectMirror": "Spiegelquelle auswählen",
       "custom": "Benutzerdefiniert",
       "customBottleDomain": "Benutzerdefinierte Bottle-Domain-URL",
+      "invalidBottleDomain": "Gib eine HTTP- oder HTTPS-URL ohne Zugangsdaten, Abfrageparameter oder Fragmente ein.",
       "note": "Wähle die Standardquelle und speichere, um die Umleitung aufzuheben. Die Änderung gilt ab dem nächsten Download.",
       "mirrors": {
         "official": "Offiziell (Standard)",

@@ -856,6 +856,7 @@
       "selectMirror": "Seleziona la sorgente mirror",
       "custom": "Personalizzata",
       "customBottleDomain": "URL del dominio bottle personalizzato",
+      "invalidBottleDomain": "Inserisci un URL HTTP o HTTPS senza credenziali, parametri di query o frammenti.",
       "note": "Per ripristinare la sorgente predefinita, selezionala e salva. La modifica si applica dal prossimo download.",
       "mirrors": {
         "official": "Ufficiale (predefinita)",

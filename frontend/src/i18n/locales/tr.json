@@ -787,6 +787,7 @@
       "selectMirror": "Ayna Kaynağı Seç",
       "custom": "Özel",
       "customBottleDomain": "Özel Bottle Etki Alanı URL",
+      "invalidBottleDomain": "Kimlik bilgileri, sorgu parametreleri veya parça içermeyen bir HTTP ya da HTTPS URL’si gir.",
       "note": "Varsayılan kaynağa dönmek için onu seç ve kaydet. Değişiklik bir sonraki indirmede geçerli olur.",
       "mirrors": {
         "official": "Resmi (Varsayılan)",

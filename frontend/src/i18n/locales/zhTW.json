@@ -787,6 +787,7 @@
       "selectMirror": "選擇鏡像源",
       "custom": "自訂",
       "customBottleDomain": "自訂 Bottle 網域 URL",
+      "invalidBottleDomain": "請輸入不含憑證、查詢參數或片段的 HTTP 或 HTTPS URL。",
       "note": "選取預設來源並儲存即可恢復預設設定。變更將於下次下載時生效。",
       "mirrors": {
         "official": "官方（預設）",

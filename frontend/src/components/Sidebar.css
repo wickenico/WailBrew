@@ -460,16 +460,6 @@
 }
 
 
-.sidebar-beta-badge {
-  margin-left: 6px;
-  padding: 1px 5px;
-  font-size: 9px;
-}
-
-.sidebar.collapsed .sidebar-beta-badge {
-  display: none;
-}
-
 .sidebar-resize-handle:focus-visible {
   background: var(--accent);
   outline: none;

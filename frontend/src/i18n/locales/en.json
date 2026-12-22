@@ -856,6 +856,7 @@
       "selectMirror": "Select Mirror Source",
       "custom": "Custom",
       "customBottleDomain": "Custom Bottle Domain URL",
+      "invalidBottleDomain": "Enter an HTTP or HTTPS URL without credentials, query parameters or fragments.",
       "note": "Select the default source and save to remove the override. Changes apply to the next download.",
       "mirrors": {
         "official": "Official (Default)",

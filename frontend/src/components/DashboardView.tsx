@@ -7,6 +7,7 @@ import { GetBrewPath, GetHomebrewVersion } from "../../bindings/WailBrew/app";
 import type { UpdateCheckStatus } from "../hooks/useUpdateWarning";
 import { mapToSupportedLanguage, toIntlLocale } from "../i18n/languageUtils";
 import type { PackageEntry, View } from "../types";
+import { packageTarget } from "../utils/packages";
 import "./DashboardView.css";
 
 interface DashboardViewProps {
@@ -16,6 +17,7 @@ interface DashboardViewProps {
     updateCheckStatus: UpdateCheckStatus;
     securityCount: number;
     loading: boolean;
+    loadError?: string;
     onNavigate: (view: View) => void;
 }
 
@@ -26,6 +28,7 @@ const DashboardView: React.FC<DashboardViewProps> = ({
     updateCheckStatus,
     securityCount,
     loading,
+    loadError,
     onNavigate,
 }) => {
     const { t, i18n } = useTranslation();
@@ -40,14 +43,13 @@ const DashboardView: React.FC<DashboardViewProps> = ({
 
     useEffect(() => {
         let active = true;
-        Promise.all([GetHomebrewVersion(), GetBrewPath()])
-            .then(([version, path]) => {
-                if (active) {
-                    setBrewVersion(version || "");
-                    setBrewPath(path || "");
-                }
-            })
-            .catch((error) => console.error("Failed to load Homebrew dashboard details:", error));
+        Promise.allSettled([GetHomebrewVersion(), GetBrewPath()]).then(([version, path]) => {
+            if (!active) return;
+            if (version.status === "fulfilled") setBrewVersion(version.value || "");
+            else console.error("Failed to load Homebrew version:", version.reason);
+            if (path.status === "fulfilled") setBrewPath(path.value || "");
+            else console.error("Failed to load Homebrew path:", path.reason);
+        });
         return () => {
             active = false;
         };
@@ -69,11 +71,12 @@ const DashboardView: React.FC<DashboardViewProps> = ({
 
     const requestCount = formulae.filter((pkg) => pkg.installReason === "on_request").length;
     const dependencyCount = formulae.filter((pkg) => pkg.installReason === "dependency").length;
-    const sizedPackages = [...formulae, ...casks].filter((pkg) => pkg.size && pkg.size !== "Unknown");
+    const unknownCount = formulae.length - requestCount - dependencyCount;
+    const sizedPackages = [...formulae, ...casks]
+        .map((pkg) => ({ pkg, bytes: sizeToBytes(pkg.size || "") }))
+        .filter(({ bytes }) => bytes >= 0);
     const sizePending = sizedPackages.length < total;
-    const topPackages = [...sizedPackages]
-        .sort((a, b) => sizeToBytes(b.size || "") - sizeToBytes(a.size || ""))
-        .slice(0, 5);
+    const topPackages = sizedPackages.sort((a, b) => b.bytes - a.bytes).slice(0, 5);
 
     return (
         <>
@@ -90,6 +93,11 @@ const DashboardView: React.FC<DashboardViewProps> = ({
                     {t(statusLabels[updateCheckStatus])}
                 </div>
             )}
+            {!loading && loadError && (
+                <div className="dashboard-update-status" role="alert">
+                    {loadError}
+                </div>
+            )}
             <div className="table-container">
                 {loading && (
                     <div className="table-loading-overlay">
@@ -97,14 +105,13 @@ const DashboardView: React.FC<DashboardViewProps> = ({
                         <div className="loading-text">{t("dashboard.loading")}</div>
                     </div>
                 )}
-                {!loading && total === 0 && <div className="dashboard-empty">{t("dashboard.empty")}</div>}
-                {!loading && total > 0 && (
+                {!loading && (
                     <div className="dashboard-content">
                         <div className="dashboard-stats">
                             <button className="dashboard-stat" type="button" onClick={() => onNavigate("installed")}>
                                 <Package size={22} />
                                 <span className="dashboard-stat-copy">
-                                    <strong>{total}</strong>
+                                    <strong>{loadError ? "—" : total}</strong>
                                     <span>{t("dashboard.installed")}</span>
                                 </span>
                             </button>
@@ -124,8 +131,8 @@ const DashboardView: React.FC<DashboardViewProps> = ({
                             <div className="dashboard-stat">
                                 <HardDrive size={22} />
                                 <span className="dashboard-stat-copy">
-                                    <strong>{brewVersion || "—"}</strong>
-                                    <span>{brewPath || t("dashboard.homebrew")}</span>
+                                    <strong title={brewVersion}>{brewVersion || "—"}</strong>
+                                    <span title={brewPath}>{brewPath || t("dashboard.homebrew")}</span>
                                 </span>
                             </div>
                         </div>
@@ -144,7 +151,7 @@ const DashboardView: React.FC<DashboardViewProps> = ({
                                 </div>
                                 <ul>
                                     {updatablePackages.slice(0, 5).map((pkg) => (
-                                        <li key={`${pkg.name}-${pkg.isCask ? "cask" : "formula"}`}>
+                                        <li key={`${packageTarget(pkg)}-${pkg.isCask ? "cask" : "formula"}`}>
                                             <span>{pkg.name}</span>
                                             <span className="dashboard-package-kind">
                                                 {pkg.isCask ? t("dashboard.casks") : t("dashboard.formulae")}
@@ -159,124 +166,142 @@ const DashboardView: React.FC<DashboardViewProps> = ({
                             </section>
                         )}
 
-                        <div className="dashboard-grid">
-                            <section className="dashboard-card" aria-labelledby="dashboard-composition-title">
-                                <h4 id="dashboard-composition-title">{t("dashboard.composition")}</h4>
-                                <div className="dashboard-composition">
-                                    <div
-                                        className="dashboard-chart"
-                                        role="img"
-                                        aria-label={slices
-                                            .map((s) => `${s.label}: ${s.value} (${formatPercent(s.value)})`)
-                                            .join(", ")}
-                                    >
-                                        <ResponsiveContainer width="100%" height="100%">
-                                            <PieChart>
-                                                <Pie
-                                                    data={slices}
-                                                    dataKey="value"
-                                                    nameKey="label"
-                                                    innerRadius="62%"
-                                                    outerRadius="92%"
-                                                    paddingAngle={slices.every((s) => s.value > 0) ? 2 : 0}
-                                                    stroke="none"
-                                                    startAngle={90}
-                                                    endAngle={-270}
-                                                >
-                                                    {slices.map((slice) => (
-                                                        <Cell key={slice.key} fill={slice.color} />
-                                                    ))}
-                                                </Pie>
-                                                <Tooltip
-                                                    formatter={(value, name) => [
-                                                        `${value} (${formatPercent(Number(value))})`,
-                                                        name,
-                                                    ]}
-                                                />
-                                            </PieChart>
-                                        </ResponsiveContainer>
-                                        <div className="dashboard-chart-center" aria-hidden="true">
-                                            <span className="dashboard-total">{total}</span>
-                                            <span className="dashboard-total-label">
-                                                {t("dashboard.totalPackages")}
-                                            </span>
-                                        </div>
-                                    </div>
-                                    <ul className="dashboard-legend">
-                                        {slices.map((slice) => (
-                                            <li key={slice.key}>
-                                                <span
-                                                    className="dashboard-legend-swatch"
-                                                    style={{ background: slice.color }}
-                                                    aria-hidden="true"
-                                                />
-                                                <span className="dashboard-legend-label">{slice.label}</span>
-                                                <span className="dashboard-legend-value">
-                                                    {slice.value}
-                                                    <span className="dashboard-legend-percent">
-                                                        {formatPercent(slice.value)}
+                        {total === 0 && !loadError && (
+                            <div className="dashboard-empty dashboard-card">{t("dashboard.empty")}</div>
+                        )}
+                        {total > 0 && !loadError && (
+                            <>
+                                <div className="dashboard-grid">
+                                    <section className="dashboard-card" aria-labelledby="dashboard-composition-title">
+                                        <h4 id="dashboard-composition-title">{t("dashboard.composition")}</h4>
+                                        <div className="dashboard-composition">
+                                            <div
+                                                className="dashboard-chart"
+                                                role="img"
+                                                aria-label={slices
+                                                    .map((s) => `${s.label}: ${s.value} (${formatPercent(s.value)})`)
+                                                    .join(", ")}
+                                            >
+                                                <ResponsiveContainer width="100%" height="100%">
+                                                    <PieChart>
+                                                        <Pie
+                                                            data={slices}
+                                                            dataKey="value"
+                                                            nameKey="label"
+                                                            innerRadius="62%"
+                                                            outerRadius="92%"
+                                                            paddingAngle={slices.every((s) => s.value > 0) ? 2 : 0}
+                                                            stroke="none"
+                                                            startAngle={90}
+                                                            endAngle={-270}
+                                                        >
+                                                            {slices.map((slice) => (
+                                                                <Cell key={slice.key} fill={slice.color} />
+                                                            ))}
+                                                        </Pie>
+                                                        <Tooltip
+                                                            formatter={(value, name) => [
+                                                                `${value} (${formatPercent(Number(value))})`,
+                                                                name,
+                                                            ]}
+                                                        />
+                                                    </PieChart>
+                                                </ResponsiveContainer>
+                                                <div className="dashboard-chart-center" aria-hidden="true">
+                                                    <span className="dashboard-total">{total}</span>
+                                                    <span className="dashboard-total-label">
+                                                        {t("dashboard.totalPackages")}
                                                     </span>
-                                                </span>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </div>
-                            </section>
+                                                </div>
+                                            </div>
+                                            <ul className="dashboard-legend">
+                                                {slices.map((slice) => (
+                                                    <li key={slice.key}>
+                                                        <span
+                                                            className="dashboard-legend-swatch"
+                                                            style={{ background: slice.color }}
+                                                            aria-hidden="true"
+                                                        />
+                                                        <span className="dashboard-legend-label">{slice.label}</span>
+                                                        <span className="dashboard-legend-value">
+                                                            {slice.value}
+                                                            <span className="dashboard-legend-percent">
+                                                                {formatPercent(slice.value)}
+                                                            </span>
+                                                        </span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    </section>
 
-                            <section className="dashboard-card">
-                                <h4>{t("dashboard.installReason")}</h4>
-                                <div className="dashboard-category-summary">
-                                    <div>
-                                        <span>{t("dashboard.onRequest")}</span>
-                                        <strong>
-                                            {requestCount}
-                                            <small>
-                                                {formulae.length
-                                                    ? percentFormat.format(requestCount / formulae.length)
-                                                    : percentFormat.format(0)}
-                                            </small>
-                                        </strong>
-                                    </div>
-                                    <div>
-                                        <span>{t("dashboard.dependencies")}</span>
-                                        <strong>
-                                            {dependencyCount}
-                                            <small>
-                                                {formulae.length
-                                                    ? percentFormat.format(dependencyCount / formulae.length)
-                                                    : percentFormat.format(0)}
-                                            </small>
-                                        </strong>
-                                    </div>
-                                    <p>{t("dashboard.installReasonHint")}</p>
+                                    <section className="dashboard-card">
+                                        <h4>{t("dashboard.installReason")}</h4>
+                                        <div className="dashboard-category-summary">
+                                            <div>
+                                                <span>{t("dashboard.onRequest")}</span>
+                                                <strong>
+                                                    {requestCount}
+                                                    <small>
+                                                        {formulae.length
+                                                            ? percentFormat.format(requestCount / formulae.length)
+                                                            : percentFormat.format(0)}
+                                                    </small>
+                                                </strong>
+                                            </div>
+                                            <div>
+                                                <span>{t("dashboard.dependencies")}</span>
+                                                <strong>
+                                                    {dependencyCount}
+                                                    <small>
+                                                        {formulae.length
+                                                            ? percentFormat.format(dependencyCount / formulae.length)
+                                                            : percentFormat.format(0)}
+                                                    </small>
+                                                </strong>
+                                            </div>
+                                            {unknownCount > 0 && (
+                                                <div>
+                                                    <span>{t("services.status.unknown")}</span>
+                                                    <strong>
+                                                        {unknownCount}
+                                                        <small>
+                                                            {percentFormat.format(unknownCount / formulae.length)}
+                                                        </small>
+                                                    </strong>
+                                                </div>
+                                            )}
+                                            <p>{t("dashboard.installReasonHint")}</p>
+                                        </div>
+                                    </section>
                                 </div>
-                            </section>
-                        </div>
 
-                        <section className="dashboard-card dashboard-storage">
-                            <div className="dashboard-card-heading">
-                                <h4>
-                                    <HardDrive size={16} /> {t("dashboard.storage")}
-                                </h4>
-                                <span>
-                                    {sizePending
-                                        ? t("dashboard.storagePartial", { count: sizedPackages.length, total })
-                                        : t("dashboard.storageMeasured", { count: total })}
-                                </span>
-                            </div>
-                            {topPackages.length ? (
-                                <ul>
-                                    {topPackages.map((pkg) => (
-                                        <li key={`${pkg.name}-${pkg.isCask ? "cask" : "formula"}`}>
-                                            <span>{pkg.name}</span>
-                                            <span>{pkg.size}</span>
-                                        </li>
-                                    ))}
-                                </ul>
-                            ) : (
-                                <p>{t("dashboard.storageUnavailable")}</p>
-                            )}
-                        </section>
+                                <section className="dashboard-card dashboard-storage">
+                                    <div className="dashboard-card-heading">
+                                        <h4>
+                                            <HardDrive size={16} /> {t("dashboard.storage")}
+                                        </h4>
+                                        <span>
+                                            {sizePending
+                                                ? t("dashboard.storagePartial", { count: sizedPackages.length, total })
+                                                : t("dashboard.storageMeasured", { count: total })}
+                                        </span>
+                                    </div>
+                                    {topPackages.length ? (
+                                        <ul>
+                                            {topPackages.map(({ pkg }) => (
+                                                <li key={`${packageTarget(pkg)}-${pkg.isCask ? "cask" : "formula"}`}>
+                                                    <span>{pkg.name}</span>
+                                                    <span>{pkg.size}</span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    ) : (
+                                        <p>{t("dashboard.storageUnavailable")}</p>
+                                    )}
+                                </section>
+                            </>
+                        )}
 
                         <section className="dashboard-attention-row">
                             <button type="button" onClick={() => onNavigate("security")}>
@@ -297,11 +322,12 @@ const DashboardView: React.FC<DashboardViewProps> = ({
 };
 
 function sizeToBytes(value: string): number {
-    const match = value.trim().match(/^([\d.]+)\s*([KMGT]?)B?$/i);
+    const match = value.trim().match(/^(\d+(?:\.\d+)?)\s*([KMGTPE]?)B?$/i);
     if (!match) return -1;
     const unit = match[2].toUpperCase();
-    const power = unit ? "KMGT".indexOf(unit) + 1 : 0;
-    return Number(match[1]) * 1024 ** power;
+    const power = unit ? "KMGTPE".indexOf(unit) + 1 : 0;
+    const bytes = Number(match[1]) * 1024 ** power;
+    return Number.isFinite(bytes) ? bytes : -1;
 }
 
 export default DashboardView;

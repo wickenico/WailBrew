@@ -66,6 +66,17 @@ interface SettingsViewProps {
     onSortFavoritesToTopChange: (val: boolean) => void;
 }
 
+function isValidMirrorURL(value: string): boolean {
+    if (!/^https?:\/\//i.test(value) || /[?#\\\s]/.test(value)) return false;
+    try {
+        const url = new URL(value);
+        const authority = value.split("/")[2];
+        return Boolean(authority && url.hostname) && !url.username && !url.password && !authority.includes("@");
+    } catch {
+        return false;
+    }
+}
+
 const SettingsView: React.FC<SettingsViewProps> = ({ onRefreshPackages, onSortFavoritesToTopChange }) => {
     const { t } = useTranslation();
     const [brewPath, setBrewPath] = useState<string>("");
@@ -79,6 +90,8 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onRefreshPackages, onSortFa
     const [isAdvancedOptsExpanded, setIsAdvancedOptsExpanded] = useState<boolean>(false);
     const [mirrorSource, setMirrorSource] = useState<string>("official");
     const [customBottleDomain, setCustomBottleDomain] = useState<string>("");
+    const [savedMirrorDomain, setSavedMirrorDomain] = useState<string | null>(null);
+    const [loadingMirror, setLoadingMirror] = useState(true);
     const [savingMirror, setSavingMirror] = useState<boolean>(false);
     const [outdatedFlag, setOutdatedFlag] = useState<string>("greedy-auto-updates");
     const [newOutdatedFlag, setNewOutdatedFlag] = useState<string>("greedy-auto-updates");
@@ -292,13 +305,13 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onRefreshPackages, onSortFa
 
     const loadCurrentMirrorSource = async () => {
         try {
+            setLoadingMirror(true);
             const currentMirror = await GetMirrorSource();
-            const domain = currentMirror.bottleDomain ?? "";
-            const preset = getKnownMirrors().find((mirror) => mirror.bottleDomain === domain);
-            setMirrorSource(preset?.id ?? "custom");
-            setCustomBottleDomain(preset ? "" : domain);
+            applySavedMirrorDomain(currentMirror.bottleDomain ?? "");
         } catch (error) {
             console.error("Failed to get mirror source:", error);
+        } finally {
+            setLoadingMirror(false);
         }
     };
 
@@ -332,17 +345,25 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onRefreshPackages, onSortFa
         ];
     };
 
+    const applySavedMirrorDomain = (domain: string) => {
+        const preset = getKnownMirrors().find((mirror) => mirror.bottleDomain === domain);
+        setSavedMirrorDomain(domain);
+        setMirrorSource(preset?.id ?? "custom");
+        setCustomBottleDomain(preset ? "" : domain);
+    };
+
+    const selectedMirrorDomain =
+        getKnownMirrors().find((mirror) => mirror.id === mirrorSource)?.bottleDomain ??
+        customBottleDomain.trim().replace(/\/+$/, "");
+    const validMirror = mirrorSource !== "custom" || isValidMirrorURL(customBottleDomain.trim());
+    const mirrorChanged = selectedMirrorDomain !== savedMirrorDomain;
+
     const handleSaveMirrorSource = async () => {
-        const preset = getKnownMirrors().find((mirror) => mirror.id === mirrorSource);
-        const domain = preset?.bottleDomain ?? customBottleDomain.trim();
-        if (!preset && !domain) {
-            toast.error(t("settings.errors.failedToSetMirrorSource"));
-            return;
-        }
+        if (savedMirrorDomain === null || !validMirror || !mirrorChanged || savingMirror) return;
         try {
             setSavingMirror(true);
-            await SetMirrorSource(domain);
-            await loadCurrentMirrorSource();
+            await SetMirrorSource(selectedMirrorDomain);
+            applySavedMirrorDomain(selectedMirrorDomain);
             toast.success(t("settings.messages.mirrorSourceUpdated"));
         } catch (error) {
             console.error("Failed to set mirror source:", error);
@@ -353,7 +374,11 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onRefreshPackages, onSortFa
     };
 
     const handleResetMirrorSource = () => {
-        loadCurrentMirrorSource();
+        if (savedMirrorDomain === null) {
+            void loadCurrentMirrorSource();
+            return;
+        }
+        applySavedMirrorDomain(savedMirrorDomain);
         toast.success(t("settings.messages.mirrorSourceReset"));
     };
 
@@ -688,13 +713,9 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onRefreshPackages, onSortFa
     };
 
     const getMirrorDisplayName = () => {
-        if (mirrorSource === "official") {
-            return t("settings.mirrorSource.mirrors.official");
-        }
-        if (mirrorSource === "custom") {
-            return t("settings.mirrorSource.custom");
-        }
-        return getKnownMirrors().find((m) => m.id === mirrorSource)?.name || "";
+        if (loadingMirror) return t("settings.loading");
+        if (savedMirrorDomain === null) return t("common.notAvailable");
+        return getKnownMirrors().find((m) => m.bottleDomain === savedMirrorDomain)?.name ?? savedMirrorDomain;
     };
 
     if (loading) {
@@ -1046,11 +1067,10 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onRefreshPackages, onSortFa
                             <Globe size={20} />
                         </div>
                         <div className="settings-card-info">
-                            <h3>
-                                {t("settings.mirrorSource.title")}
-                                <span className="settings-badge">BETA</span>
-                            </h3>
-                            <span className="settings-card-value">{getMirrorDisplayName()}</span>
+                            <h3>{t("settings.mirrorSource.title")}</h3>
+                            <span className="settings-card-value" title={getMirrorDisplayName()}>
+                                {getMirrorDisplayName()}
+                            </span>
                         </div>
                         <ChevronRight
                             className={`settings-card-chevron ${isMirrorSourceExpanded ? "rotated" : ""}`}
@@ -1070,7 +1090,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onRefreshPackages, onSortFa
                                 id="settings-mirror-source"
                                 value={mirrorSource}
                                 onChange={(e) => setMirrorSource(e.target.value)}
-                                disabled={savingMirror}
+                                disabled={savingMirror || loadingMirror || savedMirrorDomain === null}
                             >
                                 {getKnownMirrors().map((mirror) => (
                                     <option key={mirror.id} value={mirror.id}>
@@ -1090,11 +1110,22 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onRefreshPackages, onSortFa
                                     <input
                                         id="settings-mirror-bottle-domain"
                                         type="url"
+                                        aria-invalid={customBottleDomain.trim() !== "" && !validMirror}
+                                        aria-describedby={
+                                            customBottleDomain.trim() !== "" && !validMirror
+                                                ? "settings-mirror-domain-error"
+                                                : undefined
+                                        }
                                         value={customBottleDomain}
                                         onChange={(e) => setCustomBottleDomain(e.target.value)}
                                         placeholder="https://mirrors.example.com/homebrew-bottles"
-                                        disabled={savingMirror}
+                                        disabled={savingMirror || loadingMirror || savedMirrorDomain === null}
                                     />
+                                    {customBottleDomain.trim() !== "" && !validMirror && (
+                                        <span className="settings-mirror-error" id="settings-mirror-domain-error">
+                                            {t("settings.mirrorSource.invalidBottleDomain")}
+                                        </span>
+                                    )}
                                 </div>
                             </div>
                         )}
@@ -1109,16 +1140,26 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onRefreshPackages, onSortFa
                                 type="button"
                                 className="settings-btn-secondary"
                                 onClick={handleResetMirrorSource}
-                                disabled={savingMirror}
+                                disabled={
+                                    savingMirror ||
+                                    loadingMirror ||
+                                    (savedMirrorDomain !== null && !mirrorChanged && validMirror)
+                                }
                             >
                                 <RotateCcw size={16} />
-                                {t("settings.buttons.reset")}
+                                {t(savedMirrorDomain === null ? "updateDialog.tryAgain" : "settings.buttons.reset")}
                             </button>
                             <button
                                 type="button"
                                 className="settings-btn-primary"
                                 onClick={handleSaveMirrorSource}
-                                disabled={savingMirror || (mirrorSource === "custom" && !customBottleDomain.trim())}
+                                disabled={
+                                    savingMirror ||
+                                    loadingMirror ||
+                                    savedMirrorDomain === null ||
+                                    !validMirror ||
+                                    !mirrorChanged
+                                }
                             >
                                 {savingMirror ? <Loader2 className="spin" size={16} /> : <Check size={16} />}
                                 {savingMirror ? t("settings.buttons.saving") : t("settings.buttons.save")}

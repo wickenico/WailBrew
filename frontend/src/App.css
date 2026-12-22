@@ -4261,19 +4261,6 @@ body {
   background: rgba(0, 0, 0, 0.3);
 }
 
-.settings-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
-  color: white;
-  border-radius: 6px;
-}
-
 /* Settings Card Content */
 .settings-card-content {
   max-height: 0;
@@ -5363,4 +5350,13 @@ body {
 
 .installed-dep-chip:disabled {
   cursor: default;
+}
+
+.settings-input-group #settings-mirror-bottle-domain[aria-invalid="true"] {
+  border-color: var(--error-color, #ef4444);
+}
+
+.settings-mirror-error {
+  color: var(--error-color, #ef4444);
+  font-size: 12px;
 }

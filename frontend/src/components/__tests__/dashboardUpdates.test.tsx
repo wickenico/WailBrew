@@ -43,3 +43,24 @@ it("distinguishes confirmed zero updates from unknown counts and keeps partial r
     expect(count()).toHaveTextContent("0");
     expect(screen.queryByRole("status")).toBeNull();
 });
+
+it("keeps navigation and Homebrew details available on empty or failed installed lists", async () => {
+    vi.mocked(GetBrewPath).mockResolvedValue("/opt/homebrew/bin/brew");
+    vi.mocked(GetHomebrewVersion).mockRejectedValue(new Error("version unavailable"));
+    const props = {
+        formulae: [],
+        casks: [],
+        updatablePackages: [],
+        securityCount: -1,
+        loading: false,
+        onNavigate: vi.fn(),
+    };
+    const { rerender } = render(<DashboardView {...props} updateCheckStatus="complete" />);
+    await screen.findByText("/opt/homebrew/bin/brew");
+    expect(screen.getByText(i18n.t("dashboard.empty"))).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: new RegExp(i18n.t("dashboard.cleanup")) })).toBeInTheDocument();
+    rerender(<DashboardView {...props} updateCheckStatus="failed" loadError="Installed list unavailable" />);
+    expect(screen.getByRole("alert")).toHaveTextContent("Installed list unavailable");
+    expect(screen.queryByText(i18n.t("dashboard.empty"))).toBeNull();
+    expect(screen.getByText(i18n.t("dashboard.installed")).previousElementSibling).toHaveTextContent("—");
+});

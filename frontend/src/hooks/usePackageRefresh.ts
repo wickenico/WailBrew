@@ -148,6 +148,10 @@ export function usePackageRefresh(options: RefreshOptions) {
 
             let casksFormatted: PackageEntry[] = [];
             if (safeInstalledCasks.length === 1 && safeInstalledCasks[0][0] === "Error") {
+                const caskError = `${t("errors.failedInstalledCasks")}: ${safeInstalledCasks[0][1]}`;
+                const formulaError =
+                    safeInstalled.length === 1 && safeInstalled[0][0] === "Error" ? safeInstalled[0][1] : "";
+                setError([formulaError, caskError].filter(Boolean).join("\n"));
                 setCasks([]);
             } else {
                 casksFormatted = installedCaskEntries(safeInstalledCasks);

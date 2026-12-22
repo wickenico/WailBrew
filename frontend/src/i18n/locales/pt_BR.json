@@ -787,6 +787,7 @@
       "selectMirror": "Selecionar Fonte de Espelho",
       "custom": "Personalizado",
       "customBottleDomain": "URL do Domínio da Bottle Personalizada",
+      "invalidBottleDomain": "Insira uma URL HTTP ou HTTPS sem credenciais, parâmetros de consulta ou fragmentos.",
       "note": "Para restaurar a fonte padrão, selecione-a e salve. A mudança vale a partir do próximo download.",
       "mirrors": {
         "official": "Oficial (Padrão)",

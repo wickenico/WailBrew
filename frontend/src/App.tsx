@@ -1587,6 +1587,7 @@ const WailBrewApp = () => {
                                 updatablePackages={updatablePackages}
                                 securityCount={vulnerabilityReport ? vulnerabilityReport.findings.length : -1}
                                 loading={loading}
+                                loadError={error}
                                 onNavigate={(nextView) => {
                                     setView(nextView);
                                     clearSelection();

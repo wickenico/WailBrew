@@ -787,6 +787,7 @@
       "selectMirror": "미러 소스 선택",
       "custom": "사용자 지정",
       "customBottleDomain": "사용자 지정 Bottle Domain URL",
+      "invalidBottleDomain": "인증 정보, 쿼리 매개변수 또는 프래그먼트가 없는 HTTP 또는 HTTPS URL을 입력하세요.",
       "note": "기본 소스로 돌아가려면 기본값을 선택하고 저장하세요. 다음 다운로드부터 적용됩니다.",
       "mirrors": {
         "official": "공식 (기본값)",

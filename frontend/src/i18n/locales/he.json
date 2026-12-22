@@ -787,6 +787,7 @@
       "selectMirror": "בחר מקור מראה",
       "custom": "מותאם אישית",
       "customBottleDomain": "כתובת Bottle Domain מותאמת",
+      "invalidBottleDomain": "יש להזין כתובת HTTP או HTTPS ללא פרטי התחברות, פרמטרים או מקטעים.",
       "note": "כדי לחזור למקור ברירת המחדל, בחרו בו ושמרו. השינוי יחול מההורדה הבאה.",
       "mirrors": {
         "official": "רשמי (ברירת מחדל)",
