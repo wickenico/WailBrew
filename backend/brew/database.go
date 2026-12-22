@@ -45,7 +45,8 @@ type UpdateWarning struct {
 }
 
 // Only accept Homebrew’s explicit untap advice. The two names must match.
-var missingTapRe = regexp.MustCompile("(?m)^Error: ([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+) does not exist! Run `brew untap ([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)` to remove it\\.\\r?$")
+// Homebrew may prefix only the first line of a batch of failures with "Error: ".
+var missingTapRe = regexp.MustCompile("(?m)^(?:Error: )?([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+) does not exist! Run `brew untap ([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)` to remove it\\.\\r?$")
 
 // ParseUpdateWarning explains the output of a failed `brew update`.
 func ParseUpdateWarning(output string) *UpdateWarning {

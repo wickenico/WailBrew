@@ -55,6 +55,20 @@ printf 'Updated Homebrew\n'
 	assertAttempts(2)
 }
 
+func TestParseUpdateWarningWithSharedErrorPrefix(t *testing.T) {
+	first := "Error: owner/homebrew-one does not exist! Run `brew untap owner/homebrew-one` to remove it."
+	output := first + "\n" +
+		"owner/homebrew-two does not exist! Run `brew untap owner/homebrew-two` to remove it.\n" +
+		"owner/homebrew-three does not exist! Run `brew untap other/homebrew-three` to remove it."
+	warning := ParseUpdateWarning(output)
+	if warning.Message != first {
+		t.Errorf("message = %q, want %q", warning.Message, first)
+	}
+	if got := warning.BrokenTaps; len(got) != 2 || got[0] != "owner/one" || got[1] != "owner/two" {
+		t.Fatalf("broken taps = %v, want [owner/one owner/two]", got)
+	}
+}
+
 func TestOnlyMatchExplicitUntapAdvice(t *testing.T) {
 	output := "Error: owner/homebrew-old does not exist!\n" +
 		"Error: owner/homebrew-old does not exist! Run `brew untap other/homebrew-old` to remove it.\n" +
