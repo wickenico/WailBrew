@@ -774,6 +774,28 @@
     "nextCheckInSeconds": "Next check in {{seconds}}s"
   },
   "settings": {
+    "categories": {
+      "chip": "Chip",
+      "homebrewVersion": "Homebrew version",
+      "wailbrewVersion": "WailBrew version",
+      "systemInfo": "System information",
+      "operatingSystem": "Operating system",
+      "architecture": "Architecture",
+      "system": "System",
+      "general": "General",
+      "packages": "Packages & Updates",
+      "network": "Network",
+      "advanced": "Advanced",
+      "appearance": "Appearance",
+      "behavior": "Behavior",
+      "theme": "Theme",
+      "light": "Light",
+      "dark": "Dark",
+      "packageView": "Package view",
+      "updates": "Updates",
+      "casks": "Casks & security",
+      "paths": "Paths"
+    },
     "configDirectory": {
       "title": "Configuration folder",
       "description": "Choose an empty folder for your settings and Brewfile snapshots. Move transfers them to the selected folder and uses it immediately and on future launches. Other files in the old folder stay there.",
@@ -794,12 +816,13 @@
       "label": "Start on"
     },
     "noQuarantine": {
-      "title": "Remove Quarantine Attribute for Casks",
-      "description": "After installing or upgrading a cask, automatically remove the macOS quarantine attribute via xattr. This prevents the \"app is damaged\" or Gatekeeper warning on first launch. Does not use the deprecated --no-quarantine Homebrew flag."
+      "warning": "Removing quarantine can bypass a macOS security check. Enable only if you trust the apps.",
+      "title": "Remove quarantine attribute for Casks",
+      "description": "Removes the macOS quarantine attribute after a Cask is installed or updated."
     },
     "autoRelaunch": {
-      "title": "Auto-Relaunch After Upgrade",
-      "description": "If a cask app is running when an upgrade begins, quit it first, then automatically relaunch it after quarantine removal completes. Requires 'Remove Quarantine Attribute' to be enabled."
+      "title": "Reopen apps after installation or update",
+      "description": "Restarts running apps around quarantine removal. Requires quarantine removal to be enabled."
     },
     "autoCleanupAfterUpgrade": {
       "title": "Auto-Cleanup After Upgrade",

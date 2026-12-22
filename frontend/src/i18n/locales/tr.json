@@ -721,6 +721,28 @@
     "nextCheckInSeconds": "Sonraki kontrol {{seconds}}s içinde"
   },
   "settings": {
+    "categories": {
+      "chip": "Çip",
+      "homebrewVersion": "Homebrew sürümü",
+      "wailbrewVersion": "WailBrew sürümü",
+      "systemInfo": "Sistem bilgileri",
+      "operatingSystem": "İşletim sistemi",
+      "architecture": "Mimari",
+      "system": "Sistem",
+      "general": "Genel",
+      "packages": "Paketler ve güncellemeler",
+      "network": "Ağ",
+      "advanced": "Gelişmiş",
+      "appearance": "Görünüm",
+      "behavior": "Davranış",
+      "theme": "Tema",
+      "light": "Açık",
+      "dark": "Koyu",
+      "packageView": "Paket görünümü",
+      "updates": "Güncellemeler",
+      "casks": "Cask ve güvenlik",
+      "paths": "Yollar"
+    },
     "configDirectory": {
       "title": "Yapılandırma klasörü",
       "description": "Ayarlarınız ve Brewfile anlık görüntüleriniz için boş bir klasör seçin. “Taşı” düğmesi bunları seçilen klasöre aktarır. Yeni klasör hemen ve sonraki açılışlarda kullanılır. Eski klasördeki diğer dosyalar yerinde kalır.",
@@ -741,8 +763,9 @@
       "label": "Başlangıç"
     },
     "noQuarantine": {
-      "title": "Remove Quarantine Attribute for Casks",
-      "description": "After installing or upgrading a cask, automatically remove the macOS quarantine attribute via xattr. This prevents the \"app is damaged\" or Gatekeeper warning on first launch. Does not use the deprecated --no-quarantine Homebrew flag."
+      "warning": "Karantinayı kaldırmak bir macOS güvenlik denetimini atlayabilir. Yalnızca uygulamalara güveniyorsanız etkinleştirin.",
+      "title": "Cask karantina özniteliğini kaldır",
+      "description": "Bir Cask kurulduktan veya güncellendikten sonra macOS karantina özniteliğini kaldırır."
     },
     "brewPath": {
       "title": "Homebrew Yol Konfigürasyonu",
@@ -864,8 +887,8 @@
       }
     },
     "autoRelaunch": {
-      "title": "Auto-Relaunch After Upgrade",
-      "description": "If a cask app is running when an upgrade begins, quit it first, then automatically relaunch it after quarantine removal completes. Requires 'Remove Quarantine Attribute' to be enabled."
+      "title": "Kurulum veya güncellemeden sonra uygulamaları yeniden aç",
+      "description": "Karantina kaldırılırken çalışan uygulamaları yeniden başlatır. Karantina kaldırma seçeneği etkin olmalıdır."
     },
     "autoCleanupAfterUpgrade": {
       "title": "Yükseltmeden Sonra Otomatik Temizlik",

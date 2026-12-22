@@ -774,6 +774,28 @@
     "nextCheckInSeconds": "Prossimo controllo tra {{seconds}} s"
   },
   "settings": {
+    "categories": {
+      "chip": "Chip",
+      "homebrewVersion": "Versione di Homebrew",
+      "wailbrewVersion": "Versione di WailBrew",
+      "systemInfo": "Informazioni di sistema",
+      "operatingSystem": "Sistema operativo",
+      "architecture": "Architettura",
+      "system": "Sistema",
+      "general": "Generale",
+      "packages": "Pacchetti e aggiornamenti",
+      "network": "Rete",
+      "advanced": "Avanzate",
+      "appearance": "Aspetto",
+      "behavior": "Comportamento",
+      "theme": "Tema",
+      "light": "Chiaro",
+      "dark": "Scuro",
+      "packageView": "Vista pacchetti",
+      "updates": "Aggiornamenti",
+      "casks": "Cask e sicurezza",
+      "paths": "Percorsi"
+    },
     "configDirectory": {
       "title": "Cartella di configurazione",
       "description": "Scegli una cartella vuota per le impostazioni e le istantanee Brewfile. Sposta trasferisce i file nella cartella selezionata e la usa da subito e ai successivi avvii. Gli altri file restano nella cartella precedente.",
@@ -794,12 +816,13 @@
       "label": "Apri su"
     },
     "noQuarantine": {
-      "title": "Rimuovi l’attributo di quarantena dai cask",
-      "description": "Dopo l’installazione o l’aggiornamento di un cask, rimuove automaticamente l’attributo di quarantena di macOS tramite xattr. Evita l’avviso di Gatekeeper o \"l’app è danneggiata\" al primo avvio. Non usa l’opzione Homebrew obsoleta --no-quarantine."
+      "warning": "La rimozione della quarantena può aggirare un controllo di sicurezza di macOS. Attiva solo se consideri affidabili le app.",
+      "title": "Rimuovi l’attributo di quarantena dai Cask",
+      "description": "Rimuove l’attributo di quarantena di macOS dopo l’installazione o l’aggiornamento di un Cask."
     },
     "autoRelaunch": {
-      "title": "Riavvia automaticamente dopo l’aggiornamento",
-      "description": "Se un’app installata tramite cask è in esecuzione all’inizio dell’aggiornamento, la chiude e la riavvia automaticamente dopo la rimozione della quarantena. Richiede l’opzione \"Rimuovi l’attributo di quarantena\"."
+      "title": "Riapri le app dopo l’installazione o l’aggiornamento",
+      "description": "Riavvia le app in esecuzione durante la rimozione della quarantena. Richiede che questa opzione sia attiva."
     },
     "autoCleanupAfterUpgrade": {
       "title": "Pulisci automaticamente dopo l’aggiornamento",

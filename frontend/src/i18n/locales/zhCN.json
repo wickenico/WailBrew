@@ -765,6 +765,28 @@
     "nextCheckInSeconds": "下次检查将在 {{seconds}} 秒后"
   },
   "settings": {
+    "categories": {
+      "chip": "芯片",
+      "homebrewVersion": "Homebrew 版本",
+      "wailbrewVersion": "WailBrew 版本",
+      "systemInfo": "系统信息",
+      "operatingSystem": "操作系统",
+      "architecture": "架构",
+      "system": "跟随系统",
+      "general": "通用",
+      "packages": "软件包与更新",
+      "network": "网络",
+      "advanced": "高级",
+      "appearance": "外观",
+      "behavior": "行为",
+      "theme": "主题",
+      "light": "浅色",
+      "dark": "深色",
+      "packageView": "软件包视图",
+      "updates": "更新",
+      "casks": "Cask 与安全",
+      "paths": "路径"
+    },
     "configDirectory": {
       "title": "配置文件夹",
       "description": "请选择一个空文件夹来存放设置和 Brewfile 快照。点击“移动”后，它们将转移到所选文件夹，并立即使用新位置，之后启动时也会继续使用。原文件夹中的其他文件将保留在原处。",
@@ -785,8 +807,9 @@
       "label": "启动时显示"
     },
     "noQuarantine": {
-      "title": "移除 Cask 应用的隔离属性",
-      "description": "安装或更新 Cask 应用后，自动通过 xattr 移除 macOS 隔离属性。这可能会让首次启动时的“应用已损坏”或 Gatekeeper 警告不再显示。此功能不使用 Homebrew 已弃用的 --no-quarantine 选项。"
+      "warning": "移除隔离属性可能会绕过 macOS 安全检查。仅在信任应用时启用。",
+      "title": "移除 Cask 的隔离属性",
+      "description": "安装或更新 Cask 后移除 macOS 隔离属性。"
     },
     "brewPath": {
       "title": "Homebrew 路径配置",
@@ -908,8 +931,8 @@
       }
     },
     "autoRelaunch": {
-      "title": "更新后自动重新启动应用",
-      "description": "如果 Cask 应用正在运行，更新前会先退出应用，移除隔离属性后再自动打开。需先启用“移除 Cask 应用的隔离属性”。"
+      "title": "安装或更新后重新打开应用",
+      "description": "移除隔离属性时重新启动正在运行的应用。需要启用移除隔离属性选项。"
     },
     "autoCleanupAfterUpgrade": {
       "title": "升级后自动清理",

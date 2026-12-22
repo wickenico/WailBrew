@@ -147,11 +147,28 @@ const WailBrewApp = () => {
         [packages],
     );
     const installedCaskMetadata = useMemo(() => new Map(casks.map((pkg) => [packageTarget(pkg), pkg])), [casks]);
-    const [view, setInitialView] = useState<View>("installed");
+    const [{ view, lastPage }, setNavigation] = useState<{
+        view: View;
+        lastPage: Exclude<View, "settings">;
+    }>({ view: "installed", lastPage: "installed" });
+    const setInitialView = useCallback((next: View) => {
+        setNavigation((previous) => ({
+            view: next,
+            lastPage: next === "settings" ? previous.lastPage : next,
+        }));
+    }, []);
     const navigatedRef = useRef(false);
-    const setView = useCallback((next: View) => {
-        navigatedRef.current = true;
-        setInitialView(next);
+    const setView = useCallback(
+        (next: View) => {
+            navigatedRef.current = true;
+            setInitialView(next);
+        },
+        [setInitialView],
+    );
+    const closeSettings = useCallback(() => {
+        setNavigation((previous) =>
+            previous.view === "settings" ? { ...previous, view: previous.lastPage } : previous,
+        );
     }, []);
     const {
         brewLocationSuggestion,
@@ -299,7 +316,7 @@ const WailBrewApp = () => {
         return () => {
             cancelled = true;
         };
-    }, []);
+    }, [setInitialView]);
 
     const startupUpdatePending = useStartupData({
         setPackages,
@@ -537,11 +554,12 @@ const WailBrewApp = () => {
         isInitialLoad: () => isInitialLoad.current,
     });
 
-    // Clear search query when view changes
+    // Settings is a temporary view: keep the previous page's search when
+    // opening and closing it, but reset on real page navigation.
     // biome-ignore lint/correctness/useExhaustiveDependencies: reset search on navigation.
     useEffect(() => {
         setSearchQuery("");
-    }, [view]);
+    }, [lastPage]);
 
     const { outdatedMode, outdatedCounts, switchingOutdatedMode, switchOutdatedMode } = useOutdatedMode({
         active: view === "updatable",
@@ -1662,6 +1680,10 @@ const WailBrewApp = () => {
                         <SettingsView
                             onRefreshPackages={handleRefreshPackages}
                             onSortFavoritesToTopChange={setSortFavoritesToTop}
+                            cards={cards}
+                            onPackageViewChange={changePackageView}
+                            onClose={closeSettings}
+                            escapeDisabled={otherDialogOpen || showAnnouncement}
                         />
                     )}
                     <ConfirmDialog

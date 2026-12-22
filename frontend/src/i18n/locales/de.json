@@ -721,6 +721,28 @@
     "nextCheckInSeconds": "Nächste Prüfung in {{seconds}}s"
   },
   "settings": {
+    "categories": {
+      "chip": "Chip",
+      "homebrewVersion": "Homebrew-Version",
+      "wailbrewVersion": "WailBrew-Version",
+      "systemInfo": "Systeminformationen",
+      "operatingSystem": "Betriebssystem",
+      "architecture": "Architektur",
+      "system": "System",
+      "general": "Allgemein",
+      "packages": "Pakete & Updates",
+      "network": "Netzwerk",
+      "advanced": "Erweitert",
+      "appearance": "Darstellung",
+      "behavior": "Verhalten",
+      "theme": "Erscheinungsbild",
+      "light": "Hell",
+      "dark": "Dunkel",
+      "packageView": "Paketansicht",
+      "updates": "Updates",
+      "casks": "Casks & Sicherheit",
+      "paths": "Pfade"
+    },
     "configDirectory": {
       "title": "Konfigurationsordner",
       "description": "Wähle einen leeren Ordner für deine Einstellungen und Brewfile-Snapshots. Verschieben überträgt sie in den gewählten Ordner und verwendet ihn sofort sowie bei künftigen Starts. Andere Dateien bleiben im bisherigen Ordner.",
@@ -736,13 +758,14 @@
     "loading": "Einstellungen werden geladen...",
     "footer": "Passe WailBrew an deine Bedürfnisse an.",
     "landingTab": {
-      "title": "Start-Tab",
+      "title": "Startseite",
       "description": "Wähle aus, welchen Tab WailBrew beim Start öffnet.",
       "label": "Starten mit"
     },
     "noQuarantine": {
-      "title": "Remove Quarantine Attribute for Casks",
-      "description": "After installing or upgrading a cask, automatically remove the macOS quarantine attribute via xattr. This prevents the \"app is damaged\" or Gatekeeper warning on first launch. Does not use the deprecated --no-quarantine Homebrew flag."
+      "warning": "Das Entfernen der Quarantäne kann eine macOS-Sicherheitsprüfung umgehen. Aktiviere dies nur für vertrauenswürdige Apps.",
+      "title": "Quarantäne-Attribut für Casks entfernen",
+      "description": "Entfernt nach der Installation oder Aktualisierung eines Casks automatisch das macOS-Quarantäne-Attribut."
     },
     "brewPath": {
       "title": "Homebrew-Pfad-Konfiguration",
@@ -864,15 +887,15 @@
       }
     },
     "autoRelaunch": {
-      "title": "Auto-Relaunch After Upgrade",
-      "description": "If a cask app is running when an upgrade begins, quit it first, then automatically relaunch it after quarantine removal completes. Requires 'Remove Quarantine Attribute' to be enabled."
+      "title": "Apps nach Installation oder Update erneut öffnen",
+      "description": "Beendet laufende Apps vor dem Entfernen der Quarantäne und öffnet sie danach erneut. Dafür muss die Quarantäne-Option aktiviert sein."
     },
     "autoCleanupAfterUpgrade": {
       "title": "Automatische Bereinigung nach Upgrade",
       "description": "Führt nach dem Aktualisieren von Paketen automatisch `brew cleanup` aus, um alte Versionen zu entfernen und Speicherplatz freizugeben."
     },
     "uninstallCaskWithZap": {
-      "title": "Casks beim Deinstallieren zappen",
+      "title": "Zusätzliche App-Daten beim Deinstallieren entfernen",
       "description": "Wählt die Option --zap beim Deinstallieren eines Casks vor, damit auch zurückgebliebene Einstellungen, Caches und Support-Dateien entfernt werden."
     },
     "sortFavoritesToTop": {

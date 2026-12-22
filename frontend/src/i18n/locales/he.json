@@ -721,6 +721,28 @@
     "nextCheckInSeconds": "בדיקה הבאה בעוד {{seconds}}ש׳"
   },
   "settings": {
+    "categories": {
+      "chip": "שבב",
+      "homebrewVersion": "גרסת Homebrew",
+      "wailbrewVersion": "גרסת WailBrew",
+      "systemInfo": "מידע על המערכת",
+      "operatingSystem": "מערכת הפעלה",
+      "architecture": "ארכיטקטורה",
+      "system": "מערכת",
+      "general": "כללי",
+      "packages": "חבילות ועדכונים",
+      "network": "רשת",
+      "advanced": "מתקדם",
+      "appearance": "מראה",
+      "behavior": "התנהגות",
+      "theme": "ערכת נושא",
+      "light": "בהיר",
+      "dark": "כהה",
+      "packageView": "תצוגת חבילות",
+      "updates": "עדכונים",
+      "casks": "Casks ואבטחה",
+      "paths": "נתיבים"
+    },
     "configDirectory": {
       "title": "תיקיית תצורה",
       "description": "בחר תיקייה ריקה עבור ההגדרות ותמונות המצב של Brewfile. לחיצה על ״העבר״ תעביר אותן לתיקייה שנבחרה, והשימוש בה יתחיל מיד ויימשך גם בהפעלות הבאות. קבצים אחרים יישארו בתיקייה הישנה.",
@@ -741,8 +763,9 @@
       "label": "התחל ב"
     },
     "noQuarantine": {
-      "title": "Remove Quarantine Attribute for Casks",
-      "description": "After installing or upgrading a cask, automatically remove the macOS quarantine attribute via xattr. This prevents the \"app is damaged\" or Gatekeeper warning on first launch. Does not use the deprecated --no-quarantine Homebrew flag."
+      "warning": "הסרת הסגר עלולה לעקוף בדיקת אבטחה של macOS. יש להפעיל רק אם היישומים מהימנים.",
+      "title": "הסרת תכונת ההסגר של Casks",
+      "description": "מסיר את תכונת ההסגר של macOS לאחר התקנה או עדכון של Cask."
     },
     "brewPath": {
       "title": "הגדרת נתיב Homebrew",
@@ -864,8 +887,8 @@
       }
     },
     "autoRelaunch": {
-      "title": "Auto-Relaunch After Upgrade",
-      "description": "If a cask app is running when an upgrade begins, quit it first, then automatically relaunch it after quarantine removal completes. Requires 'Remove Quarantine Attribute' to be enabled."
+      "title": "פתיחה מחדש של יישומים לאחר התקנה או עדכון",
+      "description": "מפעיל מחדש יישומים פעילים בעת הסרת ההסגר. נדרש להפעיל את אפשרות הסרת ההסגר."
     },
     "autoCleanupAfterUpgrade": {
       "title": "ניקוי אוטומטי לאחר שדרוג",

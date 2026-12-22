@@ -721,6 +721,28 @@
     "nextCheckInSeconds": "다음 확인: {{seconds}}초 후"
   },
   "settings": {
+    "categories": {
+      "chip": "칩",
+      "homebrewVersion": "Homebrew 버전",
+      "wailbrewVersion": "WailBrew 버전",
+      "systemInfo": "시스템 정보",
+      "operatingSystem": "운영 체제",
+      "architecture": "아키텍처",
+      "system": "시스템",
+      "general": "일반",
+      "packages": "패키지 및 업데이트",
+      "network": "네트워크",
+      "advanced": "고급",
+      "appearance": "모양",
+      "behavior": "동작",
+      "theme": "테마",
+      "light": "라이트",
+      "dark": "다크",
+      "packageView": "패키지 보기",
+      "updates": "업데이트",
+      "casks": "Cask 및 보안",
+      "paths": "경로"
+    },
     "configDirectory": {
       "title": "설정 폴더",
       "description": "설정과 Brewfile 스냅샷을 저장할 빈 폴더를 선택하세요. «이동»을 누르면 선택한 폴더로 옮겨지며, 즉시 새 폴더를 사용하고 이후 실행 시에도 유지됩니다. 기존 폴더의 다른 파일은 그대로 남습니다.",
@@ -741,8 +763,9 @@
       "label": "시작 탭"
     },
     "noQuarantine": {
-      "title": "Remove Quarantine Attribute for Casks",
-      "description": "After installing or upgrading a cask, automatically remove the macOS quarantine attribute via xattr. This prevents the \"app is damaged\" or Gatekeeper warning on first launch. Does not use the deprecated --no-quarantine Homebrew flag."
+      "warning": "격리를 제거하면 macOS 보안 검사를 우회할 수 있습니다. 신뢰할 수 있는 앱에만 사용하세요.",
+      "title": "Cask의 격리 속성 제거",
+      "description": "Cask 설치 또는 업데이트 후 macOS 격리 속성을 제거합니다."
     },
     "brewPath": {
       "title": "Homebrew 경로 설정",
@@ -864,8 +887,8 @@
       }
     },
     "autoRelaunch": {
-      "title": "Auto-Relaunch After Upgrade",
-      "description": "If a cask app is running when an upgrade begins, quit it first, then automatically relaunch it after quarantine removal completes. Requires 'Remove Quarantine Attribute' to be enabled."
+      "title": "설치 또는 업데이트 후 앱 다시 열기",
+      "description": "격리를 제거하는 동안 실행 중인 앱을 다시 시작합니다. 격리 제거 옵션이 활성화되어야 합니다."
     },
     "autoCleanupAfterUpgrade": {
       "title": "업그레이드 후 자동 정리",

@@ -721,6 +721,28 @@
     "nextCheckInSeconds": "下次檢查將在 {{seconds}} 秒後"
   },
   "settings": {
+    "categories": {
+      "chip": "晶片",
+      "homebrewVersion": "Homebrew 版本",
+      "wailbrewVersion": "WailBrew 版本",
+      "systemInfo": "系統資訊",
+      "operatingSystem": "作業系統",
+      "architecture": "架構",
+      "system": "跟隨系統",
+      "general": "一般",
+      "packages": "套件與更新",
+      "network": "網路",
+      "advanced": "進階",
+      "appearance": "外觀",
+      "behavior": "行為",
+      "theme": "主題",
+      "light": "淺色",
+      "dark": "深色",
+      "packageView": "套件檢視",
+      "updates": "更新",
+      "casks": "Cask 與安全性",
+      "paths": "路徑"
+    },
     "configDirectory": {
       "title": "設定資料夾",
       "description": "請選擇一個空資料夾來存放設定和 Brewfile 快照。按下「移動」後，它們將轉移到所選資料夾，並立即使用新位置，之後啟動時也會繼續使用。原資料夾中的其他檔案將保留在原處。",
@@ -741,8 +763,9 @@
       "label": "啟動時顯示"
     },
     "noQuarantine": {
-      "title": "Remove Quarantine Attribute for Casks",
-      "description": "After installing or upgrading a cask, automatically remove the macOS quarantine attribute via xattr. This prevents the \"app is damaged\" or Gatekeeper warning on first launch. Does not use the deprecated --no-quarantine Homebrew flag."
+      "warning": "移除隔離屬性可能會略過 macOS 安全檢查。僅在信任 App 時啟用。",
+      "title": "移除 Cask 的隔離屬性",
+      "description": "安裝或更新 Cask 後移除 macOS 隔離屬性。"
     },
     "brewPath": {
       "title": "Homebrew 路徑設定",
@@ -864,8 +887,8 @@
       }
     },
     "autoRelaunch": {
-      "title": "Auto-Relaunch After Upgrade",
-      "description": "If a cask app is running when an upgrade begins, quit it first, then automatically relaunch it after quarantine removal completes. Requires 'Remove Quarantine Attribute' to be enabled."
+      "title": "安裝或更新後重新開啟 App",
+      "description": "移除隔離屬性時重新啟動執行中的 App。需啟用移除隔離屬性選項。"
     },
     "autoCleanupAfterUpgrade": {
       "title": "升級後自動清理",

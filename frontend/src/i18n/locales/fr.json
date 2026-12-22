@@ -721,6 +721,28 @@
     "nextCheckInSeconds": "Prochaine vérification dans {{seconds}}s"
   },
   "settings": {
+    "categories": {
+      "chip": "Puce",
+      "homebrewVersion": "Version de Homebrew",
+      "wailbrewVersion": "Version de WailBrew",
+      "systemInfo": "Informations système",
+      "operatingSystem": "Système d’exploitation",
+      "architecture": "Architecture",
+      "system": "Système",
+      "general": "Général",
+      "packages": "Paquets et mises à jour",
+      "network": "Réseau",
+      "advanced": "Avancé",
+      "appearance": "Apparence",
+      "behavior": "Comportement",
+      "theme": "Thème",
+      "light": "Clair",
+      "dark": "Sombre",
+      "packageView": "Vue des paquets",
+      "updates": "Mises à jour",
+      "casks": "Casks et sécurité",
+      "paths": "Chemins"
+    },
     "configDirectory": {
       "title": "Dossier de configuration",
       "description": "Choisissez un dossier vide pour vos paramètres et vos instantanés Brewfile. Cliquez sur « Déplacer » pour les transférer vers le dossier sélectionné, qui sera utilisé immédiatement et lors des prochains lancements. Les autres fichiers restent dans l’ancien dossier.",
@@ -741,8 +763,9 @@
       "label": "Démarrer sur"
     },
     "noQuarantine": {
-      "title": "Remove Quarantine Attribute for Casks",
-      "description": "After installing or upgrading a cask, automatically remove the macOS quarantine attribute via xattr. This prevents the \"app is damaged\" or Gatekeeper warning on first launch. Does not use the deprecated --no-quarantine Homebrew flag."
+      "warning": "La suppression de la quarantaine peut contourner un contrôle de sécurité de macOS. Activez cette option uniquement pour les apps de confiance.",
+      "title": "Supprimer la quarantaine des Casks",
+      "description": "Supprime l’attribut de quarantaine de macOS après l’installation ou la mise à jour d’un Cask."
     },
     "brewPath": {
       "title": "Configuration du chemin Homebrew",
@@ -864,8 +887,8 @@
       }
     },
     "autoRelaunch": {
-      "title": "Auto-Relaunch After Upgrade",
-      "description": "If a cask app is running when an upgrade begins, quit it first, then automatically relaunch it after quarantine removal completes. Requires 'Remove Quarantine Attribute' to be enabled."
+      "title": "Rouvrir les apps après installation ou mise à jour",
+      "description": "Relance les apps en cours d’exécution lors de la suppression de la quarantaine. Nécessite l’activation de cette option."
     },
     "autoCleanupAfterUpgrade": {
       "title": "Nettoyage automatique après la mise à niveau",

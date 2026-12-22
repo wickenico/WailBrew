@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { mapToSupportedLanguage } from "../i18n/languageUtils";
 import "./LanguageSwitcher.css";
 
-const LANGUAGE_OPTIONS = {
+export const LANGUAGE_OPTIONS = {
     en: { symbol: "🇬🇧", nameKey: "language.english" },
     de: { symbol: "🇩🇪", nameKey: "language.german" },
     fr: { symbol: "🇫🇷", nameKey: "language.french" },

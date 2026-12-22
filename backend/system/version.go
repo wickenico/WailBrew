@@ -2,7 +2,6 @@ package system
 
 import (
 	"fmt"
-	"runtime"
 	"strconv"
 	"strings"
 	"time"
@@ -17,6 +16,7 @@ var macOSReleaseNames = map[int]string{
 	14: "Sonoma",
 	15: "Sequoia",
 	26: "Tahoe",
+	27: "Golden Gate",
 }
 
 // GetMacOSVersion returns the macOS version using sw_vers command
@@ -35,6 +35,10 @@ func GetMacOSReleaseName() (string, error) {
 		return "", err
 	}
 
+	return macOSReleaseNameForVersion(version)
+}
+
+func macOSReleaseNameForVersion(version string) (string, error) {
 	// Parse version number (e.g., "14.2.1" -> major version 14)
 	parts := strings.Split(version, ".")
 	if len(parts) == 0 {
@@ -53,9 +57,4 @@ func GetMacOSReleaseName() (string, error) {
 
 	// Return empty string if version not found (will be handled gracefully in UI)
 	return "", nil
-}
-
-// GetSystemArchitecture returns the system architecture
-func GetSystemArchitecture() string {
-	return runtime.GOARCH
 }

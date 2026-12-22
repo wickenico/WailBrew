@@ -41,7 +41,7 @@ export function useBackendEvents(options: BackendEventOptions) {
         const unsubscribers = [
             onEvent("setView", (data: string) => {
                 o().setView(data);
-                o().clearSelection();
+                if (data !== "settings") o().clearSelection();
             }),
             onEvent("refreshPackages", () => {
                 window.location.reload();

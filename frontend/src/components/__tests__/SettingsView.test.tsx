@@ -3,12 +3,14 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
     CheckBrewLocation,
+    GetAppVersion,
     GetAutoCleanupAfterUpgrade,
     GetAutoRelaunch,
     GetBrewPath,
     GetCaskAppDir,
     GetCustomCaskOpts,
     GetCustomOutdatedArgs,
+    GetHomebrewVersion,
     GetLandingTab,
     GetMacOSReleaseName,
     GetMacOSVersion,
@@ -20,9 +22,13 @@ import {
     GetSystemArchitecture,
     GetUninstallCaskWithZap,
     SetAutoCleanupAfterUpgrade,
+    SetAutoRelaunch,
+    SetLandingTab,
     SetMirrorSource,
+    SetNoQuarantine,
     SetSortFavoritesToTop,
 } from "../../../bindings/WailBrew/app";
+import { ThemeProvider } from "../../context/ThemeContext";
 import { resolveAllBindings } from "../../test/bindings";
 import SettingsView from "../SettingsView";
 
@@ -32,10 +38,12 @@ vi.mock("../../../bindings/WailBrew/app");
 function mockDefaultSettings() {
     resolveAllBindings();
     for (const read of [
+        GetAppVersion,
         GetBrewPath,
         GetCaskAppDir,
         GetCustomCaskOpts,
         GetCustomOutdatedArgs,
+        GetHomebrewVersion,
         GetMacOSReleaseName,
         GetMacOSVersion,
         GetProxy,
@@ -58,10 +66,64 @@ function mockDefaultSettings() {
     vi.mocked(CheckBrewLocation).mockResolvedValue({ hasSuggestion: false } as never);
 }
 
+function renderSettings(props: Partial<React.ComponentProps<typeof SettingsView>> = {}) {
+    return render(
+        <ThemeProvider>
+            <SettingsView
+                onRefreshPackages={vi.fn()}
+                onSortFavoritesToTopChange={vi.fn()}
+                cards={false}
+                onPackageViewChange={vi.fn()}
+                onClose={vi.fn()}
+                {...props}
+            />
+        </ThemeProvider>,
+    );
+}
+
+async function openCategory(name: string) {
+    await userEvent.click(await screen.findByRole("tab", { name }));
+}
+
 const autoCleanupToggle = () => document.getElementById("settings-auto-cleanup-toggle") as HTMLElement;
 
 describe("SettingsView", () => {
     beforeEach(mockDefaultSettings);
+
+    it.each([
+        ["arm64", "Apple Silicon (arm64)"],
+        ["amd64", "Intel (x86_64)"],
+    ])("displays system information for %s", async (architecture, chip) => {
+        vi.mocked(GetMacOSVersion).mockResolvedValue("27.3");
+        vi.mocked(GetMacOSReleaseName).mockResolvedValue("Golden Gate");
+        vi.mocked(GetSystemArchitecture).mockResolvedValue(architecture);
+        vi.mocked(GetHomebrewVersion).mockResolvedValue("5.0.0");
+        vi.mocked(GetAppVersion).mockResolvedValue("0.15.8");
+
+        renderSettings();
+
+        expect(await screen.findByText("macOS Golden Gate 27.3")).toBeInTheDocument();
+        expect(screen.getByText(chip)).toBeInTheDocument();
+        expect(screen.getByText("5.0.0")).toBeInTheDocument();
+        expect(screen.getByText("0.15.8")).toBeInTheDocument();
+    });
+
+    it("closes via the close button and Escape", async () => {
+        const onClose = vi.fn();
+        renderSettings({ onClose });
+        await userEvent.click(await screen.findByRole("button", { name: "Close" }));
+        expect(onClose).toHaveBeenCalledTimes(1);
+        await userEvent.keyboard("{Escape}");
+        expect(onClose).toHaveBeenCalledTimes(2);
+    });
+
+    it("keeps settings open on Escape when a dialog has priority", async () => {
+        const onClose = vi.fn();
+        renderSettings({ onClose, escapeDisabled: true });
+        await screen.findByRole("tab", { name: "General" });
+        await userEvent.keyboard("{Escape}");
+        expect(onClose).not.toHaveBeenCalled();
+    });
 
     it("saves only the bottle domain and removes the override without refreshing Homebrew", async () => {
         const refresh = vi.fn();
@@ -70,7 +132,8 @@ describe("SettingsView", () => {
             bottleDomain: domain,
             gitRemote: "https://old.example/brew.git",
         });
-        render(<SettingsView onRefreshPackages={refresh} onSortFavoritesToTopChange={vi.fn()} />);
+        renderSettings({ onRefreshPackages: refresh });
+        await openCategory("Network");
         const select = await screen.findByLabelText("Select Mirror Source");
         await waitFor(() => expect(select).toHaveValue("ustc"));
         const card = select.closest(".settings-card") as HTMLElement;
@@ -106,12 +169,14 @@ describe("SettingsView", () => {
 
     it("shows persisted settings as they were saved", async () => {
         vi.mocked(GetAutoCleanupAfterUpgrade).mockResolvedValue(true);
-        render(<SettingsView onRefreshPackages={vi.fn()} onSortFavoritesToTopChange={vi.fn()} />);
+        renderSettings();
+        await openCategory("Packages & Updates");
         await waitFor(() => expect(autoCleanupToggle()).toHaveAttribute("aria-checked", "true"));
     });
 
     it("saves a toggled setting through its binding and reflects it", async () => {
-        render(<SettingsView onRefreshPackages={vi.fn()} onSortFavoritesToTopChange={vi.fn()} />);
+        renderSettings();
+        await openCategory("Packages & Updates");
         await waitFor(() => expect(GetAutoCleanupAfterUpgrade).toHaveBeenCalled());
         expect(autoCleanupToggle()).toHaveAttribute("aria-checked", "false");
 
@@ -122,7 +187,8 @@ describe("SettingsView", () => {
 
     it("keeps the old value when saving fails", async () => {
         vi.mocked(SetAutoCleanupAfterUpgrade).mockRejectedValue(new Error("disk full"));
-        render(<SettingsView onRefreshPackages={vi.fn()} onSortFavoritesToTopChange={vi.fn()} />);
+        renderSettings();
+        await openCategory("Packages & Updates");
         await waitFor(() => expect(GetAutoCleanupAfterUpgrade).toHaveBeenCalled());
 
         await userEvent.click(autoCleanupToggle());
@@ -130,9 +196,33 @@ describe("SettingsView", () => {
         expect(autoCleanupToggle()).toHaveAttribute("aria-checked", "false");
     });
 
+    it("saves the start page immediately and updates the shared package view", async () => {
+        const onPackageViewChange = vi.fn();
+        renderSettings({ onPackageViewChange });
+        await userEvent.selectOptions(await screen.findByLabelText("Landing Tab"), "casks");
+        await waitFor(() => expect(SetLandingTab).toHaveBeenCalledWith("casks"));
+        expect(screen.getByLabelText("Landing Tab")).toHaveValue("casks");
+        await userEvent.selectOptions(screen.getByLabelText("Package view"), "cards");
+        expect(onPackageViewChange).toHaveBeenCalledWith(true);
+    });
+
+    it("makes app reopening unavailable until quarantine removal is enabled without changing the saved preference", async () => {
+        vi.mocked(GetAutoRelaunch).mockResolvedValue(true);
+        renderSettings();
+        await openCategory("Packages & Updates");
+        const reopen = screen.getByRole("switch", { name: "Reopen apps after installation or update" });
+        expect(reopen).toBeDisabled();
+        expect(reopen).toHaveAttribute("aria-checked", "false");
+        await userEvent.click(screen.getByRole("switch", { name: "Remove quarantine attribute for Casks" }));
+        await waitFor(() => expect(SetNoQuarantine).toHaveBeenCalledWith(true));
+        expect(reopen).toBeEnabled();
+        expect(reopen).toHaveAttribute("aria-checked", "true");
+        expect(SetAutoRelaunch).not.toHaveBeenCalled();
+    });
+
     it("tells the app when favorites sorting changes", async () => {
         const onSortFavoritesToTopChange = vi.fn();
-        render(<SettingsView onRefreshPackages={vi.fn()} onSortFavoritesToTopChange={onSortFavoritesToTopChange} />);
+        renderSettings({ onSortFavoritesToTopChange });
         await waitFor(() => expect(GetSortFavoritesToTop).toHaveBeenCalled());
 
         const card = screen.getByText("Sort Favorites to Top").closest(".settings-card") as HTMLElement;
