@@ -71,3 +71,41 @@ func keysOf(m map[string]string) []string {
 	}
 	return keys
 }
+
+func TestExtractJSONFromOutput(t *testing.T) {
+	for _, tt := range []struct {
+		name, output, wantJSON, wantWarnings string
+		wantErr                              bool
+	}{
+		{
+			name:     "object containing arrays",
+			output:   "  " + `{"formulae":[],"casks":[]}` + "\n",
+			wantJSON: `{"formulae":[],"casks":[]}`,
+		},
+		{
+			name:         "multiple warnings before an array of objects",
+			output:       "Warning: outdated tap\nWarning: deprecated formula\n" + `[{"name":"homebrew/core"}]`,
+			wantJSON:     `[{"name":"homebrew/core"}]`,
+			wantWarnings: "Warning: outdated tap\nWarning: deprecated formula",
+		},
+		{
+			name:         "warning before a multiline object",
+			output:       "  Warning: update failed\r\n\r\n{\n  \"count\": 0\n}\n",
+			wantJSON:     "{\n  \"count\": 0\n}",
+			wantWarnings: "Warning: update failed",
+		},
+		{name: "empty array", output: "[]", wantJSON: "[]"},
+		{name: "warnings only", output: "Warning: missing tap\n", wantErr: true},
+		{name: "blank output", output: " \n\t", wantErr: true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			got, warnings, err := ExtractJSONFromOutput(tt.output)
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("error = %v, wantErr = %v", err, tt.wantErr)
+			}
+			if got != tt.wantJSON || warnings != tt.wantWarnings {
+				t.Errorf("got JSON %q and warnings %q, want %q and %q", got, warnings, tt.wantJSON, tt.wantWarnings)
+			}
+		})
+	}
+}
