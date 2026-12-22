@@ -1345,6 +1345,7 @@ const WailBrewApp = () => {
                                 ) : (
                                     <PackageTable
                                         ref={view === "updatable" ? packageTableRef : null}
+                                        packageMetadata={installedCaskMetadata}
                                         packages={filteredPackages}
                                         onToggleFavorite={handleToggleFavorite}
                                         sortFavoritesToTop={sortFavoritesToTop}
@@ -1396,7 +1397,7 @@ const WailBrewApp = () => {
                                 <PackageTable
                                     ref={view === "all" ? packageTableRef : null}
                                     cards={cards}
-                                    cardMetadata={installedFormulaMetadata}
+                                    packageMetadata={installedFormulaMetadata}
                                     packages={filteredPackages}
                                     onToggleFavorite={handleToggleFavorite}
                                     sortFavoritesToTop={sortFavoritesToTop}
@@ -1436,7 +1437,7 @@ const WailBrewApp = () => {
                                 <PackageTable
                                     ref={view === "allCasks" ? packageTableRef : null}
                                     cards={cards}
-                                    cardMetadata={installedCaskMetadata}
+                                    packageMetadata={installedCaskMetadata}
                                     packages={filteredPackages}
                                     onToggleFavorite={handleToggleFavorite}
                                     sortFavoritesToTop={sortFavoritesToTop}

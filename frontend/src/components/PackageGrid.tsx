@@ -1,10 +1,10 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { AppWindow, ArrowDown, ArrowUp, Package, TriangleAlert } from "lucide-react";
+import { ArrowDown, ArrowUp, TriangleAlert } from "lucide-react";
 import { forwardRef, type ReactNode, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { GetAppIcon, GetCaskAppDir } from "../../bindings/WailBrew/app";
 import type { PackageEntry } from "../types";
 import { packageTarget } from "../utils/packages";
+import { PackageIcon } from "./PackageIcon";
 import type { PackageTableRef } from "./PackageTable";
 import "./PackageGrid.css";
 
@@ -19,102 +19,17 @@ interface Props {
     onSort: (key: string) => void;
     renderCell: (pkg: PackageEntry, column: Column) => ReactNode;
     metadata?: ReadonlyMap<string, PackageEntry>;
-}
-
-// Only visible installed casks request icons. Keep the cache bounded and
-// limit concurrent native calls; never retrieve remote icons.
-const iconCache = new Map<string, string>();
-const inFlight = new Map<string, Promise<string>>();
-let activeRequests = 0;
-const waiting: Array<() => void> = [];
-function loadIcon(target: string, version: string): Promise<string> {
-    const key = JSON.stringify([target, version]);
-    const cached = iconCache.get(key);
-    if (cached !== undefined) return Promise.resolve(cached);
-    const pending = inFlight.get(key);
-    if (pending) return pending;
-    const promise = (async () => {
-        if (activeRequests >= 3) await new Promise<void>((resolve) => waiting.push(resolve));
-        else activeRequests++;
-        try {
-            const icon = await GetAppIcon(target);
-            if (iconCache.size >= 256) {
-                const oldest = iconCache.keys().next().value;
-                if (oldest !== undefined) iconCache.delete(oldest);
-            }
-            iconCache.set(key, icon);
-            return icon;
-        } catch {
-            return "";
-        } finally {
-            inFlight.delete(key);
-            const next = waiting.shift();
-            if (next) next();
-            else activeRequests--;
-        }
-    })();
-    inFlight.set(key, promise);
-    return promise;
-}
-
-function CardIcon({
-    pkg,
-    version,
-    bundle,
-    appDir,
-}: {
-    pkg: PackageEntry;
-    version: string;
-    bundle?: string;
     appDir: string;
-}) {
-    const target = bundle ? (bundle.startsWith("/") ? bundle : `${appDir}/${bundle}`) : "";
-    const native = !!pkg.isCask && !!pkg.isInstalled && !!target && !!appDir;
-    const [loaded, setLoaded] = useState<{ target: string; version: string; icon: string } | null>(null);
-    useEffect(() => {
-        if (!native) return;
-        let cancelled = false;
-        // Don't queue requests for cards that are only visible during a quick scroll.
-        const timer = setTimeout(() => {
-            void loadIcon(target, version).then((icon) => {
-                if (!cancelled) setLoaded({ target, version, icon });
-            });
-        }, 120);
-        return () => {
-            cancelled = true;
-            clearTimeout(timer);
-        };
-    }, [native, target, version]);
-    const icon = native && loaded?.target === target && loaded.version === version ? loaded.icon : "";
-    return (
-        <span className="package-card-icon" aria-hidden="true">
-            {icon ? <img src={icon} alt="" /> : pkg.isCask ? <AppWindow size={20} /> : <Package size={20} />}
-        </span>
-    );
 }
 
 /** Responsive, virtualized presentation of the table's existing sorted rows. */
 const PackageGrid = forwardRef<PackageTableRef, Props>(function PackageGrid(
-    { packages, selectedPackage, onSelect, columns, sortKey, sortDirection, onSort, renderCell, metadata },
+    { packages, selectedPackage, onSelect, columns, sortKey, sortDirection, onSort, renderCell, metadata, appDir },
     ref,
 ) {
     const { t } = useTranslation();
     const scrollRef = useRef<HTMLDivElement>(null);
     const [columnCount, setColumnCount] = useState(1);
-    const [appDir, setAppDir] = useState("");
-    const caskView = !!packages[0]?.isCask;
-    useEffect(() => {
-        if (!caskView) return;
-        let cancelled = false;
-        void GetCaskAppDir()
-            .then((dir) => {
-                if (!cancelled) setAppDir((dir || "/Applications").replace(/\/$/, ""));
-            })
-            .catch(() => undefined);
-        return () => {
-            cancelled = true;
-        };
-    }, [caskView]);
     const [focusedIndex, setFocusedIndex] = useState(0);
     const buttons = useRef(new Map<number, HTMLButtonElement>());
     const pendingFocus = useRef<number | null>(null);
@@ -264,7 +179,7 @@ const PackageGrid = forwardRef<PackageTableRef, Props>(function PackageGrid(
                                                     );
                                                 }}
                                             >
-                                                <CardIcon
+                                                <PackageIcon
                                                     pkg={pkg}
                                                     version={version}
                                                     bundle={pkg.appBundle || installed?.appBundle}

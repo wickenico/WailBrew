@@ -1,7 +1,8 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useRef } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { GetAppIcon, GetCaskAppDir } from "../../../bindings/WailBrew/app";
 import { useKeyboardShortcuts } from "../../hooks/useKeyboardShortcuts";
 import type { PackageEntry } from "../../types";
 import PackageTable, { type PackageTableRef } from "../PackageTable";
@@ -59,8 +60,38 @@ const rowNames = () =>
         .map((row) => within(row).getAllByRole("cell")[0]?.textContent ?? "");
 
 vi.mock("@tanstack/react-virtual", async () => await import("../../test/virtualizer"));
+vi.mock("../../../bindings/WailBrew/app", () => ({
+    GetAppIcon: vi.fn(),
+    GetCaskAppDir: vi.fn(),
+}));
 
 describe("PackageTable", () => {
+    it("displays local cask icons in the list and keeps generic icons for unavailable apps", async () => {
+        vi.mocked(GetCaskAppDir).mockResolvedValue("/Applications");
+        const icon = "data:image/png;base64,local-icon";
+        vi.mocked(GetAppIcon).mockResolvedValue(icon);
+        const installed: PackageEntry = {
+            name: "firefox",
+            installedVersion: "123",
+            isCask: true,
+            isInstalled: true,
+            appBundle: "Firefox.app",
+        };
+        renderTable({
+            packages: [
+                { name: "firefox", installedVersion: "", isCask: true, isInstalled: true },
+                { name: "other-app", installedVersion: "", isCask: true, isInstalled: false, appBundle: "Other.app" },
+            ],
+            packageMetadata: new Map([["firefox", installed]]),
+        });
+        await waitFor(() => {
+            expect(screen.getByText("firefox").closest("td")?.querySelector("img")).toHaveAttribute("src", icon);
+        });
+        expect(GetAppIcon).toHaveBeenCalledTimes(1);
+        expect(GetAppIcon).toHaveBeenCalledWith("/Applications/Firefox.app");
+        expect(screen.getByText("other-app").closest("td")?.querySelector("svg")).toBeInTheDocument();
+    });
+
     it("renders the column headers", () => {
         renderTable();
         for (const column of columns) {

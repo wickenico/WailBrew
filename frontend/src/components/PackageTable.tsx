@@ -1,6 +1,5 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
 import {
-    AppWindow,
     ArrowDown,
     ArrowUp,
     ArrowUpCircle,
@@ -11,7 +10,6 @@ import {
     Info,
     ListCheck,
     ListPlus,
-    Package,
     Pin,
     PinOff,
     Square,
@@ -27,6 +25,7 @@ import { packageTarget } from "../utils/packages";
 import { formatShortcut } from "../utils/shortcuts";
 import { compareSortValues, getFieldValue, toSortValue } from "../utils/tableSort";
 import PackageGrid from "./PackageGrid";
+import { PackageIcon, useCaskAppDir } from "./PackageIcon";
 
 // Estimated row height in px, used as a starting point before rows are measured.
 const ESTIMATED_ROW_HEIGHT = 41;
@@ -34,7 +33,7 @@ const ESTIMATED_ROW_HEIGHT = 41;
 interface PackageTableProps {
     packages: PackageEntry[];
     cards?: boolean;
-    cardMetadata?: ReadonlyMap<string, PackageEntry>;
+    packageMetadata?: ReadonlyMap<string, PackageEntry>;
     selectedPackage: PackageEntry | null;
     loading: boolean;
     onSelect: (pkg: PackageEntry) => void;
@@ -182,7 +181,7 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
         {
             packages,
             cards = false,
-            cardMetadata,
+            packageMetadata,
             selectedPackage,
             loading,
             onSelect,
@@ -206,6 +205,14 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
         ref,
     ) => {
         const { t } = useTranslation();
+        const appDir = useCaskAppDir(
+            packages.some(
+                (pkg) =>
+                    !!pkg.isCask &&
+                    !!pkg.isInstalled &&
+                    !!(pkg.appBundle || packageMetadata?.get(packageTarget(pkg))?.appBundle),
+            ),
+        );
         const gridRef = useRef<PackageTableRef>(null);
         const selectedRowRef = useRef<HTMLTableRowElement>(null);
         const firstRowRef = useRef<HTMLTableRowElement>(null);
@@ -503,15 +510,16 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
                 );
             }
             if (col.key === "name") {
+                const installed = pkg.isCask && pkg.isInstalled ? packageMetadata?.get(packageTarget(pkg)) : undefined;
                 const typeIcon =
                     pkg.isCask !== undefined ? (
-                        <span title={pkg.isCask ? "Cask" : "Formula"} style={{ display: "inline-flex", flexShrink: 0 }}>
-                            {pkg.isCask ? (
-                                <AppWindow size={16} strokeWidth={1.75} />
-                            ) : (
-                                <Package size={16} strokeWidth={1.75} />
-                            )}
-                        </span>
+                        <PackageIcon
+                            pkg={pkg}
+                            version={pkg.installedVersion || installed?.installedVersion || ""}
+                            bundle={pkg.appBundle || installed?.appBundle}
+                            appDir={appDir}
+                            variant="list"
+                        />
                     ) : null;
                 if (pkg.warning || typeIcon || pkg.vulnerabilityCount) {
                     return (
@@ -566,7 +574,8 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
                                 sortDirection={sortDirection}
                                 onSort={handleSort}
                                 renderCell={renderCellContent}
-                                metadata={cardMetadata}
+                                metadata={packageMetadata}
+                                appDir={appDir}
                             />
                         ) : (
                             <div className="table-scroll-x" ref={scrollContainerRef}>

@@ -107,22 +107,6 @@
     outline-offset: -2px;
     background: color-mix(in srgb, var(--accent) 15%, var(--bg-card));
 }
-.package-card-icon {
-    width: 32px;
-    height: 32px;
-    flex: 0 0 32px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 7px;
-    color: var(--text-secondary);
-    background: var(--bg-secondary-strong);
-}
-.package-card-icon img {
-    width: 32px;
-    height: 32px;
-    object-fit: contain;
-}
 .package-card-details {
     display: flex;
     flex-direction: column;
