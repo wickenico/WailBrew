@@ -14,8 +14,8 @@ var storageMu sync.Mutex
 
 // Config holds application configuration
 type Config struct {
-	BrewPath           string `json:"brewPath"` // Homebrew binary path (e.g., "/opt/homebrew/bin/brew")
-	GitRemote          string `json:"gitRemote"`
+	BrewPath           string `json:"brewPath"`            // Homebrew binary path (e.g., "/opt/homebrew/bin/brew")
+	GitRemote          string `json:"gitRemote,omitempty"` // Preserve legacy settings without applying them.
 	BottleDomain       string `json:"bottleDomain"`
 	OutdatedFlag       string `json:"outdatedFlag"`       // "none", "greedy", or "greedy-auto-updates"
 	CaskAppDir         string `json:"caskAppDir"`         // Custom directory for cask applications (e.g., "/Applications/3rd-party")

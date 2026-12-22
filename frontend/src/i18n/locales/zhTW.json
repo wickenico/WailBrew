@@ -782,13 +782,12 @@
       "failedToSetLandingTab": "無法設定啟動分頁。請檢查您的設定。"
     },
     "mirrorSource": {
-      "title": "Homebrew 鏡像源",
-      "description": "切換 Homebrew 鏡像源以改善網路問題地區的下載速度。這將設定 HOMEBREW_GIT_REMOTE 和 HOMEBREW_BOTTLE_DOMAIN 環境變數。",
+      "title": "Homebrew Bottle 鏡像站",
+      "description": "選擇 WailBrew 下載預先編譯套件（Bottle）的來源。Git 遠端儲存庫不會變更。",
       "selectMirror": "選擇鏡像源",
       "custom": "自訂",
-      "customGitRemote": "自訂 Git 遠端 URL",
       "customBottleDomain": "自訂 Bottle 網域 URL",
-      "note": "注意：更改鏡像源將影響所有 Homebrew 操作。更改後請重啟應用程式或重新整理套件資料。",
+      "note": "選取預設來源並儲存即可恢復預設設定。變更將於下次下載時生效。",
       "mirrors": {
         "official": "官方（預設）",
         "tsinghua": "清華大學（中國）",

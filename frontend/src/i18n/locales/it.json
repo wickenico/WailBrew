@@ -851,13 +851,12 @@
       "failedToSetLandingTab": "Impossibile impostare la scheda iniziale. Controlla la configurazione."
     },
     "mirrorSource": {
-      "title": "Sorgente mirror di Homebrew",
-      "description": "Cambia la sorgente mirror di Homebrew per migliorare la velocità di download nelle aree con problemi di rete. Questa opzione configura le variabili d’ambiente HOMEBREW_GIT_REMOTE e HOMEBREW_BOTTLE_DOMAIN.",
+      "title": "Mirror delle bottle di Homebrew",
+      "description": "Scegli da dove WailBrew scarica i pacchetti precompilati (bottle). I repository Git remoti restano invariati.",
       "selectMirror": "Seleziona la sorgente mirror",
       "custom": "Personalizzata",
-      "customGitRemote": "URL Git remote personalizzato",
       "customBottleDomain": "URL del dominio bottle personalizzato",
-      "note": "Nota: cambiare la sorgente mirror influirà su tutte le operazioni Homebrew. Dopo la modifica, riavvia l’app o aggiorna i pacchetti.",
+      "note": "Per ripristinare la sorgente predefinita, selezionala e salva. La modifica si applica dal prossimo download.",
       "mirrors": {
         "official": "Ufficiale (predefinita)",
         "tsinghua": "Università Tsinghua (Cina)",

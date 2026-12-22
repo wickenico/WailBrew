@@ -782,13 +782,12 @@
       "failedToSetLandingTab": "Başlangıç sekmesi ayarlanamadı. Lütfen yapılandırmanızı kontrol edin."
     },
     "mirrorSource": {
-      "title": "Homebrew Ayna Kaynağı",
-      "description": "Ağ sorunları olan bölgelerde indirme hızlarını artırmak için Homebrew ayna kaynaklarını değiştirin. Bu, HOMEBREW_GIT_REMOTE ve HOMEBREW_BOTTLE_DOMAIN ortam değişkenlerini yapılandırır.",
+      "title": "Homebrew bottle yansısı",
+      "description": "WailBrew’un önceden derlenmiş paketleri (bottle) indireceği kaynağı seç. Git uzak depoları değişmez.",
       "selectMirror": "Ayna Kaynağı Seç",
       "custom": "Özel",
-      "customGitRemote": "Özel Git Uzak URL",
       "customBottleDomain": "Özel Bottle Etki Alanı URL",
-      "note": "Not: Ayna kaynağını değiştirmek tüm Homebrew işlemlerini etkileyecektir. Değişiklikten sonra uygulamayı yeniden başlatın veya paketleri yenileyin.",
+      "note": "Varsayılan kaynağa dönmek için onu seç ve kaydet. Değişiklik bir sonraki indirmede geçerli olur.",
       "mirrors": {
         "official": "Resmi (Varsayılan)",
         "tsinghua": "Tsinghua Üniversitesi (Çin)",

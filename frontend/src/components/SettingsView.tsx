@@ -77,7 +77,6 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onRefreshPackages, onSortFa
     const [isCaskAppDirExpanded, setIsCaskAppDirExpanded] = useState<boolean>(false);
     const [isAdvancedOptsExpanded, setIsAdvancedOptsExpanded] = useState<boolean>(false);
     const [mirrorSource, setMirrorSource] = useState<string>("official");
-    const [customGitRemote, setCustomGitRemote] = useState<string>("");
     const [customBottleDomain, setCustomBottleDomain] = useState<string>("");
     const [savingMirror, setSavingMirror] = useState<boolean>(false);
     const [outdatedFlag, setOutdatedFlag] = useState<string>("greedy-auto-updates");
@@ -289,25 +288,10 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onRefreshPackages, onSortFa
     const loadCurrentMirrorSource = async () => {
         try {
             const currentMirror = await GetMirrorSource();
-            if (currentMirror.gitRemote === "" && currentMirror.bottleDomain === "") {
-                setMirrorSource("official");
-                setCustomGitRemote("");
-                setCustomBottleDomain("");
-            } else {
-                const knownMirrors = getKnownMirrors();
-                const foundMirror = knownMirrors.find(
-                    (m) => m.gitRemote === currentMirror.gitRemote && m.bottleDomain === currentMirror.bottleDomain,
-                );
-                if (foundMirror) {
-                    setMirrorSource(foundMirror.id);
-                    setCustomGitRemote("");
-                    setCustomBottleDomain("");
-                } else {
-                    setMirrorSource("custom");
-                    setCustomGitRemote(currentMirror.gitRemote || "");
-                    setCustomBottleDomain(currentMirror.bottleDomain || "");
-                }
-            }
+            const domain = currentMirror.bottleDomain ?? "";
+            const preset = getKnownMirrors().find((mirror) => mirror.bottleDomain === domain);
+            setMirrorSource(preset?.id ?? "custom");
+            setCustomBottleDomain(preset ? "" : domain);
         } catch (error) {
             console.error("Failed to get mirror source:", error);
         }
@@ -318,68 +302,43 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onRefreshPackages, onSortFa
             {
                 id: "official",
                 name: t("settings.mirrorSource.mirrors.official"),
-                gitRemote: "",
                 bottleDomain: "",
             },
             {
                 id: "tsinghua",
                 name: t("settings.mirrorSource.mirrors.tsinghua"),
-                gitRemote: "https://mirrors.tuna.tsinghua.edu.cn/git/homebrew/brew.git",
                 bottleDomain: "https://mirrors.tuna.tsinghua.edu.cn/homebrew-bottles",
             },
             {
                 id: "aliyun",
                 name: t("settings.mirrorSource.mirrors.aliyun"),
-                gitRemote: "https://mirrors.aliyun.com/homebrew/brew.git",
                 bottleDomain: "https://mirrors.aliyun.com/homebrew/homebrew-bottles",
             },
             {
                 id: "ustc",
                 name: t("settings.mirrorSource.mirrors.ustc"),
-                gitRemote: "https://mirrors.ustc.edu.cn/brew.git",
                 bottleDomain: "https://mirrors.ustc.edu.cn/homebrew-bottles",
             },
             {
                 id: "tencent",
                 name: t("settings.mirrorSource.mirrors.tencent"),
-                gitRemote: "https://mirrors.cloud.tencent.com/homebrew/brew.git",
                 bottleDomain: "https://mirrors.cloud.tencent.com/homebrew/homebrew-bottles",
             },
         ];
     };
 
-    const handleMirrorSourceChange = (sourceId: string) => {
-        setMirrorSource(sourceId);
-        if (sourceId !== "custom") {
-            const mirrors = getKnownMirrors();
-            const selectedMirror = mirrors.find((m) => m.id === sourceId);
-            if (selectedMirror) {
-                setCustomGitRemote(selectedMirror.gitRemote);
-                setCustomBottleDomain(selectedMirror.bottleDomain);
-            }
-        }
-    };
-
     const handleSaveMirrorSource = async () => {
+        const preset = getKnownMirrors().find((mirror) => mirror.id === mirrorSource);
+        const domain = preset?.bottleDomain ?? customBottleDomain.trim();
+        if (!preset && !domain) {
+            toast.error(t("settings.errors.failedToSetMirrorSource"));
+            return;
+        }
         try {
             setSavingMirror(true);
-            const mirrors = getKnownMirrors();
-            const selectedMirror = mirrors.find((m) => m.id === mirrorSource);
-
-            let gitRemote = "";
-            let bottleDomain = "";
-
-            if (mirrorSource === "custom") {
-                gitRemote = customGitRemote.trim();
-                bottleDomain = customBottleDomain.trim();
-            } else if (selectedMirror) {
-                gitRemote = selectedMirror.gitRemote;
-                bottleDomain = selectedMirror.bottleDomain;
-            }
-
-            await SetMirrorSource(gitRemote, bottleDomain);
+            await SetMirrorSource(domain);
+            await loadCurrentMirrorSource();
             toast.success(t("settings.messages.mirrorSourceUpdated"));
-            onRefreshPackages();
         } catch (error) {
             console.error("Failed to set mirror source:", error);
             toast.error(t("settings.errors.failedToSetMirrorSource"));
@@ -1108,7 +1067,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onRefreshPackages, onSortFa
                             <select
                                 id="settings-mirror-source"
                                 value={mirrorSource}
-                                onChange={(e) => handleMirrorSourceChange(e.target.value)}
+                                onChange={(e) => setMirrorSource(e.target.value)}
                                 disabled={savingMirror}
                             >
                                 {getKnownMirrors().map((mirror) => (
@@ -1123,25 +1082,12 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onRefreshPackages, onSortFa
                         {mirrorSource === "custom" && (
                             <div className="settings-custom-fields">
                                 <div className="settings-input-group">
-                                    <label htmlFor="settings-mirror-git-remote">
-                                        {t("settings.mirrorSource.customGitRemote")}
-                                    </label>
-                                    <input
-                                        id="settings-mirror-git-remote"
-                                        type="text"
-                                        value={customGitRemote}
-                                        onChange={(e) => setCustomGitRemote(e.target.value)}
-                                        placeholder="https://mirrors.example.com/git/homebrew/brew.git"
-                                        disabled={savingMirror}
-                                    />
-                                </div>
-                                <div className="settings-input-group">
                                     <label htmlFor="settings-mirror-bottle-domain">
                                         {t("settings.mirrorSource.customBottleDomain")}
                                     </label>
                                     <input
                                         id="settings-mirror-bottle-domain"
-                                        type="text"
+                                        type="url"
                                         value={customBottleDomain}
                                         onChange={(e) => setCustomBottleDomain(e.target.value)}
                                         placeholder="https://mirrors.example.com/homebrew-bottles"
@@ -1170,7 +1116,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onRefreshPackages, onSortFa
                                 type="button"
                                 className="settings-btn-primary"
                                 onClick={handleSaveMirrorSource}
-                                disabled={savingMirror}
+                                disabled={savingMirror || (mirrorSource === "custom" && !customBottleDomain.trim())}
                             >
                                 {savingMirror ? <Loader2 className="spin" size={16} /> : <Check size={16} />}
                                 {savingMirror ? t("settings.buttons.saving") : t("settings.buttons.save")}

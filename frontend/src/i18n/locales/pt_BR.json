@@ -782,13 +782,12 @@
       "failedToSetLandingTab": "Falha ao definir a aba inicial. Verifique sua configuração."
     },
     "mirrorSource": {
-      "title": "Fonte de Espelho Homebrew",
-      "description": "Altere as fontes de espelho do Homebrew para melhorar as velocidades de download em regiões com problemas de rede. Isso configura as variáveis de ambiente HOMEBREW_GIT_REMOTE e HOMEBREW_BOTTLE_DOMAIN.",
+      "title": "Espelho de bottles do Homebrew",
+      "description": "Escolha de onde o WailBrew baixa pacotes pré-compilados (bottles). Os repositórios remotos do Git não serão alterados.",
       "selectMirror": "Selecionar Fonte de Espelho",
       "custom": "Personalizado",
-      "customGitRemote": "URL do Git Remote Personalizada",
       "customBottleDomain": "URL do Domínio da Bottle Personalizada",
-      "note": "Nota: Alterar a fonte de espelho afetará todas as operações do Homebrew. Reinicie o aplicativo ou atualize os pacotes após a alteração.",
+      "note": "Para restaurar a fonte padrão, selecione-a e salve. A mudança vale a partir do próximo download.",
       "mirrors": {
         "official": "Oficial (Padrão)",
         "tsinghua": "Universidade Tsinghua (China)",

@@ -782,13 +782,12 @@
       "failedToSetLandingTab": "Impossible de définir l'onglet de démarrage. Vérifiez votre configuration."
     },
     "mirrorSource": {
-      "title": "Source miroir Homebrew",
-      "description": "Changez les sources miroir Homebrew pour améliorer les vitesses de téléchargement dans les régions ayant des problèmes réseau. Cela configure les variables d'environnement HOMEBREW_GIT_REMOTE et HOMEBREW_BOTTLE_DOMAIN.",
+      "title": "Miroir des bottles Homebrew",
+      "description": "Choisissez la source de téléchargement des paquets précompilés (bottles) dans WailBrew. Les dépôts Git distants restent inchangés.",
       "selectMirror": "Sélectionner la source miroir",
       "custom": "Personnalisé",
-      "customGitRemote": "URL Git distante personnalisée",
       "customBottleDomain": "URL de domaine Bottle personnalisée",
-      "note": "Note : Changer la source miroir affectera toutes les opérations Homebrew. Redémarrez l'application ou actualisez les packages après le changement.",
+      "note": "Pour rétablir la source par défaut, sélectionnez-la et enregistrez. Le changement s’applique dès le prochain téléchargement.",
       "mirrors": {
         "official": "Officiel (par défaut)",
         "tsinghua": "Université Tsinghua (Chine)",

@@ -782,13 +782,12 @@
       "failedToSetLandingTab": "시작 탭을 설정하지 못했습니다. 구성을 확인하세요."
     },
     "mirrorSource": {
-      "title": "Homebrew 미러 소스",
-      "description": "네트워크 문제가 있는 지역에서 다운로드 속도를 개선하기 위해 Homebrew 미러 소스를 전환합니다. HOMEBREW_GIT_REMOTE 및 HOMEBREW_BOTTLE_DOMAIN 환경 변수를 설정합니다.",
+      "title": "Homebrew Bottle 미러",
+      "description": "WailBrew에서 미리 컴파일된 패키지(Bottle)를 다운로드할 위치를 선택하세요. Git 원격 저장소는 변경되지 않습니다.",
       "selectMirror": "미러 소스 선택",
       "custom": "사용자 지정",
-      "customGitRemote": "사용자 지정 Git Remote URL",
       "customBottleDomain": "사용자 지정 Bottle Domain URL",
-      "note": "참고: 미러 소스를 변경하면 모든 Homebrew 작업에 영향을 미칩니다. 변경 후 앱을 다시 시작하거나 패키지를 새로고침하세요.",
+      "note": "기본 소스로 돌아가려면 기본값을 선택하고 저장하세요. 다음 다운로드부터 적용됩니다.",
       "mirrors": {
         "official": "공식 (기본값)",
         "tsinghua": "칭화대학교 (중국)",

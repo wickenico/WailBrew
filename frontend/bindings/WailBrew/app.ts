@@ -744,8 +744,8 @@ export function SetLanguage(language: string): $CancellablePromise<void> {
     return $Call.ByID(3105553901, language);
 }
 
-export function SetMirrorSource(gitRemote: string, bottleDomain: string): $CancellablePromise<void> {
-    return $Call.ByID(1761483469, gitRemote, bottleDomain);
+export function SetMirrorSource(bottleDomain: string): $CancellablePromise<void> {
+    return $Call.ByID(1761483469, bottleDomain);
 }
 
 export function SetNoQuarantine(val: boolean): $CancellablePromise<void> {

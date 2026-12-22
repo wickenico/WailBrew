@@ -782,13 +782,12 @@
       "failedToSetLandingTab": "לא ניתן להגדיר את לשונית הפתיחה. אנא בדוק את ההגדרות."
     },
     "mirrorSource": {
-      "title": "מקור מראה של Homebrew",
-      "description": "החלף מקורות מראה של Homebrew כדי לשפר מהירויות הורדה באזורים עם בעיות רשת. זה מגדיר את משתני הסביבה HOMEBREW_GIT_REMOTE ו-HOMEBREW_BOTTLE_DOMAIN.",
+      "title": "שרת מראה לחבילות Homebrew",
+      "description": "בחרו מאיפה WailBrew תוריד חבילות מוכנות (bottles). הגדרות מאגרי Git מרוחקים לא ישתנו.",
       "selectMirror": "בחר מקור מראה",
       "custom": "מותאם אישית",
-      "customGitRemote": "כתובת Git Remote מותאמת",
       "customBottleDomain": "כתובת Bottle Domain מותאמת",
-      "note": "הערה: שינוי מקור המראה ישפיע על כל פעולות Homebrew. הפעל מחדש את היישום או רענן חבילות לאחר השינוי.",
+      "note": "כדי לחזור למקור ברירת המחדל, בחרו בו ושמרו. השינוי יחול מההורדה הבאה.",
       "mirrors": {
         "official": "רשמי (ברירת מחדל)",
         "tsinghua": "אוניברסיטת Tsinghua (סין)",

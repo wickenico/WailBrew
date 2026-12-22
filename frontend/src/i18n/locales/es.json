@@ -782,13 +782,12 @@
       "failedToSetLandingTab": "No se pudo establecer la pestaña de inicio. Verifica tu configuración."
     },
     "mirrorSource": {
-      "title": "Homebrew servidores",
-      "description": "Switch Homebrew mirror sources to improve download speeds in regions with network issues. This configures HOMEBREW_GIT_REMOTE and HOMEBREW_BOTTLE_DOMAIN environment variables.",
+      "title": "Servidor de bottles de Homebrew",
+      "description": "Elige de dónde descarga WailBrew los paquetes precompilados (bottles). Los repositorios remotos de Git no cambian.",
       "selectMirror": "Seleccionar fuente para descargar paquetes",
       "custom": "Personalizado",
-      "customGitRemote": "URL Git Remote",
       "customBottleDomain": "URL Dominio Botella",
-      "note": "Nota: Cambiar la fuente del reflejo afectará todas las operaciones de Homebrew. Reinicie la aplicación o recargue los paquetes después de cambiar.",
+      "note": "Selecciona la fuente predeterminada y guarda para restaurarla. El cambio se aplica a la próxima descarga.",
       "mirrors": {
         "official": "Oficial (Por defecto)",
         "tsinghua": "Universidad de Tsinghua (China)",

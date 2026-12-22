@@ -246,10 +246,7 @@ func (a *App) getBrewEnv() []string {
 		}
 	}
 
-	// Add mirror source environment variables if configured
-	if cfg.GitRemote != "" {
-		env = append(env, fmt.Sprintf("HOMEBREW_GIT_REMOTE=%s", cfg.GitRemote))
-	}
+	// Only redirect bottle downloads. Never change Homebrew's Git origin.
 	if cfg.BottleDomain != "" {
 		env = append(env, fmt.Sprintf("HOMEBREW_BOTTLE_DOMAIN=%s", cfg.BottleDomain))
 	}
@@ -1266,36 +1263,33 @@ func (a *App) TestProxyConnection(proxyStr, targetUrl string) (string, error) {
 func (a *App) GetMirrorSource() map[string]string {
 	cfg := a.config.Snapshot()
 	return map[string]string{
-		"gitRemote":    cfg.GitRemote,
+
 		"bottleDomain": cfg.BottleDomain,
 	}
 }
 
-func (a *App) SetMirrorSource(gitRemote string, bottleDomain string) error {
-	if gitRemote != "" {
-		if !strings.HasPrefix(gitRemote, "http://") && !strings.HasPrefix(gitRemote, "https://") {
-			return fmt.Errorf("invalid git remote URL: must start with http:// or https://")
-		}
+// A mirror is a base URL. Credentials, query strings and fragments do not
+// belong in the download paths Homebrew constructs from this value.
+func validateMirrorURL(raw string) error {
+	if raw == "" {
+		return nil
 	}
-	if bottleDomain != "" {
-		if !strings.HasPrefix(bottleDomain, "http://") && !strings.HasPrefix(bottleDomain, "https://") {
-			return fmt.Errorf("invalid bottle domain URL: must start with http:// or https://")
-		}
+	u, err := url.Parse(raw)
+	if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Hostname() == "" || u.User != nil || strings.ContainsAny(raw, "?#\\ \t\n\r") {
+		return errors.New("expected an HTTP or HTTPS mirror URL without credentials, query or fragment")
 	}
-
-	if err := a.config.Update(func(c *Config) {
-		c.GitRemote = gitRemote
-		c.BottleDomain = bottleDomain
-	}); err != nil {
-		return fmt.Errorf("failed to save config: %v", err)
-	}
-
-	// Update brew executor with new environment
-	if a.brewExecutor != nil {
-		a.brewExecutor = brew.NewExecutor(a.brewPath, a.getBrewEnv(), a.appendSessionLog)
-	}
-
 	return nil
+}
+
+func (a *App) SetMirrorSource(bottleDomain string) error {
+	bottleDomain = strings.TrimSpace(bottleDomain)
+	if err := validateMirrorURL(bottleDomain); err != nil {
+		return err
+	}
+	// The executor reads getBrewEnv for each command.
+	return a.config.Update(func(c *Config) {
+		c.BottleDomain = strings.TrimRight(bottleDomain, "/")
+	})
 }
 
 func (a *App) GetOutdatedFlag() string {

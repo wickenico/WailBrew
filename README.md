@@ -112,7 +112,7 @@ Requests, Questions, Troubleshooting? => [r/WailBrew](https://www.reddit.com/r/W
 **🎛️ Power-user extras**
 - **Command palette** and keyboard shortcuts
 - **Light / dark mode** synced with macOS appearance
-- **Proxy** and **mirror source** support (including China mirrors) for faster, restricted-network installs
+- **Proxy** and **bottle mirrors** (including China mirrors) for prebuilt Homebrew packages. WailBrew sets `HOMEBREW_BOTTLE_DOMAIN` for its own commands and leaves Git remotes unchanged. Select the default source and save to remove the override.
 - Custom brew path with architecture auto-detection, custom cask options, no-quarantine toggle, auto-relaunch & auto-cleanup after upgrades
 - Session logging for transparency into every command run
 

@@ -826,13 +826,12 @@
       "failedToSetLandingTab": "无法设置启动标签页。请检查您的配置。"
     },
     "mirrorSource": {
-      "title": "Homebrew 镜像源",
-      "description": "切换 Homebrew 镜像源以改善网络问题地区的下载速度。这将配置 HOMEBREW_GIT_REMOTE 和 HOMEBREW_BOTTLE_DOMAIN 环境变量。",
+      "title": "Homebrew Bottle 镜像",
+      "description": "选择 WailBrew 下载预编译软件包（Bottle）的来源。Git 远程仓库不会改变。",
       "selectMirror": "选择镜像源",
       "custom": "自定义",
-      "customGitRemote": "自定义 Git 远程 URL",
       "customBottleDomain": "自定义 Bottle 域名 URL",
-      "note": "注意：更改镜像源将影响所有 Homebrew 操作。更改后请重启应用或刷新包数据。",
+      "note": "选择默认源并保存即可恢复默认设置。更改将在下次下载时生效。",
       "mirrors": {
         "official": "官方（默认）",
         "tsinghua": "清华大学（中国）",

@@ -20,6 +20,7 @@ import {
     GetSystemArchitecture,
     GetUninstallCaskWithZap,
     SetAutoCleanupAfterUpgrade,
+    SetMirrorSource,
     SetSortFavoritesToTop,
 } from "../../../bindings/WailBrew/app";
 import { resolveAllBindings } from "../../test/bindings";
@@ -37,7 +38,6 @@ function mockDefaultSettings() {
         GetCustomOutdatedArgs,
         GetMacOSReleaseName,
         GetMacOSVersion,
-        GetMirrorSource,
         GetProxy,
         GetSystemArchitecture,
     ]) {
@@ -52,6 +52,7 @@ function mockDefaultSettings() {
     ]) {
         vi.mocked(read).mockResolvedValue(false as never);
     }
+    vi.mocked(GetMirrorSource).mockResolvedValue({ bottleDomain: "" });
     vi.mocked(GetLandingTab).mockResolvedValue("installed");
     vi.mocked(GetOutdatedFlag).mockResolvedValue("greedy-auto-updates");
     vi.mocked(CheckBrewLocation).mockResolvedValue({ hasSuggestion: false } as never);
@@ -61,6 +62,34 @@ const autoCleanupToggle = () => document.getElementById("settings-auto-cleanup-t
 
 describe("SettingsView", () => {
     beforeEach(mockDefaultSettings);
+
+    it("saves only the bottle domain and removes the override without refreshing Homebrew", async () => {
+        const refresh = vi.fn();
+        const domain = "https://mirrors.ustc.edu.cn/homebrew-bottles";
+        vi.mocked(GetMirrorSource).mockResolvedValue({
+            bottleDomain: domain,
+            gitRemote: "https://old.example/brew.git",
+        });
+        render(<SettingsView onRefreshPackages={refresh} onSortFavoritesToTopChange={vi.fn()} />);
+        const select = await screen.findByLabelText("Select Mirror Source");
+        await waitFor(() => expect(select).toHaveValue("ustc"));
+        const card = select.closest(".settings-card") as HTMLElement;
+        await userEvent.click(card.querySelector("button") as HTMLElement);
+        const save = card.querySelector(".settings-btn-primary") as HTMLElement;
+        await userEvent.selectOptions(select, "custom");
+        expect(document.getElementById("settings-mirror-git-remote")).toBeNull();
+        expect(save).toBeDisabled();
+        const custom = "https://example.org/bottles";
+        await userEvent.type(document.getElementById("settings-mirror-bottle-domain") as HTMLElement, custom);
+        vi.mocked(GetMirrorSource).mockResolvedValue({ bottleDomain: custom });
+        await userEvent.click(save);
+        expect(SetMirrorSource).toHaveBeenCalledWith(custom);
+        await userEvent.selectOptions(select, "official");
+        vi.mocked(GetMirrorSource).mockResolvedValue({ bottleDomain: "" });
+        await userEvent.click(save);
+        expect(SetMirrorSource).toHaveBeenLastCalledWith("");
+        expect(refresh).not.toHaveBeenCalled();
+    });
 
     it("shows persisted settings as they were saved", async () => {
         vi.mocked(GetAutoCleanupAfterUpgrade).mockResolvedValue(true);

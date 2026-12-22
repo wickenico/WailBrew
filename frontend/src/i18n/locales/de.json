@@ -782,13 +782,12 @@
       "failedToSetLandingTab": "Der Start-Tab konnte nicht gespeichert werden. Prüfe deine Konfiguration."
     },
     "mirrorSource": {
-      "title": "Homebrew Spiegelquelle",
-      "description": "Wenn Downloads langsam sind, kannst du die Homebrew-Spiegelquelle wechseln. Damit änderst du die Umgebungsvariablen HOMEBREW_GIT_REMOTE und HOMEBREW_BOTTLE_DOMAIN.",
+      "title": "Downloadquelle für Homebrew-Bottles",
+      "description": "Wähle die Quelle, von der WailBrew vorkompilierte Pakete (Bottles) lädt. Git-Quellen bleiben unverändert.",
       "selectMirror": "Spiegelquelle auswählen",
       "custom": "Benutzerdefiniert",
-      "customGitRemote": "Benutzerdefinierte Git-Remote-URL",
       "customBottleDomain": "Benutzerdefinierte Bottle-Domain-URL",
-      "note": "Die Spiegelquelle gilt für alle Homebrew-Vorgänge. Starte nach der Änderung die App neu oder aktualisiere deine Pakete.",
+      "note": "Wähle die Standardquelle und speichere, um die Umleitung aufzuheben. Die Änderung gilt ab dem nächsten Download.",
       "mirrors": {
         "official": "Offiziell (Standard)",
         "tsinghua": "Tsinghua-Universität (China)",

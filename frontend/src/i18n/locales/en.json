@@ -851,13 +851,12 @@
       "failedToSetLandingTab": "Failed to set landing tab. Please check your configuration."
     },
     "mirrorSource": {
-      "title": "Homebrew Mirror Source",
-      "description": "Switch Homebrew mirror sources to improve download speeds in regions with network issues. This configures HOMEBREW_GIT_REMOTE and HOMEBREW_BOTTLE_DOMAIN environment variables.",
+      "title": "Homebrew bottle mirror",
+      "description": "Choose where WailBrew downloads prebuilt packages (bottles). Git remotes stay unchanged.",
       "selectMirror": "Select Mirror Source",
       "custom": "Custom",
-      "customGitRemote": "Custom Git Remote URL",
       "customBottleDomain": "Custom Bottle Domain URL",
-      "note": "Note: Changing the mirror source will affect all Homebrew operations. Restart the app or refresh packages after changing.",
+      "note": "Select the default source and save to remove the override. Changes apply to the next download.",
       "mirrors": {
         "official": "Official (Default)",
         "tsinghua": "Tsinghua University (China)",
