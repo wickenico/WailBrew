@@ -4,8 +4,8 @@ includes:
   common: ../Taskfile.yml
 
 vars:
-  # Go 1.25+ requires macOS 12, so that is the effective minimum anyway.
-  MACOS_MIN: "12.0"
+  # Go 1.27 requires macOS 13 or later.
+  MACOS_MIN: "13.0"
 
 tasks:
   build:
