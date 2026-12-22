@@ -37,7 +37,9 @@ export function useUninstallOperation(options: UninstallOptions) {
     const [zapUninstall, setZapUninstall] = useState(false);
     const [uninstallLogs, setUninstallLogs] = useState<string | null>(null);
     const [isUninstallRunning, setIsUninstallRunning] = useState(false);
-    // Set when macOS' App Management protection blocked the removal
+    const [fullDiskAccessRequired, setFullDiskAccessRequired] = useState(false);
+    const [blockingPackages, setBlockingPackages] = useState<string[]>([]);
+    const [retryTarget, setRetryTarget] = useState<PackageEntry | null>(null);
     const [appManagementBlockedApp, setAppManagementBlockedApp] = useState<string | null>(null);
     // Fixed when the operation starts, so selecting another package doesn't relabel the dialog
     const [uninstallLogTitle, setUninstallLogTitle] = useState<string | null>(null);
@@ -102,6 +104,9 @@ export function useUninstallOperation(options: UninstallOptions) {
         setUninstallLogs(t("dialogs.uninstalling", { name: packageName }));
         setIsUninstallRunning(true);
 
+        setRetryTarget({ ...selectedPackage, isCask: uninstallIsCask });
+        setBlockingPackages(uninstallDependents);
+        let needsDiskAccess = false;
         let appManagementApp: string | null = null;
         listeners.listen(
             "packageUninstallProgress",
@@ -118,12 +123,19 @@ export function useUninstallOperation(options: UninstallOptions) {
                 // Unsubscribe first so nothing emitted during the refresh below lands here
                 listeners.stop();
 
-                await optionsRef.current.refreshPackages();
-                if (status === "completed") await optionsRef.current.onUninstalled(packageName);
-                setIsUninstallRunning(false);
-                if (appManagementApp) setAppManagementBlockedApp(appManagementApp);
+                try {
+                    await optionsRef.current.refreshPackages();
+                    if (status === "completed") await optionsRef.current.onUninstalled(packageName);
+                } finally {
+                    setIsUninstallRunning(false);
+                    if (needsDiskAccess) setFullDiskAccessRequired(true);
+                    else if (appManagementApp) setAppManagementBlockedApp(appManagementApp);
+                }
             },
             {
+                packageFullDiskAccessRequired: (name: string) => {
+                    needsDiskAccess = name === packageName;
+                },
                 packageAppManagementRequired: (data: string) => {
                     try {
                         const { app } = JSON.parse(data) as { app?: string };
@@ -147,6 +159,7 @@ export function useUninstallOperation(options: UninstallOptions) {
             setUninstallLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
             setIsUninstallRunning(false);
             listeners.fail();
+            await optionsRef.current.refreshPackages();
         }
     };
 
@@ -174,6 +187,14 @@ export function useUninstallOperation(options: UninstallOptions) {
 
     return {
         uninstallStatus: listeners.status,
+        blockingPackages,
+        fullDiskAccessRequired,
+        dismissFullDiskAccess: () => setFullDiskAccessRequired(false),
+        retryUninstall: () => {
+            if (!retryTarget || isUninstallRunning) return;
+            closeUninstallLogs();
+            return handleUninstallPackage(retryTarget);
+        },
         showConfirm,
         uninstallDependents,
         uninstallIsCask,

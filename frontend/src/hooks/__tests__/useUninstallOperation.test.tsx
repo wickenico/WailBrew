@@ -86,4 +86,22 @@ describe("useUninstallOperation", () => {
         expect(options.onUninstalled).not.toHaveBeenCalled();
         expect(options.refreshPackages).toHaveBeenCalledOnce();
     });
+    it("prompts for disk access separately and confirms a cask retry before running it", async () => {
+        vi.mocked(RemoveBrewPackage).mockResolvedValue("");
+        vi.mocked(GetUninstallCaskWithZap).mockResolvedValue(true);
+        const { result } = setup(firefox);
+        await act(() => result.current.handleUninstallPackage(firefox));
+        await act(async () => result.current.confirmUninstall());
+        await act(() => emit("packageFullDiskAccessRequired", "firefox"));
+        await act(() => emit("packageUninstallComplete", JSON.stringify({ status: "failed", message: "error" })));
+        expect(result.current.fullDiskAccessRequired).toBe(true);
+        expect(result.current.appManagementBlockedApp).toBeNull();
+        act(() => result.current.dismissFullDiskAccess());
+        await act(async () => {
+            await result.current.retryUninstall();
+        });
+        expect(result.current.showConfirm).toBe(true);
+        expect(result.current.uninstallIsCask).toBe(true);
+        expect(RemoveBrewPackage).toHaveBeenCalledTimes(1);
+    });
 });

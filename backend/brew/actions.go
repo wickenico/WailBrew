@@ -344,9 +344,11 @@ func (s *ActionsService) RemoveBrewPackage(ctx context.Context, packageName stri
 		}
 		errorMsg := s.getBackendMsg("backend.uninstall.failed", map[string]string{"name": packageName, "error": s.runErrorDetail(stderrStr, err)})
 		s.eventEmitter.Emit("packageUninstallProgress", errorMsg)
-		// Only on this error: macOS' App Management protection blocked the
-		// removal, so the UI can point to the permission.
-		if appPath, denied := AppManagementDeniedPath(stderrStr); denied {
+		// Full Disk Access is a broader permission. Only mention it when
+		// Homebrew explicitly requests it, never for a generic EPERM.
+		if strings.Contains(stderrStr, "Unable to remove some files. Please enable Full Disk Access") {
+			s.eventEmitter.Emit("packageFullDiskAccessRequired", packageName)
+		} else if appPath, denied := AppManagementDeniedPath(stderrStr); denied {
 			if payload, jsonErr := json.Marshal(map[string]string{"package": packageName, "app": appPath}); jsonErr == nil {
 				s.eventEmitter.Emit("packageAppManagementRequired", string(payload))
 			}

@@ -527,6 +527,13 @@ export function OpenConfigFile(): $CancellablePromise<void> {
 }
 
 /**
+ * OpenFullDiskAccessSettings opens the privacy pane without granting access.
+ */
+export function OpenFullDiskAccessSettings(): $CancellablePromise<void> {
+    return $Call.ByID(1346137382);
+}
+
+/**
  * OpenURL opens a URL in the browser
  */
 export function OpenURL(url: string): $CancellablePromise<void> {

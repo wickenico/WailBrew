@@ -8,6 +8,7 @@ import {
     CheckForUpdates,
     GetLandingTab,
     OpenAppManagementSettings,
+    OpenFullDiskAccessSettings,
     RetryFailedRefresh,
     TrustBrewTap,
     UntrustBrewTap,
@@ -373,6 +374,10 @@ const WailBrewApp = () => {
         uninstallLogTitle,
         uninstallStatus,
         isUninstallRunning,
+        fullDiskAccessRequired,
+        dismissFullDiskAccess,
+        retryUninstall,
+        blockingPackages,
         appManagementBlockedApp: uninstallBlockedApp,
         dismissAppManagementBlocked: dismissUninstallBlocked,
         uninstallOp,
@@ -1651,13 +1656,23 @@ const WailBrewApp = () => {
                         confirmLabel={t("buttons.openSystemSettings")}
                     />
                     <ConfirmDialog
-                        open={uninstallBlockedApp !== null}
-                        message={t("dialogs.appManagementRequiredUninstall", { app: uninstallBlockedApp })}
+                        open={uninstallBlockedApp !== null || fullDiskAccessRequired}
+                        message={
+                            fullDiskAccessRequired
+                                ? t("dialogs.fullDiskAccessRequired")
+                                : t("dialogs.appManagementRequiredUninstall", { app: uninstallBlockedApp })
+                        }
                         onConfirm={() => {
                             dismissUninstallBlocked();
-                            void OpenAppManagementSettings();
+                            dismissFullDiskAccess();
+                            void (
+                                fullDiskAccessRequired ? OpenFullDiskAccessSettings() : OpenAppManagementSettings()
+                            ).catch((err) => toast.error(String(err)));
                         }}
-                        onCancel={dismissUninstallBlocked}
+                        onCancel={() => {
+                            dismissUninstallBlocked();
+                            dismissFullDiskAccess();
+                        }}
                         confirmLabel={t("buttons.openSystemSettings")}
                     />
                     <ConfirmDialog
@@ -1746,14 +1761,49 @@ const WailBrewApp = () => {
                         onClose={closeInstallLogs}
                     />
                     <LogDialog
-                        open={uninstallLogs !== null && !uninstallOp.isHidden}
+                        open={
+                            uninstallLogs !== null &&
+                            !uninstallOp.isHidden &&
+                            !uninstallBlockedApp &&
+                            !fullDiskAccessRequired
+                        }
                         title={uninstallLogTitle ?? t("dialogs.uninstallLogs")}
                         log={uninstallLogs}
                         isRunning={isUninstallRunning}
                         status={uninstallStatus}
                         onCancel={cancelRunningOperations}
                         onClose={closeUninstallLogs}
-                    />
+                    >
+                        {!isUninstallRunning && uninstallStatus === "failed" && (
+                            <>
+                                {blockingPackages.length > 0 && (
+                                    <div className="confirm-dependents-warning">
+                                        <span className="confirm-dependents-title">
+                                            {t("packageInfo.installedDependentsTitle")}
+                                        </span>
+                                        <div className="confirm-dependents-chips">
+                                            {blockingPackages.map((name) => (
+                                                <button
+                                                    type="button"
+                                                    className="confirm-dependent-chip"
+                                                    key={name}
+                                                    onClick={() => {
+                                                        closeUninstallLogs();
+                                                        void handleSelectDependency(name);
+                                                    }}
+                                                >
+                                                    {name}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+                                <button type="button" className="log-dialog-btn" onClick={retryUninstall}>
+                                    {t("brewLocation.retry")}
+                                </button>
+                            </>
+                        )}
+                    </LogDialog>
                     <LogDialog
                         open={untapLogs !== null}
                         title={

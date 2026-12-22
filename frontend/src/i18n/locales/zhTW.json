@@ -469,6 +469,7 @@
     "confirmAdoptReplace": "由於已安裝版本與 cask「{{name}}」不同，Homebrew 未接管「{{app}}」。要用 cask 版本 {{version}} 取代此 App 嗎？只會取代 App 套件，你的設定和資料會保留。",
     "confirmAdoptReplaceOlder": "「{{app}}」（{{installed}}）比 cask「{{name}}」（{{version}}）舊。直接接管會登記 {{version}} 版本，而舊應用程式仍會保留，Homebrew 也不會提供更新。要以 cask 版本 {{version}} 取代此應用程式嗎？只會取代應用程式套件，你的設定與資料會保留。",
     "appManagementRequired": "macOS 不允許 WailBrew 修改「{{app}}」。Homebrew 在接管時會調整 App 的權限，因此 WailBrew 需要「App 管理」權限。請在「系統設定 › 隱私權與安全性 › App 管理」中允許 WailBrew，然後重新啟動 WailBrew 再試一次。如果 WailBrew 是從終端機或 IDE 啟動的，請改為允許該 App 並將其重新啟動。",
+    "fullDiskAccessRequired": "Homebrew 要求「完整磁碟存取權」以移除部分檔案。請先檢查記錄。若確有需要且信任該程式，請授權 WailBrew 或啟動它的終端機，重新啟動後再試。",
     "appManagementRequiredUninstall": "macOS 不允許 WailBrew 移除「{{app}}」。要解除安裝它，WailBrew 需要「App 管理」權限。請在「系統設定 › 隱私權與安全性 › App 管理」中允許 WailBrew，然後重新啟動 WailBrew 再試一次。如果 WailBrew 是從終端機或 IDE 啟動的，請改為允許該 App 並將其重新啟動。",
     "untapBlockedHint": "只要上方的套件仍已安裝，Homebrew 就不會取消連接此儲存庫。點擊套件即可開啟並先解除安裝，或仍然取消連接：套件會保持安裝，但不再收到更新。"
   },

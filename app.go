@@ -1417,6 +1417,11 @@ func (a *App) CanModifyApp(appPath string) bool {
 	return system.CanModifyAppBundle(appPath)
 }
 
+// OpenFullDiskAccessSettings opens the privacy pane without granting access.
+func (a *App) OpenFullDiskAccessSettings() error {
+	return system.Run(system.Command("/usr/bin/open", "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles"))
+}
+
 // OpenAppManagementSettings opens System Settings › Privacy & Security ›
 // App Management, where WailBrew can be allowed to update other apps.
 func (a *App) OpenAppManagementSettings() error {
