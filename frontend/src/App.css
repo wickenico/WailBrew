@@ -2362,6 +2362,7 @@ body {
 .log-dialog-actions {
   margin-top: 12px;
   margin-bottom: 0;
+  flex-wrap: wrap;
 }
 
 .package-info-tabs {
@@ -2498,6 +2499,22 @@ body {
 .log-dialog-btn--cancel:hover:not(:disabled) {
   border-color: var(--error-color, #ef4444) !important;
   color: var(--error-color, #ef4444) !important;
+}
+
+.log-dialog-btn.log-dialog-btn--destructive {
+  background: #b91c1c !important;
+  border-color: #b91c1c !important;
+  color: #fff !important;
+}
+
+.log-dialog-btn.log-dialog-btn--destructive:hover {
+  background: #991b1b !important;
+  border-color: #991b1b !important;
+}
+
+.log-dialog-btn.log-dialog-btn--destructive:focus-visible {
+  outline: 2px solid var(--error-color, #ef4444);
+  outline-offset: 3px;
 }
 
 [data-theme='light'] .sidebar {

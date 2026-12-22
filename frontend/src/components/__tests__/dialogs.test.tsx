@@ -170,6 +170,28 @@ describe("LogDialog", () => {
         expect(screen.queryByText("Completed")).toBeNull();
     });
 
+    it("places the destructive follow-up beside OK and hides it during the retry", async () => {
+        const onForce = vi.fn();
+        const onClose = vi.fn();
+        const props = {
+            open: true,
+            title: "Untap",
+            log: "Blocked by installed packages",
+            onClose,
+            destructiveAction: { label: "Untap anyway", onClick: onForce },
+        };
+        const { rerender } = render(<LogDialog {...props} status="failed" />);
+        const force = screen.getByRole("button", { name: "Untap anyway" });
+        const ok = screen.getByRole("button", { name: "OK" });
+        expect(force).toHaveClass("log-dialog-btn--destructive");
+        expect(force.parentElement).toBe(ok.parentElement);
+        await userEvent.click(force);
+        expect(onForce).toHaveBeenCalledOnce();
+        expect(onClose).not.toHaveBeenCalled();
+        rerender(<LogDialog {...props} isRunning />);
+        expect(screen.queryByRole("button", { name: "Untap anyway" })).not.toBeInTheDocument();
+    });
+
     it("makes known package names clickable", async () => {
         const onPackageClick = vi.fn();
         render(

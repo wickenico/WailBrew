@@ -1882,14 +1882,14 @@ const WailBrewApp = () => {
                         clickablePackages={untapLogPackages}
                         onPackageClick={handleUntapPackageClick}
                         onClose={closeUntapLogs}
+                        destructiveAction={
+                            untapStatus === "failed" && untapLogPackages.length > 0
+                                ? { label: t("buttons.forceUntap"), onClick: handleForceUntap }
+                                : undefined
+                        }
                     >
                         {untapStatus === "failed" && untapLogPackages.length > 0 && (
-                            <>
-                                <p className="log-dialog-hint">{t("dialogs.untapBlockedHint")}</p>
-                                <button type="button" className="log-dialog-btn" onClick={handleForceUntap}>
-                                    {t("buttons.forceUntap")}
-                                </button>
-                            </>
+                            <p className="log-dialog-hint">{t("dialogs.untapBlockedHint")}</p>
                         )}
                     </LogDialog>
                     <LogDialog

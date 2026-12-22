@@ -34,6 +34,8 @@ interface LogDialogProps {
     entries?: string[];
     /** Shown alongside the session log when reporting a bug from `entries`. */
     appVersion?: string;
+    /** Explicitly destructive follow-up action beside OK, shown only after the operation stops. */
+    destructiveAction?: { label: string; onClick: () => void };
     /** Extra content between the log and the buttons, e.g. the upgrade queue. */
     children?: React.ReactNode;
 }
@@ -60,6 +62,7 @@ const LogDialog: React.FC<LogDialogProps> = ({
     onPackageClick,
     entries,
     appVersion,
+    destructiveAction,
     children,
 }) => {
     const { t } = useTranslation();
@@ -339,7 +342,7 @@ const LogDialog: React.FC<LogDialogProps> = ({
 
                 {children}
 
-                {/* OK button centered */}
+                {/* Keep all dialog actions together in the footer. */}
                 <div className="confirm-actions log-dialog-actions">
                     {isRunning && onCancel && (
                         <button
@@ -352,6 +355,15 @@ const LogDialog: React.FC<LogDialogProps> = ({
                             }}
                         >
                             {cancelling ? t("logDialog.cancelling") : t("logDialog.cancel")}
+                        </button>
+                    )}
+                    {!isRunning && destructiveAction && (
+                        <button
+                            type="button"
+                            className="log-dialog-btn log-dialog-btn--destructive"
+                            onClick={destructiveAction.onClick}
+                        >
+                            {destructiveAction.label}
                         </button>
                     )}
                     <button type="button" onClick={onClose} className="log-dialog-btn">
