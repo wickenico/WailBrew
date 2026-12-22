@@ -113,13 +113,13 @@ export function useUninstallOperation(options: UninstallOptions) {
                 );
             },
             "packageUninstallComplete",
-            async (finalMessage: string) => {
+            async (finalMessage, status) => {
                 uninstallOp.resultRef.current = finalMessage;
                 // Unsubscribe first so nothing emitted during the refresh below lands here
                 listeners.stop();
 
                 await optionsRef.current.refreshPackages();
-                await optionsRef.current.onUninstalled(packageName);
+                if (status === "completed") await optionsRef.current.onUninstalled(packageName);
                 setIsUninstallRunning(false);
                 if (appManagementApp) setAppManagementBlockedApp(appManagementApp);
             },
@@ -146,7 +146,7 @@ export function useUninstallOperation(options: UninstallOptions) {
             uninstallOp.resultRef.current = errorMsg;
             setUninstallLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
             setIsUninstallRunning(false);
-            listeners.stop();
+            listeners.fail();
         }
     };
 
@@ -173,6 +173,7 @@ export function useUninstallOperation(options: UninstallOptions) {
     };
 
     return {
+        uninstallStatus: listeners.status,
         showConfirm,
         uninstallDependents,
         uninstallIsCask,

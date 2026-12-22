@@ -200,6 +200,7 @@
     "toggleAsDependency": "Filter umschalten: als Abhängigkeit installiert"
   },
   "logDialog": {
+    "cancelled": "Abgebrochen",
     "running": "Läuft...",
     "completed": "Abgeschlossen",
     "copy": "Kopieren",

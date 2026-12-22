@@ -128,23 +128,23 @@ func (s *TapService) TapBrewRepository(ctx context.Context, repositoryName, repo
 	case phaseStdoutPipe:
 		errorMsg := s.getBackendMsg("backend.errors.creatingPipe", map[string]string{"error": err.Error()})
 		s.eventEmitter.Emit("repositoryTapProgress", errorMsg)
-		s.eventEmitter.Emit("repositoryTapComplete", errorMsg)
+		s.eventEmitter.Emit("repositoryTapComplete", outcome(failed, errorMsg))
 		return errorMsg
 	case phaseStderrPipe:
 		errorMsg := s.getBackendMsg("backend.errors.creatingErrorPipe", map[string]string{"error": err.Error()})
 		s.eventEmitter.Emit("repositoryTapProgress", errorMsg)
-		s.eventEmitter.Emit("repositoryTapComplete", errorMsg)
+		s.eventEmitter.Emit("repositoryTapComplete", outcome(failed, errorMsg))
 		return errorMsg
 	case phaseStart:
 		errorMsg := s.getBackendMsg("backend.errors.startingTap", map[string]string{"error": err.Error()})
 		s.eventEmitter.Emit("repositoryTapProgress", errorMsg)
-		s.eventEmitter.Emit("repositoryTapComplete", errorMsg)
+		s.eventEmitter.Emit("repositoryTapComplete", outcome(failed, errorMsg))
 		return errorMsg
 	case phaseRun:
 		if errors.Is(err, ErrCancelled) {
 			msg := s.getBackendMsg("backend.cancelled", map[string]string{"name": repositoryName})
 			s.eventEmitter.Emit("repositoryTapProgress", msg)
-			s.eventEmitter.Emit("repositoryTapComplete", msg)
+			s.eventEmitter.Emit("repositoryTapComplete", outcome(cancelled, msg))
 			return msg
 		}
 		// Homebrew 6: tap may be blocked because it is not trusted. Surface a
@@ -158,14 +158,14 @@ func (s *TapService) TapBrewRepository(ctx context.Context, repositoryName, repo
 		}
 		errorMsg := s.getBackendMsg("backend.tap.failed", map[string]string{"name": repositoryName, "error": err.Error()})
 		s.eventEmitter.Emit("repositoryTapProgress", errorMsg)
-		s.eventEmitter.Emit("repositoryTapComplete", errorMsg)
+		s.eventEmitter.Emit("repositoryTapComplete", outcome(failed, errorMsg))
 		return errorMsg
 	}
 
 	// Success
 	successMsg := s.getBackendMsg("backend.tap.success", map[string]string{"name": repositoryName})
 	s.eventEmitter.Emit("repositoryTapProgress", successMsg)
-	s.eventEmitter.Emit("repositoryTapComplete", successMsg)
+	s.eventEmitter.Emit("repositoryTapComplete", outcome(completed, successMsg))
 	return successMsg
 }
 
@@ -212,12 +212,9 @@ func (s *TapService) UntapBrewRepository(ctx context.Context, repositoryName str
 	startMessage := s.getBackendMsg("backend.untap.start", map[string]string{"name": repositoryName})
 	s.eventEmitter.Emit("repositoryUntapProgress", startMessage)
 
-	// fail ends the operation. The "repositoryUntapFailed" event tells the UI to
-	// keep the log open: it must not guess the outcome from localized text.
 	fail := func(msg string) string {
-		s.eventEmitter.Emit("repositoryUntapFailed", msg)
 		s.eventEmitter.Emit("repositoryUntapProgress", msg)
-		s.eventEmitter.Emit("repositoryUntapComplete", msg)
+		s.eventEmitter.Emit("repositoryUntapComplete", outcome(failed, msg))
 		return msg
 	}
 
@@ -238,6 +235,12 @@ func (s *TapService) UntapBrewRepository(ctx context.Context, repositoryName str
 	case phaseStart:
 		return fail(s.getBackendMsg("backend.errors.startingUntap", map[string]string{"error": err.Error()}))
 	case phaseRun:
+		if errors.Is(err, ErrCancelled) {
+			msg := s.getBackendMsg("backend.cancelled", map[string]string{"name": repositoryName})
+			s.eventEmitter.Emit("repositoryUntapProgress", msg)
+			s.eventEmitter.Emit("repositoryUntapComplete", outcome(cancelled, msg))
+			return msg
+		}
 		if blockers := ParseUntapBlockers(stderrStr); len(blockers) > 0 {
 			if data, jsonErr := json.Marshal(blockers); jsonErr == nil {
 				s.eventEmitter.Emit("repositoryUntapBlocked", string(data))
@@ -252,7 +255,7 @@ func (s *TapService) UntapBrewRepository(ctx context.Context, repositoryName str
 	}
 	successMsg := s.getBackendMsg("backend.untap.success", map[string]string{"name": repositoryName})
 	s.eventEmitter.Emit("repositoryUntapProgress", successMsg)
-	s.eventEmitter.Emit("repositoryUntapComplete", successMsg)
+	s.eventEmitter.Emit("repositoryUntapComplete", outcome(completed, successMsg))
 	return successMsg
 }
 

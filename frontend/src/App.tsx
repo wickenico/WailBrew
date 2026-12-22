@@ -296,6 +296,7 @@ const WailBrewApp = () => {
         loadingServices,
         selectedService,
         serviceActionLogs,
+        serviceActionStatus,
         isServiceActionRunning,
         serviceInfoLogs,
         showServiceInfo,
@@ -325,7 +326,8 @@ const WailBrewApp = () => {
         handleUntapConfirmed,
         untapLogs,
         untapLogPackages,
-        untapFailed,
+        untapStatus,
+        tapStatus,
         handleForceUntap,
         closeUntapLogs,
         showTapInput,
@@ -369,6 +371,7 @@ const WailBrewApp = () => {
         zapUninstall,
         uninstallLogs,
         uninstallLogTitle,
+        uninstallStatus,
         isUninstallRunning,
         appManagementBlockedApp: uninstallBlockedApp,
         dismissAppManagementBlocked: dismissUninstallBlocked,
@@ -402,6 +405,7 @@ const WailBrewApp = () => {
         showInstallConfirm,
         installLogs,
         installLogTitle,
+        installStatus,
         isInstallRunning,
         installOp,
         adoptPrompt,
@@ -455,6 +459,7 @@ const WailBrewApp = () => {
         brewfileLogs,
         brewfileLogTitle,
         brewfileLogOpen,
+        brewfileStatus,
         isBrewfileImportRunning,
         handleStartBrewfileImport,
         handleConfirmBrewfileImport,
@@ -605,6 +610,7 @@ const WailBrewApp = () => {
         showUpdateAllConfirm,
         showUpdateSelectedConfirm,
         updateLogs,
+        updateStatus,
         isUpdateRunning,
         updateOp,
         getUpdateLogTitle,
@@ -1679,6 +1685,7 @@ const WailBrewApp = () => {
                         title={brewfileLogTitle}
                         log={brewfileLogs}
                         isRunning={isBrewfileImportRunning}
+                        status={brewfileStatus}
                         onCancel={cancelRunningOperations}
                         onClose={handleCloseBrewfileLog}
                     />
@@ -1715,6 +1722,7 @@ const WailBrewApp = () => {
                         title={getUpdateLogTitle()}
                         log={updateLogs}
                         isRunning={isUpdateRunning}
+                        status={updateStatus}
                         onCancel={() => {
                             // Cancelling stops the whole batch, not just the running package.
                             clearUpgradeQueue();
@@ -1733,6 +1741,7 @@ const WailBrewApp = () => {
                         title={installLogTitle ?? t("dialogs.installLogs")}
                         log={installLogs}
                         isRunning={isInstallRunning}
+                        status={installStatus}
                         onCancel={cancelRunningOperations}
                         onClose={closeInstallLogs}
                     />
@@ -1741,6 +1750,7 @@ const WailBrewApp = () => {
                         title={uninstallLogTitle ?? t("dialogs.uninstallLogs")}
                         log={uninstallLogs}
                         isRunning={isUninstallRunning}
+                        status={uninstallStatus}
                         onCancel={cancelRunningOperations}
                         onClose={closeUninstallLogs}
                     />
@@ -1752,13 +1762,13 @@ const WailBrewApp = () => {
                                 : t("dialogs.untapLogs")
                         }
                         log={untapLogs}
-                        isRunning={false}
-                        failed={untapFailed}
+                        isRunning={untapStatus === undefined}
+                        status={untapStatus}
                         clickablePackages={untapLogPackages}
                         onPackageClick={handleUntapPackageClick}
                         onClose={closeUntapLogs}
                     >
-                        {untapFailed && untapLogPackages.length > 0 && (
+                        {untapStatus === "failed" && untapLogPackages.length > 0 && (
                             <>
                                 <p className="log-dialog-hint">{t("dialogs.untapBlockedHint")}</p>
                                 <button type="button" className="log-dialog-btn" onClick={handleForceUntap}>
@@ -1773,7 +1783,8 @@ const WailBrewApp = () => {
                             tappingRepository ? t("dialogs.tapLogs", { name: tappingRepository }) : t("dialogs.tapLogs")
                         }
                         log={tapLogs}
-                        isRunning={false}
+                        isRunning={tapStatus === undefined}
+                        status={tapStatus}
                         onClose={closeTapLogs}
                     />
                     <TapInputDialog open={showTapInput} onConfirm={handleTapConfirmed} onCancel={closeTapInput} />
@@ -1797,6 +1808,7 @@ const WailBrewApp = () => {
                         open={infoRepository !== null}
                         title={t("dialogs.repositoryInfo", { name: infoRepository?.name || "" })}
                         log={repositoryInfoLogs}
+                        status={null}
                         onClose={closeRepositoryInfo}
                         isRunning={isRepositoryInfoRunning}
                     />
@@ -1809,12 +1821,14 @@ const WailBrewApp = () => {
                         }
                         log={serviceActionLogs}
                         isRunning={isServiceActionRunning}
+                        status={serviceActionStatus}
                         onClose={closeServiceActionLogs}
                     />
                     <LogDialog
                         open={showServiceInfo}
                         title={t("dialogs.serviceInfo", { name: selectedService?.name || "" })}
                         log={serviceInfoLogs}
+                        status={null}
                         onClose={closeServiceInfo}
                         isRunning={false}
                     />
@@ -1823,6 +1837,7 @@ const WailBrewApp = () => {
                         title={t("dialogs.sessionLogs")}
                         log={sessionLogs.join("\n")}
                         entries={sessionLogs}
+                        status={null}
                         appVersion={appVersion}
                         onClose={closeSessionLogs}
                     />

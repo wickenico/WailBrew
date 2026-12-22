@@ -100,6 +100,7 @@ describe("LogDialog", () => {
                 title="Install wget"
                 log={"==> Downloading\n✅ Done"}
                 isRunning={false}
+                status="completed"
                 onClose={vi.fn()}
             />,
         );
@@ -149,8 +150,24 @@ describe("LogDialog", () => {
     });
 
     it("shows an error line from a failed operation", () => {
-        render(<LogDialog open title="Install wget" log="❌ Operation failed: Error: boom" onClose={vi.fn()} />);
+        render(
+            <LogDialog
+                open
+                title="Install wget"
+                status="failed"
+                log="❌ Operation failed: Error: boom"
+                onClose={vi.fn()}
+            />,
+        );
         expect(screen.getByText(/Operation failed: Error: boom/)).toBeInTheDocument();
+        expect(screen.getByRole("status")).toHaveTextContent("Failed");
+        expect(screen.queryByText("Completed")).toBeNull();
+    });
+
+    it("uses the explicit status even if an earlier log line says success", () => {
+        render(<LogDialog open title="Batch" log="✅ Previous step" status="cancelled" onClose={vi.fn()} />);
+        expect(screen.getByRole("status")).toHaveTextContent("Cancelled");
+        expect(screen.queryByText("Completed")).toBeNull();
     });
 
     it("makes known package names clickable", async () => {

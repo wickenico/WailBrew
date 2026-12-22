@@ -54,7 +54,9 @@ describe("useInstallOperation", () => {
         // Lines after the first are batched (useOperationListeners)
         await waitFor(() => expect(result.current.installLogs).toContain("==> Downloading wget\n==> Pouring wget"));
 
-        await act(() => emit("packageInstallComplete", "✅ Installed"));
+        await act(() =>
+            emit("packageInstallComplete", JSON.stringify({ message: "✅ Installed", status: "completed" })),
+        );
         expect(options.refreshPackages).toHaveBeenCalledTimes(1);
         expect(result.current.isInstallRunning).toBe(false);
         expect(result.current.installOp.resultRef.current).toBe("✅ Installed");
@@ -88,7 +90,7 @@ describe("useInstallOperation", () => {
         expect(tap).toBe("acme/tools");
 
         // The blocked install completes, then the user trusts the tap and the retry runs
-        await act(() => emit("packageInstallComplete", "❌ blocked"));
+        await act(() => emit("packageInstallComplete", JSON.stringify({ message: "❌ blocked", status: "failed" })));
         await act(async () => {
             await retry();
         });
@@ -117,7 +119,7 @@ describe("useInstallOperation", () => {
         expect(result.current.installOp.isHidden).toBe(true);
         expect(result.current.installLogs).not.toBeNull();
 
-        await act(() => emit("packageInstallComplete", "✅ done"));
+        await act(() => emit("packageInstallComplete", JSON.stringify({ message: "✅ done", status: "completed" })));
         act(() => result.current.closeInstallLogs());
         expect(result.current.installLogs).toBeNull();
     });

@@ -59,7 +59,9 @@ describe("useUninstallOperation", () => {
         await act(() => emit("packageUninstallProgress", "Uninstalling openssl..."));
         expect(result.current.uninstallLogs).toContain("Uninstalling openssl...");
 
-        await act(() => emit("packageUninstallComplete", "✅ Removed"));
+        await act(() =>
+            emit("packageUninstallComplete", JSON.stringify({ message: "✅ Removed", status: "completed" })),
+        );
         expect(options.refreshPackages).toHaveBeenCalled();
         expect(options.onUninstalled).toHaveBeenCalledWith("openssl");
         expect(result.current.isUninstallRunning).toBe(false);
@@ -73,5 +75,15 @@ describe("useUninstallOperation", () => {
         expect(result.current.uninstallLogs).toContain("❌ Operation failed: Error: nope");
         expect(result.current.isUninstallRunning).toBe(false);
         expect(options.onUninstalled).not.toHaveBeenCalled();
+    });
+
+    it.each(["failed", "cancelled"])("refreshes without removing the selection on %s", async (status) => {
+        vi.mocked(RemoveBrewPackage).mockResolvedValue("");
+        const { result, options } = setup();
+        await act(async () => result.current.confirmUninstall());
+        await act(() => emit("packageUninstallComplete", JSON.stringify({ status, message: "localized message" })));
+        expect(result.current.uninstallStatus).toBe(status);
+        expect(options.onUninstalled).not.toHaveBeenCalled();
+        expect(options.refreshPackages).toHaveBeenCalledOnce();
     });
 });

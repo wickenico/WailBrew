@@ -200,6 +200,7 @@
     "toggleAsDependency": "Alternar filtro: instalado como dependencia"
   },
   "logDialog": {
+    "cancelled": "Cancelado",
     "running": "Ejecutando...",
     "completed": "Completado",
     "copy": "Copiar",

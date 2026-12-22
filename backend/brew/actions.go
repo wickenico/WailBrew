@@ -238,17 +238,17 @@ func (s *ActionsService) runInstall(ctx context.Context, packageName string, arg
 	case phaseStdoutPipe:
 		errorMsg := s.getBackendMsg("backend.errors.creatingPipe", map[string]string{"error": err.Error()})
 		s.eventEmitter.Emit("packageInstallProgress", errorMsg)
-		s.eventEmitter.Emit("packageInstallComplete", errorMsg)
+		s.eventEmitter.Emit("packageInstallComplete", outcome(failed, errorMsg))
 		return errorMsg
 	case phaseStderrPipe:
 		errorMsg := s.getBackendMsg("backend.errors.creatingErrorPipe", map[string]string{"error": err.Error()})
 		s.eventEmitter.Emit("packageInstallProgress", errorMsg)
-		s.eventEmitter.Emit("packageInstallComplete", errorMsg)
+		s.eventEmitter.Emit("packageInstallComplete", outcome(failed, errorMsg))
 		return errorMsg
 	case phaseStart:
 		errorMsg := s.getBackendMsg("backend.errors.startingInstall", map[string]string{"error": err.Error()})
 		s.eventEmitter.Emit("packageInstallProgress", errorMsg)
-		s.eventEmitter.Emit("packageInstallComplete", errorMsg)
+		s.eventEmitter.Emit("packageInstallComplete", outcome(failed, errorMsg))
 		return errorMsg
 	case phaseRun:
 		if errors.Is(err, ErrCancelled) {
@@ -267,7 +267,7 @@ func (s *ActionsService) runInstall(ctx context.Context, packageName string, arg
 		}
 		errorMsg := s.getBackendMsg(messages.failed, map[string]string{"name": packageName, "error": s.runErrorDetail(stderrStr, err)})
 		s.eventEmitter.Emit("packageInstallProgress", errorMsg)
-		s.eventEmitter.Emit("packageInstallComplete", errorMsg)
+		s.eventEmitter.Emit("packageInstallComplete", outcome(failed, errorMsg))
 		return errorMsg
 	}
 
@@ -280,7 +280,7 @@ func (s *ActionsService) runInstall(ctx context.Context, packageName string, arg
 		s.postInstallCask(packageName, "packageInstallProgress")
 	}
 
-	s.eventEmitter.Emit("packageInstallComplete", successMsg)
+	s.eventEmitter.Emit("packageInstallComplete", outcome(completed, successMsg))
 	return successMsg
 }
 
@@ -326,17 +326,17 @@ func (s *ActionsService) RemoveBrewPackage(ctx context.Context, packageName stri
 	case phaseStdoutPipe:
 		errorMsg := s.getBackendMsg("backend.errors.creatingPipe", map[string]string{"error": err.Error()})
 		s.eventEmitter.Emit("packageUninstallProgress", errorMsg)
-		s.eventEmitter.Emit("packageUninstallComplete", errorMsg)
+		s.eventEmitter.Emit("packageUninstallComplete", outcome(failed, errorMsg))
 		return errorMsg
 	case phaseStderrPipe:
 		errorMsg := s.getBackendMsg("backend.errors.creatingErrorPipe", map[string]string{"error": err.Error()})
 		s.eventEmitter.Emit("packageUninstallProgress", errorMsg)
-		s.eventEmitter.Emit("packageUninstallComplete", errorMsg)
+		s.eventEmitter.Emit("packageUninstallComplete", outcome(failed, errorMsg))
 		return errorMsg
 	case phaseStart:
 		errorMsg := s.getBackendMsg("backend.errors.startingUninstall", map[string]string{"error": err.Error()})
 		s.eventEmitter.Emit("packageUninstallProgress", errorMsg)
-		s.eventEmitter.Emit("packageUninstallComplete", errorMsg)
+		s.eventEmitter.Emit("packageUninstallComplete", outcome(failed, errorMsg))
 		return errorMsg
 	case phaseRun:
 		if errors.Is(err, ErrCancelled) {
@@ -351,21 +351,21 @@ func (s *ActionsService) RemoveBrewPackage(ctx context.Context, packageName stri
 				s.eventEmitter.Emit("packageAppManagementRequired", string(payload))
 			}
 		}
-		s.eventEmitter.Emit("packageUninstallComplete", errorMsg)
+		s.eventEmitter.Emit("packageUninstallComplete", outcome(failed, errorMsg))
 		return errorMsg
 	}
 
 	// Success
 	successMsg := s.getBackendMsg("backend.uninstall.success", map[string]string{"name": packageName})
 	s.eventEmitter.Emit("packageUninstallProgress", successMsg)
-	s.eventEmitter.Emit("packageUninstallComplete", successMsg)
+	s.eventEmitter.Emit("packageUninstallComplete", outcome(completed, successMsg))
 	return successMsg
 }
 
 // RunUpdateCommand executes the brew upgrade command and returns the result.
 // isCask must come from the caller: probing brew by name is unreliable for
 // tokens that also match a formula or a renamed formula.
-func (s *ActionsService) RunUpdateCommand(ctx context.Context, packageName string, isCask, useForce bool) (finalMessage string, wailbrewUpdated bool, shouldRetry bool) {
+func (s *ActionsService) RunUpdateCommand(ctx context.Context, packageName string, isCask, useForce bool) (finalMessage string, wailbrewUpdated bool, shouldRetry bool, status operationStatus) {
 	args := BuildUpgradeArgs(packageName, isCask, s.getOutdatedFlag(), useForce)
 
 	cmd, cancel := operationCommand(ctx, s.brewPath, args...)
@@ -381,28 +381,28 @@ func (s *ActionsService) RunUpdateCommand(ctx context.Context, packageName strin
 	case phaseStdoutPipe:
 		errorMsg := s.getBackendMsg("backend.errors.creatingPipe", map[string]string{"error": err.Error()})
 		s.eventEmitter.Emit("packageUpdateProgress", errorMsg)
-		return errorMsg, false, false
+		return errorMsg, false, false, failed
 	case phaseStderrPipe:
 		errorMsg := s.getBackendMsg("backend.errors.creatingErrorPipe", map[string]string{"error": err.Error()})
 		s.eventEmitter.Emit("packageUpdateProgress", errorMsg)
-		return errorMsg, false, false
+		return errorMsg, false, false, failed
 	case phaseStart:
 		errorMsg := s.getBackendMsg("backend.errors.startingUpdate", map[string]string{"error": err.Error()})
 		s.eventEmitter.Emit("packageUpdateProgress", errorMsg)
-		return errorMsg, false, false
+		return errorMsg, false, false, failed
 	case phaseRun:
 		if errors.Is(err, ErrCancelled) {
 			finalMessage = s.cancelledMessage(packageName)
 			s.eventEmitter.Emit("packageUpdateProgress", finalMessage)
-			return finalMessage, false, false
+			return finalMessage, false, false, cancelled
 		}
 		// Check if this is the "app already exists" error and we haven't tried --force yet
 		if !useForce && isCask && s.isAppExistsError(stderrStr) {
-			return "", false, true
+			return "", false, true, failed
 		}
 		finalMessage = s.getBackendMsg("backend.update.failed", map[string]string{"name": packageName, "error": s.runErrorDetail(stderrStr, err)})
 		s.eventEmitter.Emit("packageUpdateProgress", finalMessage)
-		return finalMessage, false, false
+		return finalMessage, false, false, failed
 	}
 
 	finalMessage = s.getBackendMsg("backend.update.success", map[string]string{"name": packageName})
@@ -418,7 +418,7 @@ func (s *ActionsService) RunUpdateCommand(ctx context.Context, packageName strin
 		wailbrewUpdated = true
 	}
 
-	return finalMessage, wailbrewUpdated, false
+	return finalMessage, wailbrewUpdated, false, completed
 }
 
 // UpdateBrewPackage upgrades a package with live progress updates
@@ -428,16 +428,16 @@ func (s *ActionsService) UpdateBrewPackage(ctx context.Context, packageName stri
 	s.eventEmitter.Emit("packageUpdateProgress", startMessage)
 
 	// Try normal upgrade first
-	finalMessage, wailbrewUpdated, shouldRetry := s.RunUpdateCommand(ctx, packageName, isCask, false)
+	finalMessage, wailbrewUpdated, shouldRetry, status := s.RunUpdateCommand(ctx, packageName, isCask, false)
 
 	// If update failed with "app already exists" error and it's a cask, retry with --force
 	if shouldRetry && isCask {
 		s.eventEmitter.Emit("packageUpdateProgress", s.getBackendMsg("backend.update.retryingWithForce", map[string]string{"name": packageName}))
-		finalMessage, wailbrewUpdated, _ = s.RunUpdateCommand(ctx, packageName, true, true)
+		finalMessage, wailbrewUpdated, _, status = s.RunUpdateCommand(ctx, packageName, true, true)
 	}
 
 	// Signal completion
-	s.eventEmitter.Emit("packageUpdateComplete", finalMessage)
+	s.eventEmitter.Emit("packageUpdateComplete", outcome(status, finalMessage))
 
 	// If WailBrew was updated, emit event to show restart dialog
 	if wailbrewUpdated {
@@ -456,7 +456,7 @@ func (s *ActionsService) UpdateSelectedBrewPackages(ctx context.Context, formula
 	if err := s.validateFunc(); err != nil {
 		msg := fmt.Sprintf("❌ Homebrew validation failed: %v", err)
 		s.eventEmitter.Emit("packageUpdateProgress", msg)
-		s.eventEmitter.Emit("packageUpdateComplete", msg)
+		s.eventEmitter.Emit("packageUpdateComplete", outcome(failed, msg))
 		return msg
 	}
 
@@ -464,7 +464,7 @@ func (s *ActionsService) UpdateSelectedBrewPackages(ctx context.Context, formula
 	if total == 0 {
 		msg := "❌ No packages selected for update"
 		s.eventEmitter.Emit("packageUpdateProgress", msg)
-		s.eventEmitter.Emit("packageUpdateComplete", msg)
+		s.eventEmitter.Emit("packageUpdateComplete", outcome(failed, msg))
 		return msg
 	}
 
@@ -483,10 +483,11 @@ func (s *ActionsService) UpdateSelectedBrewPackages(ctx context.Context, formula
 		if len(batch.names) == 0 {
 			continue
 		}
-		errMsg, aborted, updated := s.upgradeSelectedBatch(ctx, batch.names, batch.isCask)
+		errMsg, aborted, updated, batchStatus := s.upgradeSelectedBatch(ctx, batch.names, batch.isCask)
 		if system.CancelEpoch() != epoch {
 			// The user cancelled: do not start the next batch.
 			aborted = true
+			batchStatus = cancelled
 			if errMsg == "" {
 				errMsg = s.getBackendMsg("backend.errors.cancelledOperation", nil)
 			}
@@ -494,7 +495,7 @@ func (s *ActionsService) UpdateSelectedBrewPackages(ctx context.Context, formula
 		wailbrewUpdated = wailbrewUpdated || updated
 		if aborted {
 			s.eventEmitter.Emit("packageUpdateProgress", errMsg)
-			s.eventEmitter.Emit("packageUpdateComplete", errMsg)
+			s.eventEmitter.Emit("packageUpdateComplete", outcome(batchStatus, errMsg))
 			return errMsg
 		}
 		if errMsg != "" {
@@ -503,7 +504,9 @@ func (s *ActionsService) UpdateSelectedBrewPackages(ctx context.Context, formula
 	}
 
 	var finalMessage string
+	status := completed
 	if len(failures) > 0 {
+		status = failed
 		finalMessage = strings.Join(failures, "\n")
 	} else {
 		finalMessage = fmt.Sprintf("✅ Successfully updated %d selected package(s)", total)
@@ -511,7 +514,7 @@ func (s *ActionsService) UpdateSelectedBrewPackages(ctx context.Context, formula
 	s.eventEmitter.Emit("packageUpdateProgress", finalMessage)
 
 	// Signal completion
-	s.eventEmitter.Emit("packageUpdateComplete", finalMessage)
+	s.eventEmitter.Emit("packageUpdateComplete", outcome(status, finalMessage))
 
 	// If WailBrew was updated, emit event to show restart dialog
 	if wailbrewUpdated {
@@ -525,7 +528,7 @@ func (s *ActionsService) UpdateSelectedBrewPackages(ctx context.Context, formula
 // errMsg is empty on success. aborted reports that brew could not be started
 // at all, so no further batch should run. Casks that fail because the app
 // already exists are retried individually with --force.
-func (s *ActionsService) upgradeSelectedBatch(ctx context.Context, names []string, isCask bool) (errMsg string, aborted bool, wailbrewUpdated bool) {
+func (s *ActionsService) upgradeSelectedBatch(ctx context.Context, names []string, isCask bool) (errMsg string, aborted bool, wailbrewUpdated bool, status operationStatus) {
 	cmd, cancel := operationCommand(ctx, s.brewPath, BuildUpgradeSelectedArgs(names, isCask)...)
 	defer cancel()
 	system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
@@ -542,14 +545,14 @@ func (s *ActionsService) upgradeSelectedBatch(ctx context.Context, names []strin
 
 	switch phase {
 	case phaseStdoutPipe:
-		return fmt.Sprintf("❌ Error creating output pipe: %v", err), true, wailbrewUpdated
+		return fmt.Sprintf("❌ Error creating output pipe: %v", err), true, wailbrewUpdated, failed
 	case phaseStderrPipe:
-		return fmt.Sprintf("❌ Error creating error pipe: %v", err), true, wailbrewUpdated
+		return fmt.Sprintf("❌ Error creating error pipe: %v", err), true, wailbrewUpdated, failed
 	case phaseStart:
-		return fmt.Sprintf("❌ Error starting update: %v", err), true, wailbrewUpdated
+		return fmt.Sprintf("❌ Error starting update: %v", err), true, wailbrewUpdated, failed
 	case phaseRun:
 		if errors.Is(err, ErrCancelled) {
-			return s.getBackendMsg("backend.errors.cancelledOperation", nil), true, wailbrewUpdated
+			return s.getBackendMsg("backend.errors.cancelledOperation", nil), true, wailbrewUpdated, cancelled
 		}
 		if isCask && s.isAppExistsError(stderrStr) {
 			if failedCasks := s.extractFailed(stderrStr); len(failedCasks) > 0 {
@@ -560,25 +563,28 @@ func (s *ActionsService) upgradeSelectedBatch(ctx context.Context, names []strin
 				epoch := system.CancelEpoch()
 				for _, pkg := range failedCasks {
 					if system.CancelEpoch() != epoch {
-						return s.getBackendMsg("backend.errors.cancelledOperation", nil), true, wailbrewUpdated
+						return s.getBackendMsg("backend.errors.cancelledOperation", nil), true, wailbrewUpdated, cancelled
 					}
 					s.eventEmitter.Emit("packageUpdateProgress", s.getBackendMsg("backend.update.retryingWithForce", map[string]string{"name": pkg}))
-					message, updated, _ := s.RunUpdateCommand(ctx, pkg, true, true)
+					_, updated, _, status := s.RunUpdateCommand(ctx, pkg, true, true)
 					if updated {
 						wailbrewUpdated = true
 					}
-					if message != s.getBackendMsg("backend.update.success", map[string]string{"name": pkg}) {
+					if status == cancelled {
+						return s.getBackendMsg("backend.errors.cancelledOperation", nil), true, wailbrewUpdated, cancelled
+					}
+					if status == failed {
 						stillFailed = append(stillFailed, pkg)
 					}
 				}
 				if len(stillFailed) > 0 {
-					return fmt.Sprintf("❌ Update failed for: %s", strings.Join(stillFailed, ", ")), false, wailbrewUpdated
+					return fmt.Sprintf("❌ Update failed for: %s", strings.Join(stillFailed, ", ")), false, wailbrewUpdated, failed
 				}
 				s.eventEmitter.Emit("packageUpdateProgress", fmt.Sprintf("✅ Retried %d failed cask(s) with --force", len(failedCasks)))
-				return "", false, wailbrewUpdated
+				return "", false, wailbrewUpdated, completed
 			}
 		}
-		return fmt.Sprintf("❌ Update failed for selected packages: %v", err), false, wailbrewUpdated
+		return fmt.Sprintf("❌ Update failed for selected packages: %v", err), false, wailbrewUpdated, failed
 	}
 
 	// Post-upgrade: run quarantine removal for each upgraded cask. The bulk
@@ -590,7 +596,7 @@ func (s *ActionsService) upgradeSelectedBatch(ctx context.Context, names []strin
 		}
 	}
 
-	return "", false, wailbrewUpdated
+	return "", false, wailbrewUpdated, completed
 }
 
 // UpdateAllBrewPackages upgrades all outdated packages with live progress updates
@@ -622,17 +628,17 @@ func (s *ActionsService) UpdateAllBrewPackages(ctx context.Context, packageType 
 	case phaseStdoutPipe:
 		errorMsg := s.getBackendMsg("backend.errors.creatingPipe", map[string]string{"error": err.Error()})
 		s.eventEmitter.Emit("packageUpdateProgress", errorMsg)
-		s.eventEmitter.Emit("packageUpdateComplete", errorMsg)
+		s.eventEmitter.Emit("packageUpdateComplete", outcome(failed, errorMsg))
 		return errorMsg
 	case phaseStderrPipe:
 		errorMsg := s.getBackendMsg("backend.errors.creatingErrorPipe", map[string]string{"error": err.Error()})
 		s.eventEmitter.Emit("packageUpdateProgress", errorMsg)
-		s.eventEmitter.Emit("packageUpdateComplete", errorMsg)
+		s.eventEmitter.Emit("packageUpdateComplete", outcome(failed, errorMsg))
 		return errorMsg
 	case phaseStart:
 		errorMsg := s.getBackendMsg("backend.errors.startingUpdateAll", map[string]string{"error": err.Error()})
 		s.eventEmitter.Emit("packageUpdateProgress", errorMsg)
-		s.eventEmitter.Emit("packageUpdateComplete", errorMsg)
+		s.eventEmitter.Emit("packageUpdateComplete", outcome(failed, errorMsg))
 		return errorMsg
 	}
 
@@ -649,7 +655,7 @@ func (s *ActionsService) UpdateAllBrewPackages(ctx context.Context, packageType 
 	}
 
 	// Signal completion
-	s.eventEmitter.Emit("packageUpdateComplete", finalMessage)
+	s.eventEmitter.Emit("packageUpdateComplete", outcome(statusFor(err), finalMessage))
 
 	// If WailBrew was updated, emit event to show restart dialog
 	if updatedPackages["wailbrew"] {
@@ -670,7 +676,7 @@ func (s *ActionsService) cancelledMessage(name string) string {
 func (s *ActionsService) emitCancelled(name, progressEvent, completeEvent string) string {
 	msg := s.cancelledMessage(name)
 	s.eventEmitter.Emit(progressEvent, msg)
-	s.eventEmitter.Emit(completeEvent, msg)
+	s.eventEmitter.Emit(completeEvent, outcome(cancelled, msg))
 	return msg
 }
 

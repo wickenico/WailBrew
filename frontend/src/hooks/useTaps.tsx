@@ -39,7 +39,7 @@ export function useTaps(options: TapsOptions) {
     const [untapLogs, setUntapLogs] = useState<string | null>(null);
     // Installed packages that make Homebrew refuse the untap
     const [untapLogPackages, setUntapLogPackages] = useState<string[]>([]);
-    const [untapFailed, setUntapFailed] = useState(false);
+    const untapListeners = useOperationListeners();
     const [tapLogs, setTapLogs] = useState<string | null>(null);
     const [tappingRepository, setTappingRepository] = useState<string | null>(null);
     const [repositoryInfoLogs, setRepositoryInfoLogs] = useState<string | null>(null);
@@ -70,13 +70,10 @@ export function useTaps(options: TapsOptions) {
         const name = selectedRepository.name;
         setShowUntapConfirm(false);
         setUntapLogPackages([]);
-        setUntapFailed(false);
+
         setUntapLogs(t("dialogs.untapping", { name }));
 
-        // The backend reports the outcome with events, not through the log text
-        let failed = false;
-
-        listeners.listen(
+        untapListeners.listen(
             "repositoryUntapProgress",
             (progress: string) => {
                 setUntapLogs((prevLogs) =>
@@ -84,19 +81,12 @@ export function useTaps(options: TapsOptions) {
                 );
             },
             "repositoryUntapComplete",
-            async () => {
-                if (failed) {
-                    // Keep the log open: it explains why the tap is still there
-                    setUntapFailed(true);
-                    return;
-                }
+            async (_, status) => {
+                if (status !== "completed") return;
                 await optionsRef.current.refreshPackages();
                 setUntapLogs(null);
             },
             {
-                repositoryUntapFailed: () => {
-                    failed = true;
-                },
                 repositoryUntapBlocked: (payload: string) => {
                     try {
                         const names = JSON.parse(payload);
@@ -114,8 +104,8 @@ export function useTaps(options: TapsOptions) {
             // The backend call itself failed, so no "complete" event will come
             const message = t("errors.operationFailed", { error: String(error) });
             setUntapLogs((prevLogs) => (prevLogs ? `${prevLogs}\n${message}` : message));
-            setUntapFailed(true);
-            listeners.stop();
+
+            untapListeners.fail();
         }
     };
 
@@ -126,11 +116,11 @@ export function useTaps(options: TapsOptions) {
     const closeUntapLogs = () => {
         setUntapLogs(null);
         setUntapLogPackages([]);
-        setUntapFailed(false);
     };
 
     const handleTapConfirmed = async (tapName: string, tapURL: string) => {
         setShowTapInput(false);
+        listeners.resetStatus();
         setTappingRepository(tapName);
         setTapLogs(t("dialogs.tapping", { name: tapName }));
 
@@ -151,10 +141,9 @@ export function useTaps(options: TapsOptions) {
                 );
             },
             "repositoryTapComplete",
-            async (finalMessage: string) => {
-                const isSuccess = !finalMessage.includes("❌") && !finalMessage.includes("failed");
-
-                if (isSuccess) {
+            async (_, status) => {
+                if (status !== "completed") return;
+                try {
                     const [newAllPackages, newCasks] = await Promise.all([GetAllBrewPackages(), GetBrewCasks()]);
                     const newFormulae = newAllPackages
                         .map(([name]: string[]) => name)
@@ -172,6 +161,8 @@ export function useTaps(options: TapsOptions) {
                             />
                         ));
                     }
+                } catch (error) {
+                    console.error("Could not load new tap packages", error);
                 }
 
                 await optionsRef.current.refreshPackages();
@@ -191,7 +182,7 @@ export function useTaps(options: TapsOptions) {
         } catch (error) {
             const message = t("errors.operationFailed", { error: String(error) });
             setTapLogs((prevLogs) => (prevLogs ? `${prevLogs}\n${message}` : message));
-            listeners.stop();
+            listeners.fail();
         }
     };
 
@@ -228,6 +219,7 @@ export function useTaps(options: TapsOptions) {
     };
 
     return {
+        tapStatus: listeners.status,
         selectedRepository,
         selectRepository: setSelectedRepository,
         clearSelectedRepository,
@@ -239,7 +231,7 @@ export function useTaps(options: TapsOptions) {
         handleUntapConfirmed,
         untapLogs,
         untapLogPackages,
-        untapFailed,
+        untapStatus: untapListeners.status,
         handleForceUntap,
         closeUntapLogs,
         showTapInput,

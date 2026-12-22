@@ -213,7 +213,7 @@ echo "warning on stderr" >&2
 
 	result := service.ImportBrewfile(t.Context(), path, true)
 
-	if !strings.HasPrefix(result, "backend.brewfile.success Brewfile") {
+	if !strings.Contains(result, "backend.brewfile.success Brewfile") {
 		t.Fatalf("result = %q", result)
 	}
 	progress := strings.Join(emitter.data("brewfileImportProgress"), "\n")
@@ -227,7 +227,7 @@ echo "warning on stderr" >&2
 			t.Errorf("progress is missing %q:\n%s", want, progress)
 		}
 	}
-	if complete := emitter.data("brewfileImportComplete"); len(complete) != 1 || complete[0] != result {
+	if complete := emitter.data("brewfileImportComplete"); len(complete) != 1 || outcome(completed, complete[0]) != result {
 		t.Errorf("complete events = %q, want [%q]", complete, result)
 	}
 }
@@ -237,10 +237,10 @@ func TestImportBrewfileReportsFailure(t *testing.T) {
 
 	result := service.ImportBrewfile(t.Context(), filepath.Join(dir, "Brewfile"), false)
 
-	if !strings.HasPrefix(result, "backend.brewfile.failed Brewfile") {
+	if !strings.Contains(result, "backend.brewfile.failed Brewfile") {
 		t.Fatalf("result = %q", result)
 	}
-	if complete := emitter.data("brewfileImportComplete"); len(complete) != 1 || complete[0] != result {
+	if complete := emitter.data("brewfileImportComplete"); len(complete) != 1 || outcome(failed, complete[0]) != result {
 		t.Errorf("complete events = %q", complete)
 	}
 }

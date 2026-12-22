@@ -94,7 +94,9 @@ export function useInstallOperation(options: InstallOptions) {
                 if (runId !== installRunIdRef.current) return;
                 installOp.resultRef.current = finalMessage;
 
-                await optionsRef.current.refreshPackages();
+                await optionsRef.current
+                    .refreshPackages()
+                    .catch((error) => console.error("Refresh after install failed", error));
 
                 if (runId === installRunIdRef.current) {
                     setIsInstallRunning(false);
@@ -119,7 +121,7 @@ export function useInstallOperation(options: InstallOptions) {
         } catch (error) {
             // A newer run owns the listeners now; only tear down our own
             if (runId !== installRunIdRef.current) return;
-            listeners.stop();
+            listeners.fail();
             const errorMsg = t("errors.operationFailed", { error: String(error) });
             installOp.resultRef.current = errorMsg;
             setInstallLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
@@ -168,7 +170,9 @@ export function useInstallOperation(options: InstallOptions) {
                 if (runId !== installRunIdRef.current) return;
                 installOp.resultRef.current = finalMessage;
 
-                await optionsRef.current.refreshPackages();
+                await optionsRef.current
+                    .refreshPackages()
+                    .catch((error) => console.error("Refresh after install failed", error));
                 optionsRef.current.rescanAdoptable();
 
                 if (runId === installRunIdRef.current) {
@@ -194,7 +198,7 @@ export function useInstallOperation(options: InstallOptions) {
             await AdoptBrewCask(token, replace);
         } catch (error) {
             if (runId !== installRunIdRef.current) return;
-            listeners.stop();
+            listeners.fail();
             const errorMsg = t("errors.operationFailed", { error: String(error) });
             installOp.resultRef.current = errorMsg;
             setInstallLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
@@ -230,6 +234,7 @@ export function useInstallOperation(options: InstallOptions) {
     };
 
     return {
+        installStatus: listeners.status,
         showInstallConfirm,
         installLogs,
         installLogTitle,

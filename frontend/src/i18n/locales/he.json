@@ -200,6 +200,7 @@
     "toggleAsDependency": "החלף מסנן: הותקן כתלות"
   },
   "logDialog": {
+    "cancelled": "בוטל",
     "running": "מריץ...",
     "completed": "הושלם",
     "copy": "העתק",

@@ -2221,16 +2221,22 @@ body {
   font-size: 13px;
 }
 
-.log-dialog-badge.running {
+.log-dialog-badge.completed {
   background-color: rgba(76, 175, 80, 0.1);
   border: 1px solid rgba(76, 175, 80, 0.3);
   color: #4CAF50;
 }
 
-.log-dialog-badge.completed {
+.log-dialog-badge.running {
   background-color: rgba(33, 150, 243, 0.1);
   border: 1px solid rgba(33, 150, 243, 0.3);
   color: #2196F3;
+}
+
+.log-dialog-badge.cancelled {
+  background-color: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: var(--text-main);
 }
 
 .log-dialog-badge.failed {

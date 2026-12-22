@@ -61,7 +61,7 @@ describe("useUpdateOperations", () => {
 
         await act(() => emit("packageUpdateProgress", "==> Upgrading node"));
         expect(result.current.updateLogs).toContain("==> Upgrading node");
-        await act(() => emit("packageUpdateComplete", "✅ Updated"));
+        await act(() => emit("packageUpdateComplete", JSON.stringify({ message: "✅ Updated", status: "completed" })));
 
         expect(options.recordUpdates).toHaveBeenCalledWith(1);
         expect(options.setUpdatablePackages).toHaveBeenCalled();
@@ -75,7 +75,7 @@ describe("useUpdateOperations", () => {
         vi.mocked(GetBrewCasks).mockResolvedValue([]);
         const { result, options } = setup();
         await act(async () => result.current.startPackageUpdate(node));
-        await act(() => emit("packageUpdateComplete", "❌ failed"));
+        await act(() => emit("packageUpdateComplete", JSON.stringify({ message: "❌ failed", status: "failed" })));
         expect(options.recordUpdates).not.toHaveBeenCalled();
     });
 
@@ -88,7 +88,7 @@ describe("useUpdateOperations", () => {
         vi.mocked(RunBrewCleanup).mockResolvedValue("Removed 3 old versions");
         const { result } = setup();
         await act(async () => result.current.startPackageUpdate(node));
-        await act(() => emit("packageUpdateComplete", "✅ Updated"));
+        await act(() => emit("packageUpdateComplete", JSON.stringify({ message: "✅ Updated", status: "completed" })));
         expect(result.current.updateLogs).toContain("Removed 3 old versions");
     });
 
@@ -103,7 +103,7 @@ describe("useUpdateOperations", () => {
         await act(() => emit("packageUpdateProgress", "==> Upgrading firefox 1 -> 2"));
         expect(result.current.getUpdateLogTitle()).toContain("firefox");
 
-        await act(() => emit("packageUpdateComplete", "✅ Done"));
+        await act(() => emit("packageUpdateComplete", JSON.stringify({ message: "✅ Done", status: "completed" })));
         expect(options.recordUpdates).toHaveBeenCalledWith(1);
         expect(options.refreshPackages).toHaveBeenCalled();
     });
@@ -113,7 +113,7 @@ describe("useUpdateOperations", () => {
         const { result, options } = setup();
         await act(async () => result.current.handleUpdateSelectedConfirmed());
         expect(UpdateSelectedBrewPackages).toHaveBeenCalledWith(["node"], ["firefox"]);
-        await act(() => emit("packageUpdateComplete", "✅ Done"));
+        await act(() => emit("packageUpdateComplete", JSON.stringify({ message: "✅ Done", status: "completed" })));
         expect(options.clearSelectedPackages).toHaveBeenCalled();
         expect(options.recordUpdates).toHaveBeenCalledWith(2);
     });
@@ -130,7 +130,7 @@ describe("useUpdateOperations", () => {
         vi.mocked(UpdateAllBrewPackages).mockResolvedValue(undefined as never);
         const { result, options } = setup();
         await act(async () => result.current.handleUpdateAllConfirmed());
-        await act(() => emit("packageUpdateComplete", "✅ Done"));
+        await act(() => emit("packageUpdateComplete", JSON.stringify({ message: "✅ Done", status: "completed" })));
         vi.mocked(options.refreshPackages).mockClear();
         await act(async () => result.current.closeUpdateLogs());
         expect(options.refreshPackages).toHaveBeenCalledTimes(1);
@@ -158,11 +158,13 @@ describe("useUpdateOperations", () => {
             expect(result.current.showUpdateConfirm).toBe(false);
             expect(result.current.upgradeQueue.map((pkg) => pkg.name)).toEqual(["firefox", "wget"]);
 
-            await act(() => emit("packageUpdateComplete", "✅ node"));
+            await act(() => emit("packageUpdateComplete", JSON.stringify({ message: "✅ node", status: "completed" })));
             expect(UpdateBrewPackage).toHaveBeenLastCalledWith("firefox", true);
             expect(result.current.upgradeQueue.map((pkg) => pkg.name)).toEqual(["wget"]);
 
-            await act(() => emit("packageUpdateComplete", "✅ firefox"));
+            await act(() =>
+                emit("packageUpdateComplete", JSON.stringify({ message: "✅ firefox", status: "completed" })),
+            );
             expect(UpdateBrewPackage).toHaveBeenLastCalledWith("wget", false);
             expect(result.current.upgradeQueue).toEqual([]);
         });
@@ -188,7 +190,7 @@ describe("useUpdateOperations", () => {
             act(() => result.current.handleUpdate(firefox));
             act(() => result.current.handleUpdate(wget));
 
-            await act(() => emit("packageUpdateComplete", "✅ node"));
+            await act(() => emit("packageUpdateComplete", JSON.stringify({ message: "✅ node", status: "completed" })));
             expect(UpdateBrewPackage).toHaveBeenLastCalledWith("wget", false);
             expect(UpdateBrewPackage).not.toHaveBeenCalledWith("firefox", true);
         });

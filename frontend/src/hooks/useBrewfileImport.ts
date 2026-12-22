@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ImportBrewfile, PreviewBrewfile, SelectBrewfile } from "../../bindings/WailBrew/app";
 import { type BrewfilePreview, brewfileName } from "../utils/brewfile";
 import { onEvent } from "../utils/events";
+import { type OperationStatus, parseOperationResult } from "../utils/operationResult";
 
 interface BrewfileImportOptions {
     /** Reloads all lists after an import. */
@@ -20,6 +21,7 @@ export function useBrewfileImport({ refreshPackages }: BrewfileImportOptions) {
     const refreshRef = useRef(refreshPackages);
     refreshRef.current = refreshPackages;
 
+    const [brewfileStatus, setBrewfileStatus] = useState<OperationStatus>();
     const [brewfilePreview, setBrewfilePreview] = useState<BrewfilePreview | null>(null);
     const [brewfileCleanup, setBrewfileCleanup] = useState(false);
     const [brewfileLogs, setBrewfileLogs] = useState<string | null>(null);
@@ -72,19 +74,22 @@ export function useBrewfileImport({ refreshPackages }: BrewfileImportOptions) {
             setBrewfileLogs((prev) => (prev ? `${prev}\n${line}` : line));
         });
         let result = "";
+        let status: OperationStatus = "failed";
         try {
             // Resolves once brew bundle has finished; output arrives as events meanwhile.
-            result = await ImportBrewfile(path, cleanup);
+            ({ message: result, status } = parseOperationResult(await ImportBrewfile(path, cleanup)));
         } catch (err) {
             result = `❌ ${String(err)}`;
             setBrewfileLogs((prev) => (prev ? `${prev}\n${result}` : result));
         } finally {
             unlistenProgress();
+            setBrewfileStatus(status);
             setIsBrewfileImportRunning(false);
         }
         // The log was closed while it ran: report the outcome instead.
         if (!brewfileLogOpenRef.current && result) {
-            if (result.startsWith("❌")) toast.error(result);
+            if (status === "failed") toast.error(result);
+            else if (status === "cancelled") toast(result);
             else toast.success(result);
         }
         await refreshRef.current();
@@ -96,6 +101,7 @@ export function useBrewfileImport({ refreshPackages }: BrewfileImportOptions) {
     };
 
     return {
+        brewfileStatus,
         brewfilePreview,
         brewfileCleanup,
         setBrewfileCleanup,

@@ -200,6 +200,7 @@
     "toggleAsDependency": "Filtreyi değiştir: bağımlılık olarak kurulanlar"
   },
   "logDialog": {
+    "cancelled": "İptal edildi",
     "running": "Çalışıyor...",
     "completed": "Tamamlandı",
     "copy": "Kopyala",

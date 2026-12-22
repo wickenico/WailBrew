@@ -152,7 +152,7 @@ export function useServices({ active, setError }: ServicesOptions) {
             const message = t("errors.operationFailed", { error: String(error) });
             setServiceActionLogs((prevLogs) => (prevLogs ? `${prevLogs}\n${message}` : message));
             setIsServiceActionRunning(false);
-            listeners.stop();
+            listeners.fail();
         }
     };
 
@@ -176,6 +176,7 @@ export function useServices({ active, setError }: ServicesOptions) {
     };
 
     return {
+        serviceActionStatus: listeners.status,
         services,
         loadingServices,
         selectedService,

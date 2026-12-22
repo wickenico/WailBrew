@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { onEvent } from "../utils/events";
+import { type OperationStatus, parseOperationResult } from "../utils/operationResult";
 
 /** How long progress lines are collected before the log re-renders. */
 export const PROGRESS_FLUSH_MS = 100;
@@ -19,6 +20,7 @@ export const PROGRESS_FLUSH_MS = 100;
  * Pending lines are always delivered before the complete handler runs.
  */
 export function useOperationListeners() {
+    const [status, setStatus] = useState<OperationStatus>();
     const unsubscribers = useRef<Array<() => void>>([]);
     const flushPending = useRef<() => void>(() => {});
 
@@ -33,11 +35,12 @@ export function useOperationListeners() {
             progressEvent: string,
             onProgress: (progress: string) => void,
             completeEvent: string,
-            onComplete: (finalMessage: string) => void | Promise<void>,
+            onComplete: (finalMessage: string, status: OperationStatus) => void | Promise<void>,
             /** Further events that live exactly as long as the operation (e.g. "trust required"). */
             extraEvents: Record<string, (data: string) => void> = {},
         ) => {
             stop();
+            setStatus(undefined);
             const mine: Array<() => void> = [];
             unsubscribers.current = mine;
 
@@ -65,10 +68,12 @@ export function useOperationListeners() {
             mine.push(
                 onEvent(progressEvent, handleProgress),
                 ...Object.entries(extraEvents).map(([event, handler]) => onEvent(event, handler)),
-                onEvent(completeEvent, async (finalMessage: string) => {
+                onEvent(completeEvent, async (payload: string) => {
                     flush();
+                    const result = parseOperationResult(payload);
+                    setStatus(result.status);
                     try {
-                        await onComplete(finalMessage);
+                        await onComplete(result.message, result.status);
                     } finally {
                         // Not if the handler already stopped us and a newer operation
                         // (e.g. a retry started during a refresh) has subscribed since
@@ -82,5 +87,14 @@ export function useOperationListeners() {
 
     useEffect(() => stop, [stop]);
 
-    return { listen, stop };
+    return {
+        listen,
+        stop,
+        status,
+        resetStatus: () => setStatus(undefined),
+        fail: () => {
+            setStatus("failed");
+            stop();
+        },
+    };
 }

@@ -15,9 +15,9 @@ describe("useOperationListeners", () => {
         result.current.listen("p", progress, "c", complete);
 
         await emit("p", "line 1");
-        await emit("c", "done");
+        await emit("c", JSON.stringify({ message: "done", status: "completed" }));
         expect(progress).toHaveBeenCalledWith("line 1");
-        expect(complete).toHaveBeenCalledWith("done");
+        expect(complete).toHaveBeenCalledWith("done", "completed");
 
         await emit("p", "late");
         expect(progress).toHaveBeenCalledTimes(1);
@@ -45,9 +45,9 @@ describe("useOperationListeners", () => {
 
             await emit("p", "4");
             await emit("p", "5");
-            await emit("c", "done");
+            await emit("c", JSON.stringify({ message: "done", status: "completed" }));
             expect(progress.mock.calls.map(([line]) => line)).toEqual(["1", "2", "3", "4", "5"]);
-            expect(complete).toHaveBeenCalledWith("done");
+            expect(complete).toHaveBeenCalledWith("done", "completed");
         } finally {
             vi.useRealTimers();
         }
@@ -74,7 +74,7 @@ describe("useOperationListeners", () => {
             result.current.listen("p", retryProgress, "c", vi.fn());
         });
 
-        await emit("c", "first done");
+        await emit("c", JSON.stringify({ message: "first done", status: "completed" }));
         await emit("p", "retry output");
         expect(retryProgress).toHaveBeenCalledWith("retry output");
     });

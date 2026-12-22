@@ -212,7 +212,7 @@ func (s *ActionsService) ImportBrewfile(ctx context.Context, filePath string, cl
 		msg := s.getBackendMsg("backend.brewfile.failed", map[string]string{"name": name, "error": err.Error()})
 		s.eventEmitter.Emit("brewfileImportProgress", msg)
 		s.eventEmitter.Emit("brewfileImportComplete", msg)
-		return msg
+		return outcome(failed, msg)
 	}
 
 	// system.CommandContext puts brew in its own process group, so a timeout,
@@ -230,17 +230,17 @@ func (s *ActionsService) ImportBrewfile(ctx context.Context, filePath string, cl
 		msg := s.cancelledMessage(name)
 		s.eventEmitter.Emit("brewfileImportProgress", msg)
 		s.eventEmitter.Emit("brewfileImportComplete", msg)
-		return msg
+		return outcome(cancelled, msg)
 	}
 	if err != nil {
 		msg := s.getBackendMsg("backend.brewfile.failed", map[string]string{"name": name, "error": s.runErrorDetail(stderrText, err)})
 		s.eventEmitter.Emit("brewfileImportProgress", msg)
 		s.eventEmitter.Emit("brewfileImportComplete", msg)
-		return msg
+		return outcome(failed, msg)
 	}
 
 	msg := s.getBackendMsg("backend.brewfile.success", map[string]string{"name": name})
 	s.eventEmitter.Emit("brewfileImportProgress", msg)
 	s.eventEmitter.Emit("brewfileImportComplete", msg)
-	return msg
+	return outcome(completed, msg)
 }

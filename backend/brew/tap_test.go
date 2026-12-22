@@ -73,7 +73,7 @@ func TestCancelledInstallIsNotAFailure(t *testing.T) {
 	if trust := emitter.data("packageInstallTrustRequired"); len(trust) != 0 {
 		t.Errorf("a cancelled install asked to trust %q", trust)
 	}
-	if complete := emitter.data("packageInstallComplete"); len(complete) != 1 || complete[0] != result {
+	if complete := emitter.data("packageInstallComplete"); len(complete) != 1 || complete[0] != outcome(cancelled, result) {
 		t.Errorf("complete events = %q, want [%q]", complete, result)
 	}
 	// The session log must not get an "ERROR:" entry: the UI shows an error

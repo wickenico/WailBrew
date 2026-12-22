@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { useModalA11y } from "../hooks/useModalA11y";
+import type { OperationStatus } from "../utils/operationResult";
 
 // GitHub silently truncates very long prefilled issue bodies, so the embedded
 // log is capped and cut from the end (the most recent, most relevant entries).
@@ -24,8 +25,7 @@ interface LogDialogProps {
     log: string | null;
     onClose: () => void;
     isRunning?: boolean;
-    /** The operation did not succeed: the badge says so instead of "Completed". */
-    failed?: boolean;
+    status?: OperationStatus | null;
     /** Shown as a "Cancel operation" button while `isRunning`; aborts the running command. */
     onCancel?: () => void;
     clickablePackages?: string[];
@@ -54,7 +54,7 @@ const LogDialog: React.FC<LogDialogProps> = ({
     log,
     onClose,
     isRunning = false,
-    failed = false,
+    status = null,
     onCancel,
     clickablePackages = [],
     onPackageClick,
@@ -276,11 +276,7 @@ const LogDialog: React.FC<LogDialogProps> = ({
             >
                 {/* Announces when a running command finishes. */}
                 <span className="sr-only" role="status">
-                    {isRunning
-                        ? t("logDialog.running")
-                        : log
-                          ? t(failed ? "logDialog.failed" : "logDialog.completed")
-                          : ""}
+                    {isRunning ? t("logDialog.running") : log && status ? t(`logDialog.${status}`) : ""}
                 </span>
                 {/* Title and badge - left aligned with badge beside */}
                 <div className="log-dialog-header">
@@ -295,8 +291,8 @@ const LogDialog: React.FC<LogDialogProps> = ({
                                     display: "inline-block",
                                     width: "12px",
                                     height: "12px",
-                                    border: "2px solid rgba(76, 175, 80, 0.3)",
-                                    borderTopColor: "#4CAF50",
+                                    border: "2px solid rgba(33, 150, 243, 0.3)",
+                                    borderTopColor: "var(--accent-text)",
                                     borderRadius: "50%",
                                     animation: "spin 1s linear infinite",
                                 }}
@@ -304,10 +300,10 @@ const LogDialog: React.FC<LogDialogProps> = ({
                             <span>{t("logDialog.running")}</span>
                         </div>
                     )}
-                    {!isRunning && log && (
-                        <div className={`log-dialog-badge ${failed ? "failed" : "completed"}`}>
-                            <span>{failed ? "✕" : "✓"}</span>
-                            <span>{t(failed ? "logDialog.failed" : "logDialog.completed")}</span>
+                    {!isRunning && log && status && (
+                        <div className={`log-dialog-badge ${status}`}>
+                            <span>{status === "failed" ? "✕" : status === "cancelled" ? "■" : "✓"}</span>
+                            <span>{t(`logDialog.${status}`)}</span>
                         </div>
                     )}
                     {entries && entries.length > 0 && (

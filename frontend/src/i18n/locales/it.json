@@ -200,6 +200,7 @@
     "toggleAsDependency": "Attiva/disattiva il filtro: installati come dipendenze"
   },
   "logDialog": {
+    "cancelled": "Annullato",
     "running": "In esecuzione…",
     "completed": "Completato",
     "copy": "Copia",

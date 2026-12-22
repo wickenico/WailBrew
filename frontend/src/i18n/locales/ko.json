@@ -200,6 +200,7 @@
     "toggleAsDependency": "필터 전환: 의존성으로 설치됨"
   },
   "logDialog": {
+    "cancelled": "취소됨",
     "running": "실행 중...",
     "completed": "완료",
     "copy": "복사",

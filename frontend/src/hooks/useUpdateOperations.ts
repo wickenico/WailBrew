@@ -73,10 +73,6 @@ export function useUpdateOperations(options: UpdateOptions) {
     const revealRunningUpdate = () =>
         optionsRef.current.revealIfRunning(isUpdateRunning, updateOp, "dialogs.updateAlreadyRunning");
 
-    const recordIfSucceeded = (finalMessage: string, count: number) => {
-        if (finalMessage.startsWith("✅")) optionsRef.current.recordUpdates(count);
-    };
-
     const isQueued = (target: string) => upgradeQueue.some((queued) => packageTarget(queued) === target);
 
     const removeFromUpgradeQueue = (target: string) =>
@@ -164,9 +160,9 @@ export function useUpdateOperations(options: UpdateOptions) {
                 );
             },
             "packageUpdateComplete",
-            async (finalMessage: string) => {
+            async (finalMessage, status) => {
                 updateOp.resultRef.current = finalMessage;
-                recordIfSucceeded(finalMessage, 1);
+                if (status === "completed") optionsRef.current.recordUpdates(1);
                 // Clear cache and update the package lists after the update. A
                 // failed refresh must not leave the dialog in its running state.
                 try {
@@ -179,7 +175,7 @@ export function useUpdateOperations(options: UpdateOptions) {
                         optionsRef.current.setCasks(installedCaskEntries(installedCasks));
                     }
 
-                    await runAutoCleanupIfEnabled();
+                    if (status === "completed") await runAutoCleanupIfEnabled();
                 } catch (error) {
                     console.error("Refreshing after the update failed:", error);
                 } finally {
@@ -195,7 +191,7 @@ export function useUpdateOperations(options: UpdateOptions) {
             updateOp.resultRef.current = errorMsg;
             setUpdateLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
             setIsUpdateRunning(false);
-            listeners.stop();
+            listeners.fail();
         }
     };
 
@@ -258,12 +254,15 @@ export function useUpdateOperations(options: UpdateOptions) {
                 );
             },
             "packageUpdateComplete",
-            async (finalMessage: string) => {
+            async (finalMessage, status) => {
                 updateOp.resultRef.current = finalMessage;
-                recordIfSucceeded(finalMessage, outdatedCount);
-                await optionsRef.current.refreshPackages();
-                await runAutoCleanupIfEnabled();
-                setIsUpdateRunning(false);
+                if (status === "completed") optionsRef.current.recordUpdates(outdatedCount);
+                try {
+                    await optionsRef.current.refreshPackages();
+                    if (status === "completed") await runAutoCleanupIfEnabled();
+                } finally {
+                    setIsUpdateRunning(false);
+                }
                 setCurrentlyUpdatingPackage(null);
             },
         );
@@ -278,7 +277,7 @@ export function useUpdateOperations(options: UpdateOptions) {
             setUpdateLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
             setIsUpdateRunning(false);
             setCurrentlyUpdatingPackage(null);
-            listeners.stop();
+            listeners.fail();
         }
     };
 
@@ -319,14 +318,17 @@ export function useUpdateOperations(options: UpdateOptions) {
                 setUpdateLogs((prevLogs) => (prevLogs ? `${prevLogs}\n${progress}` : progress));
             },
             "packageUpdateComplete",
-            async (finalMessage: string) => {
+            async (finalMessage, status) => {
                 updateOp.resultRef.current = finalMessage;
-                recordIfSucceeded(finalMessage, selectedTargets.length);
-                await optionsRef.current.refreshPackages();
-                await runAutoCleanupIfEnabled();
-                setIsUpdateRunning(false);
+                if (status === "completed") optionsRef.current.recordUpdates(selectedTargets.length);
+                try {
+                    await optionsRef.current.refreshPackages();
+                    if (status === "completed") await runAutoCleanupIfEnabled();
+                } finally {
+                    setIsUpdateRunning(false);
+                }
                 // Clear selections after successful update
-                optionsRef.current.clearSelectedPackages();
+                if (status === "completed") optionsRef.current.clearSelectedPackages();
             },
         );
 
@@ -337,7 +339,7 @@ export function useUpdateOperations(options: UpdateOptions) {
             updateOp.resultRef.current = errorMsg;
             setUpdateLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
             setIsUpdateRunning(false);
-            listeners.stop();
+            listeners.fail();
         }
     };
 
@@ -369,6 +371,7 @@ export function useUpdateOperations(options: UpdateOptions) {
     };
 
     return {
+        updateStatus: listeners.status,
         showUpdateConfirm,
         showUpdateAllConfirm,
         showUpdateSelectedConfirm,

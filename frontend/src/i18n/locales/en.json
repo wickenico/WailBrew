@@ -200,6 +200,7 @@
     "toggleAsDependency": "Toggle filter: installed as dependency"
   },
   "logDialog": {
+    "cancelled": "Cancelled",
     "running": "Running...",
     "completed": "Completed",
     "copy": "Copy",

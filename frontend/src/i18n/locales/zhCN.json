@@ -200,6 +200,7 @@
     "toggleAsDependency": "切换筛选：作为依赖安装"
   },
   "logDialog": {
+    "cancelled": "已取消",
     "running": "正在执行...",
     "completed": "已完成",
     "copy": "复制",

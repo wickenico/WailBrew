@@ -168,27 +168,27 @@ func (s *ServicesService) runServiceAction(ctx context.Context, action, name str
 	case phaseStdoutPipe:
 		errorMsg := s.getBackendMsg("backend.errors.creatingPipe", map[string]string{"error": err.Error()})
 		s.eventEmitter.Emit("serviceActionProgress", errorMsg)
-		s.eventEmitter.Emit("serviceActionComplete", errorMsg)
+		s.eventEmitter.Emit("serviceActionComplete", outcome(statusFor(err), errorMsg))
 		return errorMsg
 	case phaseStderrPipe:
 		errorMsg := s.getBackendMsg("backend.errors.creatingErrorPipe", map[string]string{"error": err.Error()})
 		s.eventEmitter.Emit("serviceActionProgress", errorMsg)
-		s.eventEmitter.Emit("serviceActionComplete", errorMsg)
+		s.eventEmitter.Emit("serviceActionComplete", outcome(statusFor(err), errorMsg))
 		return errorMsg
 	case phaseStart:
 		errorMsg := s.getBackendMsg("backend.errors.startingService", map[string]string{"error": err.Error()})
 		s.eventEmitter.Emit("serviceActionProgress", errorMsg)
-		s.eventEmitter.Emit("serviceActionComplete", errorMsg)
+		s.eventEmitter.Emit("serviceActionComplete", outcome(statusFor(err), errorMsg))
 		return errorMsg
 	case phaseRun:
 		errorMsg := s.getBackendMsg("backend.service.failed", map[string]string{"action": action, "name": name, "error": err.Error()})
 		s.eventEmitter.Emit("serviceActionProgress", errorMsg)
-		s.eventEmitter.Emit("serviceActionComplete", errorMsg)
+		s.eventEmitter.Emit("serviceActionComplete", outcome(statusFor(err), errorMsg))
 		return errorMsg
 	}
 
 	successMsg := s.getBackendMsg("backend.service.success", msgParams)
 	s.eventEmitter.Emit("serviceActionProgress", successMsg)
-	s.eventEmitter.Emit("serviceActionComplete", successMsg)
+	s.eventEmitter.Emit("serviceActionComplete", outcome(statusFor(err), successMsg))
 	return successMsg
 }

@@ -200,6 +200,7 @@
     "toggleAsDependency": "切換篩選：作為相依套件安裝"
   },
   "logDialog": {
+    "cancelled": "已取消",
     "running": "執行中...",
     "completed": "已完成",
     "copy": "複製",
