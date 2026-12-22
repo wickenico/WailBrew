@@ -107,7 +107,7 @@ const HeaderRow: React.FC<HeaderRowProps> = ({
         } else if (e.key === "ArrowDown" && showHistory && searchHistory.length > 0) {
             e.preventDefault();
             // Focus first history item
-            const firstItem = containerRef.current?.querySelector(".search-history-item") as HTMLElement;
+            const firstItem = containerRef.current?.querySelector(".search-history-select") as HTMLElement;
             firstItem?.focus();
         }
     };
@@ -213,7 +213,8 @@ const HeaderRow: React.FC<HeaderRowProps> = ({
                 <h3>{title}</h3>
             </div>
             <div className="header-actions">{actions}</div>
-            <div className="search-container-wrapper" ref={containerRef}>
+            {/* biome-ignore lint/a11y/noStaticElementInteractions: observe focus leaving the group, not an interactive wrapper */}
+            <div className="search-container-wrapper" ref={containerRef} onBlur={handleBlur}>
                 <div className="search-container">
                     <span className="search-icon">
                         <Search size={16} />
@@ -223,10 +224,10 @@ const HeaderRow: React.FC<HeaderRowProps> = ({
                         type="text"
                         className="search-input"
                         placeholder={searchPlaceholder}
+                        aria-label={searchPlaceholder}
                         value={searchQuery}
                         onChange={(e) => handleSearchChange(e.target.value)}
                         onFocus={handleFocus}
-                        onBlur={handleBlur}
                         onKeyDown={handleKeyDown}
                     />
                     {!searchQuery && <span className="search-shortcut-hint">{shortcutKey}</span>}
@@ -251,52 +252,52 @@ const HeaderRow: React.FC<HeaderRowProps> = ({
                         {searchHistory
                             .filter((item) => !searchQuery || item.toLowerCase().includes(searchQuery.toLowerCase()))
                             .map((item) => (
-                                <div
-                                    key={item}
-                                    role="button"
-                                    tabIndex={0}
-                                    className="search-history-item"
-                                    onClick={() => handleSelectHistory(item)}
-                                    onKeyDown={(e) => {
-                                        if (e.key === "Enter" || e.key === " ") {
-                                            e.preventDefault();
-                                            handleSelectHistory(item);
-                                        } else if (e.key === "ArrowDown") {
-                                            e.preventDefault();
-                                            const next = e.currentTarget.nextElementSibling as HTMLElement;
-                                            next?.focus();
-                                        } else if (e.key === "ArrowUp") {
-                                            e.preventDefault();
-                                            const prev = e.currentTarget.previousElementSibling as HTMLElement;
-                                            prev?.focus();
-                                            if (!prev) {
+                                <div key={item} className="search-history-item">
+                                    <button
+                                        type="button"
+                                        className="search-history-select"
+                                        onClick={() => handleSelectHistory(item)}
+                                        onKeyDown={(e) => {
+                                            const row = e.currentTarget.parentElement;
+                                            if (e.key === "ArrowDown") {
+                                                e.preventDefault();
+                                                row?.nextElementSibling
+                                                    ?.querySelector<HTMLButtonElement>(".search-history-select")
+                                                    ?.focus();
+                                            } else if (e.key === "ArrowUp") {
+                                                e.preventDefault();
+                                                const previous =
+                                                    row?.previousElementSibling?.querySelector<HTMLButtonElement>(
+                                                        ".search-history-select",
+                                                    );
+                                                (previous ?? searchInputRef.current)?.focus();
+                                            } else if (e.key === "Escape") {
                                                 searchInputRef.current?.focus();
+                                                setShowHistory(false);
                                             }
-                                        }
-                                    }}
-                                >
-                                    <Search size={14} />
-                                    <span className="search-history-item-text">{item}</span>
+                                        }}
+                                    >
+                                        <Search size={14} />
+                                        <span className="search-history-item-text">{item}</span>
+                                    </button>
                                     <button
                                         type="button"
                                         className="search-history-remove"
                                         onClick={(e) => {
-                                            e.stopPropagation();
-                                            e.preventDefault();
+                                            const row = e.currentTarget.parentElement;
+                                            const next =
+                                                row?.nextElementSibling?.querySelector<HTMLButtonElement>(
+                                                    ".search-history-select",
+                                                );
+                                            const previous =
+                                                row?.previousElementSibling?.querySelector<HTMLButtonElement>(
+                                                    ".search-history-select",
+                                                );
+                                            (next ?? previous ?? searchInputRef.current)?.focus();
                                             handleRemoveHistory(e, item);
                                         }}
-                                        onMouseDown={(e) => {
-                                            e.stopPropagation();
-                                            e.preventDefault();
-                                        }}
-                                        onKeyDown={(e) => {
-                                            if (e.key === "Enter" || e.key === " ") {
-                                                e.preventDefault();
-                                                e.stopPropagation();
-                                                handleRemoveHistory(e, item);
-                                            }
-                                        }}
                                         title={t("search.removeFromHistory", { item })}
+                                        aria-label={t("search.removeFromHistory", { item })}
                                     >
                                         <Trash2 size={14} />
                                     </button>

@@ -1126,7 +1126,7 @@ var validLandingTabs = map[string]bool{
 
 func (a *App) GetLandingTab() string {
 	cfg := a.config.Snapshot()
-	if cfg.LandingTab == "" {
+	if !validLandingTabs[cfg.LandingTab] {
 		return "installed"
 	}
 	return cfg.LandingTab

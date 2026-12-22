@@ -44,13 +44,14 @@ export default function PackageInfoDialog({
         sections.some((section) => section.title === "Artifacts") ||
         /✔\s+\([^)]+\):/.test(parsed?.headline || "");
     useModalA11y(open, onClose, boxRef);
+    // biome-ignore lint/correctness/useExhaustiveDependencies: reset inspector state when package identity changes.
     useEffect(() => {
         if (open) {
             setView("overview");
             setFiles(null);
             setCopied(false);
         }
-    }, [open, packageEntry?.name]);
+    }, [open, name, packageEntry?.fullName, isCask]);
     const switchView = (next: typeof view) => {
         setView(next);
         setCopied(false);

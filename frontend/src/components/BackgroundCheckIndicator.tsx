@@ -1,6 +1,6 @@
 import { Loader2, Timer } from "lucide-react";
 import type React from "react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import ReactDOM from "react-dom";
 import { useTranslation } from "react-i18next";
 import "./BackgroundCheckIndicator.css";
@@ -17,15 +17,18 @@ const BackgroundCheckIndicator: React.FC<BackgroundCheckIndicatorProps> = ({ isR
     const [tooltipText, setTooltipText] = useState("");
     const iconRef = useRef<HTMLButtonElement>(null);
 
-    const formatCountdown = (seconds: number): string => {
-        if (seconds <= 0) return t("backgroundCheck.checkingNow");
-        const minutes = Math.floor(seconds / 60);
-        const remainingSeconds = seconds % 60;
-        if (minutes > 0) {
-            return t("backgroundCheck.nextCheckIn", { minutes, seconds: remainingSeconds });
-        }
-        return t("backgroundCheck.nextCheckInSeconds", { seconds: remainingSeconds });
-    };
+    const formatCountdown = useCallback(
+        (seconds: number): string => {
+            if (seconds <= 0) return t("backgroundCheck.checkingNow");
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+            if (minutes > 0) {
+                return t("backgroundCheck.nextCheckIn", { minutes, seconds: remainingSeconds });
+            }
+            return t("backgroundCheck.nextCheckInSeconds", { seconds: remainingSeconds });
+        },
+        [t],
+    );
 
     useEffect(() => {
         if (showTooltip && iconRef.current) {
@@ -47,8 +50,7 @@ const BackgroundCheckIndicator: React.FC<BackgroundCheckIndicatorProps> = ({ isR
 
             return () => clearInterval(interval);
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [showTooltip]);
+    }, [showTooltip, formatCountdown, getSecondsUntilNextCheck]);
 
     return (
         <button

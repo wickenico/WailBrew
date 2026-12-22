@@ -22,11 +22,7 @@ interface Options {
  * away from the cursor.)
  */
 export function useColumnResize({ columnKeys, getDefaultWidth, leadingColumns = 0 }: Options) {
-    const defaultWidths = useCallback(
-        () => Object.fromEntries(columnKeys.map((key) => [key, getDefaultWidth(key)])),
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-        [columnKeys.join(","), getDefaultWidth],
-    );
+    const defaultWidths = () => Object.fromEntries(columnKeys.map((key) => [key, getDefaultWidth(key)]));
     const [columnWidths, setColumnWidths] = useState<Record<string, string>>(defaultWidths);
     const suppressNextClickRef = useRef(false);
 

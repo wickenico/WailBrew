@@ -21,7 +21,15 @@ export function useModalA11y(open: boolean, onClose: () => void, containerRef: R
 
         const container = containerRef.current;
         const getFocusable = (): HTMLElement[] =>
-            container ? Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)) : [];
+            container
+                ? Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+                      (item) =>
+                          !item.closest("[inert], [hidden]") &&
+                          !item.matches(":disabled") &&
+                          item.getClientRects().length > 0 &&
+                          getComputedStyle(item).visibility !== "hidden",
+                  )
+                : [];
 
         const focusables = getFocusable();
         (focusables[0] ?? container)?.focus({ preventScroll: true });
@@ -66,5 +74,5 @@ export function useModalA11y(open: boolean, onClose: () => void, containerRef: R
         // identity change on every parent render doesn't tear down and
         // re-arm the trap (which was stealing focus back mid-interaction).
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [open]);
+    }, [open, containerRef]);
 }

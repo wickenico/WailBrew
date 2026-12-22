@@ -1,6 +1,6 @@
 import { Browser } from "@wailsio/runtime";
 import type React from "react";
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import {
@@ -113,7 +113,7 @@ const cancelRunningOperations = () => {
 };
 
 const WailBrewApp = () => {
-    const { t, i18n } = useTranslation();
+    const { t } = useTranslation();
     const [packages, setPackages] = useState<PackageEntry[]>([]);
     const [casks, setCasks] = useState<PackageEntry[]>([]);
     const [updatablePackages, setUpdatablePackages] = useState<PackageEntry[]>([]);
@@ -122,7 +122,12 @@ const WailBrewApp = () => {
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string>("");
     const { hasXcodeLicenseError, clearXcodeLicenseError } = useXcodeLicenseError();
-    const [view, setView] = useState<View>("installed");
+    const [view, setInitialView] = useState<View>("installed");
+    const navigatedRef = useRef(false);
+    const setView = useCallback((next: View) => {
+        navigatedRef.current = true;
+        setInitialView(next);
+    }, []);
     const {
         brewLocationSuggestion,
         brewNotInstalled,
@@ -260,11 +265,15 @@ const WailBrewApp = () => {
     } = useSidebar();
 
     useEffect(() => {
+        let cancelled = false;
         GetLandingTab()
             .then((tab) => {
-                if (tab) setView(tab as typeof view);
+                if (!cancelled && !navigatedRef.current && tab) setInitialView(tab as View);
             })
             .catch(() => {});
+        return () => {
+            cancelled = true;
+        };
     }, []);
 
     const startupUpdatePending = useStartupData({
@@ -380,7 +389,6 @@ const WailBrewApp = () => {
         appManagementBlockedApp: uninstallBlockedApp,
         dismissAppManagementBlocked: dismissUninstallBlocked,
         uninstallOp,
-        revealRunningUninstall,
         handleUninstallPackage,
         requestFormulaUninstall,
         handleToggleZapUninstall,
@@ -471,22 +479,6 @@ const WailBrewApp = () => {
         cancelBrewfilePreview,
     } = useBrewfileImport({ refreshPackages: () => handleRefreshPackages() });
 
-    // Apply pending dependency selection once allPackages has finished loading
-    useEffect(() => {
-        if (!allPackagesLoaded || !pendingDependencyRef.current) return;
-        const name = pendingDependencyRef.current;
-        pendingDependencyRef.current = null;
-        const pkg = allPackages.find((p) => p.name === name) ||
-            packages.find((p) => p.name === name) || {
-                name,
-                installedVersion: "",
-                isInstalled: false,
-            };
-        // Small tick to let the table render its rows before scrolling
-        setTimeout(() => handleSelect(pkg), 50);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [allPackagesLoaded, allPackages]);
-
     // Refs for PackageTable components to focus on Cmd+T
     const packageTableRef = useRef<import("./components/PackageTable").PackageTableRef | null>(null);
 
@@ -520,6 +512,7 @@ const WailBrewApp = () => {
     });
 
     // Clear search query when view changes
+    // biome-ignore lint/correctness/useExhaustiveDependencies: reset search on navigation.
     useEffect(() => {
         setSearchQuery("");
     }, [view]);
@@ -676,6 +669,25 @@ const WailBrewApp = () => {
             leavesPackages.find((p) => p.name === name) ||
             allPackages.find((p) => p.name === name),
     });
+
+    // Apply pending dependency selection once allPackages has finished loading
+    const selectPendingDependency = useEffectEvent(() => {
+        if (!allPackagesLoaded || !pendingDependencyRef.current) return;
+        const name = pendingDependencyRef.current;
+        pendingDependencyRef.current = null;
+        const pkg = allPackages.find((p) => p.name === name) ||
+            packages.find((p) => p.name === name) || {
+                name,
+                installedVersion: "",
+                isInstalled: false,
+            };
+        // Small tick to let the table render its rows before scrolling
+        setTimeout(() => handleSelect(pkg), 50);
+    });
+    // biome-ignore lint/correctness/useExhaustiveDependencies: wait for the catalogue to become available.
+    useEffect(() => {
+        selectPendingDependency();
+    }, [allPackagesLoaded, allPackages]);
 
     const handleRepositorySelect = (repo: RepositoryEntry) => {
         selectRepository(repo);

@@ -52,7 +52,6 @@ export function useStartupData(options: StartupDataOptions) {
     const tRef = useRef(t);
     tRef.current = t;
 
-    // biome-ignore lint/correctness/useExhaustiveDependencies: runs once on mount, current values come through refs
     useEffect(() => {
         const o = () => optionsRef.current;
 

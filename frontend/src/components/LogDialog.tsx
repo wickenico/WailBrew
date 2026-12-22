@@ -104,6 +104,7 @@ const LogDialog: React.FC<LogDialogProps> = ({
     };
 
     // Auto-scroll to bottom when log content changes
+    // biome-ignore lint/correctness/useExhaustiveDependencies: log changes trigger scrolling even with the same DOM ref.
     useEffect(() => {
         if (logRef.current) {
             logRef.current.scrollTop = logRef.current.scrollHeight;

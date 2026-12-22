@@ -14,6 +14,7 @@ const ServiceInfo: React.FC<ServiceInfoProps> = ({ service }) => {
     const [copied, setCopied] = useState(false);
 
     // Reset the copied indicator when the selected service changes.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: reset feedback on service or PID changes.
     useEffect(() => {
         setCopied(false);
     }, [service?.name, service?.pid]);

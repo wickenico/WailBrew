@@ -43,10 +43,10 @@ export function PackageListLayout({
                 onClearSearch={() => onSearchChange("")}
             />
             {toolbar}
-            {errors.map(
-                (message, index) =>
+            {Array.from(new Set(errors)).map(
+                (message) =>
                     message && (
-                        <div key={`${index}-${message}`} className="result error">
+                        <div key={message} className="result error" role="alert">
                             {message}
                         </div>
                     ),

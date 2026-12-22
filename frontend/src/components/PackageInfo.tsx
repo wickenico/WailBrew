@@ -1,7 +1,7 @@
 import { Browser } from "@wailsio/runtime";
 import { BarChart3, Calendar, ChevronDown, ExternalLink, GitBranch, Package, TrendingUp } from "lucide-react";
 import type React from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { GetInstalledDependencies, GetInstalledDependents } from "../../bindings/WailBrew/app";
 import type { PackageEntry, Vulnerability } from "../types";
@@ -32,7 +32,14 @@ interface CacheEntry {
 }
 const analyticsCache = new Map<string, CacheEntry>();
 
-const PackageInfo: React.FC<PackageInfoProps> = ({
+const PackageInfo: React.FC<PackageInfoProps> = (props) => {
+    const entry = props.packageEntry;
+    // Reset per-package state on identity changes, including formula/cask name collisions.
+    const key = entry ? JSON.stringify([packageTarget(entry), entry.isCask]) : "empty";
+    return <PackageInfoContent key={key} {...props} />;
+};
+
+const PackageInfoContent: React.FC<PackageInfoProps> = ({
     packageEntry,
     loadingDetailsFor,
     view,
@@ -56,13 +63,6 @@ const PackageInfo: React.FC<PackageInfoProps> = ({
     const dependencies = packageEntry?.dependencies || [];
     const conflicts = packageEntry?.conflicts?.filter(Boolean) || [];
 
-    const activateOnKey = (e: React.KeyboardEvent, action: () => void) => {
-        if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            action();
-        }
-    };
-
     const isValidUrl = (url: string) => url && (url.startsWith("http://") || url.startsWith("https://"));
 
     const shortenUrl = (url: string) => {
@@ -75,16 +75,16 @@ const PackageInfo: React.FC<PackageInfoProps> = ({
     };
 
     // Analytics fetch — with cache + isCask-aware endpoint selection
-    const fetchRef = useRef<string | null>(null);
+    const name = packageEntry ? packageTarget(packageEntry) : "";
+    const isCask = packageEntry?.isCask;
+    const cacheKey = JSON.stringify([name, isCask]);
     useEffect(() => {
-        if (!packageEntry?.name) {
+        if (!name) {
             setAnalytics(null);
             setBrewPageUrl(null);
             return;
         }
 
-        const name = packageTarget(packageEntry);
-        fetchRef.current = name;
         if (name.includes("/")) {
             setAnalytics(null);
             setBrewPageUrl(null);
@@ -93,7 +93,7 @@ const PackageInfo: React.FC<PackageInfoProps> = ({
         }
 
         // Cache hit → instant, no network needed
-        const cached = analyticsCache.get(name);
+        const cached = analyticsCache.get(cacheKey);
         if (cached) {
             setAnalytics(cached.analytics);
             setBrewPageUrl(cached.brewPageUrl);
@@ -102,13 +102,14 @@ const PackageInfo: React.FC<PackageInfoProps> = ({
         }
 
         setLoadingAnalytics(true);
+        let cancelled = false;
 
         const fetchAnalytics = async () => {
             try {
                 let analytics: AnalyticsData | null = null;
                 let brewPageUrl: string | null = null;
 
-                if (packageEntry.isCask === true) {
+                if (isCask === true) {
                     // Known cask → single targeted request
                     const res = await fetch(`https://formulae.brew.sh/api/cask/${name}.json`);
                     if (res.ok) {
@@ -116,7 +117,7 @@ const PackageInfo: React.FC<PackageInfoProps> = ({
                         analytics = data.analytics?.install ? data.analytics : null;
                         brewPageUrl = `https://formulae.brew.sh/cask/${name}`;
                     }
-                } else if (packageEntry.isCask === false) {
+                } else if (isCask === false) {
                     // Known formula → single targeted request
                     const res = await fetch(`https://formulae.brew.sh/api/formula/${name}.json`);
                     if (res.ok) {
@@ -141,60 +142,73 @@ const PackageInfo: React.FC<PackageInfoProps> = ({
                     }
                 }
 
-                // Only apply if this fetch is still the current one (no stale updates)
-                if (fetchRef.current !== name) return;
+                // Ignore results after the package changes or the inspector closes.
+                if (cancelled) return;
 
-                analyticsCache.set(name, { analytics, brewPageUrl });
+                analyticsCache.set(cacheKey, { analytics, brewPageUrl });
                 setAnalytics(analytics);
                 setBrewPageUrl(brewPageUrl);
             } catch {
-                if (fetchRef.current !== name) return;
-                analyticsCache.set(name, { analytics: null, brewPageUrl: null });
+                if (cancelled) return;
+                analyticsCache.set(cacheKey, { analytics: null, brewPageUrl: null });
                 setAnalytics(null);
                 setBrewPageUrl(null);
             } finally {
-                if (fetchRef.current === name) setLoadingAnalytics(false);
+                if (!cancelled) setLoadingAnalytics(false);
             }
         };
 
         fetchAnalytics();
-    }, [packageEntry?.name, packageEntry?.fullName, packageEntry?.isCask]);
-
-    // Reset installed deps/dependents when package changes
-    useEffect(() => {
-        setShowInstalledDeps(false);
-        setInstalledDeps([]);
-        setShowInstalledDependents(false);
-        setInstalledDependents([]);
-    }, [packageEntry?.name, packageEntry?.fullName]);
+        return () => {
+            cancelled = true;
+        };
+    }, [name, isCask, cacheKey]);
 
     // Fetch installed dependencies when panel is opened
     useEffect(() => {
-        if (!showInstalledDeps || !packageEntry?.name) return;
+        if (!showInstalledDeps || !name) return;
+        let cancelled = false;
         setLoadingInstalledDeps(true);
         setInstalledDepsError("");
-        GetInstalledDependencies(packageTarget(packageEntry))
-            .then((deps) => setInstalledDeps(deps ?? []))
+        GetInstalledDependencies(name)
+            .then((deps) => {
+                if (!cancelled) setInstalledDeps(deps ?? []);
+            })
             .catch((error) => {
+                if (cancelled) return;
                 setInstalledDeps([]);
                 setInstalledDepsError(errorMessage(error));
             })
-            .finally(() => setLoadingInstalledDeps(false));
-    }, [showInstalledDeps, packageEntry?.name, packageEntry?.fullName]);
+            .finally(() => {
+                if (!cancelled) setLoadingInstalledDeps(false);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [showInstalledDeps, name]);
 
     // Fetch installed dependents (brew uses --installed) when panel is opened
     useEffect(() => {
-        if (!showInstalledDependents || !packageEntry?.name) return;
+        if (!showInstalledDependents || !name) return;
+        let cancelled = false;
         setLoadingInstalledDependents(true);
         setInstalledDependentsError("");
-        GetInstalledDependents(packageTarget(packageEntry))
-            .then((deps) => setInstalledDependents(deps ?? []))
+        GetInstalledDependents(name)
+            .then((deps) => {
+                if (!cancelled) setInstalledDependents(deps ?? []);
+            })
             .catch((error) => {
+                if (cancelled) return;
                 setInstalledDependents([]);
                 setInstalledDependentsError(errorMessage(error));
             })
-            .finally(() => setLoadingInstalledDependents(false));
-    }, [showInstalledDependents, packageEntry?.name, packageEntry?.fullName]);
+            .finally(() => {
+                if (!cancelled) setLoadingInstalledDependents(false);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [showInstalledDependents, name]);
 
     const formatNumber = (num: number): string => num.toLocaleString();
 
@@ -296,17 +310,18 @@ const PackageInfo: React.FC<PackageInfoProps> = ({
                         {isLoading ? (
                             <span className="pi-skel pi-skel-url" />
                         ) : homepage && isValidUrl(homepage) ? (
-                            <span
+                            <a
                                 className="pi-link"
-                                onClick={() => Browser.OpenURL(homepage)}
-                                onKeyDown={(e) => activateOnKey(e, () => Browser.OpenURL(homepage))}
-                                role="link"
-                                tabIndex={0}
+                                href={homepage}
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    Browser.OpenURL(homepage);
+                                }}
                                 title={homepage}
                             >
                                 {shortenUrl(homepage)}
                                 <ExternalLink size={10} className="pi-link-icon" />
-                            </span>
+                            </a>
                         ) : (
                             <span className="pi-row-value" style={{ opacity: 0.35 }}>
                                 --
@@ -320,17 +335,18 @@ const PackageInfo: React.FC<PackageInfoProps> = ({
                         {loadingAnalytics ? (
                             <span className="pi-skel pi-skel-url" />
                         ) : brewPageUrl ? (
-                            <span
+                            <a
                                 className="pi-link"
-                                onClick={() => Browser.OpenURL(brewPageUrl)}
-                                onKeyDown={(e) => activateOnKey(e, () => Browser.OpenURL(brewPageUrl))}
-                                role="link"
-                                tabIndex={0}
+                                href={brewPageUrl}
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    Browser.OpenURL(brewPageUrl);
+                                }}
                                 title={brewPageUrl}
                             >
                                 {shortenUrl(brewPageUrl)}
                                 <ExternalLink size={10} className="pi-link-icon" />
-                            </span>
+                            </a>
                         ) : (
                             <span className="pi-row-value" style={{ opacity: 0.35 }}>
                                 --
@@ -353,17 +369,15 @@ const PackageInfo: React.FC<PackageInfoProps> = ({
                             ) : dependencies.length > 0 ? (
                                 dependencies.map((dep) =>
                                     onSelectDependency ? (
-                                        <span
+                                        <button
+                                            type="button"
                                             key={dep}
                                             className="pi-chip clickable"
                                             onClick={() => onSelectDependency(dep)}
-                                            onKeyDown={(e) => activateOnKey(e, () => onSelectDependency(dep))}
-                                            role="button"
-                                            tabIndex={0}
                                             title={dep}
                                         >
                                             {dep}
-                                        </span>
+                                        </button>
                                     ) : (
                                         <span key={dep} className="pi-chip" title={dep}>
                                             {dep}
@@ -384,17 +398,15 @@ const PackageInfo: React.FC<PackageInfoProps> = ({
                             <div className="pi-chips">
                                 {conflicts.map((c) =>
                                     onSelectDependency ? (
-                                        <span
+                                        <button
+                                            type="button"
                                             key={c}
                                             className="pi-chip conflict clickable"
                                             onClick={() => onSelectDependency(c)}
-                                            onKeyDown={(e) => activateOnKey(e, () => onSelectDependency(c))}
-                                            role="button"
-                                            tabIndex={0}
                                             title={c}
                                         >
                                             {c}
-                                        </span>
+                                        </button>
                                     ) : (
                                         <span key={c} className="pi-chip conflict" title={c}>
                                             {c}
@@ -440,17 +452,16 @@ const PackageInfo: React.FC<PackageInfoProps> = ({
                                         <span className="installed-dep-none">{t("packageInfo.installedDepsNone")}</span>
                                     ) : (
                                         installedDeps.map((dep) => (
-                                            <span
+                                            <button
+                                                type="button"
                                                 key={dep}
                                                 className="installed-dep-chip"
+                                                disabled={!onSelectDependency}
                                                 onClick={() => onSelectDependency?.(dep)}
-                                                onKeyDown={(e) => activateOnKey(e, () => onSelectDependency?.(dep))}
-                                                role="button"
-                                                tabIndex={0}
                                                 title={dep}
                                             >
                                                 {dep}
-                                            </span>
+                                            </button>
                                         ))
                                     )}
                                 </div>
@@ -492,17 +503,16 @@ const PackageInfo: React.FC<PackageInfoProps> = ({
                                         </span>
                                     ) : (
                                         installedDependents.map((dep) => (
-                                            <span
+                                            <button
+                                                type="button"
                                                 key={dep}
                                                 className="installed-dep-chip"
+                                                disabled={!onSelectDependency}
                                                 onClick={() => onSelectDependency?.(dep)}
-                                                onKeyDown={(e) => activateOnKey(e, () => onSelectDependency?.(dep))}
-                                                role="button"
-                                                tabIndex={0}
                                                 title={dep}
                                             >
                                                 {dep}
-                                            </span>
+                                            </button>
                                         ))
                                     )}
                                 </div>

@@ -76,7 +76,7 @@ export default function ConfigDirectorySetting() {
                 </div>
                 <ChevronRight className={`settings-card-chevron ${expanded ? "rotated" : ""}`} size={20} />
             </button>
-            <div className={`settings-card-content ${expanded ? "show" : ""}`}>
+            <div inert={!expanded} className={`settings-card-content ${expanded ? "show" : ""}`}>
                 <p className="settings-card-description">{t("settings.configDirectory.description")}</p>
                 {overridden && <p className="settings-info-box">{t("settings.configDirectory.overridden")}</p>}
                 <div className="settings-input-group">

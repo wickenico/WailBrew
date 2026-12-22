@@ -21,20 +21,15 @@ const AboutDialog: React.FC<AboutDialogProps> = ({ open, onClose, appVersion }) 
         Browser.OpenURL(url);
     };
 
-    const handleKeyDown = (e: React.KeyboardEvent, url: string) => {
-        if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            Browser.OpenURL(url);
-        }
-    };
-
     const projectLink = (url: string) => (
-        <span
+        // biome-ignore lint/a11y/useAnchorContent: Trans supplies the translated link text.
+        <a
             className="clickable-link"
-            onClick={() => handleLinkClick(url)}
-            onKeyDown={(e) => handleKeyDown(e, url)}
-            role="button"
-            tabIndex={0}
+            href={url}
+            onClick={(e) => {
+                e.preventDefault();
+                handleLinkClick(url);
+            }}
         />
     );
 
@@ -89,37 +84,40 @@ const AboutDialog: React.FC<AboutDialogProps> = ({ open, onClose, appVersion }) 
                             <h4>{t("about.links")}</h4>
                             <ul>
                                 <li>
-                                    <span
+                                    <a
                                         className="clickable-link"
-                                        onClick={() => handleLinkClick("https://wailbrew.app")}
-                                        onKeyDown={(e) => handleKeyDown(e, "https://wailbrew.app")}
-                                        role="button"
-                                        tabIndex={0}
+                                        href={"https://wailbrew.app"}
+                                        onClick={(e) => {
+                                            e.preventDefault();
+                                            handleLinkClick("https://wailbrew.app");
+                                        }}
                                     >
                                         {t("about.wailbrewWebsite")}
-                                    </span>
+                                    </a>
                                 </li>
                                 <li>
-                                    <span
+                                    <a
                                         className="clickable-link"
-                                        onClick={() => handleLinkClick("https://github.com/wickenico/WailBrew")}
-                                        onKeyDown={(e) => handleKeyDown(e, "https://github.com/wickenico/WailBrew")}
-                                        role="button"
-                                        tabIndex={0}
+                                        href={"https://github.com/wickenico/WailBrew"}
+                                        onClick={(e) => {
+                                            e.preventDefault();
+                                            handleLinkClick("https://github.com/wickenico/WailBrew");
+                                        }}
                                     >
                                         {t("about.githubRepo")}
-                                    </span>
+                                    </a>
                                 </li>
                                 <li>
-                                    <span
+                                    <a
                                         className="clickable-link"
-                                        onClick={() => handleLinkClick("https://brew.sh")}
-                                        onKeyDown={(e) => handleKeyDown(e, "https://brew.sh")}
-                                        role="button"
-                                        tabIndex={0}
+                                        href={"https://brew.sh"}
+                                        onClick={(e) => {
+                                            e.preventDefault();
+                                            handleLinkClick("https://brew.sh");
+                                        }}
                                     >
                                         {t("about.homebrewWebsite")}
-                                    </span>
+                                    </a>
                                 </li>
                             </ul>
                         </div>
@@ -143,19 +141,16 @@ const AboutDialog: React.FC<AboutDialogProps> = ({ open, onClose, appVersion }) 
                                 egesucu, ultrazg, viniciusmi00, appleboy, moseoh, EliShteinman, jferdi24
                             </p>
                             <p style={{ marginTop: "12px" }}>
-                                <span
+                                <a
                                     className="clickable-link"
-                                    onClick={() =>
-                                        handleLinkClick("https://github.com/wickenico/WailBrew/discussions/129")
-                                    }
-                                    onKeyDown={(e) =>
-                                        handleKeyDown(e, "https://github.com/wickenico/WailBrew/discussions/129")
-                                    }
-                                    role="button"
-                                    tabIndex={0}
+                                    href={"https://github.com/wickenico/WailBrew/discussions/129"}
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        handleLinkClick("https://github.com/wickenico/WailBrew/discussions/129");
+                                    }}
                                 >
                                     {t("about.improveTranslations")}
-                                </span>
+                                </a>
                             </p>
                         </div>
 

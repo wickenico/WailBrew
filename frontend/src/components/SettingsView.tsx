@@ -20,7 +20,7 @@ import {
     Trash2,
 } from "lucide-react";
 import type React from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import {
@@ -114,7 +114,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onRefreshPackages, onSortFa
     const [uninstallCaskWithZap, setUninstallCaskWithZap] = useState<boolean>(false);
     const [sortFavoritesToTop, setSortFavoritesToTop] = useState<boolean>(false);
 
-    useEffect(() => {
+    const loadSettings = useEffectEvent(() => {
         loadCurrentBrewPath();
         loadCurrentMirrorSource();
         loadCurrentOutdatedFlag();
@@ -129,6 +129,10 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onRefreshPackages, onSortFa
         loadAutoCleanup();
         loadUninstallCaskWithZap();
         loadSortFavoritesToTop();
+    });
+
+    useEffect(() => {
+        loadSettings();
     }, []);
 
     const loadCurrentBrewPath = async () => {
@@ -788,7 +792,10 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onRefreshPackages, onSortFa
                         />
                     </button>
 
-                    <div className={`settings-card-content ${isLandingTabExpanded ? "show" : ""}`}>
+                    <div
+                        inert={!isLandingTabExpanded}
+                        className={`settings-card-content ${isLandingTabExpanded ? "show" : ""}`}
+                    >
                         <p className="settings-card-description">{t("settings.landingTab.description")}</p>
 
                         <div className="settings-input-group">
@@ -980,7 +987,10 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onRefreshPackages, onSortFa
                         />
                     </button>
 
-                    <div className={`settings-card-content ${isBrewPathExpanded ? "show" : ""}`}>
+                    <div
+                        inert={!isBrewPathExpanded}
+                        className={`settings-card-content ${isBrewPathExpanded ? "show" : ""}`}
+                    >
                         <p className="settings-card-description">{t("settings.brewPath.description")}</p>
 
                         <div className="settings-input-group">
@@ -1059,7 +1069,10 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onRefreshPackages, onSortFa
                         />
                     </button>
 
-                    <div className={`settings-card-content ${isMirrorSourceExpanded ? "show" : ""}`}>
+                    <div
+                        inert={!isMirrorSourceExpanded}
+                        className={`settings-card-content ${isMirrorSourceExpanded ? "show" : ""}`}
+                    >
                         <p className="settings-card-description">{t("settings.mirrorSource.description")}</p>
 
                         <div className="settings-input-group">
@@ -1148,7 +1161,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onRefreshPackages, onSortFa
                         />
                     </button>
 
-                    <div className={`settings-card-content ${isProxyExpanded ? "show" : ""}`}>
+                    <div inert={!isProxyExpanded} className={`settings-card-content ${isProxyExpanded ? "show" : ""}`}>
                         <p className="settings-card-description">{t("settings.proxy.description")}</p>
 
                         <div className="settings-input-group">
@@ -1282,7 +1295,10 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onRefreshPackages, onSortFa
                         />
                     </button>
 
-                    <div className={`settings-card-content ${isOutdatedFlagExpanded ? "show" : ""}`}>
+                    <div
+                        inert={!isOutdatedFlagExpanded}
+                        className={`settings-card-content ${isOutdatedFlagExpanded ? "show" : ""}`}
+                    >
                         <p className="settings-card-description">{t("settings.outdatedFlag.description")}</p>
 
                         <div className="settings-input-group">
@@ -1359,7 +1375,10 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onRefreshPackages, onSortFa
                         />
                     </button>
 
-                    <div className={`settings-card-content ${isCaskAppDirExpanded ? "show" : ""}`}>
+                    <div
+                        inert={!isCaskAppDirExpanded}
+                        className={`settings-card-content ${isCaskAppDirExpanded ? "show" : ""}`}
+                    >
                         <p className="settings-card-description">{t("settings.caskAppDir.description")}</p>
 
                         <div className="settings-input-group">
@@ -1444,7 +1463,10 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onRefreshPackages, onSortFa
                         />
                     </button>
 
-                    <div className={`settings-card-content ${isAdvancedOptsExpanded ? "show" : ""}`}>
+                    <div
+                        inert={!isAdvancedOptsExpanded}
+                        className={`settings-card-content ${isAdvancedOptsExpanded ? "show" : ""}`}
+                    >
                         <p className="settings-card-description">{t("settings.advancedOptions.description")}</p>
 
                         <div className="settings-info-box" style={{ marginBottom: "1rem" }}>

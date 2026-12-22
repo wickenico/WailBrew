@@ -1,6 +1,6 @@
 import { HardDrive, PackageMinus, Sparkles } from "lucide-react";
 import type React from "react";
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { useTranslation } from "react-i18next";
 import "./CleanupView.css";
 
@@ -27,10 +27,10 @@ const CleanupView: React.FC<CleanupViewProps> = ({
 }) => {
     const { t } = useTranslation();
 
+    const checkEstimate = useEffectEvent(onCheckEstimate);
     // Check estimate when component mounts
     useEffect(() => {
-        onCheckEstimate();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        checkEstimate();
     }, []);
 
     const hasEstimate = !!cleanupEstimate && cleanupEstimate !== "0B";

@@ -341,12 +341,14 @@ export function usePackageRefresh(options: RefreshOptions) {
     // the current render's state.
     const syncInstalledStateRef = useRef(syncInstalledState);
     syncInstalledStateRef.current = syncInstalledState;
+    const runBackgroundCheckRef = useRef(runBackgroundCheckIfOverdue);
+    runBackgroundCheckRef.current = runBackgroundCheckIfOverdue;
     useEffect(() => {
         const onActivate = () => {
             if (document.visibilityState === "visible") {
                 void syncInstalledStateRef.current();
                 // Catch up on a background check that was skipped while hidden.
-                runBackgroundCheckIfOverdue();
+                runBackgroundCheckRef.current();
             }
         };
         window.addEventListener("focus", onActivate);

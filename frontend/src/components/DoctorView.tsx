@@ -60,24 +60,19 @@ const DoctorView: React.FC<DoctorViewProps> = ({
                             <div
                                 key={formula}
                                 className={`deprecated-formula-item ${selectedDeprecatedPackage?.name === formula ? "selected" : ""}`}
-                                onClick={() => onSelectDeprecated(formula)}
-                                role="button"
-                                tabIndex={0}
-                                onKeyDown={(e) => {
-                                    if (e.key === "Enter" || e.key === " ") {
-                                        e.preventDefault();
-                                        onSelectDeprecated(formula);
-                                    }
-                                }}
                             >
-                                <span className="deprecated-formula-name">{formula}</span>
+                                <button
+                                    type="button"
+                                    className="deprecated-formula-name"
+                                    aria-pressed={selectedDeprecatedPackage?.name === formula}
+                                    onClick={() => onSelectDeprecated(formula)}
+                                >
+                                    {formula}
+                                </button>
                                 <button
                                     type="button"
                                     className="deprecated-uninstall-button"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        onUninstallDeprecated(formula);
-                                    }}
+                                    onClick={() => onUninstallDeprecated(formula)}
                                     title={t("buttons.uninstallDeprecated", { name: formula })}
                                 >
                                     <CircleX size={18} />

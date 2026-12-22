@@ -107,6 +107,7 @@ const WarningIconTooltip: React.FC<WarningIconTooltipProps> = ({ warning }) => {
         });
     };
 
+    // biome-ignore lint/correctness/useExhaustiveDependencies: warning text changes the tooltip dimensions.
     useLayoutEffect(() => {
         if (!showTooltip || !iconRef.current || !tooltipRef.current) return;
 
@@ -353,8 +354,7 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
                 }
             }
             prevSelectedPackageRef.current = selectedPackage;
-            // eslint-disable-next-line react-hooks/exhaustive-deps
-        }, [selectedPackage, sortedPackages]);
+        }, [selectedPackage, sortedPackages, rowVirtualizer]);
 
         const virtualRows = rowVirtualizer.getVirtualItems();
         const columnCount = multiSelectMode ? columns.length + 1 : columns.length;

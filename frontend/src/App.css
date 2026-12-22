@@ -433,8 +433,7 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 12px;
-  cursor: pointer;
+  padding: 0 12px 0 0;
   color: var(--text-main);
   font-size: 14px;
   transition: background var(--transition);
@@ -449,12 +448,12 @@ body {
 }
 
 .search-history-item:hover,
-.search-history-item:focus {
+.search-history-item:focus-within {
   background: var(--hover-bg);
   outline: none;
 }
 
-.search-history-item:focus-visible {
+.search-history-select:focus-visible {
   box-shadow: inset 0 0 0 2px var(--accent);
 }
 
@@ -465,6 +464,22 @@ body {
 .search-history-item svg:first-child {
   color: var(--text-secondary);
   flex-shrink: 0;
+}
+
+.search-history-select {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  padding: 10px 0 10px 12px;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
 }
 
 .search-history-item-text {
@@ -498,7 +513,8 @@ body {
   backface-visibility: hidden;
 }
 
-.search-history-item:hover .search-history-remove {
+.search-history-item:hover .search-history-remove,
+.search-history-item:focus-within .search-history-remove {
   opacity: 1;
   pointer-events: auto;
 }
@@ -2008,7 +2024,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 12px;
+  padding: 0 12px 0 0;
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 152, 0, 0.15);
   border-radius: calc(var(--radius) * 0.8);
@@ -2021,7 +2037,7 @@ body {
   border-color: rgba(255, 152, 0, 0.3);
 }
 
-.deprecated-formula-item:focus-visible {
+.deprecated-formula-name:focus-visible {
   outline: 2px solid rgba(255, 152, 0, 0.65);
   outline-offset: 1px;
 }
@@ -2032,6 +2048,14 @@ body {
 }
 
 .deprecated-formula-name {
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: 10px 12px;
+  cursor: pointer;
   font-family: monospace;
   font-size: 14px;
   color: var(--text-main);
@@ -2638,6 +2662,10 @@ body {
 }
 
 .clickable-link {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font: inherit;
   color: var(--accent-text);
   text-decoration: none;
   cursor: pointer;
@@ -3573,6 +3601,11 @@ body {
 }
 
 .pi-link {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  text-decoration: none;
   display: inline-flex;
   align-items: center;
   gap: 0.2rem;
@@ -3622,6 +3655,7 @@ body {
   min-width: 0;
 }
 .pi-chip {
+  font-family: inherit;
   display: inline-flex;
   align-items: center;
   padding: 0.1rem 0.4rem;
@@ -3927,6 +3961,7 @@ body {
 }
 
 .installed-dep-chip {
+  font-family: inherit;
   display: inline-flex;
   align-items: center;
   padding: 0.15rem 0.45rem;
@@ -3943,7 +3978,7 @@ body {
   text-overflow: ellipsis;
 }
 
-.installed-dep-chip:hover {
+.installed-dep-chip:not(:disabled):hover {
   background: var(--accent-light);
   border-color: var(--accent);
   color: var(--accent-text);
@@ -3977,7 +4012,7 @@ body {
   color: var(--text-secondary);
 }
 
-[data-theme='light'] .installed-dep-chip:hover {
+[data-theme='light'] .installed-dep-chip:not(:disabled):hover {
   background: var(--accent-light);
   border-color: var(--accent);
   color: var(--accent-text);
@@ -5310,4 +5345,18 @@ body {
   display: flex;
   gap: 0.5rem;
   flex-wrap: wrap;
+}
+
+/* Native controls used in text and compact package chips. */
+.clickable-link:focus-visible,
+.pi-link:focus-visible,
+.pi-chip.clickable:focus-visible,
+.installed-dep-chip:focus-visible,
+.search-history-remove:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.installed-dep-chip:disabled {
+  cursor: default;
 }
