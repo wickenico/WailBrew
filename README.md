@@ -4,9 +4,6 @@
 
 <h1 align="center">WailBrew - Homebrew GUI Manager for macOS</h1>
 
-> [!NOTE]
-> Versions 0.15.1 and 0.15.2 were accidentally published for Apple Silicon only and don't launch on Intel Macs. Intel support is back from version 0.15.3 on ([#638](https://github.com/wickenico/WailBrew/issues/638)).
-
 <p align="center">
   A modern, native <strong>Homebrew GUI</strong> for macOS to install, update, and manage brew packages, casks, and services - an actively maintained, open-source <strong>Cakebrew alternative</strong>.
 </p>
@@ -23,7 +20,7 @@
   <a href="https://github.com/wickenico/WailBrew/releases/latest"><img alt="Latest Release" src="https://img.shields.io/github/v/release/wickenico/WailBrew"></a>
   <a href="https://github.com/wickenico/WailBrew/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/wickenico/WailBrew/total"></a>
   <a href="https://github.com/wickenico/WailBrew/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/wickenico/WailBrew"></a>
-  <img alt="Platform" src="https://img.shields.io/badge/platform-macOS%2012%2B-lightgrey?logo=apple">
+  <img alt="Platform" src="https://img.shields.io/badge/platform-macOS%2013%2B-lightgrey?logo=apple">
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/wickenico/WailBrew"></a>
   <br>
   <a href="https://github.com/sponsors/wickenico"><img alt="Sponsor" src="https://img.shields.io/badge/Sponsor-GitHub-pink"></a>
@@ -47,6 +44,7 @@ Prefer a direct download? Grab the **[latest release](https://github.com/wickeni
 
 - [Quick Install](#-quick-install)
 - [About](#-about)
+- [The road to 1.0](#the-road-to-10)
 - [Why WailBrew?](#-why-wailbrew)
 - [Features](#-features)
 - [Screenshots](#-screenshots)
@@ -55,7 +53,10 @@ Prefer a direct download? Grab the **[latest release](https://github.com/wickeni
 - [Requirements](#-requirements)
 - [WailBrew vs. Cakebrew](#-wailbrew-vs-cakebrew)
 - [Localizations](#-localizations)
+- [Configuration folder](#configuration-folder)
 - [URL scheme](#url-scheme)
+- [Compatibility from 1.0](#compatibility-from-10)
+- [Network access & privacy](#network-access--privacy)
 - [FAQ](#-faq)
 - [Featured In](#-featured-in)
 - [Sponsor](#-sponsor)
@@ -70,53 +71,59 @@ Prefer a direct download? Grab the **[latest release](https://github.com/wickeni
 
 WailBrew was inspired by [Cakebrew](https://www.cakebrew.com/), bringing modern UI design and enhanced functionality to Homebrew package management. Built with [Wails](https://wails.io), Go, and React, it combines native performance with a beautiful, responsive interface.
 
-Requests, Questions, Troubleshooting? => [r/WailBrew](https://www.reddit.com/r/WailBrew)
+Questions, feature requests or troubleshooting? Join [r/WailBrew](https://www.reddit.com/r/WailBrew).
+
+## The road to 1.0
+
+WailBrew 1.0 brings together a redesigned package-management experience, a more responsive startup, a dashboard, configurable start view, Brewfile snapshots, security checks and improved keyboard and screen-reader accessibility. The focus is on a dependable everyday Homebrew companion with stable public interfaces.
+
+This README describes the current 1.0 development state ahead of release. The [latest published release](https://github.com/wickenico/WailBrew/releases/latest) and the official Homebrew cask remain the sources for the currently available version.
 
 ## ⭐ Why WailBrew?
 
-- 🚀 **Native & fast** - a real macOS app built on Wails (Go + React), not a browser wrapper.
+- 🚀 **Native & fast** - a native macOS window with an embedded system webview, built on Wails v3 (Go + React). Installed packages can appear before the remote update check finishes.
 - 🍎 **Universal** - runs natively on both Apple Silicon and Intel Macs.
 - 🧩 **Complete** - manages formulae, casks, taps, **and** services - not just packages.
-- 🌍 **Localized** - a fully translated UI in **12 languages**.
+- 🌍 **Localized** - a localized UI in **12 languages**, including right-to-left Hebrew.
 - 🔒 **Signed & notarized** - distributed through the official Homebrew cask.
 - 💚 **Actively maintained & open source** - MIT licensed, with regular releases.
 
 ## ✨ Features
 
-**📦 Package management**
-- Browse and manage installed **formulae** and **casks**
-- Instant search and filtering across all packages
-- **Install, uninstall, and upgrade** - individually, in bulk (multi-select), or all at once
-- View detailed package info, including **dependencies and dependents**
-- **Leaves** view to find packages you can safely remove
+**📦 Package management & discovery**
+- Browse installed formulae and casks, or discover available packages and trending Homebrew downloads
+- Search, filter and sort packages; switch between list and grid views with local icons for installed casks
+- Install, uninstall and upgrade packages; select multiple outdated packages for bulk upgrades or queue individual upgrades
+- Mark favorites, pin packages to prevent upgrades where Homebrew supports pinning, and inspect dependencies and dependents
+- Find installed leaves and adopt supported existing macOS apps into Homebrew management
 
-**🔄 Updates**
-- Check for outdated packages and update them individually or all at once
-- **Background update checks** with a **Dock badge** showing available updates
-- Configurable outdated-check flags (e.g. include greedy cask updates)
+**🔄 Updates & dashboard**
+- Dashboard showing installed packages, dependencies, available updates and Homebrew information
+- Configurable launch view (Installed by default)
+- Background update checks while the app window is visible, in-app notifications and a Dock badge
+- Configurable outdated-check flags, including greedy cask options; explicit incomplete and failed update states
 
-**🗄️ Taps & repositories**
-- List, **tap**, and **untap** repositories
-- Trust untrusted taps and view tap info
+**🗄️ Taps & services**
+- List, tap and untap repositories; manage tap trust
+- List Homebrew services and their status; start, stop, restart and run services
 
-**⚙️ Homebrew Services**
-- List all services and their status
-- **Start, stop, restart, and run** services directly from the UI
+**🩺 Maintenance & security**
+- Built-in `brew doctor`, cleanup and autoremove with previews
+- Scan installed formulae for known vulnerabilities using `brew vulns` when supported by the installed Homebrew version; results may be incomplete
+- Export and import standard Brewfiles with preview and confirmation; create named or timestamped snapshots of your Homebrew setup
+- Update Homebrew itself and inspect its version and path
 
-**🩺 Maintenance**
-- Built-in **`brew doctor`** with deprecated-formula detection
-- **Cleanup** with dry-run preview before removing old versions and caches
-- **Brewfile export** (`brew bundle dump`)
-- Self-manage Homebrew itself (`brew update`, version info)
-
-**🎛️ Power-user extras**
-- **Command palette** and keyboard shortcuts
-- **Light / dark mode** synced with macOS appearance
-- **Proxy** and **bottle mirrors** (including China mirrors) for prebuilt Homebrew packages. WailBrew sets `HOMEBREW_BOTTLE_DOMAIN` for its own commands and leaves Git remotes unchanged. Select the default source and save to remove the override.
-- Custom brew path with architecture auto-detection, custom cask options, no-quarantine toggle, auto-relaunch & auto-cleanup after upgrades
-- Session logging for transparency into every command run
+**🎛️ Settings & integrations**
+- Keyboard shortcuts, keyboard navigation, accessible dialog focus and support for Reduced Motion
+- Light/dark mode or system appearance; 12 UI languages
+- Proxy and bottle mirrors (including China mirrors). WailBrew sets `HOMEBREW_BOTTLE_DOMAIN` for its own commands and leaves Git remotes unchanged. Select the default source and save to remove the override.
+- Custom brew path, cask options, no-quarantine toggle, auto-relaunch and auto-cleanup options
+- Session logs with Homebrew command output; configuration folder can be moved without overwriting existing files
+- [URL scheme](#url-scheme) for Apple Shortcuts, Raycast and other launchers
 
 ## 📸 Screenshots
+
+The images below show an earlier release; updated 1.0 screenshots are being prepared.
 
 ![WailBrew - Homebrew GUI showing installed formulae, casks, and available updates on macOS](images/Screenshot.png)
 
@@ -133,7 +140,15 @@ Requests, Questions, Troubleshooting? => [r/WailBrew](https://www.reddit.com/r/W
 brew install --cask wailbrew
 ```
 
-Or **[download the latest version](https://github.com/wickenico/WailBrew/releases/latest)** directly from GitHub Releases.
+Or **[download the latest version](https://github.com/wickenico/WailBrew/releases/latest)** directly from GitHub Releases. Extract the ZIP and move WailBrew.app to Applications.
+
+To upgrade an existing Homebrew installation of WailBrew:
+
+```bash
+brew upgrade --cask wailbrew
+```
+
+For a manual upgrade, quit WailBrew and replace only its application bundle. Keep your configuration folder and webview data intact; see [Compatibility from 1.0](#compatibility-from-10).
 
 ## 🗑️ Uninstall
 
@@ -148,13 +163,13 @@ WailBrew supports the following macOS versions:
 - **Apple Silicon (ARM):** macOS 13.0 (Ventura) and later
 - **Intel:** macOS 13.0 (Ventura) and later
 
-The minimum is set by the Go toolchain (Go 1.27 requires macOS 13).
+The application bundle declares macOS 13 as its minimum supported version on both architectures.
 
 [Homebrew](https://brew.sh) must be installed. While the app is primarily tested on the latest macOS versions, we strive to maintain compatibility with older supported versions. If you encounter any issues on your macOS version, please let us know by [opening an issue](https://github.com/wickenico/WailBrew/issues) or providing feedback.
 
 ## 🆚 WailBrew vs. Cakebrew
 
-WailBrew is inspired by Cakebrew and aims to be a modern, actively maintained successor.
+WailBrew is inspired by Cakebrew and offers an alternative with a broader Homebrew workflow. The comparison below describes general feature differences, not a version-by-version benchmark; check the [Cakebrew project](https://github.com/brunophilipe/Cakebrew) for its current capabilities.
 
 | | **WailBrew** | **Cakebrew** |
 |---|:---:|:---:|
@@ -165,25 +180,24 @@ WailBrew is inspired by Cakebrew and aims to be a modern, actively maintained su
 | Apple Silicon native | ✅ | ✅ |
 | Localized UI (12 languages) | ✅ | ❌ |
 | Light / dark mode | ✅ | ⚠️ |
-| Actively maintained | ✅ | ❌ |
 | Open source | ✅ (MIT) | ✅ |
 
 ## 🌍 Localizations
 
-WailBrew ships with a **fully translated UI** in the following languages:
+WailBrew ships with a localized UI in these **12 languages** (Homebrew command output itself may be in English):
 
-- 🇺🇸 English
-- 🇩🇪 German
-- 🇫🇷 French
-- 🇹🇷 Turkish
-- 🇨🇳 Chinese (Simplified)
-- 🇹🇼 Chinese (Traditional)
-- 🇧🇷 Português do Brasil
-- 🇷🇺 Russian
-- 🇰🇷 Korean
-- 🇮🇱 Hebrew
-- 🇪🇸 Spanish
-- 🇮🇹 Italian
+- English
+- German
+- French
+- Turkish
+- Chinese (Simplified)
+- Chinese (Traditional)
+- Portuguese (Brazil)
+- Russian
+- Korean
+- Hebrew (right-to-left)
+- Spanish
+- Italian
 
 Want to see WailBrew in your language? Contributions are welcome - [open a Pull Request](https://github.com/wickenico/WailBrew/pulls) or [create an Issue](https://github.com/wickenico/WailBrew/issues). See [CONTRIBUTING.md](CONTRIBUTING.md) for the translation guide.
 
@@ -264,13 +278,34 @@ release notes with migration guidance. These commitments concern WailBrew's
 public interfaces, not the internal Go/JavaScript bindings or changes made by
 Homebrew itself. Downgrading is not guaranteed to preserve newer settings.
 
+## Network access & privacy
+
+WailBrew manages packages using your local Homebrew installation. Some operations need internet access. The desktop app does not implement its own usage tracking, advertising or remote crash-reporting service.
+
+| Operation | Destination and data | When |
+| --- | --- | --- |
+| WailBrew version check | `brew info --cask --json=v2 wailbrew`; Homebrew resolves the published cask version, which WailBrew compares locally. No separate GitHub release API request. | Update dialog and background update cycle |
+| Homebrew refresh and package operations | Homebrew API, tap remotes, registries and package download hosts (e.g. GitHub/GHCR), or configured mirrors. Requests depend on the command and installed Homebrew configuration. | Startup refresh, periodic checks (every 15 minutes while visible), manual refresh, installation, upgrade and other network-dependent commands |
+| Trending | GET `formulae.brew.sh/api/analytics/…` for the selected package type, metric and time period; reads aggregate Homebrew download counts. | When viewing Trending; cached results can be shown if the request fails |
+| Package details | GET `formulae.brew.sh/api/formula/<name>.json` or `/api/cask/<name>.json`; the selected package name is part of the URL. | When opening uncached core package details; tap-qualified names are excluded from this direct lookup |
+| Adoptable apps | GET `formulae.brew.sh/api/cask.json` (with conditional cache revalidation). Matching the downloaded catalog to locally installed app bundles happens on your Mac. | When scanning for adoptable apps |
+| Security scan | `brew vulns --json`; Homebrew may contact OSV.dev using package/version or SBOM information needed for vulnerability lookup. | When a vulnerability scan is requested |
+| Report a bug from the session log | GitHub issue-form URL containing the WailBrew version, OS/architecture if available, and a bounded log excerpt. | Only when clicking Report a Bug; the issue is not submitted automatically |
+| Proxy test | GET to the entered test URL (default `https://brew.sh`) through the entered proxy. | When clicking the proxy test button |
+
+The Trending and adoption requests honor the configured proxy and, if set in the environment, `HOMEBREW_API_DOMAIN`. The package-details lookup runs directly in the system webview; it does not explicitly use the app's custom proxy. Homebrew subprocesses receive the configured proxy and bottle mirror. Homebrew's own [analytics settings](https://docs.brew.sh/Analytics) are separate from WailBrew and controlled by Homebrew.
+
+Settings, favorites, snapshots and session logs are kept locally; WailBrew does not implement automatic upload of these files. The explicit Report a Bug action opens GitHub with diagnostic information in the URL, including a log excerpt; review your logs for sensitive information before using it. Installed app icons are read locally. Clicking external links (e.g. release notes, package homepages, GitHub, Reddit, OSV or sponsorship pages) opens your browser and is subject to those sites' policies. As with other internet requests, remote servers and proxies may see your IP address, request metadata and the requested resource.
+
+See [SECURITY.md](SECURITY.md) for private vulnerability reporting.
+
 ## ❓ FAQ
 
 **Is WailBrew free?**
 Yes. WailBrew is completely free and open source under the MIT license.
 
 **Does it work on Apple Silicon (M1/M2/M3/M4)?**
-Yes - WailBrew runs natively on both Apple Silicon and Intel Macs. On Intel, use version 0.15.3 or later (0.15.1 and 0.15.2 were Apple Silicon only).
+Yes - WailBrew runs natively on both Apple Silicon and Intel Macs. Versions 0.15.1 and 0.15.2 were accidentally published for Apple Silicon only; Intel support was restored in 0.15.3 ([#638](https://github.com/wickenico/WailBrew/issues/638)).
 
 **Do I still need Homebrew installed?**
 Yes. WailBrew is a graphical front-end for Homebrew, so `brew` must be installed. WailBrew auto-detects the brew path for your architecture.
@@ -278,8 +313,8 @@ Yes. WailBrew is a graphical front-end for Homebrew, so `brew` must be installed
 **How is WailBrew different from Cakebrew?**
 WailBrew is an actively maintained, modern alternative with cask and services management, a localized UI in 12 languages, light/dark mode, and native Apple Silicon support. See the [comparison above](#-wailbrew-vs-cakebrew).
 
-**Does WailBrew run my commands safely?**
-Yes - WailBrew simply calls the `brew` CLI. Every command is transparent, and session logging lets you see exactly what runs.
+**How does WailBrew run Homebrew commands?**
+WailBrew calls the installed `brew` CLI. Session logs help you inspect the commands and their output. Package changes have the same effects and permission requirements as when using Homebrew directly.
 
 **Why does macOS ask for access when I uninstall or adopt a cask?**
 WailBrew does not require Full Disk Access for everyday package management. Homebrew can encounter protected files when removing an app or its leftovers (especially with `--zap`), and macOS can block changes to app bundles independently of file access.
@@ -322,7 +357,7 @@ WailBrew has been featured by a number of publications and communities:
 
 ## ❤️ Sponsor
 
-WailBrew is free and open source, built and maintained in my spare time. Sponsorship helps cover the Apple Developer Program membership (\$99/year, required for code signing & notarization) and funds time for new features like Brewfile import, native notifications, and faster large-list performance.
+WailBrew is free and open source, built and maintained in my spare time. Sponsorship helps cover the Apple Developer Program membership (\$99/year, required for code signing & notarization) and supports ongoing maintenance, accessibility, translations, testing and new features.
 
 If WailBrew saves you time, please consider supporting its development:
 
@@ -334,7 +369,7 @@ Every contribution, big or small, is genuinely appreciated and helps keep WailBr
 
 ### Sponsors
 
-Thank you to everyone who has sponsored WailBrew on GitHub:
+Thank you to everyone who has sponsored WailBrew on GitHub and helped make the road to 1.0 possible:
 
 <!-- sponsors --><a href="https://github.com/ptntp"><img src="https:&#x2F;&#x2F;github.com&#x2F;ptntp.png" width="60px" alt="User avatar: Yu8n" /></a><a href="https://github.com/phbusson"><img src="https:&#x2F;&#x2F;github.com&#x2F;phbusson.png" width="60px" alt="User avatar: " /></a><a href="https://github.com/cortig"><img src="https:&#x2F;&#x2F;github.com&#x2F;cortig.png" width="60px" alt="User avatar: " /></a><a href="https://github.com/andpia"><img src="https:&#x2F;&#x2F;github.com&#x2F;andpia.png" width="60px" alt="User avatar: Andrea Piattino" /></a><a href="https://github.com/Lampenbauer"><img src="https:&#x2F;&#x2F;github.com&#x2F;Lampenbauer.png" width="60px" alt="User avatar: Mario Meyer" /></a><a href="https://github.com/mbgroen"><img src="https:&#x2F;&#x2F;github.com&#x2F;mbgroen.png" width="60px" alt="User avatar: " /></a><!-- sponsors -->
 

@@ -8,7 +8,7 @@ Thank you for your interest in contributing to WailBrew! This guide will help yo
 
 If you want to build WailBrew from source, you'll need:
 
-- **macOS** with Apple Silicon (not tested on Intel)
+- **macOS 13 Ventura or later** on Apple Silicon or Intel (test on both architectures when possible)
 
 - **Homebrew** - Install with:
   ```bash
@@ -99,7 +99,7 @@ For the 0.15.8 → 1.0.0 upgrade, the configuration schema and bundle identifier
 
 ## 🧪 Testing
 
-Frontend utility functions are tested with [Vitest](https://vitest.dev/), which shares the same Vite configuration used for development builds.
+Frontend utilities, hooks and components are tested with [Vitest](https://vitest.dev/), which shares the same Vite configuration used for development builds.
 
 ```bash
 # Run all tests once
@@ -128,6 +128,10 @@ To run in live development mode, run `make dev` in the project directory. This r
 
 The frontend talks to Go through generated TypeScript bindings in `frontend/bindings` (committed, checked in CI) and the [`@wailsio/runtime`](https://www.npmjs.com/package/@wailsio/runtime) package for events, window and browser helpers. After adding or changing an exported method on `App`, run `make bindings`. Subscribe to backend events with `onEvent` from `frontend/src/utils/events.ts`.
 
+### Linting and pre-commit
+
+Use `pnpm lint` and `pnpm lint:fix` in `frontend/` for Biome checks; run `golangci-lint run ./...` from the repository root for Go. The tracked `.husky/pre-commit` hook runs lint-staged on staged frontend TypeScript files, and the frontend prepare script configures Git's hook path. CI runs both linters, builds and tests on pull requests and pushes to main; it also checks regenerated bindings and Go module files.
+
 ### Project Structure
 
 - `/frontend` - React + TypeScript frontend
@@ -150,13 +154,9 @@ The frontend talks to Go through generated TypeScript bindings in `frontend/bind
 
 ### Translation Contributions
 
-WailBrew supports multiple languages. To add a new language:
+WailBrew supports 12 bundled locales. English (`en.json`) is the source of truth. When changing a user-facing string, update all locale files, preserve interpolation variables, and run the frontend tests and lint. German uses informal du/dein; Hebrew needs RTL layout checks.
 
-1. Create a new JSON file in `/frontend/src/i18n/locales/` (e.g., `es.json` for Spanish)
-2. Copy the structure from `en.json` and translate all strings
-3. Update `/frontend/src/i18n/index.ts` to include your language
-4. Add the language flag to the Sidebar component
-5. Submit a Pull Request
+To add a language, create a JSON locale in `frontend/src/i18n/locales/`, add language mappings in `languageUtils.ts` and the option in `components/LanguageSwitcher.tsx`, then update the language-name translations, locale tests and README. The frontend loads local translation chunks and Go embeds the same JSON files. Use logical CSS properties for RTL, and check long strings, accessible labels and interpolation placeholders in all locales.
 
 ### Reporting Bugs
 

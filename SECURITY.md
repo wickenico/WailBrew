@@ -26,3 +26,7 @@ WailBrew is maintained in spare time, but security reports are handled first. On
 ## Scope
 
 WailBrew runs the `brew` command-line tool on your behalf. Vulnerabilities in Homebrew itself or in packages installed through it should be reported to the [Homebrew project](https://github.com/Homebrew/brew/security/policy) or the package maintainers.
+
+## Network access and privacy
+
+See [Network access & privacy](README.md#network-access--privacy) for the network destinations, data and triggers used by the desktop app and its Homebrew subprocesses. Please redact credentials, proxy URLs containing credentials, private paths and other sensitive information before sharing session logs or configuration in a report.
