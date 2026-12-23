@@ -78,7 +78,10 @@ const RepositoryTable: React.FC<RepositoryTableProps> = ({
         setFocusedRowIndex(newIndex);
         const targetRow = rowRefs.current.get(newIndex);
         targetRow?.focus();
-        targetRow?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        targetRow?.scrollIntoView({
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+            block: "nearest",
+        });
     };
 
     // Handle column header click for sorting
@@ -153,6 +156,7 @@ const RepositoryTable: React.FC<RepositoryTableProps> = ({
                                 onShowInfo(repo);
                             }}
                             title={t("buttons.showInfo", { name: repo.name })}
+                            aria-label={t("buttons.showInfo", { name: repo.name })}
                         >
                             <Info size={20} />
                         </button>
@@ -166,6 +170,7 @@ const RepositoryTable: React.FC<RepositoryTableProps> = ({
                                 onUntap(repo);
                             }}
                             title={t("buttons.untap", { name: repo.name })}
+                            aria-label={t("buttons.untap", { name: repo.name })}
                         >
                             <CircleX size={20} />
                         </button>
@@ -201,7 +206,7 @@ const RepositoryTable: React.FC<RepositoryTableProps> = ({
     return (
         <div className="table-container">
             {loading && (
-                <div className="table-loading-overlay">
+                <div className="table-loading-overlay" role="status">
                     <div className="spinner"></div>
                     <div className="loading-text">{t("table.loadingRepositories")}</div>
                 </div>

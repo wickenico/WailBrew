@@ -89,3 +89,25 @@ describe("selectable tables", () => {
         expect(within(selected[0]).getByText("postgresql")).toBeInTheDocument();
     });
 });
+
+it("activates a service action with Enter and Space without selecting its row", async () => {
+    const service = { name: "redis", status: "stopped" };
+    const onStart = vi.fn();
+    const onSelect = vi.fn();
+    render(
+        <ServicesTable
+            services={[service]}
+            selectedService={null}
+            loading={false}
+            onSelect={onSelect}
+            onStart={onStart}
+        />,
+    );
+    const start = screen.getByRole("button", { name: /start.*redis/i });
+    start.focus();
+    await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard(" ");
+    expect(onStart).toHaveBeenCalledTimes(2);
+    expect(onStart).toHaveBeenCalledWith(service);
+    expect(onSelect).not.toHaveBeenCalled();
+});

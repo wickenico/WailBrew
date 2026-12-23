@@ -67,7 +67,7 @@ const SnapshotsView: React.FC<SnapshotsViewProps> = ({
             </div>
             <div className="table-container">
                 {loading && (
-                    <div className="table-loading-overlay">
+                    <div className="table-loading-overlay" role="status">
                         <div className="spinner"></div>
                         <div className="loading-text">{t("table.loadingSnapshots")}</div>
                     </div>

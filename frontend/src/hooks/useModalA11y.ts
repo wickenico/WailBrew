@@ -41,14 +41,27 @@ export function useModalA11y(open: boolean, onClose: () => void, containerRef: R
                 ? Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
                       (item) =>
                           !item.closest("[inert], [hidden]") &&
+                          item.tabIndex >= 0 &&
                           !item.matches(":disabled") &&
                           item.getClientRects().length > 0 &&
                           getComputedStyle(item).visibility !== "hidden",
                   )
                 : [];
 
-        const focusables = getFocusable();
-        if (topModal() === container) (focusables[0] ?? container).focus({ preventScroll: true });
+        const focusFirst = () => {
+            const items = getFocusable();
+            (container.querySelector<HTMLElement>("[data-initial-focus]") ?? items[0] ?? container).focus({
+                preventScroll: true,
+            });
+        };
+        if (topModal() === container) focusFirst();
+
+        const handleFocusIn = (event: FocusEvent) => {
+            if (topModal() === container && event.target instanceof Node && !container.contains(event.target)) {
+                focusFirst();
+            }
+        };
+        document.addEventListener("focusin", handleFocusIn);
 
         const handleKeyDown = (e: KeyboardEvent) => {
             if (topModal() !== container) return;
@@ -80,12 +93,13 @@ export function useModalA11y(open: boolean, onClose: () => void, containerRef: R
             } else {
                 nextIndex = currentIndex === -1 || currentIndex === items.length - 1 ? 0 : currentIndex + 1;
             }
-            items[nextIndex].focus({ preventScroll: true });
+            items[nextIndex].focus();
         };
 
         document.addEventListener("keydown", handleKeyDown, true);
         return () => {
             document.removeEventListener("keydown", handleKeyDown, true);
+            document.removeEventListener("focusin", handleFocusIn);
             // The DOM may already have removed the closing modal; do not steal
             // focus from another modal that remains open.
             activeModals.delete(container);

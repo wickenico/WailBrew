@@ -42,13 +42,14 @@ export function useSidebar() {
 
     // Keyboard counterpart of the drag handle: arrows resize, Home/End jump to the limits.
     const handleResizeKeyDown = (e: React.KeyboardEvent) => {
+        const direction = document.documentElement.dir === "rtl" ? -1 : 1;
         let next: number;
         switch (e.key) {
             case "ArrowLeft":
-                next = sidebarWidth - KEYBOARD_STEP;
+                next = sidebarWidth - KEYBOARD_STEP * direction;
                 break;
             case "ArrowRight":
-                next = sidebarWidth + KEYBOARD_STEP;
+                next = sidebarWidth + KEYBOARD_STEP * direction;
                 break;
             case "Home":
                 next = MIN_WIDTH;
@@ -68,7 +69,7 @@ export function useSidebar() {
     useEffect(() => {
         const handleMouseMove = (e: MouseEvent) => {
             if (!isResizing) return;
-            const newWidth = e.clientX;
+            const newWidth = document.documentElement.dir === "rtl" ? window.innerWidth - e.clientX : e.clientX;
             if (newWidth >= MIN_WIDTH && newWidth <= MAX_WIDTH) {
                 setSidebarWidth(newWidth);
             }

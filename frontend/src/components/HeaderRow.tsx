@@ -174,6 +174,7 @@ const HeaderRow: React.FC<HeaderRowProps> = ({
     // Global keyboard shortcut handler
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.defaultPrevented || document.querySelector('[role="dialog"][aria-modal="true"]')) return;
             // Check for Cmd+S (Mac) or Ctrl+S (Windows/Linux)
             // Explicitly ignore if Shift is pressed (Cmd+Shift+S is for shortcuts dialog)
             if ((event.metaKey || event.ctrlKey) && !event.shiftKey && event.key === "s") {

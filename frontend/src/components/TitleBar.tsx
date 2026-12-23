@@ -86,6 +86,7 @@ const TitleBar: React.FC<TitleBarProps> = ({
             className="titlebar-action-btn"
             onClick={onToggleSidebarCollapsed}
             title={isSidebarCollapsed ? t("sidebar.expand") : t("sidebar.collapse")}
+            aria-expanded={!isSidebarCollapsed}
             aria-label={isSidebarCollapsed ? t("sidebar.expand") : t("sidebar.collapse")}
         >
             {isSidebarCollapsed ? (
@@ -165,8 +166,8 @@ const TitleBar: React.FC<TitleBarProps> = ({
                     type="button"
                     className="titlebar-btn minimize"
                     onClick={() => Window.Minimise()}
-                    title="Minimize"
-                    aria-label="Minimize"
+                    title={t("buttons.minimize")}
+                    aria-label={t("buttons.minimize")}
                 >
                     <Minus size={16} />
                 </button>
@@ -174,8 +175,8 @@ const TitleBar: React.FC<TitleBarProps> = ({
                     type="button"
                     className="titlebar-btn maximize"
                     onClick={() => Window.ToggleMaximise()}
-                    title="Maximize"
-                    aria-label="Maximize"
+                    title={t("buttons.toggleMaximize")}
+                    aria-label={t("buttons.toggleMaximize")}
                 >
                     <Square size={13} />
                 </button>
@@ -183,8 +184,8 @@ const TitleBar: React.FC<TitleBarProps> = ({
                     type="button"
                     className="titlebar-btn close"
                     onClick={() => Application.Quit()}
-                    title="Close"
-                    aria-label="Close"
+                    title={t("buttons.close")}
+                    aria-label={t("buttons.close")}
                 >
                     <X size={16} />
                 </button>

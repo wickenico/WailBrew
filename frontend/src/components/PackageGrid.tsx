@@ -158,8 +158,8 @@ const PackageGrid = forwardRef<PackageTableRef, Props>(function PackageGrid(
                                                 onClick={() => onSelect(pkg)}
                                                 onKeyDown={(event) => {
                                                     const step = {
-                                                        ArrowLeft: -1,
-                                                        ArrowRight: 1,
+                                                        ArrowLeft: document.documentElement.dir === "rtl" ? 1 : -1,
+                                                        ArrowRight: document.documentElement.dir === "rtl" ? -1 : 1,
                                                         ArrowUp: -columnCount,
                                                         ArrowDown: columnCount,
                                                     }[event.key];

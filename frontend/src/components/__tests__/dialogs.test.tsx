@@ -30,6 +30,24 @@ describe("ConfirmDialog", () => {
         expect(closeBelow).not.toHaveBeenCalled();
     });
 
+    it("focuses Cancel initially, keeps focus inside, and returns it to the opener", () => {
+        const { rerender } = render(<button type="button">Open</button>);
+        const opener = screen.getByRole("button", { name: "Open" });
+        opener.focus();
+        rerender(
+            <>
+                <button type="button">Open</button>
+                <ConfirmDialog open destructive message="Uninstall?" onConfirm={vi.fn()} onCancel={vi.fn()} />
+            </>,
+        );
+        const cancel = screen.getByRole("button", { name: "Cancel" });
+        expect(cancel).toHaveFocus();
+        opener.focus();
+        expect(cancel).toHaveFocus();
+        rerender(<button type="button">Open</button>);
+        expect(opener).toHaveFocus();
+    });
+
     it("confirms and cancels", async () => {
         const onConfirm = vi.fn();
         const onCancel = vi.fn();

@@ -389,12 +389,18 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
                     <button
                         type="button"
                         className="action-button favorite-button"
-                        style={pkg.isFavorite ? { color: "#ffc107" } : undefined}
+                        aria-pressed={!!pkg.isFavorite}
+                        style={pkg.isFavorite ? { color: "var(--favorite-color)" } : undefined}
                         onClick={(e) => {
                             e.stopPropagation();
                             onToggleFavorite?.(pkg);
                         }}
                         title={
+                            pkg.isFavorite
+                                ? t("buttons.unfavorite", { name: pkg.name })
+                                : t("buttons.favorite", { name: pkg.name })
+                        }
+                        aria-label={
                             pkg.isFavorite
                                 ? t("buttons.unfavorite", { name: pkg.name })
                                 : t("buttons.favorite", { name: pkg.name })
@@ -443,12 +449,18 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
                             <button
                                 type="button"
                                 className="action-button pin-button"
-                                style={pkg.isPinned ? { color: "#FF7043" } : undefined}
+                                aria-pressed={!!pkg.isPinned}
+                                style={pkg.isPinned ? { color: "var(--warning)" } : undefined}
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     onTogglePin(pkg);
                                 }}
                                 title={
+                                    pkg.isPinned
+                                        ? t("buttons.unpin", { name: pkg.name })
+                                        : t("buttons.pin", { name: pkg.name })
+                                }
+                                aria-label={
                                     pkg.isPinned
                                         ? t("buttons.unpin", { name: pkg.name })
                                         : t("buttons.pin", { name: pkg.name })
@@ -466,6 +478,7 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
                                     onUninstall(pkg);
                                 }}
                                 title={t("buttons.uninstall", { name: pkg.name })}
+                                aria-label={t("buttons.uninstall", { name: pkg.name })}
                             >
                                 <CircleX size={20} />
                             </button>
@@ -479,6 +492,7 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
                                     onInstall(pkg);
                                 }}
                                 title={t("buttons.install", { name: pkg.name })}
+                                aria-label={t("buttons.install", { name: pkg.name })}
                             >
                                 <CirclePlus size={20} />
                             </button>
@@ -492,6 +506,7 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
                                     onShowInfo(pkg);
                                 }}
                                 title={t("buttons.showInfo", { name: pkg.name })}
+                                aria-label={t("buttons.showInfo", { name: pkg.name })}
                             >
                                 <Info size={20} />
                             </button>
@@ -556,7 +571,7 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
         return (
             <div className="table-container" ref={tableContainerRef}>
                 {loading && (
-                    <div className="table-loading-overlay">
+                    <div className="table-loading-overlay" role="status">
                         <div className="spinner"></div>
                         <div className="loading-text">{t("table.loadingFormulas")}</div>
                     </div>
@@ -614,6 +629,12 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
                                                             padding: 0,
                                                         }}
                                                         title={
+                                                            allVisibleSelected
+                                                                ? t("buttons.deselectAll")
+                                                                : t("buttons.selectAll")
+                                                        }
+                                                        aria-pressed={allVisibleSelected}
+                                                        aria-label={
                                                             allVisibleSelected
                                                                 ? t("buttons.deselectAll")
                                                                 : t("buttons.selectAll")
@@ -747,6 +768,7 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
                                                     }}
                                                     tabIndex={isFocused ? 0 : -1}
                                                     onKeyDown={(e) => {
+                                                        if (e.target !== e.currentTarget) return;
                                                         if (e.key === "Enter" || e.key === " ") {
                                                             e.preventDefault();
                                                             setFocusedRowIndex(index);
@@ -784,6 +806,8 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
                                                                         ? t("buttons.deselectAll")
                                                                         : t("buttons.selectAll")
                                                                 }
+                                                                aria-label={pkg.name}
+                                                                aria-pressed={selectedPackages.has(pkg.name)}
                                                             >
                                                                 {selectedPackages.has(pkg.name) ? (
                                                                     <CheckSquare

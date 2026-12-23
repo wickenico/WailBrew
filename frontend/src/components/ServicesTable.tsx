@@ -93,7 +93,10 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
         setFocusedRowIndex(newIndex);
         const targetRow = rowRefs.current.get(newIndex);
         targetRow?.focus();
-        targetRow?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        targetRow?.scrollIntoView({
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+            block: "nearest",
+        });
     };
 
     const handleSort = (key: string, sortable: boolean = true) => {
@@ -163,6 +166,7 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
                                 onStart(service);
                             }}
                             title={t("services.buttons.start", { name: service.name })}
+                            aria-label={t("services.buttons.start", { name: service.name })}
                         >
                             <Play size={20} />
                         </button>
@@ -176,6 +180,7 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
                                 onStop(service);
                             }}
                             title={t("services.buttons.stop", { name: service.name })}
+                            aria-label={t("services.buttons.stop", { name: service.name })}
                         >
                             <Square size={20} />
                         </button>
@@ -189,6 +194,7 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
                                 onRestart(service);
                             }}
                             title={t("services.buttons.restart", { name: service.name })}
+                            aria-label={t("services.buttons.restart", { name: service.name })}
                         >
                             <RotateCw size={20} />
                         </button>
@@ -202,6 +208,7 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
                                 onRun(service);
                             }}
                             title={t("services.buttons.run", { name: service.name })}
+                            aria-label={t("services.buttons.run", { name: service.name })}
                         >
                             <Bug size={20} />
                         </button>
@@ -215,6 +222,7 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
                                 onShowInfo(service);
                             }}
                             title={t("services.buttons.info", { name: service.name })}
+                            aria-label={t("services.buttons.info", { name: service.name })}
                         >
                             <Info size={20} />
                         </button>
@@ -228,7 +236,7 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
     return (
         <div className="table-container">
             {loading && (
-                <div className="table-loading-overlay">
+                <div className="table-loading-overlay" role="status">
                     <div className="spinner"></div>
                     <div className="loading-text">{t("table.loadingServices")}</div>
                 </div>
@@ -334,6 +342,7 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
                                             }}
                                             tabIndex={isFocused ? 0 : -1}
                                             onKeyDown={(e) => {
+                                                if (e.target !== e.currentTarget) return;
                                                 if (e.key === "Enter" || e.key === " ") {
                                                     e.preventDefault();
                                                     setFocusedRowIndex(index);

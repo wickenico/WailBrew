@@ -93,11 +93,11 @@
 }
 
 .update-dialog-ok-icon {
-    color: #4caf50;
+    color: var(--success);
 }
 
 .update-dialog-error-icon {
-    color: #ff6b6b;
+    color: var(--error-color);
 }
 
 .update-dialog-error h3 {

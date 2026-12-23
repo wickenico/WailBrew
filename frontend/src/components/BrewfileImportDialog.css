@@ -4,7 +4,7 @@
   max-height: calc(100vh - 64px);
   display: flex;
   flex-direction: column;
-  text-align: left;
+  text-align: start;
 }
 
 .brewfile-import-title {
@@ -41,7 +41,7 @@
 .brewfile-import-warning svg {
   flex-shrink: 0;
   margin-top: 1px;
-  color: #f59e0b;
+  color: var(--warning);
 }
 
 .brewfile-import-list {

@@ -9,7 +9,7 @@
   padding: 32px 18px 18px 18px;
   border-radius: 0;
   box-shadow: var(--glass-shadow);
-  border-right: 1px solid var(--glass-border);
+  border-inline-end: 1px solid var(--glass-border);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   transition: background var(--transition);
@@ -25,7 +25,8 @@
   max-width: 64px;
   /* Keep the same left padding as expanded so icons don't shift horizontally
      when collapsing; only the right side shrinks. */
-  padding: 32px 10px 18px 18px;
+  padding: 32px 0 18px;
+  padding-inline: 18px 10px;
 }
 
 /* Fade the section title to a plain divider line instead of collapsing its
@@ -47,7 +48,7 @@
      the shrinking width crosses the @container breakpoints below. */
   font-size: 13px;
   padding-top: 8px;
-  padding-right: 12px;
+  padding-inline-end: 12px;
   padding-bottom: 8px;
   gap: 0;
 }
@@ -61,7 +62,7 @@
 .sidebar.collapsed .badge {
   opacity: 0;
   padding: 2px 0;
-  margin-left: 0;
+  margin-inline-start: 0;
   max-width: 0;
   transition-delay: 0s, 0s, 0s, 0s;
 }
@@ -80,7 +81,7 @@
 .sidebar.collapsed .sidebar-nav-button.active::before {
   content: '';
   position: absolute;
-  left: -12px;
+  inset-inline-start: -12px;
   top: 50%;
   width: 3px;
   height: 22px;
@@ -300,7 +301,7 @@
   background: transparent;
   color: inherit;
   font-family: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   border-radius: var(--radius);
   font-size: 13px;
@@ -332,7 +333,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   opacity: 1;
-  margin-left: 0;
+  margin-inline-start: 0;
   transition: opacity var(--transition), max-width var(--transition), margin var(--transition);
 }
 
@@ -343,7 +344,7 @@
   .sidebar:not(.collapsed) .sidebar-nav-button {
     font-size: 12px;
     padding-top: 8px;
-    padding-right: 10px;
+    padding-inline-end: 10px;
     padding-bottom: 8px;
     gap: 5px;
   }
@@ -353,7 +354,7 @@
   .sidebar:not(.collapsed) .sidebar-nav-button {
     font-size: 11px;
     padding-top: 7px;
-    padding-right: 9px;
+    padding-inline-end: 9px;
     padding-bottom: 7px;
     gap: 4px;
   }
@@ -363,7 +364,7 @@
   .sidebar:not(.collapsed) .sidebar-nav-button {
     font-size: 10px;
     padding-top: 6px;
-    padding-right: 7px;
+    padding-inline-end: 7px;
     padding-bottom: 6px;
     gap: 3px;
   }
@@ -389,7 +390,7 @@
   font-size: 12px;
   color: var(--text-secondary);
   font-weight: 500;
-  margin-left: auto;
+  margin-inline-start: auto;
   flex-shrink: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -431,7 +432,7 @@
 
 .sidebar-nav-button:hover .sidebar-shortcut,
 .sidebar-nav-button:focus-visible .sidebar-shortcut {
-  opacity: 0.5;
+  opacity: 1;
 }
 
 /* Scale badges and shortcuts for smaller sidebars */

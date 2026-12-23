@@ -54,10 +54,12 @@ export const i18nReady = i18n
         },
     });
 
-// Keep <html lang> in sync so VoiceOver reads the UI with the right voice.
+// Keep language and direction in sync for assistive technology and layout.
 const syncDocumentLanguage = (lng?: string) => {
     if (typeof document === "undefined") return;
-    document.documentElement.lang = toIntlLocale(mapToSupportedLanguage(lng));
+    const language = mapToSupportedLanguage(lng);
+    document.documentElement.lang = toIntlLocale(language);
+    document.documentElement.dir = language === "he" ? "rtl" : "ltr";
 };
 syncDocumentLanguage(i18n.resolvedLanguage ?? i18n.language);
 i18n.on("languageChanged", syncDocumentLanguage);

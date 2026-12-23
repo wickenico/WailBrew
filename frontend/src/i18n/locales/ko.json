@@ -1,4 +1,48 @@
 {
+  "infoInspector": {
+    "title": "패키지 상세 정보",
+    "close": "닫기",
+    "overview": "개요",
+    "files": "파일",
+    "raw": "원시 출력",
+    "update": "업데이트 가능",
+    "installed": "설치됨",
+    "available": "사용 가능",
+    "loadingFiles": "파일 로드 중…",
+    "details": "상세 정보",
+    "version": "버전",
+    "latest": "최신 버전",
+    "license": "라이선스",
+    "aliases": "별칭",
+    "homepage": "홈페이지",
+    "source": "출처",
+    "recipe": "Homebrew 레시피",
+    "analytics": "통계",
+    "community": "Homebrew 전체",
+    "metric": "지표",
+    "days": "{{count}}일",
+    "dependencies": "종속성",
+    "openDependency": "{{name}} 보기",
+    "location": "위치",
+    "copyFiles": "파일 목록 복사",
+    "copy": "원시 출력 복사",
+    "brew": {
+      "Caveats": "참고 사항",
+      "Requirements": "요구 사항",
+      "Artifacts": "설치 내용",
+      "Options": "옵션",
+      "Installed Kegs and Versions": "설치된 Keg 및 버전",
+      "Conflicts With": "충돌 대상",
+      "Build": "빌드",
+      "Required": "필수",
+      "Optional": "선택 사항",
+      "Recommended": "권장",
+      "Test": "테스트",
+      "install": "설치 횟수",
+      "install-on-request": "직접 설치 횟수",
+      "build-error": "빌드 오류"
+    }
+  },
   "untrustedTaps": {
     "title": "신뢰하지 않는 탭의 패키지가 숨겨져 있습니다",
     "message": "Homebrew는 아직 신뢰하지 않은 탭의 포뮬러와 캐스크를 표시하지 않습니다. 탭을 신뢰하면 해당 패키지가 여기에 표시됩니다.",
@@ -139,6 +183,8 @@
     }
   },
   "buttons": {
+    "minimize": "최소화",
+    "toggleMaximize": "최대화 전환",
     "listView": "목록 보기",
     "cardView": "카드 보기",
     "uninstall": "\"{{name}}\" 제거",
@@ -176,7 +222,7 @@
     "close": "닫기",
     "updateHomebrew": "Homebrew 업데이트",
     "uninstallDeprecated": "지원 중단된 Formula \"{{name}}\" 제거",
-    "untap": "Untap \"{{name}}\"",
+    "untap": "\"{{name}}\" 탭 제거",
     "favorite": "\"{{name}}\"을(를) 즐겨찾기에 추가",
     "unfavorite": "\"{{name}}\"을(를) 즐겨찾기에서 제거",
     "toggleFavoritesOnly": "즐겨찾기만 표시",
@@ -516,7 +562,7 @@
     "translationTitle": "번역:",
     "translationThanks": "번역에 기여해 주신 모든 분들께 감사드립니다!",
     "improveTranslations": "→ 번역 개선에 참여하기",
-    "copyright": "Copyright © {{year}} Nico Wickersheim. All rights reserved.",
+    "copyright": "Copyright © {{year}} Nico Wickersheim. 모든 권리 보유.",
     "developedWith": "<wails>Wails</wails>와 React로 개발되었습니다",
     "inspiredBy": "Bruno Philipe의 <cakebrew>Cakebrew</cakebrew>에서 영감을 받았습니다.",
     "thanks": "원래 Homebrew GUI를 훌륭하게 만들어 주셔서 감사합니다!"
@@ -625,7 +671,7 @@
     "trustedYes": "예",
     "trustedNo": "아니요",
     "trustedUnknown": "알 수 없음",
-    "defaultDescription": "Homebrew Tap Repository",
+    "defaultDescription": "Homebrew 탭 저장소",
     "active": "활성"
   },
   "deepLink": {
@@ -713,8 +759,8 @@
     "newCask_one": "새 Cask",
     "newCask_other": "새 Casks",
     "and": " 및 ",
-    "newFormula": "new formula(e)",
-    "newCask": "new cask(s)",
+    "newFormula": "새 Formulae",
+    "newCask": "새 Casks",
     "sessionLogError": "새로운 오류가 기록되었습니다",
     "viewSessionLogs": "로그 보기"
   },
@@ -994,15 +1040,15 @@
       "autoUpdateCask": "이 자동 업데이트 앱은 이미 최신 상태일 수 있습니다. Homebrew에 기록된 설치 버전이 실제 앱 버전보다 늦을 수 있습니다."
     },
     "quarantine": {
-      "removing": "🔒 Removing quarantine attribute from {{path}}…",
-      "removed": "🔒 Quarantine attribute removed from {{path}}",
-      "removeFailed": "⚠️ Failed to remove quarantine from {{path}}: {{error}}",
-      "skippedPkg": "ℹ️ Quarantine removal skipped: {{name}} installs via .pkg (not a plain .app bundle)",
-      "resolveFailed": "⚠️ Could not resolve installed app path for {{name}}: {{error}}",
-      "quitting": "⏹ Quitting {{name}} before upgrade…",
-      "quitFailed": "⚠️ Failed to quit {{name}}: {{error}}",
-      "relaunching": "🚀 Relaunching {{name}}…",
-      "relaunchFailed": "⚠️ Failed to relaunch {{name}}: {{error}}"
+      "removing": "🔒 {{path}}의 격리 속성 제거 중…",
+      "removed": "🔒 {{path}}의 격리 속성이 제거되었습니다",
+      "removeFailed": "⚠️ {{path}}의 격리를 제거하지 못했습니다: {{error}}",
+      "skippedPkg": "ℹ️ 격리 제거 건너뜀: {{name}}은 .pkg로 설치됩니다(독립 실행형 .app 번들이 아님)",
+      "resolveFailed": "⚠️ {{name}}의 설치 경로를 확인할 수 없습니다: {{error}}",
+      "quitting": "⏹ 업그레이드 전에 {{name}} 종료 중…",
+      "quitFailed": "⚠️ {{name}}을 종료하지 못했습니다: {{error}}",
+      "relaunching": "🚀 {{name}} 다시 실행 중…",
+      "relaunchFailed": "⚠️ {{name}}을 다시 실행하지 못했습니다: {{error}}"
     },
     "service": {
       "start": "🔄 'brew services {{action}} {{name}}' 실행 중...",

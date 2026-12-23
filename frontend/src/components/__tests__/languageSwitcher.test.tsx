@@ -31,3 +31,16 @@ it("uses 繁 for Traditional Chinese and keeps the other language flags", async 
         await i18n.changeLanguage(previous);
     }
 });
+
+it("closes with Escape and restores focus to the language switcher", async () => {
+    const user = userEvent.setup();
+    render(<LanguageSwitcher />);
+    const toggle = screen.getByRole("button", { name: i18n.t("language.switchLanguage") });
+    toggle.focus();
+    await user.keyboard("{Enter}");
+    await user.tab();
+    expect(screen.getByRole("button", { name: i18n.t("language.english") })).toHaveFocus();
+    await user.keyboard("{Escape}");
+    expect(toggle).toHaveFocus();
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+});

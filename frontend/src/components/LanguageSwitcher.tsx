@@ -1,5 +1,5 @@
 import type React from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { mapToSupportedLanguage } from "../i18n/languageUtils";
 import "./LanguageSwitcher.css";
@@ -23,7 +23,9 @@ const LanguageSwitcher: React.FC = () => {
     const { t, i18n } = useTranslation();
     const currentLanguage = mapToSupportedLanguage(i18n.resolvedLanguage ?? i18n.language);
     const [isOpen, setIsOpen] = useState(false);
-    const containerRef = useRef<HTMLDivElement>(null);
+    const triggerRef = useRef<HTMLButtonElement>(null);
+    const popupId = useId();
+    const containerRef = useRef<HTMLFieldSetElement>(null);
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -43,6 +45,7 @@ const LanguageSwitcher: React.FC = () => {
     const changeLanguage = async (lng: string) => {
         const normalized = mapToSupportedLanguage(lng);
         setIsOpen(false);
+        triggerRef.current?.focus();
         if (normalized === currentLanguage) return;
         try {
             await i18n.changeLanguage(normalized);
@@ -52,9 +55,21 @@ const LanguageSwitcher: React.FC = () => {
     };
 
     return (
-        <div
+        <fieldset
             className="language-switcher"
+            aria-label={t("language.switchLanguage")}
             ref={containerRef}
+            onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) setIsOpen(false);
+            }}
+            onKeyDown={(event) => {
+                if (event.key === "Escape" && isOpen) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    setIsOpen(false);
+                    triggerRef.current?.focus();
+                }
+            }}
             style={{ "--wails-draggable": "no-drag" } as React.CSSProperties}
         >
             <button
@@ -64,13 +79,15 @@ const LanguageSwitcher: React.FC = () => {
                 title={t("language.switchLanguage")}
                 aria-label={t("language.switchLanguage")}
                 aria-expanded={isOpen}
+                aria-controls={isOpen ? popupId : undefined}
+                ref={triggerRef}
             >
                 <span className="language-switcher-symbol" aria-hidden="true">
                     {LANGUAGE_OPTIONS[currentLanguage].symbol}
                 </span>
             </button>
             {isOpen && (
-                <div className="language-switcher-menu">
+                <div className="language-switcher-menu" id={popupId}>
                     {Object.entries(LANGUAGE_OPTIONS).map(([code, { symbol, nameKey }]) => (
                         <button
                             type="button"
@@ -87,7 +104,7 @@ const LanguageSwitcher: React.FC = () => {
                     ))}
                 </div>
             )}
-        </div>
+        </fieldset>
     );
 };
 

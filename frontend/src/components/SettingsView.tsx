@@ -921,10 +921,11 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                         onClick={() => setCategory(id)}
                         onKeyDown={(event) => {
                             const last = SETTINGS_CATEGORIES.length - 1;
+                            const rtl = document.documentElement.dir === "rtl";
                             const next =
-                                event.key === "ArrowRight"
+                                event.key === (rtl ? "ArrowLeft" : "ArrowRight")
                                     ? (index + 1) % SETTINGS_CATEGORIES.length
-                                    : event.key === "ArrowLeft"
+                                    : event.key === (rtl ? "ArrowRight" : "ArrowLeft")
                                       ? (index + last) % SETTINGS_CATEGORIES.length
                                       : event.key === "Home"
                                         ? 0
@@ -1326,6 +1327,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                             </label>
                                             <input
                                                 id="settings-mirror-bottle-domain"
+                                                dir="ltr"
                                                 type="url"
                                                 aria-invalid={customBottleDomain.trim() !== "" && !validMirror}
                                                 aria-describedby={
@@ -1424,6 +1426,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                     <label htmlFor="settings-proxy">{t("settings.proxy.currentProxy")}</label>
                                     <input
                                         id="settings-proxy"
+                                        dir="ltr"
                                         type="text"
                                         value={newProxy}
                                         onChange={(e) => {
@@ -1456,6 +1459,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                     <div className="settings-input-row">
                                         <input
                                             id="settings-proxy-test-url"
+                                            dir="ltr"
                                             type="text"
                                             value={testProxyUrl}
                                             onChange={(e) => setTestProxyUrl(e.target.value)}
@@ -1582,6 +1586,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                     <div className="settings-input-row">
                                         <input
                                             id="settings-brew-path"
+                                            dir="ltr"
                                             type="text"
                                             value={newBrewPath}
                                             onChange={(e) => setNewBrewPath(e.target.value)}
@@ -1662,6 +1667,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                     <div className="settings-input-row">
                                         <input
                                             id="settings-cask-app-dir"
+                                            dir="ltr"
                                             type="text"
                                             value={newCaskAppDir || t("settings.caskAppDir.default")}
                                             readOnly
@@ -1764,6 +1770,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                     </label>
                                     <input
                                         id="settings-custom-cask-opts"
+                                        dir="ltr"
                                         type="text"
                                         value={newCustomCaskOpts}
                                         onChange={(e) => setNewCustomCaskOpts(e.target.value)}
@@ -1821,6 +1828,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                     </label>
                                     <input
                                         id="settings-custom-outdated-args"
+                                        dir="ltr"
                                         type="text"
                                         value={newCustomOutdatedArgs}
                                         onChange={(e) => setNewCustomOutdatedArgs(e.target.value)}

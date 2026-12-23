@@ -63,12 +63,12 @@ export default function PackageInfoDialog({
                 if (!cancelled) setFiles(output.trim() || "—");
             })
             .catch((error) => {
-                if (!cancelled) setFiles(`Error: ${String(error)}`);
+                if (!cancelled) setFiles(t("errors.detail", { error: String(error) }));
             });
         return () => {
             cancelled = true;
         };
-    }, [open, view, files, filesTarget, isCask]);
+    }, [open, view, files, filesTarget, isCask, t]);
     useEffect(() => {
         let cancelled = false;
         setCaskIcon("");
@@ -190,11 +190,13 @@ export default function PackageInfoDialog({
                 </div>
                 <div className="inspector-body" aria-busy={isRunning}>
                     {showFiles ? (
-                        <pre className="inspector-raw" aria-busy={files === null}>
+                        <pre className="inspector-raw" dir="ltr" aria-busy={files === null}>
                             {files ?? label("loadingFiles", "Loading files…")}
                         </pre>
                     ) : raw || !valid ? (
-                        <pre className="inspector-raw">{log}</pre>
+                        <pre className="inspector-raw" dir="ltr">
+                            {log}
+                        </pre>
                     ) : (
                         <>
                             <section className="inspector-section">

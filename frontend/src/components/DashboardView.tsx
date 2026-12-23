@@ -100,7 +100,7 @@ const DashboardView: React.FC<DashboardViewProps> = ({
             )}
             <div className="table-container">
                 {loading && (
-                    <div className="table-loading-overlay">
+                    <div className="table-loading-overlay" role="status">
                         <div className="spinner"></div>
                         <div className="loading-text">{t("dashboard.loading")}</div>
                     </div>
@@ -186,6 +186,7 @@ const DashboardView: React.FC<DashboardViewProps> = ({
                                                     <PieChart>
                                                         <Pie
                                                             data={slices}
+                                                            isAnimationActive={false}
                                                             dataKey="value"
                                                             nameKey="label"
                                                             innerRadius="62%"

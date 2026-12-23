@@ -3,10 +3,10 @@
 .dashboard-empty { display: flex; align-items: center; justify-content: center; min-height: 100px; text-align: center; color: var(--text-secondary); }
 .dashboard-refresh, .dashboard-link { display: inline-flex; align-items: center; gap: 7px; border: 0; background: transparent; color: var(--accent-text); cursor: pointer; font: inherit; }
 .dashboard-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.dashboard-stat { min-width: 0; min-height: 92px; padding: 18px; display: flex; align-items: center; gap: 16px; text-align: left; color: var(--text-main); background: var(--bg-card); border: 1px solid var(--glass-border); border-radius: var(--radius); }
+.dashboard-stat { min-width: 0; min-height: 92px; padding: 18px; display: flex; align-items: center; gap: 16px; text-align: start; color: var(--text-main); background: var(--bg-card); border: 1px solid var(--glass-border); border-radius: var(--radius); }
 button.dashboard-stat { cursor: pointer; }
 .dashboard-stat > svg { flex: 0 0 auto; color: var(--text-secondary); }
-.dashboard-stat-attention > svg { color: #f59e0b; }
+.dashboard-stat-attention > svg { color: var(--warning); }
 .dashboard-stat-copy { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .dashboard-stat-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 22px; }
 .dashboard-stat-copy span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); font-size: 13px; }
@@ -41,7 +41,7 @@ button.dashboard-stat { cursor: pointer; }
 .dashboard-storage li span:last-child { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .dashboard-storage > p { margin-top: 14px; }
 .dashboard-attention-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.dashboard-attention-row button { min-height: 50px; padding: 10px 15px; display: flex; align-items: center; gap: 12px; color: var(--text-main); background: var(--bg-card); border: 1px solid var(--glass-border); border-radius: var(--radius); cursor: pointer; text-align: left; }
+.dashboard-attention-row button { min-height: 50px; padding: 10px 15px; display: flex; align-items: center; gap: 12px; color: var(--text-main); background: var(--bg-card); border: 1px solid var(--glass-border); border-radius: var(--radius); cursor: pointer; text-align: start; }
 .dashboard-attention-row button span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .dashboard-attention-row button strong { color: var(--accent-text); }
 .dashboard-stat,

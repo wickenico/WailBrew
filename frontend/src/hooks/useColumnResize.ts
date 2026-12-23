@@ -75,10 +75,11 @@ export function useColumnResize({ columnKeys, getDefaultWidth, leadingColumns = 
 
             const measured = measure(headerRow);
             const startX = e.clientX;
+            const direction = getComputedStyle(headerRow).direction === "rtl" ? -1 : 1;
             let didDrag = false;
 
             const onMouseMove = (moveEvent: MouseEvent) => {
-                const delta = moveEvent.clientX - startX;
+                const delta = (moveEvent.clientX - startX) * direction;
                 if (Math.abs(delta) > 2) didDrag = true;
                 setColumnWidths(widthsAfterMove(measured, index, delta));
             };
@@ -112,7 +113,8 @@ export function useColumnResize({ columnKeys, getDefaultWidth, leadingColumns = 
             const headerRow = (e.currentTarget as HTMLElement).parentElement?.parentElement;
             const index = keysRef.current.indexOf(colKey);
             if (!headerRow || index === -1) return;
-            const step = e.key === "ArrowRight" ? KEYBOARD_STEP : -KEYBOARD_STEP;
+            const direction = getComputedStyle(headerRow).direction === "rtl" ? -1 : 1;
+            const step = (e.key === "ArrowRight" ? KEYBOARD_STEP : -KEYBOARD_STEP) * direction;
             setColumnWidths(widthsAfterMove(measure(headerRow), index, step));
         },
         [measure, widthsAfterMove],

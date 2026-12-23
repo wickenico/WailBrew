@@ -53,6 +53,14 @@ describe("document language", () => {
 
         await i18n.changeLanguage("de");
         expect(documentElement.lang).toBe("de");
+        expect(documentElement).toHaveProperty("dir", "ltr");
+
+        await i18n.changeLanguage("he");
+        expect(documentElement.lang).toBe("he");
+        expect(documentElement).toHaveProperty("dir", "rtl");
+
+        await i18n.changeLanguage("en");
+        expect(documentElement).toHaveProperty("dir", "ltr");
     });
 });
 
@@ -81,3 +89,33 @@ it("uses informal address throughout the German locale", async () => {
     const { default: german } = await import("../locales/de.json");
     expect(JSON.stringify(german).match(/\b(?:Sie|Ihnen|Ihr(?:e[nrms]?)?)\b/g)).toBeNull();
 });
+
+type Locale = { [key: string]: string | Locale };
+
+function flattenLocale(locale: Locale, prefix = ""): Record<string, string> {
+    return Object.fromEntries(
+        Object.entries(locale).flatMap(([key, value]) => {
+            const path = prefix ? `${prefix}.${key}` : key;
+            return typeof value === "string" ? [[path, value]] : Object.entries(flattenLocale(value, path));
+        }),
+    );
+}
+
+const locales = import.meta.glob<Locale>("../locales/*.json", { eager: true, import: "default" });
+const english = flattenLocale(locales["../locales/en.json"]);
+const placeholders = (value: string) => [...value.matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map((match) => match[1]).sort();
+
+it("bundles all twelve languages", () => {
+    expect(Object.keys(locales)).toHaveLength(12);
+});
+
+it.each(Object.entries(locales))(
+    "%s has all English translation keys and matching interpolation variables",
+    (_path, locale) => {
+        const translated = flattenLocale(locale);
+        for (const [key, value] of Object.entries(english)) {
+            expect(translated[key], key).toBeTruthy();
+            expect(placeholders(translated[key]), key).toEqual(placeholders(value));
+        }
+    },
+);

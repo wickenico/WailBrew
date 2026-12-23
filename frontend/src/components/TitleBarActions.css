@@ -52,7 +52,7 @@
 /* Shown while a newer WailBrew is available via Homebrew; opens the Update dialog. */
 .titlebar-app-update-btn {
     position: relative;
-    color: #f5b800;
+    color: var(--favorite-color);
 }
 
 .titlebar-app-update-dot {

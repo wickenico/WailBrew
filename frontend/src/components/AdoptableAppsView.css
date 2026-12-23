@@ -258,7 +258,7 @@
 
 .adopt-unmatched ul {
   margin: 8px 0 0;
-  padding-left: 22px;
+  padding-inline-start: 22px;
   columns: 2;
   line-height: 1.7;
 }

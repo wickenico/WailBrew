@@ -1,6 +1,6 @@
 import { TriangleAlert } from "lucide-react";
 import type React from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PreviewBrewCommand } from "../../bindings/WailBrew/app";
 import { useModalA11y } from "../hooks/useModalA11y";
@@ -61,6 +61,7 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 }) => {
     const { t } = useTranslation();
     const [command, setCommand] = useState<string>("");
+    const messageId = useId();
     const boxRef = useRef<HTMLDivElement>(null);
 
     useModalA11y(open, onCancel, boxRef);
@@ -109,10 +110,10 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                 ref={boxRef}
                 role="dialog"
                 aria-modal="true"
-                aria-labelledby="confirm-dialog-message"
+                aria-labelledby={messageId}
                 tabIndex={-1}
             >
-                <p id="confirm-dialog-message">{message}</p>
+                <p id={messageId}>{message}</p>
                 {children}
                 {dependents && dependents.length > 0 && (
                     <div className="confirm-dependents-warning">
@@ -160,7 +161,7 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                     </div>
                 )}
                 <div className="confirm-actions">
-                    <button type="button" onClick={onCancel}>
+                    <button type="button" onClick={onCancel} data-initial-focus>
                         {defaultCancelLabel}
                     </button>
                     <button type="button" className={destructive ? "destructive" : "primary"} onClick={onConfirm}>

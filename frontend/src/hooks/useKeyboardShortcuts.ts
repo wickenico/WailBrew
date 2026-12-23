@@ -6,6 +6,7 @@ export function useKeyboardShortcuts(tableRef: RefObject<{ focus: () => void } |
 
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.defaultPrevented || document.querySelector('[role="dialog"][aria-modal="true"]')) return;
             if ((event.metaKey || event.ctrlKey) && event.shiftKey && event.key === "S") {
                 event.preventDefault();
                 setShowShortcuts((prev) => !prev);

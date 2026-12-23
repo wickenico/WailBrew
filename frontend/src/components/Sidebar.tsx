@@ -197,6 +197,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                                             onClick={() => navigate(itemView)}
                                             title={isCollapsed ? label : undefined}
                                             aria-current={isActive ? "page" : undefined}
+                                            aria-label={badge !== undefined ? `${label}: ${badge}` : label}
                                         >
                                             <Icon className="sidebar-icon" size={16} strokeWidth={2} />
                                             <span className="sidebar-label">{label}</span>
@@ -205,7 +206,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                                                     {badge}
                                                 </span>
                                             )}
-                                            <span className="sidebar-shortcut">
+                                            <span className="sidebar-shortcut" aria-hidden="true">
                                                 {formatShortcut(shortcut, { shift })}
                                             </span>
                                         </button>
