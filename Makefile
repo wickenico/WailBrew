@@ -11,7 +11,7 @@ else
 	SED_I := sed -i
 endif
 
-.PHONY: i build build-universal dev bindings clean bump bump-minor update-deps update-cli install release-check release release-universal release-notes
+.PHONY: i build build-universal dev bindings clean bump bump-minor bump-major update-deps update-cli install release-check release release-universal release-notes
 
 i:
 	cd frontend && pnpm install
@@ -53,6 +53,17 @@ bump-minor:
 	NEW_MINOR=$$((MINOR + 1)); \
 	NEW_VERSION="$$MAJOR.$$NEW_MINOR.0"; \
 	echo "Bumping minor version: $$CURRENT -> $$NEW_VERSION"; \
+	$(SED_I) "s/\"version\": \"$$CURRENT\"/\"version\": \"$$NEW_VERSION\"/g" frontend/package.json; \
+	$(SED_I) "s/version: \"$$CURRENT\"/version: \"$$NEW_VERSION\"/" build/config.yml; \
+	$(SED_I) "s/<string>$$CURRENT<\/string>/<string>$$NEW_VERSION<\/string>/g" build/darwin/Info.plist build/darwin/Info.dev.plist; \
+	echo "Updated frontend/package.json, build/config.yml and darwin plists to $$NEW_VERSION"
+
+bump-major:
+	@CURRENT=$$(grep '"version"' frontend/package.json | head -1 | sed 's/.*"\([0-9]*\.[0-9]*\.[0-9]*\)".*/\1/'); \
+	MAJOR=$$(echo $$CURRENT | cut -d. -f1); \
+	NEW_MAJOR=$$((MAJOR + 1)); \
+	NEW_VERSION="$$NEW_MAJOR.0.0"; \
+	echo "Bumping major version: $$CURRENT -> $$NEW_VERSION"; \
 	$(SED_I) "s/\"version\": \"$$CURRENT\"/\"version\": \"$$NEW_VERSION\"/g" frontend/package.json; \
 	$(SED_I) "s/version: \"$$CURRENT\"/version: \"$$NEW_VERSION\"/" build/config.yml; \
 	$(SED_I) "s/<string>$$CURRENT<\/string>/<string>$$NEW_VERSION<\/string>/g" build/darwin/Info.plist build/darwin/Info.dev.plist; \

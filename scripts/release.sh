@@ -59,7 +59,7 @@ preflight() {
   local pkg_version
   pkg_version="$(node "${SCRIPT_DIR}/../get-version.js")"
   [[ "$pkg_version" == "$VERSION" ]] \
-    || die "Version ${VERSION} passt nicht zu frontend/package.json (${pkg_version}). Erst 'make bump' / 'make bump-minor'?"
+    || die "Version ${VERSION} passt nicht zu frontend/package.json (${pkg_version}). Erst 'make bump', 'make bump-minor' oder 'make bump-major'?"
 
   [[ "$(git branch --show-current)" == "main" ]] || die "Releases nur von 'main' (aktuell: $(git branch --show-current))."
   [[ -z "$(git status --porcelain --untracked-files=no)" ]] || die "Uncommittete Änderungen vorhanden."

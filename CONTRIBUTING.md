@@ -62,7 +62,7 @@ make build            # build/bin/WailBrew.app for the current architecture
 make build-universal  # universal (arm64 + amd64) app bundle
 ```
 
-Builds run through the Wails v3 Taskfiles (`Taskfile.yml`, `build/Taskfile.yml`, `build/darwin/Taskfile.yml`). They read the version from `frontend/package.json` and embed it in the binary, so the About dialog shows the correct version. Project metadata lives in `build/config.yml`; `make bump` / `make bump-minor` keep it and the darwin plists in sync with `frontend/package.json`.
+Builds run through the Wails v3 Taskfiles (`Taskfile.yml`, `build/Taskfile.yml`, `build/darwin/Taskfile.yml`). They read the version from `frontend/package.json` and embed it in the binary, so the About dialog shows the correct version. Project metadata lives in `build/config.yml`; `make bump`, `make bump-minor` and `make bump-major` keep it and the darwin plists in sync with `frontend/package.json`.
 
 ### Available Make Commands
 
@@ -78,13 +78,24 @@ make install   # Build and install to /Applications
 Releases are built, signed and published from a Mac with the Developer ID certificate, a `wailbrew-notary` notarytool profile and an authenticated `gh`:
 
 ```bash
-make bump-minor        # or: make bump — then commit and push to main
+make bump-minor        # or: make bump / make bump-major — then commit and push to main
 make release
 ```
 
 Releases are always universal (Apple Silicon and Intel); `scripts/release.sh` refuses to publish a binary that is missing `arm64` or `x86_64`.
 
 `make release` first runs `make release-check` (on `main`, clean and pushed, version matches `frontend/package.json`, tag and release don't exist yet, signing identity present), then builds, signs, notarizes and zips the app, shows the generated release notes (edit them with `e`, or pass `NOTES_FILE=notes.md`), and after confirmation pushes the `v<version>` tag and creates the GitHub release with the zip. Homebrew's BrewTestBot then bumps the official `wailbrew` cask. `make release-notes` previews the notes.
+
+### Major-version upgrade smoke test
+
+Before publishing a major release, exercise the actual upgrade in a spare macOS user account or VM. Use the same production bundle identifier and avoid running two versions at once.
+
+1. Install the previous release, set non-default preferences (including language, theme, sidebar, landing page, favorites and window geometry), and save a named Brewfile snapshot.
+2. Quit WailBrew, back up its configuration directory and snapshots, and replace only the application bundle with the release candidate. Keep the existing webview data and configuration-location record.
+3. Launch the candidate, verify the saved preferences and snapshot list, change one setting, and restart to verify persistence. Do not restore a snapshot or upgrade unrelated packages during this test.
+4. Verify the Homebrew update path with a test cask/VM once the candidate is available, and separately check the manual-download path.
+
+For the 0.15.8 → 1.0.0 upgrade, the configuration schema and bundle identifier are unchanged. The legacy `gitRemote` value is retained in the configuration, but no longer overrides Git remotes; `bottleDomain` continues to work.
 
 ## 🧪 Testing
 
