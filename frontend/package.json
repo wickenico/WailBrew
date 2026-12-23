@@ -24,7 +24,7 @@
   "dependencies": {
     "@tanstack/react-virtual": "^3.15.4",
     "@wailsio/runtime": "3.1.0",
-    "i18next": "^27.2.15",
+    "i18next": "^27.2.16",
     "i18next-browser-languagedetector": "^8.3.2",
     "lucide-react": "^1.94.0",
     "react": "19.3.1",
@@ -42,7 +42,7 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "jsdom": "^31.3.0",
-    "lint-staged": "^17.7.0",
+    "lint-staged": "^17.7.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"
