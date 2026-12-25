@@ -28,7 +28,7 @@
   <a href="https://paypal.me/nicowickersheim"><img alt="PayPal" src="https://img.shields.io/badge/PayPal-Donate-00457C?logo=paypal&logoColor=white"></a>
 </p>
 
-https://github.com/user-attachments/assets/94999cdd-adcf-44db-b4d7-4b52415dc0d8
+![WailBrew 1.0 dashboard showing installed packages, available updates and Homebrew library statistics in dark mode](images/1.0/dashboard-dark.png)
 
 ## ⚡ Quick Install
 
@@ -123,14 +123,53 @@ This README describes the current 1.0 development state ahead of release. The [l
 
 ## 📸 Screenshots
 
-The images below show an earlier release; updated 1.0 screenshots are being prepared.
+These screenshots show WailBrew 1.0.0 running on macOS with real Homebrew data. Installed package versions and scan results reflect the local example setup.
 
-![WailBrew - Homebrew GUI showing installed formulae, casks, and available updates on macOS](images/Screenshot.png)
+**Installed formulae**
 
-![WailBrew Casks view - pinning a cask to block its updates](images/screenshot-casks.png)
-![WailBrew Services view - managing Homebrew services](images/screenshot-services.png)
-![WailBrew Doctor view - diagnosing Homebrew issues with brew doctor](images/screenshot-doctor.png)
-![WailBrew in light mode](images/screenshot-light.png)
+![Installed formulae with version, size, filtering and package actions](images/1.0/installed-dark.png)
+
+**Installed casks**
+
+![Installed casks in grid view with app icons and package actions](images/1.0/casks-dark.png)
+
+**Available updates**
+
+![Outdated formulae and casks with installed and latest versions and bulk update selection](images/1.0/outdated-dark.png)
+
+<details>
+<summary>Explore more features (Trending, Package Inspector, Security and Settings)</summary>
+
+**Trending**
+
+![Trending Homebrew formulae ranked by installation count](images/1.0/trending-dark.png)
+
+**Package Inspector**
+
+![Package Inspector for Node.js showing version information, metadata and dependencies](images/1.0/package-inspector-dark.png)
+
+**Security**
+
+![Security scan showing findings, severity filters and a warning about formulae that could not be checked](images/1.0/security-dark.png)
+
+**Settings**
+
+![General settings with appearance, language, startup behavior and system information](images/1.0/settings-dark.png)
+
+</details>
+
+<details>
+<summary>Light mode (Dashboard, Installed formulae and Casks)</summary>
+
+![WailBrew dashboard in light mode](images/1.0/dashboard-light.png)
+
+![Installed formulae in light mode](images/1.0/installed-light.png)
+
+![Installed casks in grid view in light mode](images/1.0/casks-light.png)
+
+</details>
+
+[Previous demo video](https://github.com/user-attachments/assets/94999cdd-adcf-44db-b4d7-4b52415dc0d8)
 
 ## 📥 Installation
 
