@@ -14,6 +14,8 @@
   <a href="https://www.wailbrew.app/guides">Homebrew guides</a>
   ·
   <a href="https://www.wailbrew.app/changelog">Changelog</a>
+  ·
+  <a href="https://github.com/wickenico/WailBrew/discussions">Discussions</a>
 </p>
 
 <p align="center">
@@ -36,7 +38,7 @@
 brew install --cask wailbrew
 ```
 
-Prefer a direct download? Grab the **[latest release](https://github.com/wickenico/WailBrew/releases/latest)**. See [Installation](#-installation) for details.
+Prefer a direct download? Grab the **[latest release](https://github.com/wickenico/WailBrew/releases/latest)**. New releases may appear on GitHub before the official Homebrew cask is updated. See [Installation](#-installation) for details.
 
 ---
 
@@ -44,7 +46,7 @@ Prefer a direct download? Grab the **[latest release](https://github.com/wickeni
 
 - [Quick Install](#-quick-install)
 - [About](#-about)
-- [The road to 1.0](#the-road-to-10)
+- [What's new in 1.0](#whats-new-in-10)
 - [Why WailBrew?](#-why-wailbrew)
 - [Features](#-features)
 - [Screenshots](#-screenshots)
@@ -71,13 +73,21 @@ Prefer a direct download? Grab the **[latest release](https://github.com/wickeni
 
 WailBrew was inspired by [Cakebrew](https://www.cakebrew.com/), bringing modern UI design and enhanced functionality to Homebrew package management. Built with [Wails](https://wails.io), Go, and React, it combines native performance with a beautiful, responsive interface.
 
-Questions, feature requests or troubleshooting? Join [r/WailBrew](https://www.reddit.com/r/WailBrew).
+Questions, feature ideas or troubleshooting? Join the community on [GitHub Discussions](https://github.com/wickenico/WailBrew/discussions) or [r/WailBrew](https://www.reddit.com/r/WailBrew).
 
-## The road to 1.0
+## What's new in 1.0
 
-WailBrew 1.0 brings together a redesigned package-management experience, a more responsive startup, a dashboard, configurable start view, Brewfile snapshots, security checks and improved keyboard and screen-reader accessibility. The focus is on a dependable everyday Homebrew companion with stable public interfaces.
+**[WailBrew 1.0 is here!](https://github.com/wickenico/WailBrew/releases/tag/v1.0.0)** 🎉 What started as a small side project has grown into an everyday Homebrew companion with a more polished, responsive and accessible macOS experience.
 
-This README describes the current 1.0 development state ahead of release. The [latest published release](https://github.com/wickenico/WailBrew/releases/latest) and the official Homebrew cask remain the sources for the currently available version.
+- **Redesigned package experience:** compact grid views, native cask icons and a refined Package Inspector.
+- **Faster access to packages:** browse installed packages before network-dependent update checks complete.
+- **Settings, rethought:** clearer categories, system information and a configurable startup view.
+- **Improved accessibility and localization:** keyboard navigation, screen-reader support, Reduced Motion and updated translations across all 12 languages.
+- **More dependable operations:** safer configuration persistence, validated bottle mirrors and clearer operation feedback.
+
+Read the [1.0 release notes](https://github.com/wickenico/WailBrew/releases/tag/v1.0.0) or join the [1.0 announcement discussion](https://github.com/wickenico/WailBrew/discussions/698) to share your feedback.
+
+Thank you to everyone who has contributed, tested, reported bugs, suggested ideas or [supported WailBrew](#-sponsor) along the way.
 
 ## ⭐ Why WailBrew?
 
@@ -419,7 +429,7 @@ Interested in contributing to WailBrew? We welcome contributions of all kinds!
 - **Code contributions**: Bug fixes, features, improvements
 - **Translations**: Help localize WailBrew to more languages
 - **Bug reports**: Found an issue? Let us know
-- **Feature requests**: Have an idea? We'd love to hear it
+- **Feature ideas**: [Help shape WailBrew beyond 1.0](https://github.com/wickenico/WailBrew/discussions/699) or start a discussion in [Ideas](https://github.com/wickenico/WailBrew/discussions/categories/ideas)
 
 Please see [CONTRIBUTING.md](CONTRIBUTING.md) for detailed development setup, how to build from source, and contribution guidelines.
 
@@ -433,9 +443,13 @@ Please see [CONTRIBUTING.md](CONTRIBUTING.md) for detailed development setup, ho
 
 ### Support
 
-For issues, feature requests, or questions:
+For questions, ideas or community feedback:
 - Read the [Homebrew guides](https://www.wailbrew.app/guides) on updating, uninstalling and cleaning up packages, managing services and backing up your setup
+- Ask questions or share ideas on [GitHub Discussions](https://github.com/wickenico/WailBrew/discussions)
+- Tell us [how you use WailBrew](https://github.com/wickenico/WailBrew/discussions/700) and share your favorite workflows
 - Visit [r/WailBrew](https://www.reddit.com/r/WailBrew) for community support
+
+For bugs and reproducible problems:
 - Check [existing issues](https://github.com/wickenico/WailBrew/issues) on GitHub
 - Create a [new issue](https://github.com/wickenico/WailBrew/issues/new) if needed
 - See [CONTRIBUTING.md](CONTRIBUTING.md) for more details on reporting bugs
