@@ -94,7 +94,8 @@ release-check:
 
 # Build, sign, notarize, tag v$(VERSION) and publish the GitHub release with
 # the zip. Always universal (arm64 + x86_64) so Intel Macs keep working.
-# NOTES_FILE=path uses hand-written notes; YES=1 skips the prompt.
+# NOTES_FILE=path uses hand-written notes; RELEASE_TITLE overrides the display
+# title (1.0.0 defaults to WailBrew 1.0); YES=1 skips the prompt.
 release: release-check
 	@echo "==> Releasing WailBrew universal binary version: $(VERSION)"
 	$(MAKE) build-universal

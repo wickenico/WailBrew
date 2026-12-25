@@ -36,6 +36,9 @@ jobs:
           cache: pnpm
           cache-dependency-path: frontend/pnpm-lock.yaml
 
+      - name: Test release publishing guards (mocked)
+        run: bash scripts/release.test.sh
+
       - name: Install frontend dependencies
         run: pnpm install
         working-directory: frontend
