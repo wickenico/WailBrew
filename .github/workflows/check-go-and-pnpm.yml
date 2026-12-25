@@ -16,7 +16,9 @@ jobs:
   build:
     # WailBrew ships for macOS only. Wails v3 compiles its Linux backend by
     # default, so an Ubuntu job would need ~20 min of GTK/WebKitGTK installs.
-    runs-on: macos-latest
+    # Use the Intel runner pool while hosted macOS arm64 jobs face capacity
+    # constraints. This also complements local Apple Silicon testing.
+    runs-on: macos-15-intel
 
     steps:
       - name: Checkout repository
