@@ -593,6 +593,11 @@
       "sponsorProject": "Sponsor Project",
       "quit": "Quit"
     },
+    "tray": {
+      "open": "Open WailBrew",
+      "checkPackages": "Check for Package Updates",
+      "updateAll": "Update All..."
+    },
     "view": {
       "title": "View",
       "installed": "Installed Formulae",
@@ -883,6 +888,10 @@
     "uninstallCaskWithZap": {
       "title": "Zap Casks on Uninstall",
       "description": "Preselect the --zap option when uninstalling a cask, so leftover preferences, caches and support files are removed too."
+    },
+    "keepInMenuBar": {
+      "title": "Keep Running in Menu Bar",
+      "description": "Closing the window keeps WailBrew running in the menu bar, where it regularly checks for package updates."
     },
     "sortFavoritesToTop": {
       "title": "Sort Favorites to Top",

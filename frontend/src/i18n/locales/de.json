@@ -593,6 +593,11 @@
       "sponsorProject": "Projekt sponsern",
       "quit": "Beenden"
     },
+    "tray": {
+      "open": "WailBrew öffnen",
+      "checkPackages": "Nach Paket-Updates suchen",
+      "updateAll": "Alle aktualisieren..."
+    },
     "view": {
       "title": "Ansicht",
       "installed": "Installierte Formeln",
@@ -949,6 +954,10 @@
     "uninstallCaskWithZap": {
       "title": "Zusätzliche App-Daten beim Deinstallieren entfernen",
       "description": "Wählt die Option --zap beim Deinstallieren eines Casks vor, damit auch zurückgebliebene Einstellungen, Caches und Support-Dateien entfernt werden."
+    },
+    "keepInMenuBar": {
+      "title": "In der Menüleiste weiterlaufen",
+      "description": "WailBrew läuft nach dem Schließen des Fensters in der Menüleiste weiter und sucht regelmäßig nach Paket-Updates."
     },
     "sortFavoritesToTop": {
       "title": "Favoriten nach oben sortieren",

@@ -14,6 +14,7 @@ import {
     Monitor,
     Network,
     Package,
+    PanelTop,
     RefreshCw,
     RotateCcw,
     Search,
@@ -40,6 +41,7 @@ import {
     GetCustomCaskOpts,
     GetCustomOutdatedArgs,
     GetHomebrewVersion,
+    GetKeepInMenuBar,
     GetLandingTab,
     GetMacOSReleaseName,
     GetMacOSVersion,
@@ -57,6 +59,7 @@ import {
     SetCaskAppDir,
     SetCustomCaskOpts,
     SetCustomOutdatedArgs,
+    SetKeepInMenuBar,
     SetLandingTab,
     SetMirrorSource,
     SetNoQuarantine,
@@ -70,6 +73,7 @@ import {
 import { useTheme } from "../context/ThemeContext";
 import { mapToSupportedLanguage } from "../i18n/languageUtils";
 import { LANDING_TABS } from "../utils/landingTabs";
+import { isMacPlatform } from "../utils/shortcuts";
 import ClipboardButton from "./ClipboardButton";
 import ConfigDirectorySetting from "./ConfigDirectorySetting";
 import { LANGUAGE_OPTIONS } from "./LanguageSwitcher";
@@ -259,6 +263,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
     const [autoCleanup, setAutoCleanup] = useState<boolean>(false);
     const [uninstallCaskWithZap, setUninstallCaskWithZap] = useState<boolean>(false);
     const [sortFavoritesToTop, setSortFavoritesToTop] = useState<boolean>(false);
+    const [keepInMenuBar, setKeepInMenuBar] = useState<boolean>(false);
 
     const loadSettings = useEffectEvent(() => {
         loadCurrentBrewPath();
@@ -275,6 +280,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
         loadAutoCleanup();
         loadUninstallCaskWithZap();
         loadSortFavoritesToTop();
+        loadKeepInMenuBar();
     });
 
     useEffect(() => {
@@ -865,6 +871,26 @@ const SettingsView: React.FC<SettingsViewProps> = ({
         }
     };
 
+    const loadKeepInMenuBar = async () => {
+        try {
+            const val = await GetKeepInMenuBar();
+            setKeepInMenuBar(val);
+        } catch (error) {
+            console.error("Failed to get keep-in-menu-bar setting:", error);
+        }
+    };
+
+    const handleToggleKeepInMenuBar = async () => {
+        const newVal = !keepInMenuBar;
+        try {
+            await SetKeepInMenuBar(newVal);
+            setKeepInMenuBar(newVal);
+        } catch (error) {
+            console.error("Failed to set keep-in-menu-bar setting:", error);
+            toast.error(String(error));
+        }
+    };
+
     const getMirrorDisplayName = () => {
         if (loadingMirror) return t("settings.loading");
         if (savedMirrorDomain === null) return t("common.notAvailable");
@@ -1035,6 +1061,31 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                 />
                             </div>
                         </div>
+                        {/* Keep Running in Menu Bar Toggle Card (macOS only) */}
+                        {isMacPlatform() && (
+                            <div className="settings-card settings-switch-row">
+                                <div className="settings-card-header">
+                                    <div className="settings-card-icon">
+                                        <PanelTop size={20} />
+                                    </div>
+                                    <div className="settings-card-info">
+                                        <h3>{t("settings.keepInMenuBar.title")}</h3>
+                                        <span className="settings-card-value">
+                                            {t("settings.keepInMenuBar.description")}
+                                        </span>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        className={`settings-toggle ${keepInMenuBar ? "active" : ""}`}
+                                        onClick={handleToggleKeepInMenuBar}
+                                        aria-checked={keepInMenuBar}
+                                        role="switch"
+                                        aria-label={t("settings.keepInMenuBar.title")}
+                                        id="settings-keep-in-menu-bar-toggle"
+                                    />
+                                </div>
+                            </div>
+                        )}
                     </SettingsGroup>
                     <SettingsGroup
                         title={t("settings.categories.systemInfo")}

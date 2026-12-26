@@ -32,6 +32,8 @@ type Config struct {
 
 	UninstallCaskWithZap bool `json:"uninstallCaskWithZap"` // Pass --zap when uninstalling a cask, removing leftover preferences/caches
 
+	KeepInMenuBar bool `json:"keepInMenuBar,omitempty"` // Closing the window keeps WailBrew running in the macOS menu bar
+
 	Favorites          []string `json:"favorites,omitempty"`          // Names of formulae/casks marked as favorites
 	SortFavoritesToTop bool     `json:"sortFavoritesToTop,omitempty"` // Pin favorited packages to the top of package tables
 

@@ -593,6 +593,11 @@
       "sponsorProject": "תמוך בפרויקט",
       "quit": "יציאה"
     },
+    "tray": {
+      "open": "פתח את WailBrew",
+      "checkPackages": "בדוק עדכוני חבילות",
+      "updateAll": "עדכון הכל..."
+    },
     "view": {
       "title": "תצוגה",
       "installed": "נוסחאות מותקנות",
@@ -954,6 +959,10 @@
     "uninstallCaskWithZap": {
       "title": "שימוש ב-zap בהסרת Casks",
       "description": "מסמן מראש את האפשרות --zap בעת הסרת Cask, כך שגם העדפות, מטמונים וקובצי תמיכה שנותרו יימחקו."
+    },
+    "keepInMenuBar": {
+      "title": "המשך לפעול בשורת התפריטים",
+      "description": "לאחר סגירת החלון, WailBrew ממשיך לפעול בשורת התפריטים ובודק עדכוני חבילות באופן קבוע."
     },
     "sortFavoritesToTop": {
       "title": "מיין מועדפים לראש הרשימה",

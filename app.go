@@ -14,6 +14,7 @@ import (
 	"runtime"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -93,6 +94,9 @@ type App struct {
 	i18nManager       *i18n.Manager
 	eventEmitter      *wailsEventEmitter
 	deepLinks         deepLinkQueue
+	tray              *trayMenu // nil except on macOS
+	// Set while a closed fullscreen window leaves fullscreen before it is hidden.
+	hideAfterFullscreen atomic.Bool
 }
 
 func (a *App) setApplication(app *application.App) {
@@ -444,7 +448,10 @@ func (a *App) SetLanguage(language string) {
 	// Rebuild the menu with new language
 	// Bound methods run off the main thread; AppKit menus must be built on it.
 	if a.wailsApp != nil && runtime.GOOS != "linux" {
-		application.InvokeSync(func() { a.wailsApp.Menu.Set(a.menu()) })
+		application.InvokeSync(func() {
+			a.wailsApp.Menu.Set(a.menu())
+			a.translateTray()
+		})
 	}
 }
 
@@ -1731,10 +1738,12 @@ func (a *App) SetDockBadge(label string) {
 	system.SetDockBadge(label)
 }
 
-// SetDockBadgeCount sets the macOS dock badge with a numeric count
+// SetDockBadgeCount sets the macOS dock badge with a numeric count and shows
+// the same count in the menu bar
 // Pass 0 to clear the badge
 func (a *App) SetDockBadgeCount(count int) {
 	system.SetDockBadgeCount(count)
+	a.setTrayCount(count)
 }
 
 // SetDockBadgeSync sets the macOS dock badge synchronously (for testing)
@@ -1747,4 +1756,5 @@ func (a *App) SetDockBadgeSync(label string) {
 // Pass 0 to clear the badge
 func (a *App) SetDockBadgeCountSync(count int) {
 	system.SetDockBadgeCountSync(count)
+	a.setTrayCount(count)
 }

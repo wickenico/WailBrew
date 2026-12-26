@@ -112,15 +112,15 @@ func (a *App) handleOpenURL(raw string) {
 		}
 		return
 	}
+	a.openDeepLink(link)
+}
+
+// openDeepLink shows the window and hands the link to the frontend.
+func (a *App) openDeepLink(link DeepLink) {
 	// All links use the same hand-off, including check/import/export. Emitting
 	// menu events directly loses them when macOS launches a closed app.
 	a.deepLinks.put(link)
-
-	if a.mainWindow != nil {
-		a.mainWindow.UnMinimise()
-		a.mainWindow.Show()
-		a.mainWindow.Focus()
-	}
+	a.showMainWindow()
 	if a.eventEmitter != nil {
 		a.eventEmitter.Emit("deepLinkPending", "")
 	}

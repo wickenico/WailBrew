@@ -593,6 +593,11 @@
       "sponsorProject": "贊助專案",
       "quit": "結束"
     },
+    "tray": {
+      "open": "開啟 WailBrew",
+      "checkPackages": "檢查套件更新",
+      "updateAll": "全部更新..."
+    },
     "view": {
       "title": "檢視",
       "installed": "已安裝套件",
@@ -949,6 +954,10 @@
     "uninstallCaskWithZap": {
       "title": "解除安裝 Cask 時使用 zap",
       "description": "解除安裝 Cask 時預先勾選 --zap 選項，以便同時移除遺留的偏好設定、快取和支援檔案。"
+    },
+    "keepInMenuBar": {
+      "title": "在選單列中繼續執行",
+      "description": "關閉視窗後，WailBrew 會繼續在選單列中執行，並定期檢查套件更新。"
     },
     "sortFavoritesToTop": {
       "title": "將我的最愛排序至頂端",

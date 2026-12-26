@@ -111,6 +111,7 @@ Thank you to everyone who has contributed, tested, reported bugs, suggested idea
 - Dashboard showing installed packages, dependencies, available updates and Homebrew information
 - Configurable launch view (Installed by default)
 - Background update checks while the app window is visible, in-app notifications and a Dock badge
+- Menu bar icon with the number of outdated packages and quick actions; optionally keeps running and checking for updates after the window is closed
 - Configurable outdated-check flags, including greedy cask options; explicit incomplete and failed update states
 
 **🗄️ Taps & services**

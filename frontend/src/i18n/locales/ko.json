@@ -593,6 +593,11 @@
       "sponsorProject": "프로젝트 후원",
       "quit": "종료"
     },
+    "tray": {
+      "open": "WailBrew 열기",
+      "checkPackages": "패키지 업데이트 확인",
+      "updateAll": "모두 업데이트..."
+    },
     "view": {
       "title": "보기",
       "installed": "설치된 Formulae",
@@ -949,6 +954,10 @@
     "uninstallCaskWithZap": {
       "title": "Cask 제거 시 zap 사용",
       "description": "Cask를 제거할 때 --zap 옵션을 미리 선택하여 남아 있는 환경설정, 캐시, 지원 파일도 함께 삭제합니다."
+    },
+    "keepInMenuBar": {
+      "title": "메뉴 막대에서 계속 실행",
+      "description": "창을 닫아도 WailBrew가 메뉴 막대에서 계속 실행되며 정기적으로 패키지 업데이트를 확인합니다."
     },
     "sortFavoritesToTop": {
       "title": "즐겨찾기를 맨 위로 정렬",

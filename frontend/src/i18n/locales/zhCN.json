@@ -593,6 +593,11 @@
       "sponsorProject": "赞助项目",
       "quit": "退出"
     },
+    "tray": {
+      "open": "打开 WailBrew",
+      "checkPackages": "检查软件包更新",
+      "updateAll": "更新所有..."
+    },
     "view": {
       "title": "显示",
       "installed": "已安装 Formulae",
@@ -949,6 +954,10 @@
     "uninstallCaskWithZap": {
       "title": "卸载 Cask 时使用 zap",
       "description": "卸载 Cask 时预先选中 --zap 选项，以便同时删除遗留的偏好设置、缓存和支持文件。"
+    },
+    "keepInMenuBar": {
+      "title": "在菜单栏中继续运行",
+      "description": "关闭窗口后，WailBrew 会继续在菜单栏中运行，并定期检查软件包更新。"
     },
     "sortFavoritesToTop": {
       "title": "将收藏置顶",

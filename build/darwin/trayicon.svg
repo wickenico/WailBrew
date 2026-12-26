@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <!-- Menu bar template icon: only the alpha channel is used. After changing it:
+       sips -s format png build/darwin/trayicon.svg -o build/darwin/trayicon.png -->
+  <path fill="#000" fill-rule="evenodd" d="M10 50 C10 33 23 23 39 23 C55 23 64 33 67 45 C69 52 77 52 77 44 L77 39 C69 38 64 32 64 23 C71 23 76 26 79 31 C82 26 87 23 94 23 C94 32 89 38 83 39 L83 50 C83 67 69 77 50 77 L36 77 C20 77 10 66 10 50 Z M31 40 a5 5 0 1 0 0.01 0 Z M17 54 C26 60 38 60 46 54 L43 50 C36 54 27 54 20 50 Z"/>
+</svg>

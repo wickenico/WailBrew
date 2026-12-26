@@ -593,6 +593,11 @@
       "sponsorProject": "Parrainer le projet",
       "quit": "Quitter"
     },
+    "tray": {
+      "open": "Ouvrir WailBrew",
+      "checkPackages": "Rechercher les mises à jour des paquets",
+      "updateAll": "Tout mettre à jour..."
+    },
     "view": {
       "title": "Affichage",
       "installed": "Formules Installées",
@@ -949,6 +954,10 @@
     "uninstallCaskWithZap": {
       "title": "Utiliser zap lors de la désinstallation des casks",
       "description": "Présélectionne l'option --zap lors de la désinstallation d'un cask, afin de supprimer également les préférences, caches et fichiers de support restants."
+    },
+    "keepInMenuBar": {
+      "title": "Rester actif dans la barre des menus",
+      "description": "Lorsque vous fermez la fenêtre, WailBrew reste actif dans la barre des menus et recherche régulièrement les mises à jour des paquets."
     },
     "sortFavoritesToTop": {
       "title": "Trier les favoris en haut",

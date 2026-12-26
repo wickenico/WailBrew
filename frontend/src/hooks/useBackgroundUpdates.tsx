@@ -1,11 +1,21 @@
 import { RefreshCw } from "lucide-react";
 import { type Dispatch, type SetStateAction, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { GetBrewUpdatablePackagesWithUpdate } from "../../bindings/WailBrew/app";
+import { GetBrewUpdatablePackagesWithUpdate, GetKeepInMenuBar } from "../../bindings/WailBrew/app";
 import { showAppToast, ToastCard } from "../components/AppToast";
 import { carryOverSizes, updatablePackageEntries } from "../utils/packages";
 
 const CHECK_INTERVAL_MS = 15 * 60 * 1000;
+
+/** With "keep running in menu bar" the count next to the icon must stay current without a visible window. */
+async function checksWhileHidden(): Promise<boolean> {
+    try {
+        return await GetKeepInMenuBar();
+    } catch (error) {
+        console.error("Failed to get keep-in-menu-bar setting:", error);
+        return false;
+    }
+}
 
 interface BackgroundUpdateOptions {
     setUpdatablePackages: Dispatch<SetStateAction<ReturnType<typeof updatablePackageEntries>>>;
@@ -19,8 +29,9 @@ interface BackgroundUpdateOptions {
 /**
  * Periodically refreshes the outdated-package list with `brew update`.
  *
- * Checks are skipped while the window is not visible; an overdue check runs
- * as soon as the app becomes active again (`runIfOverdue`).
+ * Checks are skipped while the window is not visible, unless WailBrew keeps
+ * running in the menu bar; an overdue check runs as soon as the app becomes
+ * active again (`runIfOverdue`).
  */
 export function useBackgroundUpdates(options: BackgroundUpdateOptions) {
     const { t } = useTranslation();
@@ -101,10 +112,10 @@ export function useBackgroundUpdates(options: BackgroundUpdateOptions) {
     /** Starts the timer. Startup already refreshed everything, so the first check is a full interval away. */
     const start = useCallback(() => {
         if (interval.current !== null) return;
-        interval.current = setInterval(() => {
+        interval.current = setInterval(async () => {
             // Don't run `brew update` for a window nobody can see (minimized,
             // other Space, hidden). The overdue check runs on next activation.
-            if (document.visibilityState !== "visible") return;
+            if (document.visibilityState !== "visible" && !(await checksWhileHidden())) return;
             void check();
         }, CHECK_INTERVAL_MS);
     }, [check]);

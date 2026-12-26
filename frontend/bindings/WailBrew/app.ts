@@ -353,6 +353,14 @@ export function GetInstalledStateFingerprint(): $CancellablePromise<string> {
     return $Call.ByID(2671798524);
 }
 
+/**
+ * GetKeepInMenuBar returns whether WailBrew keeps running in the macOS menu
+ * bar after its window was closed.
+ */
+export function GetKeepInMenuBar(): $CancellablePromise<boolean> {
+    return $Call.ByID(3578485055);
+}
+
 export function GetLandingTab(): $CancellablePromise<string> {
     return $Call.ByID(2773001821);
 }
@@ -719,7 +727,8 @@ export function SetDockBadge(label: string): $CancellablePromise<void> {
 }
 
 /**
- * SetDockBadgeCount sets the macOS dock badge with a numeric count
+ * SetDockBadgeCount sets the macOS dock badge with a numeric count and shows
+ * the same count in the menu bar
  * Pass 0 to clear the badge
  */
 export function SetDockBadgeCount(count: number): $CancellablePromise<void> {
@@ -740,6 +749,10 @@ export function SetDockBadgeCountSync(count: number): $CancellablePromise<void> 
  */
 export function SetDockBadgeSync(label: string): $CancellablePromise<void> {
     return $Call.ByID(542813584, label);
+}
+
+export function SetKeepInMenuBar(val: boolean): $CancellablePromise<void> {
+    return $Call.ByID(3434261131, val);
 }
 
 export function SetLandingTab(tab: string): $CancellablePromise<void> {

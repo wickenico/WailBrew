@@ -32,7 +32,9 @@ func main() {
 			Handler: application.AssetFileServerFS(assets),
 		},
 		Mac: application.MacOptions{
-			ApplicationShouldTerminateAfterLastWindowClosed: true,
+			// registerWindowClosing quits instead: macOS would also terminate the
+			// app when the window is only hidden to the menu bar.
+			ApplicationShouldTerminateAfterLastWindowClosed: false,
 		},
 	})
 	service.setApplication(app)
@@ -74,10 +76,9 @@ func main() {
 	}
 
 	mainWindow := app.Window.NewWithOptions(windowOptions)
-	mainWindow.RegisterHook(events.Common.WindowClosing, func(*application.WindowEvent) {
-		service.persistWindowGeometry()
-	})
+	service.registerWindowClosing(mainWindow)
 	service.setMainWindow(mainWindow)
+	service.setupTray()
 	if runtime.GOOS != "linux" {
 		app.Menu.Set(service.menu())
 	}

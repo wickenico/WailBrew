@@ -593,6 +593,11 @@
       "sponsorProject": "Sostieni il progetto",
       "quit": "Esci"
     },
+    "tray": {
+      "open": "Apri WailBrew",
+      "checkPackages": "Controlla aggiornamenti dei pacchetti",
+      "updateAll": "Aggiorna tutto…"
+    },
     "view": {
       "title": "Vista",
       "installed": "Formule installate",
@@ -883,6 +888,10 @@
     "uninstallCaskWithZap": {
       "title": "Rimuovi i dati dei cask alla disinstallazione",
       "description": "Seleziona in automatico l’opzione --zap quando disinstalli un cask, per rimuovere anche preferenze, cache e file di supporto residui."
+    },
+    "keepInMenuBar": {
+      "title": "Resta attivo nella barra dei menu",
+      "description": "Quando chiudi la finestra, WailBrew resta attivo nella barra dei menu e controlla regolarmente gli aggiornamenti dei pacchetti."
     },
     "sortFavoritesToTop": {
       "title": "Mostra prima i preferiti",

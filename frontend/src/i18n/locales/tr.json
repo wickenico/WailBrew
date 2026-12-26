@@ -593,6 +593,11 @@
       "sponsorProject": "Projeyi Destekle",
       "quit": "Çıkış"
     },
+    "tray": {
+      "open": "WailBrew'u Aç",
+      "checkPackages": "Paket güncellemelerini denetle",
+      "updateAll": "Tümünü Güncelle..."
+    },
     "view": {
       "title": "Görünüm",
       "installed": "Yüklü Formüller",
@@ -949,6 +954,10 @@
     "uninstallCaskWithZap": {
       "title": "Cask Kaldırırken Zap Kullan",
       "description": "Bir cask kaldırılırken --zap seçeneğini önceden işaretler, böylece geride kalan tercihler, önbellekler ve destek dosyaları da silinir."
+    },
+    "keepInMenuBar": {
+      "title": "Menü Çubuğunda Çalışmaya Devam Et",
+      "description": "Pencere kapatıldığında WailBrew menü çubuğunda çalışmaya devam eder ve paket güncellemelerini düzenli olarak denetler."
     },
     "sortFavoritesToTop": {
       "title": "Favorileri Üste Sırala",

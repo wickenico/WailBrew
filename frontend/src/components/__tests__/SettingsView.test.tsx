@@ -11,6 +11,7 @@ import {
     GetCustomCaskOpts,
     GetCustomOutdatedArgs,
     GetHomebrewVersion,
+    GetKeepInMenuBar,
     GetLandingTab,
     GetMacOSReleaseName,
     GetMacOSVersion,
@@ -23,6 +24,7 @@ import {
     GetUninstallCaskWithZap,
     SetAutoCleanupAfterUpgrade,
     SetAutoRelaunch,
+    SetKeepInMenuBar,
     SetLandingTab,
     SetMirrorSource,
     SetNoQuarantine,
@@ -54,6 +56,7 @@ function mockDefaultSettings() {
     for (const read of [
         GetAutoCleanupAfterUpgrade,
         GetAutoRelaunch,
+        GetKeepInMenuBar,
         GetNoQuarantine,
         GetSortFavoritesToTop,
         GetUninstallCaskWithZap,
@@ -124,6 +127,25 @@ describe("SettingsView", () => {
             "OS: macOS Golden Gate 27.3\nChip: Apple Silicon (arm64)\nHomebrew: 5.0.0\nWailBrew: 0.15.8",
         );
         expect(screen.getByRole("button", { name: "System information copied" })).toBeInTheDocument();
+    });
+
+    it("saves the menu bar setting on macOS", async () => {
+        const userAgent = vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Macintosh; Intel Mac OS X");
+        renderSettings();
+        const toggle = await screen.findByRole("switch", { name: "Keep Running in Menu Bar" });
+        expect(toggle).not.toBeChecked();
+        await userEvent.click(toggle);
+        expect(SetKeepInMenuBar).toHaveBeenCalledWith(true);
+        await waitFor(() => expect(toggle).toBeChecked());
+        userAgent.mockRestore();
+    });
+
+    it("hides the menu bar setting on other platforms", async () => {
+        const userAgent = vi.spyOn(navigator, "userAgent", "get").mockReturnValue("X11; Linux x86_64");
+        renderSettings();
+        await screen.findByRole("switch", { name: "Sort Favorites to Top" });
+        expect(screen.queryByRole("switch", { name: "Keep Running in Menu Bar" })).not.toBeInTheDocument();
+        userAgent.mockRestore();
     });
 
     it("closes via the close button and Escape", async () => {
