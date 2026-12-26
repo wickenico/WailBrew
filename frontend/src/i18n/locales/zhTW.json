@@ -591,7 +591,10 @@
       "reportBug": "回報錯誤",
       "visitSubreddit": "造訪 Subreddit",
       "sponsorProject": "贊助專案",
-      "quit": "結束"
+      "quit": "結束",
+      "quitConfirmTitle": "要結束 WailBrew 嗎？",
+      "quitConfirmMessage": "Homebrew 操作仍在進行。現在結束會中止該操作，並可能導致套件未完整安裝。",
+      "quitConfirmButton": "仍要結束"
     },
     "tray": {
       "open": "開啟 WailBrew",

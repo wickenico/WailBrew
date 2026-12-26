@@ -97,6 +97,8 @@ type App struct {
 	tray              *trayMenu // nil except on macOS
 	// Set while a closed fullscreen window leaves fullscreen before it is hidden.
 	hideAfterFullscreen atomic.Bool
+	quitGuard           quitGuard
+	askQuit             func(answer func(quit bool)) // replaces the quit dialog in tests
 }
 
 func (a *App) setApplication(app *application.App) {
@@ -676,6 +678,7 @@ func (a *App) GetBrewUpdatablePackagesWithUpdate() [][]string {
 }
 
 func (a *App) InstallBrewPackage(packageName string, isCask bool) string {
+	defer a.quitGuard.begin()()
 	return a.brewService.InstallBrewPackage(a.ctx, packageName, isCask)
 }
 
@@ -695,6 +698,7 @@ func (a *App) GetTrendingPackages(kind string, metric string, period string) (*b
 // AdoptBrewCask brings an existing app under Homebrew management. replace
 // overwrites the app with the cask's version when plain adoption refused.
 func (a *App) AdoptBrewCask(token string, replace bool) string {
+	defer a.quitGuard.begin()()
 	return a.brewService.AdoptBrewCask(a.ctx, token, replace)
 }
 
@@ -702,50 +706,60 @@ func (a *App) AdoptBrewCask(token string, replace bool) string {
 // package was picked from, so a cask token that also matches a formula is
 // still uninstalled as the cask.
 func (a *App) RemoveBrewPackage(packageName string, zap bool, isCask bool) string {
+	defer a.quitGuard.begin()()
 	return a.brewService.RemoveBrewPackage(a.ctx, packageName, zap, isCask)
 }
 
 // UpdateBrewPackage upgrades a single package. isCask comes from the outdated
 // list, which separates formulae and casks reliably.
 func (a *App) UpdateBrewPackage(packageName string, isCask bool) string {
+	defer a.quitGuard.begin()()
 	return a.brewService.UpdateBrewPackage(a.ctx, packageName, isCask)
 }
 
 // UpdateSelectedBrewPackages upgrades the selected formulae and casks. They are
 // passed separately so the casks can be upgraded with --cask.
 func (a *App) UpdateSelectedBrewPackages(formulae []string, casks []string) string {
+	defer a.quitGuard.begin()()
 	return a.brewService.UpdateSelectedBrewPackages(a.ctx, formulae, casks)
 }
 
 func (a *App) UpdateAllBrewPackages(packageType string) string {
+	defer a.quitGuard.begin()()
 	return a.brewService.UpdateAllBrewPackages(a.ctx, packageType)
 }
 
 func (a *App) PinBrewPackage(packageName string) string {
+	defer a.quitGuard.begin()()
 	return a.brewService.PinBrewPackage(packageName)
 }
 
 func (a *App) UnpinBrewPackage(packageName string) string {
+	defer a.quitGuard.begin()()
 	return a.brewService.UnpinBrewPackage(packageName)
 }
 
 func (a *App) TapBrewRepository(repositoryName, repositoryURL string) string {
+	defer a.quitGuard.begin()()
 	return a.brewService.TapBrewRepository(a.ctx, repositoryName, repositoryURL)
 }
 
 func (a *App) UntapBrewRepository(repositoryName string, force bool) string {
+	defer a.quitGuard.begin()()
 	return a.brewService.UntapBrewRepository(a.ctx, repositoryName, force)
 }
 
 // TrustBrewTap trusts a non-official tap so Homebrew 6 will load/install from it.
 // A failed trust is returned as an error, which rejects the frontend promise.
 func (a *App) TrustBrewTap(tapName string) (string, error) {
+	defer a.quitGuard.begin()()
 	return a.brewService.TrustBrewTap(a.ctx, tapName)
 }
 
 // UntrustBrewTap revokes trust in a tap. Homebrew then hides the tap's
 // formulae and casks again.
 func (a *App) UntrustBrewTap(tapName string) (string, error) {
+	defer a.quitGuard.begin()()
 	return a.brewService.UntrustBrewTap(a.ctx, tapName)
 }
 
@@ -841,21 +855,25 @@ func (a *App) GetBrewServicePid(name string) int {
 
 // StartBrewService starts a service and registers it to launch at login.
 func (a *App) StartBrewService(name string) string {
+	defer a.quitGuard.begin()()
 	return a.brewService.StartBrewService(a.ctx, name)
 }
 
 // StopBrewService stops a service and unregisters it.
 func (a *App) StopBrewService(name string) string {
+	defer a.quitGuard.begin()()
 	return a.brewService.StopBrewService(a.ctx, name)
 }
 
 // RestartBrewService restarts a service.
 func (a *App) RestartBrewService(name string) string {
+	defer a.quitGuard.begin()()
 	return a.brewService.RestartBrewService(a.ctx, name)
 }
 
 // RunBrewService runs a service without registering it to launch at login.
 func (a *App) RunBrewService(name string) string {
+	defer a.quitGuard.begin()()
 	return a.brewService.RunBrewService(a.ctx, name)
 }
 
@@ -890,6 +908,7 @@ func (a *App) RunBrewDoctor() string {
 }
 
 func (a *App) ExecuteBrewDoctorCommand(command string) string {
+	defer a.quitGuard.begin()()
 	return a.brewService.ExecuteBrewDoctorCommand(command)
 }
 
@@ -906,6 +925,7 @@ func (a *App) RunBrewCleanupDryRun() string {
 }
 
 func (a *App) RunBrewCleanup() string {
+	defer a.quitGuard.begin()()
 	return a.brewService.RunBrewCleanup()
 }
 
@@ -914,6 +934,7 @@ func (a *App) RunBrewAutoremoveDryRun() string {
 }
 
 func (a *App) RunBrewAutoremove() string {
+	defer a.quitGuard.begin()()
 	return a.brewService.RunBrewAutoremove()
 }
 
@@ -926,6 +947,7 @@ func (a *App) CheckHomebrewUpdate() (map[string]interface{}, error) {
 }
 
 func (a *App) UpdateHomebrew() string {
+	defer a.quitGuard.begin()()
 	return a.brewService.UpdateHomebrew(a.ctx)
 }
 
@@ -986,6 +1008,7 @@ func (a *App) PreviewBrewfile(filePath string) (*BrewfilePreview, error) {
 // brewfileImportProgress events and ending with brewfileImportComplete.
 // cleanup also removes everything that is not listed in it.
 func (a *App) ImportBrewfile(filePath string, cleanup bool) string {
+	defer a.quitGuard.begin()()
 	return a.brewService.ImportBrewfile(a.ctx, filePath, cleanup)
 }
 
@@ -1011,6 +1034,7 @@ func (a *App) ListSnapshots() ([]SnapshotEntry, error) {
 // RestoreSnapshot installs everything listed in the given snapshot. cleanup
 // additionally removes anything installed but not listed in it.
 func (a *App) RestoreSnapshot(fileName string, cleanup bool) error {
+	defer a.quitGuard.begin()()
 	a.configFolderMu.RLock()
 	defer a.configFolderMu.RUnlock()
 	return a.brewService.RestoreSnapshot(fileName, cleanup)
@@ -1708,8 +1732,9 @@ func (a *App) RestartApp() error {
 		break
 	}
 
-	go func() {
-		time.Sleep(500 * time.Millisecond)
+	restart := func() {
+		// The new instance is about to start, so this one has to go.
+		a.quitGuard.approve()
 
 		cmd := system.RunHostCommand("open", "-n", currentAppPath)
 		err := system.StartDetached(cmd)
@@ -1722,8 +1747,14 @@ func (a *App) RestartApp() error {
 		}
 
 		time.Sleep(1 * time.Second)
-		if a.wailsApp != nil {
-			a.wailsApp.Quit()
+		a.quit()
+	}
+
+	go func() {
+		time.Sleep(500 * time.Millisecond)
+		// Ask before launching, or cancelling would leave two instances open.
+		if a.requestQuit(restart) {
+			restart()
 		}
 	}()
 

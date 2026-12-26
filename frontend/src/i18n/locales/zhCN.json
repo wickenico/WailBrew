@@ -591,7 +591,10 @@
       "reportBug": "报告错误",
       "visitSubreddit": "访问 Subreddit",
       "sponsorProject": "赞助项目",
-      "quit": "退出"
+      "quit": "退出",
+      "quitConfirmTitle": "要退出 WailBrew 吗？",
+      "quitConfirmMessage": "Homebrew 操作仍在进行。现在退出会中止该操作，并可能导致软件包未完整安装。",
+      "quitConfirmButton": "仍然退出"
     },
     "tray": {
       "open": "打开 WailBrew",

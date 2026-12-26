@@ -591,7 +591,10 @@
       "reportBug": "Сообщить об ошибке",
       "visitSubreddit": "Посетить Subreddit",
       "sponsorProject": "Спонсировать проект",
-      "quit": "Выход"
+      "quit": "Выход",
+      "quitConfirmTitle": "Выйти из WailBrew?",
+      "quitConfirmMessage": "Операция Homebrew ещё выполняется. Если выйти сейчас, она будет прервана, и некоторые пакеты могут остаться установленными частично.",
+      "quitConfirmButton": "Всё равно выйти"
     },
     "tray": {
       "open": "Открыть WailBrew",

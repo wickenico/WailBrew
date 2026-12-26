@@ -591,7 +591,10 @@
       "reportBug": "Hata Bildir",
       "visitSubreddit": "Subreddit'i Ziyaret Et",
       "sponsorProject": "Projeyi Destekle",
-      "quit": "Çıkış"
+      "quit": "Çıkış",
+      "quitConfirmTitle": "WailBrew'den Çıkılsın mı?",
+      "quitConfirmMessage": "Bir Homebrew işlemi hâlâ sürüyor. Şimdi çıkarsanız işlem durdurulur ve paketler kısmen yüklenmiş kalabilir.",
+      "quitConfirmButton": "Yine de Çık"
     },
     "tray": {
       "open": "WailBrew'u Aç",

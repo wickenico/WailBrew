@@ -591,7 +591,10 @@
       "reportBug": "דווח על באג",
       "visitSubreddit": "בקר ב-Subreddit",
       "sponsorProject": "תמוך בפרויקט",
-      "quit": "יציאה"
+      "quit": "יציאה",
+      "quitConfirmTitle": "לצאת מ-WailBrew?",
+      "quitConfirmMessage": "פעולת Homebrew עדיין מתבצעת. יציאה כעת תעצור אותה ועלולה להשאיר חבילות מותקנות באופן חלקי.",
+      "quitConfirmButton": "צא בכל זאת"
     },
     "tray": {
       "open": "פתח את WailBrew",
