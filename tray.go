@@ -98,7 +98,8 @@ func (a *App) registerWindowClosing(window *application.WebviewWindow) {
 	window.RegisterHook(events.Common.WindowClosing, func(event *application.WindowEvent) {
 		a.persistWindowGeometry()
 		if runtime.GOOS != "darwin" {
-			return // the app quits with its last window
+			a.confirmWindowClosing(event) // the app quits with its last window
+			return
 		}
 		event.Cancel()
 		if !a.keepsRunningInMenuBar() {

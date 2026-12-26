@@ -31,6 +31,7 @@ func main() {
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
 		},
+		ShouldQuit: service.shouldQuit,
 		Mac: application.MacOptions{
 			// registerWindowClosing quits instead: macOS would also terminate the
 			// app when the window is only hidden to the menu bar.

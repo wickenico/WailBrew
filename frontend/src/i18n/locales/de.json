@@ -591,7 +591,10 @@
       "reportBug": "Fehler melden",
       "visitSubreddit": "Subreddit besuchen",
       "sponsorProject": "Projekt sponsern",
-      "quit": "Beenden"
+      "quit": "Beenden",
+      "quitConfirmTitle": "WailBrew beenden?",
+      "quitConfirmMessage": "Ein Homebrew-Vorgang läuft noch. Wenn du jetzt beendest, wird er abgebrochen und Pakete sind möglicherweise nur teilweise installiert.",
+      "quitConfirmButton": "Trotzdem beenden"
     },
     "tray": {
       "open": "WailBrew öffnen",

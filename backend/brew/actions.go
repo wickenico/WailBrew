@@ -104,8 +104,11 @@ func (s *ActionsService) postInstallCask(packageName, progressEvent string) {
 	appName := system.AppNameFromPath(appPath)
 	wasRunning := false
 
-	// Quit the app gracefully if it is running and auto-relaunch is enabled
-	if s.getAutoRelaunch != nil && s.getAutoRelaunch() && system.IsAppRunning(appName) {
+	// Quit the app gracefully if it is running and auto-relaunch is enabled.
+	// WailBrew must not quit itself in the middle of its own upgrade; the UI
+	// offers a restart afterwards.
+	isSelf := strings.EqualFold(caskToken(packageName), "wailbrew")
+	if !isSelf && s.getAutoRelaunch != nil && s.getAutoRelaunch() && system.IsAppRunning(appName) {
 		quitMsg := s.getBackendMsg("backend.quarantine.quitting", map[string]string{"name": appName})
 		s.eventEmitter.Emit(progressEvent, quitMsg)
 

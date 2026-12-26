@@ -591,7 +591,10 @@
       "reportBug": "Segnala un bug",
       "visitSubreddit": "Visita il subreddit",
       "sponsorProject": "Sostieni il progetto",
-      "quit": "Esci"
+      "quit": "Esci",
+      "quitConfirmTitle": "Uscire da WailBrew?",
+      "quitConfirmMessage": "Un’operazione di Homebrew è ancora in corso. Se esci ora verrà interrotta e alcuni pacchetti potrebbero restare installati solo in parte.",
+      "quitConfirmButton": "Esci comunque"
     },
     "tray": {
       "open": "Apri WailBrew",
