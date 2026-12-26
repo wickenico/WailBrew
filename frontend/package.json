@@ -23,7 +23,7 @@
   },
   "dependencies": {
     "@tanstack/react-virtual": "^3.15.4",
-    "@wailsio/runtime": "3.1.0",
+    "@wailsio/runtime": "3.2.0",
     "i18next": "^27.2.16",
     "i18next-browser-languagedetector": "^8.3.2",
     "lucide-react": "^1.94.0",
