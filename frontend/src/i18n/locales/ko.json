@@ -757,6 +757,8 @@
     "newOutdatedPackages_one": "{{count}}개의 새 업데이트 필요 패키지 발견",
     "newOutdatedPackages_other": "{{count}}개의 새 업데이트 필요 패키지 발견",
     "viewOutdated": "업데이트 필요 보기",
+    "updatesPaused": "{{name}} 업데이트가 일시 중지되었습니다",
+    "undo": "실행 취소",
     "newPackagesDiscovered": "🎉 새 패키지 발견! {{message}}",
     "viewAllPackages": "전체 패키지 보기",
     "newFormulaeLabel": "새 Formulae:",

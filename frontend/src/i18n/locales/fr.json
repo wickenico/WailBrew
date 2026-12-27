@@ -757,6 +757,8 @@
     "newOutdatedPackages_one": "{{count}} nouveau paquet obsolète trouvé",
     "newOutdatedPackages_other": "{{count}} nouveaux paquets obsolètes trouvés",
     "viewOutdated": "Voir les obsolètes",
+    "updatesPaused": "Mises à jour de {{name}} suspendues",
+    "undo": "Annuler",
     "newPackagesDiscovered": "🎉 Nouveaux paquets découverts ! {{message}}",
     "viewAllPackages": "Voir tous les paquets",
     "newFormulaeLabel": "Nouvelles formules :",

@@ -810,6 +810,8 @@
     "newOutdatedPackages_one": "È stato trovato {{count}} nuovo pacchetto da aggiornare",
     "newOutdatedPackages_other": "Sono stati trovati {{count}} nuovi pacchetti da aggiornare",
     "viewOutdated": "Visualizza pacchetti da aggiornare",
+    "updatesPaused": "Aggiornamenti sospesi per {{name}}",
+    "undo": "Annulla",
     "newPackagesDiscovered": "🎉 Nuovi pacchetti trovati! {{message}}",
     "viewAllPackages": "Visualizza tutti i pacchetti",
     "newFormulaeLabel": "Nuove formule:",

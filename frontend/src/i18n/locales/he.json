@@ -760,6 +760,8 @@
     "newOutdatedPackages_other": "נמצאו {{count}} חבילות מיושנות חדשות",
     "newOutdatedPackages_two": "נמצאו {{count}} חבילות מיושנות חדשות",
     "viewOutdated": "צפה במיושנים",
+    "updatesPaused": "העדכונים של {{name}} הושהו",
+    "undo": "ביטול",
     "newPackagesDiscovered": "🎉 חבילות חדשות התגלו! {{message}}",
     "viewAllPackages": "צפה בכל החבילות",
     "newFormulaeLabel": "נוסחאות חדשות:",

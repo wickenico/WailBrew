@@ -810,6 +810,8 @@
     "newOutdatedPackages_one": "{{count}} new outdated package found",
     "newOutdatedPackages_other": "{{count}} new outdated packages found",
     "viewOutdated": "View Outdated",
+    "updatesPaused": "Updates paused for {{name}}",
+    "undo": "Undo",
     "newPackagesDiscovered": "🎉 New packages discovered! {{message}}",
     "viewAllPackages": "View All Packages",
     "newFormulaeLabel": "New Formulae:",

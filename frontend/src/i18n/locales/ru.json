@@ -763,6 +763,8 @@
     "newOutdatedPackages_many": "Найдено {{count}} новых устаревших пакетов",
     "newOutdatedPackages_few": "Найдено {{count}} новых устаревших пакета",
     "viewOutdated": "Просмотр устаревших",
+    "updatesPaused": "Обновления {{name}} приостановлены",
+    "undo": "Отменить",
     "newPackagesDiscovered": "🎉 Обнаружены новые пакеты! {{message}}",
     "viewAllPackages": "Просмотр всех пакетов",
     "newFormulaeLabel": "Новые формулы:",

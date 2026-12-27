@@ -757,6 +757,8 @@
     "newOutdatedPackages_one": "{{count}} yeni eski paket bulundu",
     "newOutdatedPackages_other": "{{count}} yeni eski paket bulundu",
     "viewOutdated": "Eskileri Görüntüle",
+    "updatesPaused": "{{name}} güncellemeleri duraklatıldı",
+    "undo": "Geri al",
     "newPackagesDiscovered": "🎉 Yeni paketler keşfedildi! {{message}}",
     "viewAllPackages": "Tüm Paketleri Görüntüle",
     "newFormulaeLabel": "Yeni Formüller:",

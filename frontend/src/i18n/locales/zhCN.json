@@ -757,6 +757,8 @@
     "newOutdatedPackages_one": "有 {{count}} 个软件包可更新",
     "newOutdatedPackages_other": "有 {{count}} 个软件包可更新",
     "viewOutdated": "查看更新",
+    "updatesPaused": "已暂停更新“{{name}}”",
+    "undo": "撤销",
     "newPackagesDiscovered": "🎉 发现新软件包：{{message}}",
     "viewAllPackages": "查看所有软件包",
     "newFormulaeLabel": "新增 Formulae：",

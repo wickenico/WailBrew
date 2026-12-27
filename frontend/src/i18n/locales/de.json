@@ -757,6 +757,8 @@
     "newOutdatedPackages_one": "{{count}} neues veraltetes Paket gefunden",
     "newOutdatedPackages_other": "{{count}} neue veraltete Pakete gefunden",
     "viewOutdated": "Veraltete anzeigen",
+    "updatesPaused": "Updates für {{name}} pausiert",
+    "undo": "Rückgängig",
     "newPackagesDiscovered": "🎉 Neue Pakete entdeckt! {{message}}",
     "viewAllPackages": "Alle Pakete anzeigen",
     "newFormulaeLabel": "Neue Formeln:",

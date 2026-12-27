@@ -202,7 +202,24 @@ const WailBrewApp = () => {
         setShowPinnedOnly,
         handleToggleFavorite,
         handleTogglePin,
-    } = useFavoritesAndPins({ setPackages, setCasks, setUpdatablePackages });
+    } = useFavoritesAndPins({
+        updatablePackages,
+        setPackages,
+        setCasks,
+        setUpdatablePackages,
+        noteOutdatedCount: (count) => background.noteOutdatedCount(count),
+        onUpdatesPaused: (paused) => {
+            // Its row is gone, so the details footer must not keep describing it.
+            if (view !== "updatable") return;
+            setSelectedPackage((prev) =>
+                prev && packageTarget(prev) === packageTarget(paused) && !!prev.isCask === !!paused.isCask
+                    ? null
+                    : prev,
+            );
+        },
+    });
+    // Only these views have the pin filter button; elsewhere it could not be turned off.
+    const pinnedFilterActive = showPinnedOnly && (view === "installed" || view === "casks");
     const [selectedPackage, setSelectedPackage] = useState<PackageEntry | null>(null);
     const [searchQuery, setSearchQuery] = useState<string>("");
     // Homebrew 6 tap trust: when a tap/install is blocked because the tap is not
@@ -640,7 +657,7 @@ const WailBrewApp = () => {
                 return annotatePackage(withFavorite, vulnerabilityReport);
             })
             .filter((pkg) => !showFavoritesOnly || favorites.has(pkg.name))
-            .filter((pkg) => !showPinnedOnly || pkg.isPinned);
+            .filter((pkg) => !pinnedFilterActive || pkg.isPinned);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [
         installedFilteredPackages,
@@ -649,7 +666,7 @@ const WailBrewApp = () => {
         debouncedSearchQuery,
         favorites,
         showFavoritesOnly,
-        showPinnedOnly,
+        pinnedFilterActive,
         vulnerabilityReport,
     ]);
 
@@ -1399,6 +1416,7 @@ const WailBrewApp = () => {
                                         packageMetadata={installedCaskMetadata}
                                         packages={filteredPackages}
                                         onToggleFavorite={handleToggleFavorite}
+                                        onTogglePin={handleTogglePin}
                                         sortFavoritesToTop={sortFavoritesToTop}
                                         selectedPackage={selectedPackage}
                                         loading={loading || switchingOutdatedMode}

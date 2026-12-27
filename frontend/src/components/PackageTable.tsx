@@ -229,7 +229,8 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
             if (key === "name") return "30%";
             if (key === "installedVersion") return "160px";
             if (key === "latestVersion") return "160px";
-            if (key === "actions") return "150px";
+            // The outdated list shows four buttons per row, the other lists at most three.
+            if (key === "actions") return onUpdate && onTogglePin ? "180px" : "150px";
             if (key === "size") return "100px";
             return "auto";
         };

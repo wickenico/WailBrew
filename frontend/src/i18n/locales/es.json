@@ -757,6 +757,8 @@
     "newOutdatedPackages_one": "{{count}} paquete desactualizado encontrado",
     "newOutdatedPackages_other": "{{count}} paquetes desactualizados encontrados",
     "viewOutdated": "Ver paquetes desactualizados",
+    "updatesPaused": "Actualizaciones de {{name}} en pausa",
+    "undo": "Deshacer",
     "newPackagesDiscovered": "🎉 Nuevos paquetes descubiertos! {{message}}",
     "viewAllPackages": "Ver todos los paquetes",
     "newFormulaeLabel": "Nuevos Programas CLI:",

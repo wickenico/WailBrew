@@ -757,6 +757,8 @@
     "newOutdatedPackages_one": "發現 {{count}} 個新的過期軟體包",
     "newOutdatedPackages_other": "發現 {{count}} 個新的過期軟體包",
     "viewOutdated": "查看過期",
+    "updatesPaused": "已暫停更新 {{name}}",
+    "undo": "復原",
     "newPackagesDiscovered": "🎉 發現新軟體包！{{message}}",
     "viewAllPackages": "查看所有軟體包",
     "newFormulaeLabel": "新公式：",
