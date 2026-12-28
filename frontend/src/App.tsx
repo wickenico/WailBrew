@@ -322,6 +322,13 @@ const WailBrewApp = () => {
     // Loading timer for development (DEV only — isolated to LoadingTimer component)
     const [loadingStartTime, setLoadingStartTime] = useState<number | null>(null);
 
+    // In small windows the content pane itself scrolls; start each view at its top.
+    const contentRef = useRef<HTMLElement>(null);
+    // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the view changes
+    useEffect(() => {
+        if (contentRef.current) contentRef.current.scrollTop = 0;
+    }, [view]);
+
     // Sidebar resize state
     const {
         sidebarWidth,
@@ -1118,7 +1125,7 @@ const WailBrewApp = () => {
                         tabIndex={0}
                     />
                 )}
-                <main className="content">
+                <main className="content" ref={contentRef}>
                     {hasXcodeLicenseError && <XcodeLicenseBanner onRetry={handleRefreshPackages} loading={loading} />}
                     <div
                         className="content-drag-region"

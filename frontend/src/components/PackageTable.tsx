@@ -227,8 +227,7 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
         const getColumnWidth = (key: string): string => {
             if (key === "favorite") return "40px";
             if (key === "name") return "30%";
-            if (key === "installedVersion") return "160px";
-            if (key === "latestVersion") return "160px";
+            if (key === "installedVersion" || key === "latestVersion") return "22%";
             // The outdated list shows four buttons per row, the other lists at most three.
             if (key === "actions") return onUpdate && onTogglePin ? "180px" : "150px";
             if (key === "size") return "100px";
@@ -240,11 +239,12 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
         const [focusedRowIndex, setFocusedRowIndex] = useState<number | null>(null);
 
         // Column resizing (a border drag moves width between its two neighbours)
-        const { columnWidths, handleResizeMouseDown, handleResizeKeyDown, suppressNextClickRef } = useColumnResize({
-            columnKeys: columns.map((col) => col.key),
-            getDefaultWidth: getColumnWidth,
-            leadingColumns: multiSelectMode ? 1 : 0,
-        });
+        const { columnWidths, minTableWidth, handleResizeMouseDown, handleResizeKeyDown, suppressNextClickRef } =
+            useColumnResize({
+                columnKeys: columns.map((col) => col.key),
+                getDefaultWidth: getColumnWidth,
+                leadingColumns: multiSelectMode ? 1 : 0,
+            });
 
         // Handle column header click for sorting
         const handleSort = (key: string, sortable: boolean = true) => {
@@ -595,7 +595,11 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
                             />
                         ) : (
                             <div className="table-scroll-x" ref={scrollContainerRef}>
-                                <table className="package-table" aria-rowcount={sortedPackages.length + 1}>
+                                <table
+                                    className="package-table"
+                                    style={{ minWidth: minTableWidth }}
+                                    aria-rowcount={sortedPackages.length + 1}
+                                >
                                     <colgroup>
                                         {multiSelectMode && <col style={{ width: "50px" }} />}
                                         {columns.map((col) => (

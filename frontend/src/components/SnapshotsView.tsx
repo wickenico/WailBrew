@@ -75,7 +75,7 @@ const SnapshotsView: React.FC<SnapshotsViewProps> = ({
                 {snapshots.length > 0 && (
                     <div className="table-split-wrapper">
                         <div className="table-scroll-x">
-                            <table className="package-table">
+                            <table className="package-table" style={{ minWidth: 610 }}>
                                 <colgroup>
                                     <col style={{ width: "auto" }} />
                                     <col style={{ width: "220px" }} />

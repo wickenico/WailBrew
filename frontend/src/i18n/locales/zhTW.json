@@ -821,6 +821,9 @@
     "subtitle": "配置您的 Homebrew 體驗",
     "loading": "載入設定中...",
     "footer": "設定 WailBrew 來自訂您的 Homebrew 體驗。",
+    "displaySize": {
+      "title": "顯示大小"
+    },
     "landingTab": {
       "title": "啟動分頁",
       "description": "選擇 WailBrew 啟動時顯示的分頁。",

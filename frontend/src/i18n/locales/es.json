@@ -821,6 +821,9 @@
     "subtitle": "Configure tu experiencia con Homebrew",
     "loading": "Cargando configuración...",
     "footer": "Configura WailBrew para personalizar tu experiencia con Homebrew.",
+    "displaySize": {
+      "title": "Tamaño de visualización"
+    },
     "landingTab": {
       "title": "Pestaña de inicio",
       "description": "Elige qué pestaña se muestra cuando WailBrew se inicia.",

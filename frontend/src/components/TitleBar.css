@@ -61,8 +61,15 @@
 
 /* macOS uses a transparent, inset title bar (see main.go) so the native
    traffic lights float over the app content. These float the sidebar toggle
-   and the action row in the top corners, mirroring the traffic lights. */
+   and the action row in the top corners, mirroring the traffic lights. The
+   lights don't follow the display size, so these undo it to stay aligned. */
+.titlebar-mac-actions,
+.titlebar-mac-leading {
+    transform: scale(calc(1 / var(--display-scale, 1)));
+}
+
 .titlebar-mac-actions {
+    transform-origin: top right;
     position: fixed;
     top: 0;
     right: 0;
@@ -75,9 +82,10 @@
 }
 
 .titlebar-mac-leading {
+    transform-origin: top left;
     position: fixed;
     top: 0;
-    left: 78px;
+    left: calc(78px / var(--display-scale, 1));
     height: 34px;
     display: flex;
     align-items: center;

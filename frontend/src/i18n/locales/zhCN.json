@@ -821,6 +821,9 @@
     "subtitle": "自定义 Homebrew 设置",
     "loading": "正在加载设置...",
     "footer": "在这里调整 Homebrew 的使用偏好。",
+    "displaySize": {
+      "title": "显示大小"
+    },
     "landingTab": {
       "title": "启动标签页",
       "description": "选择 WailBrew 启动时显示的标签页。",

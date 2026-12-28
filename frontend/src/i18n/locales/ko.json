@@ -821,6 +821,9 @@
     "subtitle": "Homebrew 환경을 구성하세요",
     "loading": "설정 로딩 중...",
     "footer": "Homebrew 경험을 커스터마이즈하기 위해 WailBrew 설정을 구성하세요.",
+    "displaySize": {
+      "title": "표시 크기"
+    },
     "landingTab": {
       "title": "시작 탭",
       "description": "WailBrew 시작 시 표시할 탭을 선택하세요.",

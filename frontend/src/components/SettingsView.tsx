@@ -26,6 +26,7 @@ import {
     Terminal,
     Trash2,
     X,
+    ZoomIn,
 } from "lucide-react";
 import type React from "react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
@@ -71,7 +72,8 @@ import {
 } from "../../bindings/WailBrew/app";
 
 import { useTheme } from "../context/ThemeContext";
-import { mapToSupportedLanguage } from "../i18n/languageUtils";
+import { mapToSupportedLanguage, toIntlLocale } from "../i18n/languageUtils";
+import { displaySizes, loadDisplaySize, saveDisplaySize } from "../utils/displaySize";
 import { LANDING_TABS } from "../utils/landingTabs";
 import { isMacPlatform } from "../utils/shortcuts";
 import ClipboardButton from "./ClipboardButton";
@@ -196,6 +198,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
 }) => {
     const { t, i18n } = useTranslation();
     const { preference, setPreference } = useTheme();
+    const [displaySize, setDisplaySize] = useState(loadDisplaySize);
     useEffect(() => {
         if (escapeDisabled) return;
         const handleEscape = (event: KeyboardEvent) => {
@@ -741,6 +744,10 @@ const SettingsView: React.FC<SettingsViewProps> = ({
         `WailBrew: ${appValue}`,
     ].join("\n");
 
+    const percentFormat = new Intl.NumberFormat(
+        toIntlLocale(mapToSupportedLanguage(i18n.resolvedLanguage ?? i18n.language)),
+        { style: "percent" },
+    );
     const landingTabOptions = LANDING_TABS.map(({ id, labelKey }) => ({ id, label: t(labelKey) }));
 
     const loadLandingTab = async () => {
@@ -1006,6 +1013,22 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                             {Object.entries(LANGUAGE_OPTIONS).map(([code, { nameKey }]) => (
                                 <option key={code} value={code}>
                                     {t(nameKey)}
+                                </option>
+                            ))}
+                        </SettingsSelectRow>
+                        <SettingsSelectRow
+                            id="settings-display-size"
+                            icon={<ZoomIn size={18} />}
+                            label={t("settings.displaySize.title")}
+                            value={String(displaySize)}
+                            onChange={(value) => {
+                                setDisplaySize(Number(value));
+                                saveDisplaySize(Number(value));
+                            }}
+                        >
+                            {displaySizes().map((size) => (
+                                <option key={size} value={size}>
+                                    {percentFormat.format(size / 100)}
                                 </option>
                             ))}
                         </SettingsSelectRow>

@@ -821,6 +821,9 @@
     "subtitle": "Passe dein Homebrew-Erlebnis an",
     "loading": "Einstellungen werden geladen...",
     "footer": "Passe WailBrew an deine Bedürfnisse an.",
+    "displaySize": {
+      "title": "Anzeigegröße"
+    },
     "landingTab": {
       "title": "Startseite",
       "description": "Wähle aus, welchen Tab WailBrew beim Start öffnet.",

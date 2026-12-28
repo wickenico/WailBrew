@@ -874,6 +874,9 @@
     "subtitle": "Configura Homebrew secondo le tue preferenze",
     "loading": "Caricamento impostazioni…",
     "footer": "Configura le impostazioni di WailBrew per personalizzare Homebrew.",
+    "displaySize": {
+      "title": "Dimensioni di visualizzazione"
+    },
     "landingTab": {
       "title": "Scheda iniziale",
       "description": "Scegli quale scheda mostrare all’avvio di WailBrew.",

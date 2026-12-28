@@ -826,6 +826,9 @@
     "subtitle": "הגדר את חווית ה-Homebrew שלך",
     "loading": "טוען הגדרות...",
     "footer": "הגדר את הגדרות WailBrew כדי להתאים אישית את חווית ה-Homebrew שלך.",
+    "displaySize": {
+      "title": "גודל תצוגה"
+    },
     "landingTab": {
       "title": "לשונית פתיחה",
       "description": "בחר איזו לשונית תוצג כאשר WailBrew מופעל.",

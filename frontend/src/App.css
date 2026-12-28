@@ -203,7 +203,7 @@ body {
    keep the content pane's top edge aligned with the sidebar's. */
 .mac-inset-titlebar .content {
   position: relative;
-  padding-top: 40px;
+  padding-top: calc(40px / var(--display-scale, 1));
 }
 
 /* The area above the content pane's top padding is empty on macOS (see
@@ -221,7 +221,7 @@ body {
   top: 0;
   left: 0;
   right: 0;
-  height: 40px;
+  height: calc(40px / var(--display-scale, 1));
 }
 
 /* Loading timer for development */
@@ -3033,7 +3033,7 @@ body {
 }
 
 @media (max-width: 768px) {
-  .action-buttons {
+  .about-footer .action-buttons {
     flex-direction: column;
   }
 }
@@ -5694,3 +5694,20 @@ button.settings-card-header:focus-visible {
 [dir="rtl"] .settings-toggle { direction: ltr; }
 [dir="rtl"] .settings-input-group select { background-position: left 12px center; }
 [dir="rtl"] .inspector-version-arrow { transform: scaleX(-1); }
+
+/* Little room, from a small window or a large display size: drop the hints and
+   scroll the page rather than squeeze lists and settings to nothing. */
+@media (max-height: 640px) {
+  .content { overflow-y: auto; }
+  .content > .table-container { flex: 1 0 240px; }
+  .info-footer-container .package-footer,
+  .package-info:has(.pi-empty) { display: none; }
+  .settings-view-modern { height: auto; min-height: 100%; overflow: visible; }
+  .settings-cards-container { flex: none; overflow: visible; }
+}
+
+@media (max-width: 640px) {
+  .settings-direct-row .settings-card-header { flex-wrap: wrap; }
+  .settings-direct-row .settings-card-info { flex-basis: calc(100% - 34px); }
+  .settings-direct-select { width: 100%; max-width: none; }
+}

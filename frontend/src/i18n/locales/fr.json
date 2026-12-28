@@ -821,6 +821,9 @@
     "subtitle": "Configurez votre expérience Homebrew",
     "loading": "Chargement des paramètres...",
     "footer": "Configurez les paramètres de WailBrew pour personnaliser votre expérience Homebrew.",
+    "displaySize": {
+      "title": "Taille d’affichage"
+    },
     "landingTab": {
       "title": "Onglet de démarrage",
       "description": "Choisissez l'onglet affiché au lancement de WailBrew.",

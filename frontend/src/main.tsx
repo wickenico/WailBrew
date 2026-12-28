@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import WailBrewApp from "./App";
 import { ThemeProvider } from "./context/ThemeContext";
 import { i18nReady } from "./i18n";
+import { applyDisplaySize, loadDisplaySize } from "./utils/displaySize";
 import "./style.css";
 
 const container = document.getElementById("root");
@@ -10,6 +11,9 @@ const container = document.getElementById("root");
 if (!container) {
     throw new Error("Root element #root not found");
 }
+
+// Before the first render, so the window doesn't visibly resize its content.
+applyDisplaySize(loadDisplaySize());
 
 const root = createRoot(container);
 

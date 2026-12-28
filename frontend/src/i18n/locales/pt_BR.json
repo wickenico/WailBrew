@@ -821,6 +821,9 @@
     "subtitle": "Configure sua experiência Homebrew",
     "loading": "Carregando configurações...",
     "footer": "Configure as definições do WailBrew para personalizar sua experiência com o Homebrew.",
+    "displaySize": {
+      "title": "Tamanho da exibição"
+    },
     "landingTab": {
       "title": "Aba Inicial",
       "description": "Escolha qual aba será exibida quando o WailBrew iniciar.",

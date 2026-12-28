@@ -3,6 +3,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 const MIN_COLUMN_WIDTH = 60;
 const KEYBOARD_STEP = 10;
+const LEADING_COLUMN_WIDTH = 50;
+/** Room kept for columns without a fixed pixel width, which would otherwise shrink to nothing. */
+const MIN_FLEXIBLE_WIDTH = 96;
 
 interface Options {
     /** Keys of the data columns, in render order. */
@@ -120,5 +123,11 @@ export function useColumnResize({ columnKeys, getDefaultWidth, leadingColumns = 
         [measure, widthsAfterMove],
     );
 
-    return { columnWidths, handleResizeMouseDown, handleResizeKeyDown, suppressNextClickRef };
+    // Below this the table scrolls sideways instead of hiding its flexible columns.
+    const minTableWidth = columnKeys.reduce((sum, key) => {
+        const width = getDefaultWidth(key);
+        return sum + (width.endsWith("px") ? parseInt(width, 10) : MIN_FLEXIBLE_WIDTH);
+    }, leadingColumns * LEADING_COLUMN_WIDTH);
+
+    return { columnWidths, minTableWidth, handleResizeMouseDown, handleResizeKeyDown, suppressNextClickRef };
 }

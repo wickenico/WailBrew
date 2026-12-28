@@ -821,6 +821,9 @@
     "subtitle": "Homebrew deneyiminizi yapılandırın",
     "loading": "Ayarlar yükleniyor...",
     "footer": "WailBrew ayarlarını Homebrew tecrübeni özelleştirmek için ayarla.",
+    "displaySize": {
+      "title": "Görüntü boyutu"
+    },
     "landingTab": {
       "title": "Başlangıç Sekmesi",
       "description": "WailBrew başladığında hangi sekmenin gösterileceğini seçin.",

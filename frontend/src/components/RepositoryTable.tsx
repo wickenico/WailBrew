@@ -65,10 +65,11 @@ const RepositoryTable: React.FC<RepositoryTableProps> = ({
     };
 
     // Column resizing (a border drag moves width between its two neighbours)
-    const { columnWidths, handleResizeMouseDown, handleResizeKeyDown, suppressNextClickRef } = useColumnResize({
-        columnKeys: columns.map((col) => col.key),
-        getDefaultWidth: getColumnWidth,
-    });
+    const { columnWidths, minTableWidth, handleResizeMouseDown, handleResizeKeyDown, suppressNextClickRef } =
+        useColumnResize({
+            columnKeys: columns.map((col) => col.key),
+            getDefaultWidth: getColumnWidth,
+        });
 
     // Handle arrow key navigation between rows
     const handleArrowKeyNavigation = (currentIndex: number, direction: "up" | "down") => {
@@ -214,7 +215,7 @@ const RepositoryTable: React.FC<RepositoryTableProps> = ({
             {repositories.length > 0 && (
                 <div className="table-split-wrapper">
                     <div className="table-scroll-x">
-                        <table className="package-table">
+                        <table className="package-table" style={{ minWidth: minTableWidth }}>
                             <colgroup>
                                 {columns.map((col) => (
                                     <col

@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Window } from "@wailsio/runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
     CheckBrewLocation,
@@ -244,6 +245,18 @@ describe("SettingsView", () => {
         expect(screen.getByLabelText("Landing Tab")).toHaveValue("casks");
         await userEvent.selectOptions(screen.getByLabelText("Package view"), "cards");
         expect(onPackageViewChange).toHaveBeenCalledWith(true);
+    });
+
+    it("applies and remembers the chosen display size", async () => {
+        const setZoom = vi.spyOn(Window, "SetZoom").mockResolvedValue();
+        renderSettings();
+
+        await userEvent.selectOptions(await screen.findByLabelText("Display size"), "125%");
+
+        expect(setZoom).toHaveBeenCalledWith(1.25);
+        expect(localStorage.getItem("displaySize")).toBe("125");
+        expect(screen.getByLabelText("Display size")).toHaveValue("125");
+        localStorage.removeItem("displaySize");
     });
 
     it("makes app reopening unavailable until quarantine removal is enabled without changing the saved preference", async () => {

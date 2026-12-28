@@ -1,7 +1,8 @@
 .sidebar {
-  width: 220px;
+  width: 285px;
   min-width: 180px;
-  max-width: 400px;
+  /* The window cap keeps the content usable at large display sizes. */
+  max-width: min(400px, 50vw);
   background: var(--glass-bg);
   color: var(--text-main);
   display: flex;
@@ -29,6 +30,11 @@
   padding-inline: 18px 10px;
 }
 
+/* Clears the traffic lights, which keep their size at every display size. */
+.mac-inset-titlebar .sidebar {
+  padding-top: calc(32px / var(--display-scale, 1));
+}
+
 /* Fade the section title to a plain divider line instead of collapsing its
    height to 0 — keeps the same height/margin always, so nothing below it
    (the icons) ever shifts vertically when collapsing. */
@@ -47,9 +53,9 @@
      they snap once instead of being retargeted repeatedly mid-transition as
      the shrinking width crosses the @container breakpoints below. */
   font-size: 13px;
-  padding-top: 8px;
+  padding-top: 6px;
   padding-inline-end: 12px;
-  padding-bottom: 8px;
+  padding-bottom: 6px;
   gap: 0;
 }
 
@@ -295,7 +301,8 @@
   align-items: center;
   /* padding-left is fixed everywhere below (never overridden) so the icon's
      horizontal position never shifts, regardless of width or collapse state. */
-  padding: 8px 12px 8px 12px;
+  /* 6px keeps the whole list visible in the default 768px high window. */
+  padding: 6px 12px;
   width: 100%;
   border: none;
   background: transparent;
@@ -305,7 +312,8 @@
   cursor: pointer;
   border-radius: var(--radius);
   font-size: 13px;
-  transition: background var(--transition), color var(--transition), font-size var(--transition),
+  /* No font-size transition: WebKit then keeps the old size after a display size change. */
+  transition: background var(--transition), color var(--transition),
     padding var(--transition), gap var(--transition);
   gap: 8px;
   white-space: nowrap;
@@ -343,9 +351,7 @@
 @container (max-width: 210px) {
   .sidebar:not(.collapsed) .sidebar-nav-button {
     font-size: 12px;
-    padding-top: 8px;
     padding-inline-end: 10px;
-    padding-bottom: 8px;
     gap: 5px;
   }
 }
@@ -353,9 +359,7 @@
 @container (max-width: 195px) {
   .sidebar:not(.collapsed) .sidebar-nav-button {
     font-size: 11px;
-    padding-top: 7px;
     padding-inline-end: 9px;
-    padding-bottom: 7px;
     gap: 4px;
   }
 }
@@ -363,9 +367,7 @@
 @container (max-width: 185px) {
   .sidebar:not(.collapsed) .sidebar-nav-button {
     font-size: 10px;
-    padding-top: 6px;
     padding-inline-end: 7px;
-    padding-bottom: 6px;
     gap: 3px;
   }
 }

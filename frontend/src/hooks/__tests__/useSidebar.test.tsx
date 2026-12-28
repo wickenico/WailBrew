@@ -15,14 +15,14 @@ describe("useSidebar keyboard resize", () => {
     it("resizes with the arrow keys and persists the width", async () => {
         const { result } = renderHook(() => useSidebar());
         await act(async () => {});
-        expect(result.current.sidebarWidth).toBe(220);
+        expect(result.current.sidebarWidth).toBe(285);
 
         act(() => result.current.handleResizeKeyDown(key("ArrowRight")));
-        expect(result.current.sidebarWidth).toBe(236);
-        expect(localStorage.getItem("sidebarWidth")).toBe("236");
+        expect(result.current.sidebarWidth).toBe(301);
+        expect(localStorage.getItem("sidebarWidth")).toBe("301");
 
         act(() => result.current.handleResizeKeyDown(key("ArrowLeft")));
-        expect(result.current.sidebarWidth).toBe(220);
+        expect(result.current.sidebarWidth).toBe(285);
     });
 
     it("jumps to the limits with Home/End and never leaves them", async () => {
@@ -45,7 +45,7 @@ describe("useSidebar keyboard resize", () => {
         await act(async () => {});
         const event = key("a");
         act(() => result.current.handleResizeKeyDown(event));
-        expect(result.current.sidebarWidth).toBe(220);
+        expect(result.current.sidebarWidth).toBe(285);
         expect(event.preventDefault).not.toHaveBeenCalled();
     });
 });

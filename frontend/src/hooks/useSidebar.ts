@@ -2,6 +2,8 @@ import { System } from "@wailsio/runtime";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 
+/** Wide enough for the full 13px labels; narrower sidebars shrink the text (Sidebar.css). */
+const DEFAULT_WIDTH = 285;
 const MIN_WIDTH = 180;
 const MAX_WIDTH = 400;
 const KEYBOARD_STEP = 16;
@@ -12,7 +14,7 @@ const clampWidth = (width: number) => Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, wi
 export function useSidebar() {
     const [sidebarWidth, setSidebarWidth] = useState<number>(() => {
         const saved = localStorage.getItem("sidebarWidth");
-        return saved ? parseInt(saved, 10) : 220;
+        return saved ? parseInt(saved, 10) : DEFAULT_WIDTH;
     });
     const [isResizing, setIsResizing] = useState(false);
     const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(

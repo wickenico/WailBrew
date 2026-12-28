@@ -874,6 +874,9 @@
     "subtitle": "Configure your Homebrew experience",
     "loading": "Loading settings...",
     "footer": "Configure WailBrew settings to customize your Homebrew experience.",
+    "displaySize": {
+      "title": "Display size"
+    },
     "landingTab": {
       "title": "Landing Tab",
       "description": "Choose which tab is displayed when WailBrew starts.",
