@@ -450,6 +450,7 @@ const WailBrewApp = () => {
         showConfirm,
         uninstallDependents,
         uninstallIsCask,
+        uninstallIsPinned,
         zapUninstall,
         uninstallLogs,
         uninstallLogTitle,
@@ -474,6 +475,10 @@ const WailBrewApp = () => {
         selectedPackage,
         selectPackage: setSelectedPackage,
         isCaskView: view === "casks" || view === "allCasks",
+        isPinned: (pkg, isCask) =>
+            (isCask ? casks : packages).some(
+                (p) => p.isPinned && (p.name === pkg.name || packageTarget(p) === packageTarget(pkg)),
+            ),
         refreshPackages: () => handleRefreshPackages(),
         revealIfRunning,
         onUninstalled: async (packageName) => {
@@ -1733,10 +1738,12 @@ const WailBrewApp = () => {
                     )}
                     <ConfirmDialog
                         open={showConfirm}
-                        message={t("dialogs.confirmUninstall", { name: selectedPackage?.name })}
+                        message={t(uninstallIsPinned ? "dialogs.confirmUninstallPinned" : "dialogs.confirmUninstall", {
+                            name: selectedPackage?.name,
+                        })}
                         onConfirm={confirmUninstall}
                         onCancel={cancelUninstall}
-                        confirmLabel={t("buttons.yesUninstall")}
+                        confirmLabel={t(uninstallIsPinned ? "buttons.yesUnpinUninstall" : "buttons.yesUninstall")}
                         destructive={true}
                         dependents={uninstallDependents}
                         checkboxLabel={uninstallIsCask ? t("dialogs.zapUninstall") : undefined}
@@ -1744,7 +1751,7 @@ const WailBrewApp = () => {
                         checkboxChecked={zapUninstall}
                         onCheckboxChange={uninstallIsCask ? handleToggleZapUninstall : undefined}
                         commandSpec={{
-                            action: "uninstall",
+                            action: uninstallIsPinned ? "uninstall-pinned" : "uninstall",
                             targets: selectedPackage ? [packageTarget(selectedPackage)] : [],
                             isCask: uninstallIsCask,
                             zap: uninstallIsCask && zapUninstall,

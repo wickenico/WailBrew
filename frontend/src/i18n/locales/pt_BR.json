@@ -207,6 +207,7 @@
     "yes": "Sim",
     "cancel": "Cancelar",
     "yesUninstall": "Sim, desinstalar",
+    "yesUnpinUninstall": "Desafixar e desinstalar",
     "yesInstall": "Sim, instalar",
     "yesUpdate": "Sim, atualizar",
     "yesUpdateAll": "Sim, atualizar tudo",
@@ -448,6 +449,7 @@
   },
   "dialogs": {
     "confirmUninstall": "Você realmente deseja desinstalar \"{{name}}\"?",
+    "confirmUninstallPinned": "\"{{name}}\" está fixado. Deseja desafixá-lo e desinstalá-lo?",
     "zapUninstall": "Remover também todos os dados do aplicativo (--zap)",
     "zapUninstallHint": "Exclui preferências, caches e arquivos de suporte deixados pelo aplicativo.",
     "dependentsWarning": "Necessário por {{count}} fórmula instalada",
@@ -884,6 +886,7 @@
       "customBottleDomain": "URL do Domínio da Bottle Personalizada",
       "invalidBottleDomain": "Insira uma URL HTTP ou HTTPS sem credenciais, parâmetros de consulta ou fragmentos.",
       "note": "Para restaurar a fonte padrão, selecione-a e salve. A mudança vale a partir do próximo download.",
+      "attestationNote": "A partir da versão 7.0.23, o Homebrew verifica onde cada bottle foi compilada. Se o espelho não fornecer os dados necessários, o Homebrew os baixa de ghcr.io, que precisa estar acessível.",
       "mirrors": {
         "official": "Oficial (Padrão)",
         "tsinghua": "Universidade Tsinghua (China)",
@@ -1002,6 +1005,7 @@
     },
     "uninstall": {
       "start": "🔄 Iniciando a desinstalação de '{{name}}'...",
+      "unpinning": "📌 Desafixando '{{name}}' primeiro...",
       "success": "✅ A desinstalação de '{{name}}' foi concluída com sucesso!",
       "failed": "❌ A desinstalação de '{{name}}' falhou: {{error}}",
       "retryingWithForce": "🔄 Tentando novamente desinstalar '{{name}}' com --force (arquivos restantes de uma execução anterior)..."
@@ -1045,6 +1049,9 @@
       "startingUntap": "❌ Erro ao iniciar a remoção: {{error}}",
       "startingTrust": "❌ Erro ao iniciar a confiança: {{error}}",
       "adminPasswordMissing": "a solicitação de senha de administrador foi cancelada, não foi respondida em dois minutos ou a senha estava errada",
+      "pinned": "o pacote está fixado, desafixe-o primeiro",
+      "attestationRejected": "o Homebrew não conseguiu verificar a origem da bottle e a recusou. Atualize o Homebrew e tente novamente. Se ela continuar sendo recusada, informe o Homebrew em vez de ignorar a verificação",
+      "mirrorManifestMissing": "o Homebrew precisa do manifesto da bottle para verificá-la, mas nem o espelho escolhido nem ghcr.io o forneceram. Permita o acesso a ghcr.io ou escolha outro espelho nas configurações",
       "startingHomebrewUpdate": "❌ Erro ao iniciar atualização do Homebrew: {{error}}",
       "startingService": "❌ Erro ao iniciar a ação do serviço: {{error}}",
       "cancelled": "cancelada por você",

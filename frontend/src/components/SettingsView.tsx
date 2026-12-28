@@ -1407,6 +1407,12 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                     <Info size={16} />
                                     <span>{t("settings.mirrorSource.note")}</span>
                                 </div>
+                                {mirrorSource !== "official" && (
+                                    <div className="settings-info-box">
+                                        <Info size={16} />
+                                        <span>{t("settings.mirrorSource.attestationNote")}</span>
+                                    </div>
+                                )}
 
                                 <div className="settings-card-actions">
                                     <button

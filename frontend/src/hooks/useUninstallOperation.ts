@@ -16,6 +16,8 @@ interface UninstallOptions {
     selectPackage: (pkg: PackageEntry) => void;
     /** True in the cask views: installed casks carry no `isCask` flag. */
     isCaskView: boolean;
+    /** Looks the package up in the installed lists; not every view carries the pin state. */
+    isPinned: (pkg: PackageEntry, isCask: boolean) => boolean;
     /** Reloads all lists after the uninstall. */
     refreshPackages: () => Promise<void>;
     /** Runs after the lists were refreshed, e.g. to drop stale selection and cached details. */
@@ -34,6 +36,7 @@ export function useUninstallOperation(options: UninstallOptions) {
     const [showConfirm, setShowConfirm] = useState(false);
     const [uninstallDependents, setUninstallDependents] = useState<string[]>([]);
     const [uninstallIsCask, setUninstallIsCask] = useState(false);
+    const [uninstallIsPinned, setUninstallIsPinned] = useState(false);
     const [zapUninstall, setZapUninstall] = useState(false);
     const [uninstallLogs, setUninstallLogs] = useState<string | null>(null);
     const [isUninstallRunning, setIsUninstallRunning] = useState(false);
@@ -65,6 +68,7 @@ export function useUninstallOperation(options: UninstallOptions) {
 
         const isCask = pkg.isCask ?? optionsRef.current.isCaskView;
         setUninstallIsCask(isCask);
+        setUninstallIsPinned(optionsRef.current.isPinned(pkg, isCask));
         if (isCask) {
             try {
                 setZapUninstall(await GetUninstallCaskWithZap());
@@ -79,8 +83,10 @@ export function useUninstallOperation(options: UninstallOptions) {
     /** Doctor view: uninstall a deprecated formula that isn't in the loaded lists. */
     const requestFormulaUninstall = (formula: string) => {
         if (revealRunningUninstall()) return;
-        optionsRef.current.selectPackage({ name: formula, installedVersion: "", isInstalled: true });
+        const pkg = { name: formula, installedVersion: "", isInstalled: true };
+        optionsRef.current.selectPackage(pkg);
         setUninstallIsCask(false);
+        setUninstallIsPinned(optionsRef.current.isPinned(pkg, false));
         setShowConfirm(true);
     };
 
@@ -165,7 +171,7 @@ export function useUninstallOperation(options: UninstallOptions) {
         );
 
         try {
-            await RemoveBrewPackage(packageName, zap, uninstallIsCask);
+            await RemoveBrewPackage(packageName, zap, uninstallIsCask, uninstallIsPinned);
         } catch (error) {
             const errorMsg = t("errors.operationFailed", { error: String(error) });
             uninstallOp.resultRef.current = errorMsg;
@@ -212,6 +218,7 @@ export function useUninstallOperation(options: UninstallOptions) {
         showConfirm,
         uninstallDependents,
         uninstallIsCask,
+        uninstallIsPinned,
         zapUninstall,
         uninstallLogs,
         uninstallLogTitle,

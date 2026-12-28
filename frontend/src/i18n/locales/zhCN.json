@@ -207,6 +207,7 @@
     "yes": "是",
     "cancel": "取消",
     "yesUninstall": "是，卸载",
+    "yesUnpinUninstall": "解除锁定并卸载",
     "yesInstall": "是，安装",
     "yesUpdate": "是，更新",
     "yesUpdateAll": "是，更新所有",
@@ -448,6 +449,7 @@
   },
   "dialogs": {
     "confirmUninstall": "您确定要卸载 \"{{name}}\" 吗？",
+    "confirmUninstallPinned": "“{{name}}”的版本已锁定。要解除锁定并卸载吗？",
     "zapUninstall": "同时删除所有应用数据（--zap）",
     "zapUninstallHint": "删除应用遗留的偏好设置、缓存和支持文件。",
     "dependentsWarning": "有 {{count}} 个已安装的软件包依赖此包",
@@ -884,6 +886,7 @@
       "customBottleDomain": "自定义 Bottle 域名 URL",
       "invalidBottleDomain": "请输入不含凭据、查询参数或片段的 HTTP 或 HTTPS URL。",
       "note": "选择默认源并保存即可恢复默认设置。更改将在下次下载时生效。",
+      "attestationNote": "Homebrew 7.0.23 及更高版本会验证每个 bottle 的构建来源。如果镜像未提供所需数据，Homebrew 会从 ghcr.io 获取，因此需要能够访问 ghcr.io。",
       "mirrors": {
         "official": "官方（默认）",
         "tsinghua": "清华大学（中国）",
@@ -1002,6 +1005,7 @@
     },
     "uninstall": {
       "start": "🔄 正在为 '{{name}}' 开始卸载...",
+      "unpinning": "📌 正在先解除“{{name}}”的版本锁定...",
       "success": "✅ '{{name}}' 的卸载已成功完成！",
       "failed": "❌ '{{name}}' 的卸载失败：{{error}}",
       "retryingWithForce": "🔄 正在使用 --force 重试卸载 '{{name}}'（上次运行遗留的文件）..."
@@ -1045,6 +1049,9 @@
       "startingUntap": "❌ 无法开始移除软件源：{{error}}",
       "startingTrust": "❌ 启动信任时出错：{{error}}",
       "adminPasswordMissing": "管理员密码提示已取消、两分钟内未作答，或密码错误",
+      "pinned": "该软件包的版本已锁定，请先解除锁定",
+      "attestationRejected": "Homebrew 无法验证该 bottle 的构建来源，已拒绝安装。请更新 Homebrew 后重试。如果仍被拒绝，请向 Homebrew 报告，不要跳过验证",
+      "mirrorManifestMissing": "Homebrew 需要该 bottle 的清单才能进行验证，但所选镜像和 ghcr.io 均未提供。请允许访问 ghcr.io，或在设置中选择其他镜像",
       "startingHomebrewUpdate": "❌ 启动 Homebrew 更新时出错：{{error}}",
       "startingService": "❌ 启动服务操作时出错：{{error}}",
       "cancelled": "已被你取消",

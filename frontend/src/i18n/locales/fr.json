@@ -207,6 +207,7 @@
     "yes": "Oui",
     "cancel": "Annuler",
     "yesUninstall": "Oui, désinstaller",
+    "yesUnpinUninstall": "Désépingler et désinstaller",
     "yesInstall": "Oui, installer",
     "yesUpdate": "Oui, mettre à jour",
     "yesUpdateAll": "Oui, tout mettre à jour",
@@ -448,6 +449,7 @@
   },
   "dialogs": {
     "confirmUninstall": "Voulez-vous vraiment désinstaller \"{{name}}\" ?",
+    "confirmUninstallPinned": "\"{{name}}\" est épinglé. Voulez-vous le désépingler et le désinstaller ?",
     "zapUninstall": "Supprimer également toutes les données de l'application (--zap)",
     "zapUninstallHint": "Supprime les préférences, caches et fichiers de support laissés par l'application.",
     "dependentsWarning": "Requis par {{count}} formule installée",
@@ -884,6 +886,7 @@
       "customBottleDomain": "URL de domaine Bottle personnalisée",
       "invalidBottleDomain": "Saisissez une URL HTTP ou HTTPS sans identifiants, paramètres de requête ni fragment.",
       "note": "Pour rétablir la source par défaut, sélectionnez-la et enregistrez. Le changement s’applique dès le prochain téléchargement.",
+      "attestationNote": "À partir de la version 7.0.23, Homebrew vérifie où chaque bottle a été compilée. Si le miroir ne fournit pas les données nécessaires, Homebrew les charge depuis ghcr.io, qui doit alors être accessible.",
       "mirrors": {
         "official": "Officiel (par défaut)",
         "tsinghua": "Université Tsinghua (Chine)",
@@ -1002,6 +1005,7 @@
     },
     "uninstall": {
       "start": "🔄 Démarrage de la désinstallation pour '{{name}}'...",
+      "unpinning": "📌 Désépinglage préalable de '{{name}}'...",
       "success": "✅ Désinstallation pour '{{name}}' terminée avec succès !",
       "failed": "❌ Échec de la désinstallation pour '{{name}}' : {{error}}",
       "retryingWithForce": "🔄 Nouvelle tentative de désinstallation de '{{name}}' avec --force (fichiers résiduels d'une exécution précédente)..."
@@ -1045,6 +1049,9 @@
       "startingUntap": "❌ Erreur lors du démarrage de l'untap : {{error}}",
       "startingTrust": "❌ Erreur lors du démarrage de l'approbation : {{error}}",
       "adminPasswordMissing": "la demande du mot de passe administrateur a été annulée, est restée sans réponse pendant deux minutes ou le mot de passe était incorrect",
+      "pinned": "le paquet est épinglé, désépinglez-le d'abord",
+      "attestationRejected": "Homebrew n'a pas pu vérifier la provenance de la bottle et l'a refusée. Mettez Homebrew à jour et réessayez. Si elle est toujours refusée, signalez-le à Homebrew au lieu d'ignorer la vérification",
+      "mirrorManifestMissing": "Homebrew a besoin du manifeste de la bottle pour la vérifier, mais ni le miroir choisi ni ghcr.io ne l'ont fourni. Autorisez l'accès à ghcr.io ou choisissez un autre miroir dans les réglages",
       "startingHomebrewUpdate": "❌ Erreur lors du démarrage de la mise à jour Homebrew : {{error}}",
       "startingService": "❌ Erreur lors du démarrage de l'action du service : {{error}}",
       "cancelled": "annulée par vous",

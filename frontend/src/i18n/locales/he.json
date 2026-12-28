@@ -207,6 +207,7 @@
     "yes": "כן",
     "cancel": "ביטול",
     "yesUninstall": "כן, הסר",
+    "yesUnpinUninstall": "בטל נעיצה והסר",
     "yesInstall": "כן, התקן",
     "yesUpdate": "כן, עדכן",
     "yesUpdateAll": "כן, עדכן הכל",
@@ -448,6 +449,7 @@
   },
   "dialogs": {
     "confirmUninstall": "האם באמת ברצונך להסיר את \"{{name}}\"?",
+    "confirmUninstallPinned": "\"{{name}}\" נעוץ. האם לבטל את הנעיצה ולהסיר אותו?",
     "zapUninstall": "הסר גם את כל נתוני היישום (--zap)",
     "zapUninstallHint": "מוחק העדפות, מטמונים וקובצי תמיכה שהיישום השאיר מאחור.",
     "dependentsWarning": "נדרש על ידי {{count}} נוסחאות מותקנות",
@@ -889,6 +891,7 @@
       "customBottleDomain": "כתובת Bottle Domain מותאמת",
       "invalidBottleDomain": "יש להזין כתובת HTTP או HTTPS ללא פרטי התחברות, פרמטרים או מקטעים.",
       "note": "כדי לחזור למקור ברירת המחדל, בחרו בו ושמרו. השינוי יחול מההורדה הבאה.",
+      "attestationNote": "החל מגרסה 7.0.23, Homebrew מאמת היכן נבנה כל bottle. אם המראה אינה מספקת את הנתונים הדרושים, Homebrew טוען אותם מ-ghcr.io, ולכן הוא חייב להיות נגיש.",
       "mirrors": {
         "official": "רשמי (ברירת מחדל)",
         "tsinghua": "אוניברסיטת Tsinghua (סין)",
@@ -1007,6 +1010,7 @@
     },
     "uninstall": {
       "start": "🔄 מתחיל הסרה עבור '{{name}}'...",
+      "unpinning": "📌 מבטל תחילה את הנעיצה של '{{name}}'...",
       "success": "✅ ההסרה עבור '{{name}}' הושלמה בהצלחה!",
       "failed": "❌ ההסרה עבור '{{name}}' נכשלה: {{error}}",
       "retryingWithForce": "🔄 מנסה שוב להסיר את '{{name}}' עם --force (שאריות מהרצה קודמת)..."
@@ -1050,6 +1054,9 @@
       "startingUntap": "❌ שגיאה בהתחלת הסרת מאגר: {{error}}",
       "startingTrust": "❌ שגיאה בהפעלת מתן האמון: {{error}}",
       "adminPasswordMissing": "בקשת סיסמת המנהל בוטלה, לא נענתה תוך שתי דקות או שהסיסמה שגויה",
+      "pinned": "החבילה נעוצה, יש לבטל תחילה את הנעיצה",
+      "attestationRejected": "Homebrew לא הצליח לאמת את מקור ה-bottle ודחה אותו. יש לעדכן את Homebrew ולנסות שוב. אם הוא עדיין נדחה, יש לדווח על כך ל-Homebrew במקום לדלג על הבדיקה",
+      "mirrorManifestMissing": "Homebrew זקוק למניפסט של ה-bottle כדי לאמת אותו, אך לא המראה שנבחרה ולא ghcr.io סיפקו אותו. יש לאפשר גישה ל-ghcr.io או לבחור מראה אחרת בהגדרות",
       "startingHomebrewUpdate": "❌ שגיאה בהתחלת עדכון Homebrew: {{error}}",
       "startingService": "❌ שגיאה בהפעלת פעולת השירות: {{error}}",
       "cancelled": "בוטלה על ידך",

@@ -36,6 +36,8 @@ func TestPreviewBrewCommand(t *testing.T) {
 		{"untap", "", "untap", []string{"user/repo"}, false, false, nil, "brew untap user/repo"},
 		{"trust", "", "trust", []string{"user/repo"}, false, false, nil, "brew trust user/repo"},
 		{"unknown action", "", "explode", []string{"wget"}, false, false, nil, ""},
+		{"uninstall pinned cask", "", "uninstall-pinned", []string{"firefox"}, true, true, nil, "brew unpin firefox && brew uninstall --zap --cask firefox"},
+		{"uninstall pinned without target", "", "uninstall-pinned", nil, false, false, nil, ""},
 		{"missing target", "", "uninstall", nil, false, false, nil, ""},
 		{"empty selection", "", "upgrade-selected", nil, false, false, nil, ""},
 	}

@@ -207,6 +207,7 @@
     "yes": "Ja",
     "cancel": "Abbrechen",
     "yesUninstall": "Ja, deinstallieren",
+    "yesUnpinUninstall": "Lösen und deinstallieren",
     "yesInstall": "Ja, installieren",
     "yesUpdate": "Ja, aktualisieren",
     "yesUpdateAll": "Ja, alle aktualisieren",
@@ -448,6 +449,7 @@
   },
   "dialogs": {
     "confirmUninstall": "Möchtest du „{{name}}“ wirklich deinstallieren?",
+    "confirmUninstallPinned": "„{{name}}“ ist angepinnt. Möchtest du es lösen und deinstallieren?",
     "zapUninstall": "Auch alle App-Daten entfernen (--zap)",
     "zapUninstallHint": "Löscht Einstellungen, Caches und Support-Dateien, die die App hinterlassen hat.",
     "dependentsWarning": "Wird von {{count}} installierten Formeln benötigt",
@@ -884,6 +886,7 @@
       "customBottleDomain": "Benutzerdefinierte Bottle-Domain-URL",
       "invalidBottleDomain": "Gib eine HTTP- oder HTTPS-URL ohne Zugangsdaten, Abfrageparameter oder Fragmente ein.",
       "note": "Wähle die Standardquelle und speichere, um die Umleitung aufzuheben. Die Änderung gilt ab dem nächsten Download.",
+      "attestationNote": "Ab Version 7.0.23 prüft Homebrew, wo jede Bottle gebaut wurde. Stellt der Mirror die Daten dafür nicht bereit, lädt Homebrew sie von ghcr.io. Dann muss ghcr.io erreichbar sein.",
       "mirrors": {
         "official": "Offiziell (Standard)",
         "tsinghua": "Tsinghua-Universität (China)",
@@ -1002,6 +1005,7 @@
     },
     "uninstall": {
       "start": "🔄 Starte Deinstallation für '{{name}}'...",
+      "unpinning": "📌 '{{name}}' wird zuerst gelöst...",
       "success": "✅ Deinstallation für '{{name}}' erfolgreich abgeschlossen!",
       "failed": "❌ Deinstallation für '{{name}}' fehlgeschlagen: {{error}}",
       "retryingWithForce": "🔄 Wiederhole Deinstallation für '{{name}}' mit --force (Reste eines früheren Durchlaufs)..."
@@ -1045,6 +1049,9 @@
       "startingUntap": "❌ Fehler beim Starten des Untaps: {{error}}",
       "startingTrust": "❌ Fehler beim Starten des Vertrauens: {{error}}",
       "adminPasswordMissing": "die Abfrage des Administratorpassworts wurde abgebrochen, nicht innerhalb von zwei Minuten beantwortet oder das Passwort war falsch",
+      "pinned": "das Paket ist angepinnt, löse es zuerst",
+      "attestationRejected": "Homebrew konnte die Herkunft der Bottle nicht bestätigen und hat sie abgelehnt. Aktualisiere Homebrew und versuche es erneut. Wird sie weiterhin abgelehnt, melde es Homebrew, statt die Prüfung zu überspringen",
+      "mirrorManifestMissing": "Homebrew braucht das Manifest der Bottle, um sie zu prüfen, aber weder der gewählte Mirror noch ghcr.io haben es geliefert. Erlaube den Zugriff auf ghcr.io oder wähle in den Einstellungen einen anderen Mirror",
       "startingHomebrewUpdate": "❌ Fehler beim Starten der Homebrew-Aktualisierung: {{error}}",
       "startingService": "❌ Fehler beim Starten der Dienst-Aktion: {{error}}",
       "cancelled": "von dir abgebrochen",

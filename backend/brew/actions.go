@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+	"time"
 
 	"WailBrew/backend/system"
 )
@@ -310,37 +311,65 @@ func (s *ActionsService) runInstall(ctx context.Context, packageName string, arg
 // picked from; casks get --cask so the token cannot resolve to a formula.
 // When zap is true and the package is a cask, --zap is passed so Homebrew also
 // removes leftover preferences, caches and support files.
-func (s *ActionsService) RemoveBrewPackage(ctx context.Context, packageName string, zap, isCask bool) string {
+// Homebrew refuses to uninstall a pinned package, so when unpin is true the pin
+// is removed first and put back if the package then stays installed.
+func (s *ActionsService) RemoveBrewPackage(ctx context.Context, packageName string, zap, isCask, unpin bool) string {
 	// Emit initial progress
 	startMessage := s.getBackendMsg("backend.uninstall.start", map[string]string{"name": packageName})
 	s.eventEmitter.Emit("packageUninstallProgress", startMessage)
 
+	run := func(args []string) (streamPhase, string, error) {
+		cmd, cancel := operationCommand(ctx, s.brewPath, args...)
+		defer cancel()
+		system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
+
+		return runStreamingCommandLogged(s.logCallback, cmd,
+			func(line string) { s.eventEmitter.Emit("packageUninstallProgress", fmt.Sprintf("🗑️ %s", line)) },
+			func(line string) { s.eventEmitter.Emit("packageUninstallProgress", fmt.Sprintf("⚠️ %s", line)) },
+		)
+	}
+
 	force := false
+	unpinned := false
+	epoch := system.CancelEpoch()
 	var (
 		phase     streamPhase
 		stderrStr string
 		err       error
 	)
-	for {
-		args := BuildUninstallArgs(packageName, zap, isCask, force)
+	if unpin {
+		s.eventEmitter.Emit("packageUninstallProgress", s.getBackendMsg("backend.uninstall.unpinning", map[string]string{"name": packageName}))
+		phase, stderrStr, err = run(BuildUnpinArgs(packageName))
+		// brew only warns when there was no pin; do not add one on failure then.
+		unpinned = phase == phaseNone && !strings.Contains(stderrStr, " not pinned")
+		if unpinned && system.CancelEpoch() != epoch {
+			// Cancelled between the two steps: do not start the uninstall.
+			phase, err = phaseRun, ErrCancelled
+		}
+	}
+	for phase == phaseNone {
+		phase, stderrStr, err = run(BuildUninstallArgs(packageName, zap, isCask, force))
 
-		cmd, cancel := operationCommand(ctx, s.brewPath, args...)
-		system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
-
-		phase, stderrStr, err = runStreamingCommandLogged(s.logCallback, cmd,
-			func(line string) { s.eventEmitter.Emit("packageUninstallProgress", fmt.Sprintf("🗑️ %s", line)) },
-			func(line string) { s.eventEmitter.Emit("packageUninstallProgress", fmt.Sprintf("⚠️ %s", line)) },
-		)
-		cancel()
+		// Homebrew before 7.0.23 exits 0 although it skipped the pinned package.
+		if phase == phaseNone && IsPinnedUninstallError(stderrStr) {
+			phase, err = phaseRun, errPinned
+		}
 
 		// A leftover app in the Caskroom (from an earlier interrupted run) makes
 		// Homebrew refuse to back the app up; retry once with --force.
 		if phase == phaseRun && !force && isCask && !errors.Is(err, ErrCancelled) && s.isAppExistsError(stderrStr) {
 			force = true
 			s.eventEmitter.Emit("packageUninstallProgress", s.getBackendMsg("backend.uninstall.retryingWithForce", map[string]string{"name": packageName}))
+			phase = phaseNone
 			continue
 		}
 		break
+	}
+
+	// If brew still reports a pin, it was not the one removed above (a formula
+	// and a cask can share a name), so there is nothing to restore.
+	if unpinned && phase != phaseNone && !IsPinnedUninstallError(stderrStr) {
+		s.restorePin(packageName)
 	}
 
 	switch phase {
@@ -388,6 +417,25 @@ func (s *ActionsService) RemoveBrewPackage(ctx context.Context, packageName stri
 	s.eventEmitter.Emit("packageUninstallProgress", successMsg)
 	s.eventEmitter.Emit("packageUninstallComplete", outcome(completed, successMsg))
 	return successMsg
+}
+
+// restorePin pins a package again after its uninstall failed or was cancelled.
+// It does not use the operation's context, which may already be done.
+func (s *ActionsService) restorePin(packageName string) {
+	ctx, cancel := context.WithTimeout(context.Background(), restorePinTimeout)
+	defer cancel()
+	cmd := system.CommandContext(ctx, s.brewPath, BuildPinArgs(packageName)...)
+	system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
+
+	key, params := "backend.pin.success", map[string]string{"name": packageName}
+	if output, err := system.CombinedOutput(cmd); err != nil {
+		key = "backend.pin.failed"
+		params["error"] = strings.TrimSpace(string(output))
+		if params["error"] == "" {
+			params["error"] = err.Error()
+		}
+	}
+	s.eventEmitter.Emit("packageUninstallProgress", s.getBackendMsg(key, params))
 }
 
 // RunUpdateCommand executes the brew upgrade command and returns the result.
@@ -708,8 +756,9 @@ func (s *ActionsService) emitCancelled(name, progressEvent, completeEvent string
 	return msg
 }
 
-// runErrorDetail explains a failed brew run. A cancelled or refused admin
-// password prompt otherwise only shows up as "exit status 1" (#597).
+// runErrorDetail explains a failed brew run. Known causes, such as a cancelled
+// or refused admin password prompt, otherwise only show up as "exit status 1"
+// (#597).
 func (s *ActionsService) runErrorDetail(stderr string, err error) string {
 	if errors.Is(err, ErrCancelled) {
 		return s.getBackendMsg("backend.errors.cancelled", nil)
@@ -717,8 +766,41 @@ func (s *ActionsService) runErrorDetail(stderr string, err error) string {
 	if IsAdminPasswordError(stderr) {
 		return s.getBackendMsg("backend.errors.adminPasswordMissing", nil)
 	}
+	if IsPinnedUninstallError(stderr) {
+		return s.getBackendMsg("backend.errors.pinned", nil)
+	}
+	if attestationRejected.MatchString(stderr) {
+		return s.getBackendMsg("backend.errors.attestationRejected", nil)
+	}
+	// Without a mirror this is an ordinary network failure.
+	if manifestDownloadFailed.MatchString(stderr) && envValue(s.getBrewEnvFunc(), "HOMEBREW_BOTTLE_DOMAIN") != "" {
+		return s.getBackendMsg("backend.errors.mirrorManifestMissing", nil)
+	}
 	return err.Error()
 }
+
+// restorePinTimeout bounds `brew pin`, which only writes a symlink.
+const restorePinTimeout = 30 * time.Second
+
+var errPinned = errors.New("package is pinned")
+
+var pinnedUninstall = regexp.MustCompile(`(?m)^Error: \S+ is pinned\. You must unpin it to uninstall\.`)
+
+// IsPinnedUninstallError reports whether brew refused to uninstall a package
+// because it is pinned.
+func IsPinnedUninstallError(stderr string) bool {
+	return pinnedUninstall.MatchString(stderr)
+}
+
+// Homebrew 7.0.23 and later verify the build provenance of every homebrew/core
+// bottle, using the bottle's manifest.
+var (
+	// attestationRejected matches a bottle whose provenance is missing or invalid.
+	attestationRejected = regexp.MustCompile(`(?m)The bottle for \S+ has (?:no|an invalid) build provenance attestation\.`)
+	// manifestDownloadFailed matches a manifest that neither the configured
+	// mirror nor GitHub Packages, Homebrew's fallback, could deliver.
+	manifestDownloadFailed = regexp.MustCompile(`(?m)^Download failed: \S+/manifests/\S+`)
+)
 
 // IsAdminPasswordError reports whether sudo gave up because no (correct)
 // password was entered in the askpass dialog.

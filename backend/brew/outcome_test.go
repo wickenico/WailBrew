@@ -2,6 +2,9 @@ package brew
 
 import (
 	"encoding/json"
+	"errors"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -15,7 +18,7 @@ func TestUninstallPermissionOutcomes(t *testing.T) {
 	} {
 		t.Run(tc.description, func(t *testing.T) {
 			service, events, _ := newImportTestService(t, "#!/bin/sh\necho '"+tc.stderr+"' >&2\nexit 1\n")
-			result := service.RemoveBrewPackage(t.Context(), "example", true, true)
+			result := service.RemoveBrewPackage(t.Context(), "example", true, true, false)
 			for _, name := range []string{"packageAppManagementRequired", "packageFullDiskAccessRequired"} {
 				if (len(events.data(name)) == 1) != (tc.event == name) {
 					t.Errorf("unexpected event %s: %v", name, events.data(name))
@@ -37,7 +40,7 @@ func TestUninstallDiskAccessPaths(t *testing.T) {
 		"rm: /tmp/missing: No such file or directory\n" +
 		"Error: Unable to remove some files. Please enable Full Disk Access for your terminal under System Settings"
 	service, events, _ := newImportTestService(t, "#!/bin/sh\necho '"+stderr+"' >&2\nexit 1\n")
-	service.RemoveBrewPackage(t.Context(), "example", true, true)
+	service.RemoveBrewPackage(t.Context(), "example", true, true, false)
 	payloads := events.data("packageFullDiskAccessRequired")
 	if len(payloads) != 1 {
 		t.Fatalf("unexpected payloads: %v", payloads)
@@ -77,5 +80,98 @@ func TestUpdateOutcomesIndependentOfTranslation(t *testing.T) {
 				t.Errorf("unexpected status: %s", result)
 			}
 		}
+	}
+}
+
+// pinnedBrew is a brew stub that records its arguments. uninstallBody is the
+// shell code run for `brew uninstall`.
+func pinnedBrew(uninstallBody string) string {
+	return "#!/bin/sh\necho \"$*\" >> \"$(dirname \"$0\")/calls\"\nif [ \"$1\" = uninstall ]; then\n" + uninstallBody + "\nfi\n"
+}
+
+func TestUninstallPinnedPackage(t *testing.T) {
+	const refusal = `echo "Error: example is pinned. You must unpin it to uninstall." >&2; exit `
+	for _, tc := range []struct {
+		name, uninstall string
+		unpin           bool
+		status          operationStatus
+		detail          string
+		calls           []string
+	}{
+		{"unpins first", "exit 0", true, completed, "", []string{"unpin example", "uninstall example"}},
+		{"restores the pin on failure", "exit 1", true, failed, "exit status 1", []string{"unpin example", "uninstall example", "pin example"}},
+		{"leaves pins alone", "exit 1", false, failed, "exit status 1", []string{"uninstall example"}},
+		{"refusal", refusal + "1", false, failed, "backend.errors.pinned", []string{"uninstall example"}},
+		{"refusal with exit 0", refusal + "0", false, failed, "backend.errors.pinned", []string{"uninstall example"}},
+		{"other package still pinned", refusal + "1", true, failed, "backend.errors.pinned", []string{"unpin example", "uninstall example"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			service, events, dir := newImportTestService(t, pinnedBrew(tc.uninstall))
+			result := service.RemoveBrewPackage(t.Context(), "example", false, false, tc.unpin)
+			if got := events.data("packageUninstallComplete"); len(got) != 1 || got[0] != outcome(tc.status, result) {
+				t.Errorf("wrong outcome %v", got)
+			}
+			if !strings.Contains(result, tc.detail) {
+				t.Errorf("result %q does not contain %q", result, tc.detail)
+			}
+			calls, err := os.ReadFile(filepath.Join(dir, "calls"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := strings.Split(strings.TrimSpace(string(calls)), "\n"); !slices.Equal(got, tc.calls) {
+				t.Errorf("calls = %q, want %q", got, tc.calls)
+			}
+		})
+	}
+}
+
+func TestUninstallDoesNotAddPin(t *testing.T) {
+	service, _, dir := newImportTestService(t, "#!/bin/sh\necho \"$*\" >> \"$(dirname \"$0\")/calls\"\n"+
+		"[ \"$1\" = unpin ] && echo 'Warning: example not pinned' >&2 && exit 0\nexit 1\n")
+	service.RemoveBrewPackage(t.Context(), "example", false, false, true)
+	calls, err := os.ReadFile(filepath.Join(dir, "calls"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(calls) != "unpin example\nuninstall example\n" {
+		t.Errorf("unexpected calls: %q", calls)
+	}
+}
+
+func TestUninstallStopsWhenUnpinFails(t *testing.T) {
+	service, events, _ := newImportTestService(t, "#!/bin/sh\n[ \"$1\" = unpin ] && exit 1\necho \"ran $1\"\n")
+	result := service.RemoveBrewPackage(t.Context(), "example", false, false, true)
+	if got := events.data("packageUninstallComplete"); len(got) != 1 || got[0] != outcome(failed, result) {
+		t.Errorf("wrong outcome %v", got)
+	}
+	if progress := strings.Join(events.data("packageUninstallProgress"), "\n"); strings.Contains(progress, "ran ") {
+		t.Errorf("continued after a failed unpin:\n%s", progress)
+	}
+}
+
+func TestRunErrorDetailAttestations(t *testing.T) {
+	const (
+		manifest = "Error: Failed to download resource \"hello (2.12.3)\"\n" +
+			"Download failed: https://ghcr.io/v2/homebrew/core/hello/manifests/sha256:253aac\n" +
+			"curl: (7) Failed to connect"
+		bottle = "Error: Failed to download resource \"hello (2.12.3)\"\n" +
+			"Download failed: https://ghcr.io/v2/homebrew/core/hello/blobs/sha256:253aac"
+		mirror = "HOMEBREW_BOTTLE_DOMAIN=https://mirror.example.com"
+	)
+	t.Setenv("HOMEBREW_BOTTLE_DOMAIN", "")
+	for _, tc := range []struct{ name, stderr, env, want string }{
+		{"manifest with mirror", manifest, mirror, "backend.errors.mirrorManifestMissing"},
+		{"manifest without mirror", manifest, "", "exit status 1"},
+		{"bottle with mirror", bottle, mirror, "exit status 1"},
+		{"missing", "Error: The bottle for hello has no build provenance attestation.", mirror, "backend.errors.attestationRejected"},
+		{"invalid", "Error: The bottle for python@3.14 has an invalid build provenance attestation.", "", "backend.errors.attestationRejected"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			service, _, _ := newImportTestService(t, "")
+			service.getBrewEnvFunc = func() []string { return []string{tc.env} }
+			if got := strings.TrimSpace(service.runErrorDetail(tc.stderr, errors.New("exit status 1"))); got != tc.want {
+				t.Errorf("runErrorDetail() = %q, want %q", got, tc.want)
+			}
+		})
 	}
 }

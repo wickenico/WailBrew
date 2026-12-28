@@ -207,6 +207,7 @@
     "yes": "是",
     "cancel": "取消",
     "yesUninstall": "是，解除安裝",
+    "yesUnpinUninstall": "取消釘選並解除安裝",
     "yesInstall": "是，安裝",
     "yesUpdate": "是，更新",
     "yesUpdateAll": "是，全部更新",
@@ -448,6 +449,7 @@
   },
   "dialogs": {
     "confirmUninstall": "您確定要解除安裝 \"{{name}}\" 嗎？",
+    "confirmUninstallPinned": "「{{name}}」已釘選。要取消釘選並解除安裝嗎？",
     "zapUninstall": "同時移除所有應用程式資料（--zap）",
     "zapUninstallHint": "刪除應用程式遺留的偏好設定、快取和支援檔案。",
     "dependentsWarning": "{{count}} 個已安裝套件需要此套件",
@@ -884,6 +886,7 @@
       "customBottleDomain": "自訂 Bottle 網域 URL",
       "invalidBottleDomain": "請輸入不含憑證、查詢參數或片段的 HTTP 或 HTTPS URL。",
       "note": "選取預設來源並儲存即可恢復預設設定。變更將於下次下載時生效。",
+      "attestationNote": "Homebrew 7.0.23 及更新版本會驗證每個 bottle 的建置來源。如果鏡像未提供所需資料，Homebrew 會從 ghcr.io 取得，因此必須能夠連線至 ghcr.io。",
       "mirrors": {
         "official": "官方（預設）",
         "tsinghua": "清華大學（中國）",
@@ -1002,6 +1005,7 @@
     },
     "uninstall": {
       "start": "🔄 正在為 '{{name}}' 開始解除安裝...",
+      "unpinning": "📌 正在先取消釘選 '{{name}}'...",
       "success": "✅ '{{name}}' 的解除安裝已成功完成！",
       "failed": "❌ '{{name}}' 的解除安裝失敗：{{error}}",
       "retryingWithForce": "🔄 正在使用 --force 重試解除安裝 '{{name}}'（上次執行遺留的檔案）..."
@@ -1045,6 +1049,9 @@
       "startingUntap": "❌ 啟動 untap 時發生錯誤：{{error}}",
       "startingTrust": "❌ 啟動信任時發生錯誤：{{error}}",
       "adminPasswordMissing": "管理員密碼提示已取消、兩分鐘內未回應，或密碼錯誤",
+      "pinned": "此套件已釘選，請先取消釘選",
+      "attestationRejected": "Homebrew 無法驗證此 bottle 的建置來源，已拒絕安裝。請更新 Homebrew 後再試一次。如果仍遭拒絕，請向 Homebrew 回報，不要略過驗證",
+      "mirrorManifestMissing": "Homebrew 需要此 bottle 的資訊清單才能驗證，但所選鏡像和 ghcr.io 都未提供。請允許連線至 ghcr.io，或在設定中選擇其他鏡像",
       "startingHomebrewUpdate": "❌ 啟動 Homebrew 更新時發生錯誤：{{error}}",
       "startingService": "❌ 啟動服務操作時發生錯誤：{{error}}",
       "cancelled": "已被你取消",

@@ -207,6 +207,7 @@
     "yes": "Sì",
     "cancel": "Annulla",
     "yesUninstall": "Sì, disinstalla",
+    "yesUnpinUninstall": "Sblocca e disinstalla",
     "yesInstall": "Sì, installa",
     "yesUpdate": "Sì, aggiorna",
     "yesUpdateAll": "Sì, aggiorna tutto",
@@ -448,6 +449,7 @@
   },
   "dialogs": {
     "confirmUninstall": "Vuoi davvero disinstallare \"{{name}}\"?",
+    "confirmUninstallPinned": "\"{{name}}\" è bloccato. Vuoi sbloccarlo e disinstallarlo?",
     "zapUninstall": "Rimuovi anche tutti i dati dell’app (--zap)",
     "zapUninstallHint": "Elimina preferenze, cache e file di supporto lasciati dall’app.",
     "dependentsWarning": "Richiesto da {{count}} formula installata",
@@ -957,6 +959,7 @@
       "customBottleDomain": "URL del dominio bottle personalizzato",
       "invalidBottleDomain": "Inserisci un URL HTTP o HTTPS senza credenziali, parametri di query o frammenti.",
       "note": "Per ripristinare la sorgente predefinita, selezionala e salva. La modifica si applica dal prossimo download.",
+      "attestationNote": "Dalla versione 7.0.23 Homebrew verifica dove è stata compilata ogni bottle. Se il mirror non fornisce i dati necessari, Homebrew li scarica da ghcr.io, che deve quindi essere raggiungibile.",
       "mirrors": {
         "official": "Ufficiale (predefinita)",
         "tsinghua": "Università Tsinghua (Cina)",
@@ -1055,6 +1058,7 @@
     },
     "uninstall": {
       "start": "🔄 Avvio della disinstallazione di '{{name}}'…",
+      "unpinning": "📌 Sblocco preliminare di '{{name}}'...",
       "success": "✅ Disinstallazione di '{{name}}' completata!",
       "failed": "❌ Disinstallazione di '{{name}}' non riuscita: {{error}}",
       "retryingWithForce": "🔄 Nuovo tentativo di disinstallazione di '{{name}}' con --force (file residui di un'esecuzione precedente)…"
@@ -1103,6 +1107,9 @@
       "startingUntap": "❌ Errore durante l’avvio della rimozione del tap: {{error}}",
       "startingTrust": "❌ Errore durante l’impostazione dell’attendibilità: {{error}}",
       "adminPasswordMissing": "la richiesta della password di amministratore è stata annullata, non ha ricevuto risposta entro due minuti o la password era errata",
+      "pinned": "il pacchetto è bloccato, sbloccalo prima",
+      "attestationRejected": "Homebrew non ha potuto verificare la provenienza della bottle e l'ha rifiutata. Aggiorna Homebrew e riprova. Se viene ancora rifiutata, segnalalo a Homebrew invece di saltare la verifica",
+      "mirrorManifestMissing": "Homebrew ha bisogno del manifest della bottle per verificarla, ma né il mirror scelto né ghcr.io lo hanno fornito. Consenti l'accesso a ghcr.io o scegli un altro mirror nelle impostazioni",
       "startingService": "❌ Errore durante l’avvio dell’azione sul servizio: {{error}}",
       "startingHomebrewUpdate": "❌ Errore durante l’avvio dell’aggiornamento di Homebrew: {{error}}",
       "cancelled": "annullata da te",

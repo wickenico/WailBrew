@@ -207,6 +207,7 @@
     "yes": "Evet",
     "cancel": "İptal",
     "yesUninstall": "Evet, kaldır",
+    "yesUnpinUninstall": "Sabitlemeyi kaldır ve sil",
     "yesInstall": "Evet, yükle",
     "yesUpdate": "Evet, güncelle",
     "yesUpdateAll": "Evet, tümünü güncelle",
@@ -448,6 +449,7 @@
   },
   "dialogs": {
     "confirmUninstall": "Gerçekten \"{{name}}\" paketini silmek istiyor musun?",
+    "confirmUninstallPinned": "\"{{name}}\" sabitlenmiş. Sabitlemesini kaldırıp paketi silmek istiyor musun?",
     "zapUninstall": "Uygulama verilerini de kaldır (--zap)",
     "zapUninstallHint": "Uygulamanın geride bıraktığı tercihleri, önbellekleri ve destek dosyalarını siler.",
     "dependentsWarning": "{{count}} yüklü formül tarafından kullanılıyor",
@@ -884,6 +886,7 @@
       "customBottleDomain": "Özel Bottle Etki Alanı URL",
       "invalidBottleDomain": "Kimlik bilgileri, sorgu parametreleri veya parça içermeyen bir HTTP ya da HTTPS URL’si gir.",
       "note": "Varsayılan kaynağa dönmek için onu seç ve kaydet. Değişiklik bir sonraki indirmede geçerli olur.",
+      "attestationNote": "Homebrew 7.0.23 ve sonrası her bottle'ın nerede derlendiğini doğrular. Yansı gerekli verileri sunmuyorsa Homebrew bunları ghcr.io adresinden indirir; bu durumda ghcr.io erişilebilir olmalıdır.",
       "mirrors": {
         "official": "Resmi (Varsayılan)",
         "tsinghua": "Tsinghua Üniversitesi (Çin)",
@@ -1002,6 +1005,7 @@
     },
     "uninstall": {
       "start": "🔄 '{{name}}' için kaldırma başlatılıyor...",
+      "unpinning": "📌 Önce '{{name}}' sabitlemesi kaldırılıyor...",
       "success": "✅ '{{name}}' için kaldırma başarıyla tamamlandı!",
       "failed": "❌ '{{name}}' için kaldırma başarısız: {{error}}",
       "retryingWithForce": "🔄 '{{name}}' kaldırma işlemi --force ile yeniden deneniyor (önceki çalıştırmadan kalan dosyalar)..."
@@ -1045,6 +1049,9 @@
       "startingUntap": "❌ Untap başlatılırken hata: {{error}}",
       "startingTrust": "❌ Güvenme başlatılırken hata: {{error}}",
       "adminPasswordMissing": "yönetici parolası istemi iptal edildi, iki dakika içinde yanıtlanmadı veya parola yanlıştı",
+      "pinned": "paket sabitlenmiş, önce sabitlemesini kaldır",
+      "attestationRejected": "Homebrew bottle'ın kaynağını doğrulayamadı ve reddetti. Homebrew'u güncelleyip yeniden dene. Yine reddedilirse denetimi atlamak yerine durumu Homebrew'a bildir",
+      "mirrorManifestMissing": "Homebrew'un bottle'ı doğrulamak için manifest dosyasına ihtiyacı var, ancak ne seçilen yansı ne de ghcr.io bunu sağladı. ghcr.io erişimine izin ver veya ayarlardan başka bir yansı seç",
       "startingHomebrewUpdate": "❌ Homebrew güncelleme başlatılırken hata: {{error}}",
       "startingService": "❌ Hizmet eylemi başlatılırken hata: {{error}}",
       "cancelled": "sizin tarafınızdan iptal edildi",

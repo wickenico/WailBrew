@@ -570,8 +570,8 @@ export function PinBrewPackage(packageName: string): $CancellablePromise<string>
 /**
  * PreviewBrewCommand returns the exact brew command an action will run, so the
  * confirmation dialogs can show it. Supported actions: install, adopt,
- * adopt-replace, uninstall, upgrade, upgrade-selected, upgrade-all, tap, untap,
- * trust. For tap, targets is [name] or [name, url]; all other single-target
+ * adopt-replace, uninstall, uninstall-pinned, upgrade, upgrade-selected,
+ * upgrade-all, tap, untap, trust. For tap, targets is [name] or [name, url]; all other single-target
  * actions take [name]. For upgrade-selected, targets holds the formulae and
  * caskTargets the casks, mirroring the two brew runs UpdateSelectedBrewPackages
  * makes.
@@ -601,10 +601,11 @@ export function PromptExportBrewfile(): $CancellablePromise<void> {
 /**
  * RemoveBrewPackage uninstalls a package. isCask comes from the list the
  * package was picked from, so a cask token that also matches a formula is
- * still uninstalled as the cask.
+ * still uninstalled as the cask. unpin removes the package's pin first, which
+ * Homebrew requires before it uninstalls a pinned package.
  */
-export function RemoveBrewPackage(packageName: string, zap: boolean, isCask: boolean): $CancellablePromise<string> {
-    return $Call.ByID(4107447163, packageName, zap, isCask);
+export function RemoveBrewPackage(packageName: string, zap: boolean, isCask: boolean, unpin: boolean): $CancellablePromise<string> {
+    return $Call.ByID(4107447163, packageName, zap, isCask, unpin);
 }
 
 export function RestartApp(): $CancellablePromise<void> {

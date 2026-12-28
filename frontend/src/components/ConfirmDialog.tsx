@@ -12,6 +12,7 @@ export interface CommandSpec {
         | "adopt"
         | "adopt-replace"
         | "uninstall"
+        | "uninstall-pinned"
         | "upgrade"
         | "upgrade-selected"
         | "upgrade-all"

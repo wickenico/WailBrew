@@ -53,7 +53,7 @@ type Service interface {
 	// Actions
 	InstallBrewPackage(ctx context.Context, packageName string, isCask bool) string
 	AdoptBrewCask(ctx context.Context, token string, replace bool) string
-	RemoveBrewPackage(ctx context.Context, packageName string, zap, isCask bool) string
+	RemoveBrewPackage(ctx context.Context, packageName string, zap, isCask, unpin bool) string
 	UpdateBrewPackage(ctx context.Context, packageName string, isCask bool) string
 	UpdateSelectedBrewPackages(ctx context.Context, formulae, casks []string) string
 	UpdateAllBrewPackages(ctx context.Context, packageType string) string
@@ -433,8 +433,8 @@ func (s *serviceImpl) GetTrendingPackages(ctx context.Context, kind TrendingKind
 	return s.trending.Get(ctx, kind, metric, period)
 }
 
-func (s *serviceImpl) RemoveBrewPackage(ctx context.Context, packageName string, zap, isCask bool) string {
-	return s.actionsService.RemoveBrewPackage(ctx, packageName, zap, isCask)
+func (s *serviceImpl) RemoveBrewPackage(ctx context.Context, packageName string, zap, isCask, unpin bool) string {
+	return s.actionsService.RemoveBrewPackage(ctx, packageName, zap, isCask, unpin)
 }
 
 func (s *serviceImpl) UpdateBrewPackage(ctx context.Context, packageName string, isCask bool) string {
@@ -657,8 +657,7 @@ func (s *serviceImpl) RunBrewDoctor() string {
 	output, err := s.executor.RunWithTimeout(doctorTimeout, "doctor")
 	outputStr := string(output)
 	if err != nil {
-		if strings.Contains(outputStr, "Please note that these warnings are just used to help the Homebrew maintainers") ||
-			strings.Contains(outputStr, "Warning:") ||
+		if strings.Contains(outputStr, "Warning:") ||
 			strings.Contains(outputStr, "Your system is ready to brew") {
 			return outputStr
 		}

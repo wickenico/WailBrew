@@ -16,6 +16,7 @@ function setup(selectedPackage: PackageEntry | null = openssl) {
         selectedPackage,
         selectPackage: vi.fn(),
         isCaskView: false,
+        isPinned: vi.fn().mockReturnValue(false),
         refreshPackages: vi.fn().mockResolvedValue(undefined),
         onUninstalled: vi.fn(),
         revealIfRunning: vi.fn().mockReturnValue(false),
@@ -49,11 +50,22 @@ describe("useUninstallOperation", () => {
         expect(result.current.zapUninstall).toBe(true);
     });
 
+    it("unpins a pinned package as part of the confirmed uninstall", async () => {
+        vi.mocked(GetInstalledDependents).mockResolvedValue([]);
+        vi.mocked(RemoveBrewPackage).mockResolvedValue("");
+        const { result, options } = setup();
+        options.isPinned.mockReturnValue(true);
+        await act(() => result.current.handleUninstallPackage(openssl));
+        expect(result.current.uninstallIsPinned).toBe(true);
+        await act(async () => result.current.confirmUninstall());
+        expect(RemoveBrewPackage).toHaveBeenCalledWith("openssl", false, false, true);
+    });
+
     it("streams output, refreshes and then reports the removed package", async () => {
         vi.mocked(RemoveBrewPackage).mockResolvedValue(undefined as never);
         const { result, options } = setup();
         await act(async () => result.current.confirmUninstall());
-        expect(RemoveBrewPackage).toHaveBeenCalledWith("openssl", false, false);
+        expect(RemoveBrewPackage).toHaveBeenCalledWith("openssl", false, false, false);
         expect(result.current.isUninstallRunning).toBe(true);
 
         await act(() => emit("packageUninstallProgress", "Uninstalling openssl..."));

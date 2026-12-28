@@ -149,7 +149,7 @@ func (s quitProbeService) InstallBrewPackage(context.Context, string, bool) stri
 	return ""
 }
 
-func (s quitProbeService) RemoveBrewPackage(context.Context, string, bool, bool) string {
+func (s quitProbeService) RemoveBrewPackage(context.Context, string, bool, bool, bool) string {
 	s.probe()
 	return ""
 }
@@ -181,7 +181,7 @@ func TestOnlyMutatingOperationsNeedConfirmation(t *testing.T) {
 		want quitDecision
 	}{
 		{"install", func(a *App) { a.InstallBrewPackage("wget", false) }, quitAsk},
-		{"uninstall", func(a *App) { a.RemoveBrewPackage("wget", false, false) }, quitAsk},
+		{"uninstall", func(a *App) { a.RemoveBrewPackage("wget", false, false, false) }, quitAsk},
 		{"upgrade all", func(a *App) { a.UpdateAllBrewPackages("") }, quitAsk},
 		{"restore snapshot", func(a *App) { _ = a.RestoreSnapshot("x", false) }, quitAsk},
 		{"database refresh", func(a *App) { _ = a.UpdateBrewDatabase() }, quitAllow},

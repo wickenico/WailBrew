@@ -704,10 +704,11 @@ func (a *App) AdoptBrewCask(token string, replace bool) string {
 
 // RemoveBrewPackage uninstalls a package. isCask comes from the list the
 // package was picked from, so a cask token that also matches a formula is
-// still uninstalled as the cask.
-func (a *App) RemoveBrewPackage(packageName string, zap bool, isCask bool) string {
+// still uninstalled as the cask. unpin removes the package's pin first, which
+// Homebrew requires before it uninstalls a pinned package.
+func (a *App) RemoveBrewPackage(packageName string, zap bool, isCask bool, unpin bool) string {
 	defer a.quitGuard.begin()()
-	return a.brewService.RemoveBrewPackage(a.ctx, packageName, zap, isCask)
+	return a.brewService.RemoveBrewPackage(a.ctx, packageName, zap, isCask, unpin)
 }
 
 // UpdateBrewPackage upgrades a single package. isCask comes from the outdated
@@ -765,8 +766,8 @@ func (a *App) UntrustBrewTap(tapName string) (string, error) {
 
 // PreviewBrewCommand returns the exact brew command an action will run, so the
 // confirmation dialogs can show it. Supported actions: install, adopt,
-// adopt-replace, uninstall, upgrade, upgrade-selected, upgrade-all, tap, untap,
-// trust. For tap, targets is [name] or [name, url]; all other single-target
+// adopt-replace, uninstall, uninstall-pinned, upgrade, upgrade-selected,
+// upgrade-all, tap, untap, trust. For tap, targets is [name] or [name, url]; all other single-target
 // actions take [name]. For upgrade-selected, targets holds the formulae and
 // caskTargets the casks, mirroring the two brew runs UpdateSelectedBrewPackages
 // makes.
@@ -792,6 +793,12 @@ func (a *App) PreviewBrewCommand(action string, targets []string, isCask bool, z
 			return ""
 		}
 		return brew.FormatCommand(brew.BuildUninstallArgs(target, zap, isCask, false))
+	case "uninstall-pinned":
+		if target == "" {
+			return ""
+		}
+		return brew.FormatCommand(brew.BuildUnpinArgs(target)) + " && " +
+			brew.FormatCommand(brew.BuildUninstallArgs(target, zap, isCask, false))
 	case "upgrade":
 		if target == "" {
 			return ""
