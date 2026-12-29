@@ -1053,7 +1053,7 @@
       "startingTrust": "❌ Erro ao iniciar a confiança: {{error}}",
       "adminPasswordMissing": "a solicitação de senha de administrador foi cancelada, não foi respondida em dois minutos ou a senha estava errada",
       "pinned": "o pacote está fixado, desafixe-o primeiro",
-      "attestationRejected": "o Homebrew não conseguiu verificar a origem da bottle e a recusou. Atualize o Homebrew e tente novamente. Se ela continuar sendo recusada, informe o Homebrew em vez de ignorar a verificação",
+      "attestationRejected": "o Homebrew não conseguiu verificar a origem da bottle e a recusou. Atualize o Homebrew e tente novamente. Se ela continuar sendo recusada, informe os mantenedores do tap (ou o Homebrew, no caso do homebrew/core) em vez de ignorar a verificação",
       "mirrorManifestMissing": "o Homebrew precisa do manifesto da bottle para verificá-la, mas nem o espelho escolhido nem ghcr.io o forneceram. Permita o acesso a ghcr.io ou escolha outro espelho nas configurações",
       "startingHomebrewUpdate": "❌ Erro ao iniciar atualização do Homebrew: {{error}}",
       "startingService": "❌ Erro ao iniciar a ação do serviço: {{error}}",

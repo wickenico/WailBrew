@@ -1058,7 +1058,7 @@
       "startingTrust": "❌ שגיאה בהפעלת מתן האמון: {{error}}",
       "adminPasswordMissing": "בקשת סיסמת המנהל בוטלה, לא נענתה תוך שתי דקות או שהסיסמה שגויה",
       "pinned": "החבילה נעוצה, יש לבטל תחילה את הנעיצה",
-      "attestationRejected": "Homebrew לא הצליח לאמת את מקור ה-bottle ודחה אותו. יש לעדכן את Homebrew ולנסות שוב. אם הוא עדיין נדחה, יש לדווח על כך ל-Homebrew במקום לדלג על הבדיקה",
+      "attestationRejected": "Homebrew לא הצליח לאמת את מקור ה-bottle ודחה אותו. יש לעדכן את Homebrew ולנסות שוב. אם הוא עדיין נדחה, יש לדווח על כך למתחזקי ה-tap (או ל-Homebrew עבור homebrew/core) במקום לדלג על הבדיקה",
       "mirrorManifestMissing": "Homebrew זקוק למניפסט של ה-bottle כדי לאמת אותו, אך לא המראה שנבחרה ולא ghcr.io סיפקו אותו. יש לאפשר גישה ל-ghcr.io או לבחור מראה אחרת בהגדרות",
       "startingHomebrewUpdate": "❌ שגיאה בהתחלת עדכון Homebrew: {{error}}",
       "startingService": "❌ שגיאה בהפעלת פעולת השירות: {{error}}",

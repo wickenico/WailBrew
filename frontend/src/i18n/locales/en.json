@@ -1111,7 +1111,7 @@
       "startingTrust": "❌ Error starting trust: {{error}}",
       "adminPasswordMissing": "the administrator password prompt was cancelled, not answered within two minutes, or the password was wrong",
       "pinned": "the package is pinned, unpin it first",
-      "attestationRejected": "Homebrew could not verify where the bottle was built and refused it. Update Homebrew and try again. If it is still refused, report it to Homebrew instead of skipping the check",
+      "attestationRejected": "Homebrew could not verify where the bottle was built and refused it. Update Homebrew and try again. If it is still refused, report it to the tap's maintainers (or to Homebrew for homebrew/core) instead of skipping the check",
       "mirrorManifestMissing": "Homebrew needs the bottle's manifest to verify it, but neither the selected mirror nor ghcr.io provided it. Allow access to ghcr.io or choose another mirror in the settings",
       "startingService": "❌ Error starting service action: {{error}}",
       "startingHomebrewUpdate": "❌ Error starting Homebrew update: {{error}}",

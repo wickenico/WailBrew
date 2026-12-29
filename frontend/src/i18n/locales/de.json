@@ -1053,7 +1053,7 @@
       "startingTrust": "❌ Fehler beim Starten des Vertrauens: {{error}}",
       "adminPasswordMissing": "die Abfrage des Administratorpassworts wurde abgebrochen, nicht innerhalb von zwei Minuten beantwortet oder das Passwort war falsch",
       "pinned": "das Paket ist angepinnt, löse es zuerst",
-      "attestationRejected": "Homebrew konnte die Herkunft der Bottle nicht bestätigen und hat sie abgelehnt. Aktualisiere Homebrew und versuche es erneut. Wird sie weiterhin abgelehnt, melde es Homebrew, statt die Prüfung zu überspringen",
+      "attestationRejected": "Homebrew konnte die Herkunft der Bottle nicht bestätigen und hat sie abgelehnt. Aktualisiere Homebrew und versuche es erneut. Wird sie weiterhin abgelehnt, melde es den Betreuern des Taps (bei homebrew/core: Homebrew), statt die Prüfung zu überspringen",
       "mirrorManifestMissing": "Homebrew braucht das Manifest der Bottle, um sie zu prüfen, aber weder der gewählte Mirror noch ghcr.io haben es geliefert. Erlaube den Zugriff auf ghcr.io oder wähle in den Einstellungen einen anderen Mirror",
       "startingHomebrewUpdate": "❌ Fehler beim Starten der Homebrew-Aktualisierung: {{error}}",
       "startingService": "❌ Fehler beim Starten der Dienst-Aktion: {{error}}",

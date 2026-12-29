@@ -1111,7 +1111,7 @@
       "startingTrust": "❌ Errore durante l’impostazione dell’attendibilità: {{error}}",
       "adminPasswordMissing": "la richiesta della password di amministratore è stata annullata, non ha ricevuto risposta entro due minuti o la password era errata",
       "pinned": "il pacchetto è bloccato, sbloccalo prima",
-      "attestationRejected": "Homebrew non ha potuto verificare la provenienza della bottle e l'ha rifiutata. Aggiorna Homebrew e riprova. Se viene ancora rifiutata, segnalalo a Homebrew invece di saltare la verifica",
+      "attestationRejected": "Homebrew non ha potuto verificare la provenienza della bottle e l'ha rifiutata. Aggiorna Homebrew e riprova. Se viene ancora rifiutata, segnalalo ai manutentori del tap (o a Homebrew per homebrew/core) invece di saltare la verifica",
       "mirrorManifestMissing": "Homebrew ha bisogno del manifest della bottle per verificarla, ma né il mirror scelto né ghcr.io lo hanno fornito. Consenti l'accesso a ghcr.io o scegli un altro mirror nelle impostazioni",
       "startingService": "❌ Errore durante l’avvio dell’azione sul servizio: {{error}}",
       "startingHomebrewUpdate": "❌ Errore durante l’avvio dell’aggiornamento di Homebrew: {{error}}",

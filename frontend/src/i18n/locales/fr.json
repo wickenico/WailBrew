@@ -1053,7 +1053,7 @@
       "startingTrust": "❌ Erreur lors du démarrage de l'approbation : {{error}}",
       "adminPasswordMissing": "la demande du mot de passe administrateur a été annulée, est restée sans réponse pendant deux minutes ou le mot de passe était incorrect",
       "pinned": "le paquet est épinglé, désépinglez-le d'abord",
-      "attestationRejected": "Homebrew n'a pas pu vérifier la provenance de la bottle et l'a refusée. Mettez Homebrew à jour et réessayez. Si elle est toujours refusée, signalez-le à Homebrew au lieu d'ignorer la vérification",
+      "attestationRejected": "Homebrew n'a pas pu vérifier la provenance de la bottle et l'a refusée. Mettez Homebrew à jour et réessayez. Si elle est toujours refusée, signalez-le aux mainteneurs du tap (ou à Homebrew pour homebrew/core) au lieu d'ignorer la vérification",
       "mirrorManifestMissing": "Homebrew a besoin du manifeste de la bottle pour la vérifier, mais ni le miroir choisi ni ghcr.io ne l'ont fourni. Autorisez l'accès à ghcr.io ou choisissez un autre miroir dans les réglages",
       "startingHomebrewUpdate": "❌ Erreur lors du démarrage de la mise à jour Homebrew : {{error}}",
       "startingService": "❌ Erreur lors du démarrage de l'action du service : {{error}}",

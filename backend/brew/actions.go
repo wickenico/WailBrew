@@ -793,7 +793,9 @@ func IsPinnedUninstallError(stderr string) bool {
 }
 
 // Homebrew 7.0.23 and later verify the build provenance of every homebrew/core
-// bottle, using the bottle's manifest.
+// bottle, using the bottle's manifest. 7.0.24 also verifies bottles of other
+// taps, which must have an attestation only if the tap's attestations.json
+// says so.
 var (
 	// attestationRejected matches a bottle whose provenance is missing or invalid.
 	attestationRejected = regexp.MustCompile(`(?m)The bottle for \S+ has (?:no|an invalid) build provenance attestation\.`)

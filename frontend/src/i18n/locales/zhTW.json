@@ -1053,7 +1053,7 @@
       "startingTrust": "❌ 啟動信任時發生錯誤：{{error}}",
       "adminPasswordMissing": "管理員密碼提示已取消、兩分鐘內未回應，或密碼錯誤",
       "pinned": "此套件已釘選，請先取消釘選",
-      "attestationRejected": "Homebrew 無法驗證此 bottle 的建置來源，已拒絕安裝。請更新 Homebrew 後再試一次。如果仍遭拒絕，請向 Homebrew 回報，不要略過驗證",
+      "attestationRejected": "Homebrew 無法驗證此 bottle 的建置來源，已拒絕安裝。請更新 Homebrew 後再試一次。如果仍遭拒絕，請向該 tap 的維護者回報（homebrew/core 則向 Homebrew 回報），不要略過驗證",
       "mirrorManifestMissing": "Homebrew 需要此 bottle 的資訊清單才能驗證，但所選鏡像和 ghcr.io 都未提供。請允許連線至 ghcr.io，或在設定中選擇其他鏡像",
       "startingHomebrewUpdate": "❌ 啟動 Homebrew 更新時發生錯誤：{{error}}",
       "startingService": "❌ 啟動服務操作時發生錯誤：{{error}}",

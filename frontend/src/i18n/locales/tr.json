@@ -1053,7 +1053,7 @@
       "startingTrust": "❌ Güvenme başlatılırken hata: {{error}}",
       "adminPasswordMissing": "yönetici parolası istemi iptal edildi, iki dakika içinde yanıtlanmadı veya parola yanlıştı",
       "pinned": "paket sabitlenmiş, önce sabitlemesini kaldır",
-      "attestationRejected": "Homebrew bottle'ın kaynağını doğrulayamadı ve reddetti. Homebrew'u güncelleyip yeniden dene. Yine reddedilirse denetimi atlamak yerine durumu Homebrew'a bildir",
+      "attestationRejected": "Homebrew bottle'ın kaynağını doğrulayamadı ve reddetti. Homebrew'u güncelleyip yeniden dene. Yine reddedilirse denetimi atlamak yerine durumu tap bakımcılarına (homebrew/core için Homebrew'a) bildir",
       "mirrorManifestMissing": "Homebrew'un bottle'ı doğrulamak için manifest dosyasına ihtiyacı var, ancak ne seçilen yansı ne de ghcr.io bunu sağladı. ghcr.io erişimine izin ver veya ayarlardan başka bir yansı seç",
       "startingHomebrewUpdate": "❌ Homebrew güncelleme başlatılırken hata: {{error}}",
       "startingService": "❌ Hizmet eylemi başlatılırken hata: {{error}}",

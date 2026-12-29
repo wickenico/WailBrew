@@ -1053,7 +1053,7 @@
       "startingTrust": "❌ 신뢰 시작 오류: {{error}}",
       "adminPasswordMissing": "관리자 암호 요청이 취소되었거나 2분 안에 응답하지 않았거나 암호가 틀렸습니다",
       "pinned": "패키지가 고정되어 있습니다. 먼저 고정을 해제하세요",
-      "attestationRejected": "Homebrew가 bottle의 출처를 확인하지 못해 거부했습니다. Homebrew를 업데이트한 후 다시 시도하세요. 계속 거부되면 확인을 건너뛰지 말고 Homebrew에 신고하세요",
+      "attestationRejected": "Homebrew가 bottle의 출처를 확인하지 못해 거부했습니다. Homebrew를 업데이트한 후 다시 시도하세요. 계속 거부되면 확인을 건너뛰지 말고 tap 관리자(homebrew/core는 Homebrew)에게 신고하세요",
       "mirrorManifestMissing": "Homebrew가 bottle을 확인하려면 매니페스트가 필요하지만 선택한 미러와 ghcr.io 모두 제공하지 않았습니다. ghcr.io 접속을 허용하거나 설정에서 다른 미러를 선택하세요",
       "startingHomebrewUpdate": "❌ Homebrew 업데이트 시작 오류: {{error}}",
       "startingService": "❌ 서비스 작업 시작 오류: {{error}}",
