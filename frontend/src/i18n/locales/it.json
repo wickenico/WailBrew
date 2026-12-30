@@ -246,7 +246,9 @@
     "onRequest": "Su richiesta ({{count}})",
     "asDependency": "Come dipendenza ({{count}})",
     "toggleOnRequest": "Attiva/disattiva il filtro: installati su richiesta",
-    "toggleAsDependency": "Attiva/disattiva il filtro: installati come dipendenze"
+    "toggleAsDependency": "Attiva/disattiva il filtro: installati come dipendenze",
+    "pausedFormulae": "Formule sospese ({{count}})",
+    "pausedCasks": "Cask sospesi ({{count}})"
   },
   "logDialog": {
     "cancelled": "Annullato",
@@ -623,7 +625,10 @@
       "dashboard": "Dashboard",
       "security": "Sicurezza",
       "settings": "Impostazioni",
-      "shortcuts": "Scorciatoie da tastiera…"
+      "shortcuts": "Scorciatoie da tastiera…",
+      "zoomIn": "Ingrandisci",
+      "zoomOut": "Riduci",
+      "actualSize": "Dimensioni reali"
     },
     "tools": {
       "title": "Strumenti",

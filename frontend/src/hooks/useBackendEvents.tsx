@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { NewPackagesToast, showAppToast, ToastCard } from "../components/AppToast";
+import { changeDisplaySize, type DisplaySizeChange } from "../utils/displaySize";
 import { onEvent } from "../utils/events";
 import { isXcodeLicenseError } from "../utils/xcodeLicense";
 
@@ -64,6 +65,7 @@ export function useBackendEvents(options: BackendEventOptions) {
             onEvent("showAbout", () => o().showAbout()),
             onEvent("checkForUpdates", () => o().showUpdate()),
             onEvent("wailbrewUpdated", () => o().showRestart()),
+            onEvent("changeDisplaySize", (change: DisplaySizeChange) => changeDisplaySize(change)),
             onEvent("showShortcuts", () => o().toggleShortcuts()),
             onEvent("showSessionLogs", () => o().openSessionLogs()),
             onEvent("sessionLogError", (entry: string) => {

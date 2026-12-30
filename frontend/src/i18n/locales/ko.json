@@ -246,7 +246,9 @@
     "onRequest": "요청 설치 ({{count}})",
     "asDependency": "의존성 설치 ({{count}})",
     "toggleOnRequest": "필터 전환: 요청으로 설치됨",
-    "toggleAsDependency": "필터 전환: 의존성으로 설치됨"
+    "toggleAsDependency": "필터 전환: 의존성으로 설치됨",
+    "pausedFormulae": "일시 중지된 수식 ({{count}})",
+    "pausedCasks": "일시 중지된 캐스크 ({{count}})"
   },
   "logDialog": {
     "cancelled": "취소됨",
@@ -620,6 +622,9 @@
       "cleanup": "Cleanup",
       "settings": "설정",
       "shortcuts": "키보드 단축키...",
+      "zoomIn": "확대",
+      "zoomOut": "축소",
+      "actualSize": "실제 크기",
       "services": "서비스",
       "snapshots": "스냅샷",
       "dashboard": "대시보드",

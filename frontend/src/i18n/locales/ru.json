@@ -246,7 +246,9 @@
     "onRequest": "Установлено вручную ({{count}})",
     "asDependency": "Как зависимость ({{count}})",
     "toggleOnRequest": "Переключить фильтр: установлено вручную",
-    "toggleAsDependency": "Переключить фильтр: установлено как зависимость"
+    "toggleAsDependency": "Переключить фильтр: установлено как зависимость",
+    "pausedFormulae": "Приостановленные формулы ({{count}})",
+    "pausedCasks": "Приостановленные casks ({{count}})"
   },
   "logDialog": {
     "cancelled": "Отменено",
@@ -620,6 +622,9 @@
       "cleanup": "Очистка",
       "settings": "Настройки",
       "shortcuts": "Горячие клавиши...",
+      "zoomIn": "Увеличить",
+      "zoomOut": "Уменьшить",
+      "actualSize": "Фактический размер",
       "services": "Службы",
       "snapshots": "Снимки",
       "dashboard": "Панель",

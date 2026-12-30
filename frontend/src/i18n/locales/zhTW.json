@@ -246,7 +246,9 @@
     "onRequest": "按需安裝 ({{count}})",
     "asDependency": "作為相依套件 ({{count}})",
     "toggleOnRequest": "切換篩選：按需安裝",
-    "toggleAsDependency": "切換篩選：作為相依套件安裝"
+    "toggleAsDependency": "切換篩選：作為相依套件安裝",
+    "pausedFormulae": "已暫停的 Formulae ({{count}})",
+    "pausedCasks": "已暫停的 Cask ({{count}})"
   },
   "logDialog": {
     "cancelled": "已取消",
@@ -620,6 +622,9 @@
       "cleanup": "清理",
       "settings": "設定",
       "shortcuts": "鍵盤快捷鍵...",
+      "zoomIn": "放大",
+      "zoomOut": "縮小",
+      "actualSize": "實際大小",
       "services": "服務",
       "snapshots": "快照",
       "dashboard": "儀表板",

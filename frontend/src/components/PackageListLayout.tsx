@@ -100,6 +100,34 @@ export function PinnedFilterButton({ active, onToggle }: ToggleButtonProps) {
     );
 }
 
+interface PausedPackagesLinksProps {
+    formulae: number;
+    casks: number;
+    onShow: (view: "installed" | "casks") => void;
+}
+
+/** Shows in the outdated list how many packages are pinned and so left out of it. */
+export function PausedPackagesLinks({ formulae, casks, onShow }: PausedPackagesLinksProps) {
+    const { t } = useTranslation();
+    if (formulae + casks === 0) return null;
+    return (
+        <div className="paused-packages-links">
+            {formulae > 0 && (
+                <button type="button" className="installed-filter-pill" onClick={() => onShow("installed")}>
+                    <Pin size={12} aria-hidden="true" />
+                    {t("filters.pausedFormulae", { count: formulae })}
+                </button>
+            )}
+            {casks > 0 && (
+                <button type="button" className="installed-filter-pill" onClick={() => onShow("casks")}>
+                    <Pin size={12} aria-hidden="true" />
+                    {t("filters.pausedCasks", { count: casks })}
+                </button>
+            )}
+        </div>
+    );
+}
+
 export function RefreshButton({
     onClick,
     disabled,

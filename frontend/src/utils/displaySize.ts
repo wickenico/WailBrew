@@ -1,4 +1,5 @@
 import { Window } from "@wailsio/runtime";
+import { useSyncExternalStore } from "react";
 import { isMacPlatform } from "./shortcuts";
 
 const STORAGE_KEY = "displaySize";
@@ -18,8 +19,23 @@ export function loadDisplaySize(): number {
     return DEFAULT_SIZE;
 }
 
+/** The size in use; it can differ from the saved one when storage is unavailable. */
+let current: number | null = null;
+const listeners = new Set<() => void>();
+const currentDisplaySize = () => current ?? loadDisplaySize();
+
+const subscribe = (listener: () => void) => {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+};
+
+/** The size in use, also when it is changed from the menu. */
+export const useDisplaySize = () => useSyncExternalStore(subscribe, currentDisplaySize);
+
 /** Zooms the whole window, like the page zoom of a browser. */
 export function applyDisplaySize(size: number) {
+    current = size;
+    for (const listener of listeners) listener();
     const scale = size / 100;
     // Lets styles next to the native traffic lights, which don't zoom, undo the scale.
     document.documentElement.style.setProperty("--display-scale", String(scale));
@@ -33,4 +49,17 @@ export function saveDisplaySize(size: number) {
     } catch {
         // The session still retains the size.
     }
+}
+
+export type DisplaySizeChange = "in" | "out" | "reset";
+
+/** Goes to the next larger or smaller size, or back to 100%. */
+export function changeDisplaySize(change: DisplaySizeChange) {
+    if (change === "reset") {
+        saveDisplaySize(DEFAULT_SIZE);
+        return;
+    }
+    const sizes = displaySizes();
+    const next = sizes[sizes.indexOf(currentDisplaySize()) + (change === "in" ? 1 : -1)];
+    if (next !== undefined) saveDisplaySize(next);
 }

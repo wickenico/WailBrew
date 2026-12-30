@@ -79,6 +79,7 @@ import {
     PackageListLayout,
     PackageToolbarGroup,
     PackageViewToggle,
+    PausedPackagesLinks,
     PinnedFilterButton,
     RefreshButton,
 } from "./components/PackageListLayout";
@@ -1011,6 +1012,18 @@ const WailBrewApp = () => {
     const nothingOutdated = updatablePackages.length === 0 && !loading && !switchingOutdatedMode && !updatableError;
     const showUpdateModeFilter = !nothingOutdated || Object.values(outdatedCounts).some((count) => (count ?? 0) > 0);
     const showPackageTypeFilter = !nothingOutdated;
+    const pausedFormulae = packages.filter((pkg) => pkg.isPinned).length;
+    const pausedCasks = casks.filter((pkg) => pkg.isPinned).length;
+
+    const showPausedPackages = (target: "installed" | "casks") => {
+        // Other filters could hide some of the packages the link has counted.
+        setSearchQuery("");
+        setShowFavoritesOnly(false);
+        setInstalledFilter("all");
+        setShowPinnedOnly(true);
+        setView(target);
+        clearSelection();
+    };
 
     const otherDialogOpen = Boolean(
         showConfirm ||
@@ -1337,7 +1350,7 @@ const WailBrewApp = () => {
                             searchQuery={searchQuery}
                             onSearchChange={setSearchQuery}
                             toolbar={
-                                (showUpdateModeFilter || showPackageTypeFilter) && (
+                                (showUpdateModeFilter || showPackageTypeFilter || pausedFormulae + pausedCasks > 0) && (
                                     <div className="update-filters-row">
                                         {showUpdateModeFilter && (
                                             <label className="update-filter-field">
@@ -1396,6 +1409,11 @@ const WailBrewApp = () => {
                                                 </select>
                                             </label>
                                         )}
+                                        <PausedPackagesLinks
+                                            formulae={pausedFormulae}
+                                            casks={pausedCasks}
+                                            onShow={showPausedPackages}
+                                        />
                                     </div>
                                 )
                             }

@@ -246,7 +246,9 @@
     "onRequest": "Auf Anfrage ({{count}})",
     "asDependency": "Als Abhängigkeit ({{count}})",
     "toggleOnRequest": "Filter umschalten: auf Anfrage installiert",
-    "toggleAsDependency": "Filter umschalten: als Abhängigkeit installiert"
+    "toggleAsDependency": "Filter umschalten: als Abhängigkeit installiert",
+    "pausedFormulae": "Pausierte Formeln ({{count}})",
+    "pausedCasks": "Pausierte Casks ({{count}})"
   },
   "logDialog": {
     "cancelled": "Abgebrochen",
@@ -620,6 +622,9 @@
       "cleanup": "Cleanup",
       "settings": "Einstellungen",
       "shortcuts": "Tastenkürzel...",
+      "zoomIn": "Vergrößern",
+      "zoomOut": "Verkleinern",
+      "actualSize": "Originalgröße",
       "services": "Dienste",
       "snapshots": "Schnappschüsse",
       "dashboard": "Dashboard",

@@ -93,6 +93,12 @@ func Build(wailsApp *application.App, app AppInterface) *application.Menu {
 		item := item
 		add(viewMenu, getT(item.key), item.accelerator, func() { emit("setView", item.view) })
 	}
+	viewMenu.AddSeparator()
+	// Not the Wails zoom roles: they bypass the saved display size and the title
+	// bar scaling. Cmd+0 is Cleanup, so the actual size needs Option as well.
+	add(viewMenu, getT("menu.view.actualSize"), "CmdOrCtrl+OptionOrAlt+0", func() { emit("changeDisplaySize", "reset") })
+	add(viewMenu, getT("menu.view.zoomIn"), "CmdOrCtrl+plus", func() { emit("changeDisplaySize", "in") })
+	add(viewMenu, getT("menu.view.zoomOut"), "CmdOrCtrl+-", func() { emit("changeDisplaySize", "out") })
 
 	toolsMenu := menu.AddSubmenu(getT("menu.tools.title"))
 	add(toolsMenu, getT("menu.tools.refreshPackages"), "CmdOrCtrl+Shift+R", func() { emit("refreshPackagesData") })

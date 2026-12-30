@@ -54,6 +54,14 @@ const ShortcutsDialog: React.FC<ShortcutsDialogProps> = ({ open, onClose }) => {
             ],
         },
         {
+            title: t("settings.displaySize.title"),
+            shortcuts: [
+                { action: t("menu.view.zoomIn"), keys: formatShortcut("+") },
+                { action: t("menu.view.zoomOut"), keys: formatShortcut("-") },
+                { action: t("menu.view.actualSize"), keys: formatShortcut("0", { alt: true }) },
+            ],
+        },
+        {
             title: t("shortcuts.table.title"),
             shortcuts: [
                 { action: t("shortcuts.table.focus"), keys: formatShortcut("T") },

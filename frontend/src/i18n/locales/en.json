@@ -246,7 +246,9 @@
     "onRequest": "On Request ({{count}})",
     "asDependency": "As Dependency ({{count}})",
     "toggleOnRequest": "Toggle filter: installed on request",
-    "toggleAsDependency": "Toggle filter: installed as dependency"
+    "toggleAsDependency": "Toggle filter: installed as dependency",
+    "pausedFormulae": "Paused formulae ({{count}})",
+    "pausedCasks": "Paused casks ({{count}})"
   },
   "logDialog": {
     "cancelled": "Cancelled",
@@ -623,7 +625,10 @@
       "dashboard": "Dashboard",
       "security": "Security",
       "settings": "Settings",
-      "shortcuts": "Keyboard Shortcuts..."
+      "shortcuts": "Keyboard Shortcuts...",
+      "zoomIn": "Zoom In",
+      "zoomOut": "Zoom Out",
+      "actualSize": "Actual Size"
     },
     "tools": {
       "title": "Tools",

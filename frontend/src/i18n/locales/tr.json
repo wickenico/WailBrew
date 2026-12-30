@@ -246,7 +246,9 @@
     "onRequest": "İstekle kurulan ({{count}})",
     "asDependency": "Bağımlılık olarak ({{count}})",
     "toggleOnRequest": "Filtreyi değiştir: istekle kurulanlar",
-    "toggleAsDependency": "Filtreyi değiştir: bağımlılık olarak kurulanlar"
+    "toggleAsDependency": "Filtreyi değiştir: bağımlılık olarak kurulanlar",
+    "pausedFormulae": "Duraklatılan formüller ({{count}})",
+    "pausedCasks": "Duraklatılan cask’ler ({{count}})"
   },
   "logDialog": {
     "cancelled": "İptal edildi",
@@ -620,6 +622,9 @@
       "cleanup": "Temizlik",
       "settings": "Ayarlar",
       "shortcuts": "Klavye Kısayolları...",
+      "zoomIn": "Büyüt",
+      "zoomOut": "Küçült",
+      "actualSize": "Gerçek Boyut",
       "services": "Hizmetler",
       "snapshots": "Anlık Görüntüler",
       "dashboard": "Pano",

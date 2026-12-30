@@ -73,7 +73,7 @@ import {
 
 import { useTheme } from "../context/ThemeContext";
 import { mapToSupportedLanguage, toIntlLocale } from "../i18n/languageUtils";
-import { displaySizes, loadDisplaySize, saveDisplaySize } from "../utils/displaySize";
+import { displaySizes, saveDisplaySize, useDisplaySize } from "../utils/displaySize";
 import { LANDING_TABS } from "../utils/landingTabs";
 import { isMacPlatform } from "../utils/shortcuts";
 import ClipboardButton from "./ClipboardButton";
@@ -198,7 +198,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
 }) => {
     const { t, i18n } = useTranslation();
     const { preference, setPreference } = useTheme();
-    const [displaySize, setDisplaySize] = useState(loadDisplaySize);
+    const displaySize = useDisplaySize();
     useEffect(() => {
         if (escapeDisabled) return;
         const handleEscape = (event: KeyboardEvent) => {
@@ -1021,10 +1021,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                             icon={<ZoomIn size={18} />}
                             label={t("settings.displaySize.title")}
                             value={String(displaySize)}
-                            onChange={(value) => {
-                                setDisplaySize(Number(value));
-                                saveDisplaySize(Number(value));
-                            }}
+                            onChange={(value) => saveDisplaySize(Number(value))}
                         >
                             {displaySizes().map((size) => (
                                 <option key={size} value={size}>

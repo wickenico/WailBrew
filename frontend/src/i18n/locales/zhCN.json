@@ -246,7 +246,9 @@
     "onRequest": "按需安装 ({{count}})",
     "asDependency": "作为依赖 ({{count}})",
     "toggleOnRequest": "切换筛选：按需安装",
-    "toggleAsDependency": "切换筛选：作为依赖安装"
+    "toggleAsDependency": "切换筛选：作为依赖安装",
+    "pausedFormulae": "已暂停的 Formulae ({{count}})",
+    "pausedCasks": "已暂停的 Cask ({{count}})"
   },
   "logDialog": {
     "cancelled": "已取消",
@@ -620,6 +622,9 @@
       "cleanup": "清理",
       "settings": "软件设置",
       "shortcuts": "键盘快捷键...",
+      "zoomIn": "放大",
+      "zoomOut": "缩小",
+      "actualSize": "实际大小",
       "services": "服务",
       "snapshots": "快照",
       "dashboard": "仪表盘",

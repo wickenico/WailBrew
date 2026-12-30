@@ -1,11 +1,21 @@
 import { type RefObject, useEffect, useState } from "react";
+import { changeDisplaySize } from "../utils/displaySize";
 
-/** Cmd/Ctrl+Shift+S toggles the shortcuts dialog; Cmd/Ctrl+T focuses the package list or grid. */
+/**
+ * Cmd/Ctrl+Shift+S toggles the shortcuts dialog; Cmd/Ctrl+T focuses the package
+ * list or grid; Cmd/Ctrl+= zooms in like the menu's Cmd/Ctrl+Plus, which needs
+ * Shift on keyboards that have both on one key.
+ */
 export function useKeyboardShortcuts(tableRef: RefObject<{ focus: () => void } | null>) {
     const [showShortcuts, setShowShortcuts] = useState(false);
 
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
+            if ((event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey && event.key === "=") {
+                event.preventDefault();
+                changeDisplaySize("in");
+                return;
+            }
             if (event.defaultPrevented || document.querySelector('[role="dialog"][aria-modal="true"]')) return;
             if ((event.metaKey || event.ctrlKey) && event.shiftKey && event.key === "S") {
                 event.preventDefault();

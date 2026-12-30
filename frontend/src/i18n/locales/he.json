@@ -246,7 +246,9 @@
     "onRequest": "לפי בקשה ({{count}})",
     "asDependency": "כתלות ({{count}})",
     "toggleOnRequest": "החלף מסנן: הותקן לפי בקשה",
-    "toggleAsDependency": "החלף מסנן: הותקן כתלות"
+    "toggleAsDependency": "החלף מסנן: הותקן כתלות",
+    "pausedFormulae": "נוסחאות מושהות ({{count}})",
+    "pausedCasks": "Cask מושהים ({{count}})"
   },
   "logDialog": {
     "cancelled": "בוטל",
@@ -620,6 +622,9 @@
       "cleanup": "ניקוי",
       "settings": "הגדרות",
       "shortcuts": "קיצורי מקלדת...",
+      "zoomIn": "הגדלה",
+      "zoomOut": "הקטנה",
+      "actualSize": "גודל בפועל",
       "services": "שירותים",
       "snapshots": "תמונות מצב",
       "dashboard": "לוח בקרה",

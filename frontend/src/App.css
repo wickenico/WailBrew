@@ -1642,6 +1642,21 @@ body {
   margin: -6px 0 12px;
 }
 
+.paused-packages-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  margin-inline-start: auto;
+}
+
+.paused-packages-links .installed-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
 .update-filter-field {
   display: grid;
   gap: 3px;

@@ -246,7 +246,9 @@
     "onRequest": "Por petición ({{count}})",
     "asDependency": "Como dependencia ({{count}})",
     "toggleOnRequest": "Alternar filtro: instalado por petición",
-    "toggleAsDependency": "Alternar filtro: instalado como dependencia"
+    "toggleAsDependency": "Alternar filtro: instalado como dependencia",
+    "pausedFormulae": "Fórmulas en pausa ({{count}})",
+    "pausedCasks": "Casks en pausa ({{count}})"
   },
   "logDialog": {
     "cancelled": "Cancelado",
@@ -620,6 +622,9 @@
       "cleanup": "Limpieza",
       "settings": "Configuración",
       "shortcuts": "Atajos de teclado...",
+      "zoomIn": "Ampliar",
+      "zoomOut": "Reducir",
+      "actualSize": "Tamaño real",
       "services": "Servicios",
       "snapshots": "Instantáneas",
       "dashboard": "Panel",
