@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -609,11 +610,15 @@ func (s *ActionsService) upgradeSelectedBatch(ctx context.Context, names []strin
 	defer cancel()
 	system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
 
+	var upgraded []string
 	phase, stderrStr, err := runStreamingCommandLogged(s.logCallback, cmd,
 		func(line string) {
 			s.eventEmitter.Emit("packageUpdateProgress", fmt.Sprintf("📦 %s", line))
 			if detectWailbrewSelfUpdate(line) {
 				wailbrewUpdated = true
+			}
+			if token := upgradedCask(line); token != "" {
+				upgraded = append(upgraded, token)
 			}
 		},
 		func(line string) { s.eventEmitter.Emit("packageUpdateProgress", fmt.Sprintf("⚠️ %s", line)) },
@@ -626,53 +631,101 @@ func (s *ActionsService) upgradeSelectedBatch(ctx context.Context, names []strin
 		return fmt.Sprintf("❌ Error creating error pipe: %v", err), true, wailbrewUpdated, failed
 	case phaseStart:
 		return fmt.Sprintf("❌ Error starting update: %v", err), true, wailbrewUpdated, failed
-	case phaseRun:
-		if errors.Is(err, ErrCancelled) {
-			return s.getBackendMsg("backend.errors.cancelledOperation", nil), true, wailbrewUpdated, cancelled
-		}
-		if isCask && s.isAppExistsError(stderrStr) {
-			if failedCasks := s.extractFailed(stderrStr); len(failedCasks) > 0 {
-				s.eventEmitter.Emit("packageUpdateProgress", s.getBackendMsg("backend.update.retryingFailedCasks", map[string]string{"count": fmt.Sprintf("%d", len(failedCasks))}))
-				// Each retry reports its own outcome; the batch only counts as
-				// successful when every retry succeeded (#597).
-				var stillFailed []string
-				epoch := system.CancelEpoch()
-				for _, pkg := range failedCasks {
-					if system.CancelEpoch() != epoch {
-						return s.getBackendMsg("backend.errors.cancelledOperation", nil), true, wailbrewUpdated, cancelled
-					}
-					s.eventEmitter.Emit("packageUpdateProgress", s.getBackendMsg("backend.update.retryingWithForce", map[string]string{"name": pkg}))
-					_, updated, _, status := s.RunUpdateCommand(ctx, pkg, true, true)
-					if updated {
-						wailbrewUpdated = true
-					}
-					if status == cancelled {
-						return s.getBackendMsg("backend.errors.cancelledOperation", nil), true, wailbrewUpdated, cancelled
-					}
-					if status == failed {
-						stillFailed = append(stillFailed, pkg)
-					}
-				}
-				if len(stillFailed) > 0 {
-					return fmt.Sprintf("❌ Update failed for: %s", strings.Join(stillFailed, ", ")), false, wailbrewUpdated, failed
-				}
-				s.eventEmitter.Emit("packageUpdateProgress", fmt.Sprintf("✅ Retried %d failed cask(s) with --force", len(failedCasks)))
-				return "", false, wailbrewUpdated, completed
+	}
+	if errors.Is(err, ErrCancelled) {
+		return s.getBackendMsg("backend.errors.cancelledOperation", nil), true, wailbrewUpdated, cancelled
+	}
+
+	if isCask {
+		// brew prints bare tokens; use the selected, possibly tap-qualified names.
+		for _, name := range names {
+			if slices.Contains(upgraded, caskToken(name)) {
+				s.postInstallCask(name, "packageUpdateProgress")
 			}
 		}
-		return fmt.Sprintf("❌ Update failed for selected packages: %v", err), false, wailbrewUpdated, failed
+	}
+	if phase == phaseNone {
+		return "", false, wailbrewUpdated, completed
 	}
 
-	// Post-upgrade: run quarantine removal for each upgraded cask. The bulk
-	// brew command does not go through RunUpdateCommand, so postInstallCask
-	// is not triggered transitively and must run here.
-	if isCask {
-		for _, pkg := range names {
-			s.postInstallCask(pkg, "packageUpdateProgress")
+	detail, updated, status := s.recoverBulkUpgrade(ctx, stderrStr, err)
+	wailbrewUpdated = wailbrewUpdated || updated
+	switch status {
+	case cancelled:
+		return s.getBackendMsg("backend.errors.cancelledOperation", nil), true, wailbrewUpdated, cancelled
+	case failed:
+		return s.getBackendMsg("backend.updateSelected.failed", map[string]string{"error": detail}), false, wailbrewUpdated, failed
+	}
+	return "", false, wailbrewUpdated, completed
+}
+
+// caskUpgraded matches the line brew prints for every cask it has upgraded.
+// Older versions end it with an exclamation mark.
+var caskUpgraded = regexp.MustCompile(`(?:^|\s)(\S+) was successfully upgraded[.!]$`)
+
+// upgradedCask returns the token of the cask a line of `brew upgrade` output
+// reports as upgraded, or "". Formulae have no such line.
+func upgradedCask(line string) string {
+	if match := caskUpgraded.FindStringSubmatch(line); match != nil {
+		return match[1]
+	}
+	return ""
+}
+
+// recoverBulkUpgrade handles a failed `brew upgrade` of several packages. Casks
+// that failed because their app already exists are retried one by one with
+// --force. The status is completed only if that resolved every failure (#597);
+// otherwise detail explains what is left.
+func (s *ActionsService) recoverBulkUpgrade(ctx context.Context, stderr string, err error) (detail string, wailbrewUpdated bool, status operationStatus) {
+	var conflicts []string
+	if s.isAppExistsError(stderr) {
+		conflicts = s.extractFailed(stderr)
+	}
+	if len(conflicts) == 0 {
+		return s.runErrorDetail(stderr, err), false, failed
+	}
+
+	s.eventEmitter.Emit("packageUpdateProgress", s.getBackendMsg("backend.update.retryingFailedCasks", map[string]string{"count": fmt.Sprintf("%d", len(conflicts))}))
+	var stillFailed []string
+	epoch := system.CancelEpoch()
+	for _, pkg := range conflicts {
+		if system.CancelEpoch() != epoch {
+			return "", wailbrewUpdated, cancelled
+		}
+		s.eventEmitter.Emit("packageUpdateProgress", s.getBackendMsg("backend.update.retryingWithForce", map[string]string{"name": pkg}))
+		_, updated, _, retryStatus := s.RunUpdateCommand(ctx, pkg, true, true)
+		wailbrewUpdated = wailbrewUpdated || updated
+		switch retryStatus {
+		case cancelled:
+			return "", wailbrewUpdated, cancelled
+		case failed:
+			stillFailed = append(stillFailed, pkg)
 		}
 	}
 
-	return "", false, wailbrewUpdated, completed
+	var details []string
+	if s.hasOtherErrors(stderr) {
+		details = append(details, s.runErrorDetail(stderr, err))
+	}
+	if len(stillFailed) > 0 {
+		details = append(details, strings.Join(stillFailed, ", "))
+	}
+	if len(details) > 0 {
+		return strings.Join(details, "; "), wailbrewUpdated, failed
+	}
+	return "", wailbrewUpdated, completed
+}
+
+// hasOtherErrors reports whether brew failed for more than existing apps, which
+// a retry with --force cannot resolve.
+func (s *ActionsService) hasOtherErrors(stderr string) bool {
+	for line := range strings.Lines(stderr) {
+		// Older Homebrew versions put this heading above the individual errors.
+		if strings.HasPrefix(line, "Error: ") && !strings.HasPrefix(line, "Error: Problems with multiple casks") && !s.isAppExistsError(line) {
+			return true
+		}
+	}
+	return false
 }
 
 // UpdateAllBrewPackages upgrades all outdated packages with live progress updates
@@ -687,14 +740,17 @@ func (s *ActionsService) UpdateAllBrewPackages(ctx context.Context, packageType 
 	defer cancel()
 	system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
 
-	// Track which packages are being updated
-	updatedPackages := make(map[string]bool)
+	wailbrewUpdated := false
+	var upgradedCasks []string
 
 	phase, stderrStr, err := runStreamingCommandLogged(s.logCallback, cmd,
 		func(line string) {
 			s.eventEmitter.Emit("packageUpdateProgress", fmt.Sprintf("📦 %s", line))
 			if detectWailbrewSelfUpdate(line) {
-				updatedPackages["wailbrew"] = true
+				wailbrewUpdated = true
+			}
+			if token := upgradedCask(line); token != "" {
+				upgradedCasks = append(upgradedCasks, token)
 			}
 		},
 		func(line string) { s.eventEmitter.Emit("packageUpdateProgress", fmt.Sprintf("⚠️ %s", line)) },
@@ -718,23 +774,34 @@ func (s *ActionsService) UpdateAllBrewPackages(ctx context.Context, packageType 
 		return errorMsg
 	}
 
-	var finalMessage string
-	if phase == phaseRun && errors.Is(err, ErrCancelled) {
-		finalMessage = s.getBackendMsg("backend.errors.cancelledOperation", map[string]string{})
-		s.eventEmitter.Emit("packageUpdateProgress", finalMessage)
-	} else if phase == phaseRun {
-		finalMessage = s.getBackendMsg("backend.updateAll.failed", map[string]string{"error": s.runErrorDetail(stderrStr, err)})
-		s.eventEmitter.Emit("packageUpdateProgress", finalMessage)
-	} else {
-		finalMessage = s.getBackendMsg("backend.updateAll.success", map[string]string{})
-		s.eventEmitter.Emit("packageUpdateProgress", finalMessage)
+	status, detail := statusFor(err), ""
+	if status != cancelled {
+		for _, token := range upgradedCasks {
+			s.postInstallCask(token, "packageUpdateProgress")
+		}
+	}
+	if status == failed {
+		var updated bool
+		detail, updated, status = s.recoverBulkUpgrade(ctx, stderrStr, err)
+		wailbrewUpdated = wailbrewUpdated || updated
 	}
 
+	var finalMessage string
+	switch status {
+	case cancelled:
+		finalMessage = s.getBackendMsg("backend.errors.cancelledOperation", map[string]string{})
+	case failed:
+		finalMessage = s.getBackendMsg("backend.updateAll.failed", map[string]string{"error": detail})
+	default:
+		finalMessage = s.getBackendMsg("backend.updateAll.success", map[string]string{})
+	}
+	s.eventEmitter.Emit("packageUpdateProgress", finalMessage)
+
 	// Signal completion
-	s.eventEmitter.Emit("packageUpdateComplete", outcome(statusFor(err), finalMessage))
+	s.eventEmitter.Emit("packageUpdateComplete", outcome(status, finalMessage))
 
 	// If WailBrew was updated, emit event to show restart dialog
-	if updatedPackages["wailbrew"] {
+	if wailbrewUpdated {
 		s.eventEmitter.Emit("wailbrewUpdated", "")
 	}
 

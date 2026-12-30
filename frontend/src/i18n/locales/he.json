@@ -993,6 +993,9 @@
       "success": "✅ העדכון עבור כל החבילות הושלם בהצלחה!",
       "failed": "❌ העדכון עבור כל החבילות נכשל: {{error}}"
     },
+    "updateSelected": {
+      "failed": "❌ העדכון עבור החבילות שנבחרו נכשל: {{error}}"
+    },
     "homebrewUpdate": {
       "start": "🔄 מתחיל עדכון Homebrew...",
       "success": "✅ עדכון Homebrew הושלם בהצלחה!",

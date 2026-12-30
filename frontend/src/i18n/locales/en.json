@@ -1041,6 +1041,9 @@
       "success": "✅ Update for all packages completed successfully!",
       "failed": "❌ Update for all packages failed: {{error}}"
     },
+    "updateSelected": {
+      "failed": "❌ Update for the selected packages failed: {{error}}"
+    },
     "homebrewUpdate": {
       "start": "🔄 Starting Homebrew update...",
       "success": "✅ Homebrew update completed successfully!",

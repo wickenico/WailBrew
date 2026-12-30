@@ -988,6 +988,9 @@
       "success": "✅ 모든 패키지 업데이트가 성공적으로 완료되었습니다!",
       "failed": "❌ 모든 패키지 업데이트 실패: {{error}}"
     },
+    "updateSelected": {
+      "failed": "❌ 선택한 패키지 업데이트 실패: {{error}}"
+    },
     "homebrewUpdate": {
       "start": "🔄 Homebrew 업데이트 시작 중...",
       "success": "✅ Homebrew 업데이트가 성공적으로 완료되었습니다!",

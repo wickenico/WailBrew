@@ -192,11 +192,13 @@ describe("SettingsView", () => {
         expect(save).toBeDisabled();
         const custom = "https://example.org/bottles";
         const input = document.getElementById("settings-mirror-bottle-domain") as HTMLElement;
-        await userEvent.type(input, "ftp://example.org/bottles");
+        // Pasted, not typed: every keystroke re-renders all settings, which times out on slow CI runners.
+        await userEvent.click(input);
+        await userEvent.paste("ftp://example.org/bottles");
         expect(save).toBeDisabled();
         expect(input).toHaveAttribute("aria-invalid", "true");
         await userEvent.clear(input);
-        await userEvent.type(input, `${custom}/`);
+        await userEvent.paste(`${custom}/`);
         await userEvent.click(save);
         expect(SetMirrorSource).toHaveBeenCalledWith(custom);
         expect(header).toHaveTextContent(custom);

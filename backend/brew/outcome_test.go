@@ -175,3 +175,99 @@ func TestRunErrorDetailAttestations(t *testing.T) {
 		})
 	}
 }
+
+// bulkUpgradeBrew is a brew stub. The bulk upgrade upgrades firefox and prints
+// stderr; a retry with --force succeeds unless the cask is called "stuck".
+// `brew info` describes a .pkg cask, so no installed app is ever touched.
+func bulkUpgradeBrew(stderr string) string {
+	return `#!/bin/sh
+echo "$*" >> "$(dirname "$0")/calls"
+case "$*" in
+info*) echo '{"casks":[{"artifacts":[{"pkg":["Example.pkg"]}]}]}' ;;
+upgrade*--force*stuck*|upgrade*stuck*--force*) echo "Error: still broken" >&2; exit 1 ;;
+upgrade*--force*) echo "🍺  retried was successfully upgraded." ;;
+upgrade*)
+	echo "==> Upgrading firefox"
+	echo "🍺  firefox was successfully upgraded."
+	cat >&2 <<'EOF'
+` + stderr + `
+EOF
+	[ -z '` + strings.ReplaceAll(stderr, "'", "") + `' ] || exit 1 ;;
+esac
+`
+}
+
+func TestBulkUpgrades(t *testing.T) {
+	const (
+		conflict = "Error: slack: It seems there is already an App at '/Applications/Slack.app'."
+		stuck    = "Error: stuck: It seems there is already an App at '/Applications/Stuck.app'."
+		rejected = "Error: The bottle for hello has no build provenance attestation."
+	)
+	for _, tc := range []struct {
+		name, stderr string
+		status       operationStatus
+		detail       string
+		processed    []string // casks that got the post-upgrade step
+	}{
+		{"success", "", completed, "", []string{"firefox"}},
+		{"unrelated failure", "Error: boom", failed, "exit status 1", []string{"firefox"}},
+		{"explained failure", rejected, failed, "backend.errors.attestationRejected", []string{"firefox"}},
+		{"existing app", conflict, completed, "", []string{"firefox", "slack"}},
+		{"existing app, older heading", "Error: Problems with multiple casks:\n" + conflict, completed, "", []string{"firefox", "slack"}},
+		{"existing app, retry fails", conflict + "\n" + stuck, failed, " stuck", []string{"firefox", "slack"}},
+		{"existing app and another failure", conflict + "\n" + rejected, failed, "backend.errors.attestationRejected", []string{"firefox", "slack"}},
+	} {
+		for _, bulk := range []struct {
+			name, failedKey string
+			run             func(*ActionsService) string
+		}{
+			{"all", "backend.updateAll.failed", func(s *ActionsService) string {
+				return s.UpdateAllBrewPackages(t.Context(), "")
+			}},
+			{"selected", "backend.updateSelected.failed", func(s *ActionsService) string {
+				return s.UpdateSelectedBrewPackages(t.Context(), nil, []string{"mozilla/tap/firefox", "slack", "stuck"})
+			}},
+		} {
+			t.Run(tc.name+"/"+bulk.name, func(t *testing.T) {
+				service, events, _ := newImportTestService(t, bulkUpgradeBrew(tc.stderr))
+				outdated := &OutdatedService{}
+				service.isAppExistsError = outdated.IsAppAlreadyExistsError
+				service.extractFailed = outdated.ExtractFailedPackagesFromError
+				service.getNoQuarantine = func() bool { return true }
+
+				result := bulk.run(service)
+
+				if got := events.data("packageUpdateComplete"); len(got) != 1 || got[0] != outcome(tc.status, result) {
+					t.Errorf("wrong outcome %v, want status %s", got, tc.status)
+				}
+				if !strings.Contains(result, tc.detail) || strings.Contains(result, bulk.failedKey) != (tc.status == failed) {
+					t.Errorf("unexpected result %q", result)
+				}
+				var processed []string
+				for _, line := range events.data("packageUpdateProgress") {
+					if name, ok := strings.CutPrefix(line, "backend.quarantine.skippedPkg "); ok {
+						processed = append(processed, caskToken(strings.TrimSpace(name)))
+					}
+				}
+				if !slices.Equal(processed, tc.processed) {
+					t.Errorf("post-upgrade step ran for %v, want %v", processed, tc.processed)
+				}
+			})
+		}
+	}
+}
+
+func TestUpgradedCask(t *testing.T) {
+	for line, want := range map[string]string{
+		"🍺  firefox was successfully upgraded.":                "firefox",
+		"🍺  firefox was successfully upgraded!":                "firefox",
+		"font-fira-code was successfully upgraded.":            "font-fira-code",
+		"🍺  firefox was successfully installed.":               "",
+		"==> Upgrading firefox":                                "",
+		"🍺  /opt/homebrew/Cellar/wget/1.25.0: 92 files, 4.5MB": "",
+	} {
+		if got := upgradedCask(line); got != want {
+			t.Errorf("upgradedCask(%q) = %q, want %q", line, got, want)
+		}
+	}
+}

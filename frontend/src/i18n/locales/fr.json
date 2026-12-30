@@ -988,6 +988,9 @@
       "success": "✅ Mise à jour pour tous les paquets terminée avec succès !",
       "failed": "❌ Échec de la mise à jour pour tous les paquets : {{error}}"
     },
+    "updateSelected": {
+      "failed": "❌ Échec de la mise à jour des paquets sélectionnés : {{error}}"
+    },
     "homebrewUpdate": {
       "start": "🔄 Démarrage de la mise à jour Homebrew...",
       "success": "✅ Mise à jour Homebrew terminée avec succès !",

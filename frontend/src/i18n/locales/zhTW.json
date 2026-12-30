@@ -988,6 +988,9 @@
       "success": "✅ 所有套件的更新已成功完成！",
       "failed": "❌ 所有套件的更新失敗：{{error}}"
     },
+    "updateSelected": {
+      "failed": "❌ 所選套件的更新失敗：{{error}}"
+    },
     "homebrewUpdate": {
       "start": "🔄 正在開始 Homebrew 更新...",
       "success": "✅ Homebrew 更新已成功完成！",

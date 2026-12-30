@@ -988,6 +988,9 @@
       "success": "✅ Tüm paketler için güncelleme başarıyla tamamlandı!",
       "failed": "❌ Tüm paketler için güncelleme başarısız: {{error}}"
     },
+    "updateSelected": {
+      "failed": "❌ Seçilen paketler için güncelleme başarısız: {{error}}"
+    },
     "homebrewUpdate": {
       "start": "🔄 Homebrew güncelleme başlatılıyor...",
       "success": "✅ Homebrew güncelleme başarıyla tamamlandı!",

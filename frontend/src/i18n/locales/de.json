@@ -988,6 +988,9 @@
       "success": "✅ Aktualisierung für alle Pakete erfolgreich abgeschlossen!",
       "failed": "❌ Aktualisierung für alle Pakete fehlgeschlagen: {{error}}"
     },
+    "updateSelected": {
+      "failed": "❌ Aktualisierung der ausgewählten Pakete fehlgeschlagen: {{error}}"
+    },
     "homebrewUpdate": {
       "start": "🔄 Starte Homebrew-Aktualisierung...",
       "success": "✅ Homebrew-Aktualisierung erfolgreich abgeschlossen!",
