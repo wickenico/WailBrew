@@ -845,25 +845,44 @@ func (s *serviceImpl) CheckHomebrewUpdate() (map[string]interface{}, error) {
 	if brewDir != "" {
 		gitDir := fmt.Sprintf("%s/.git", brewDir)
 		if _, err := os.Stat(gitDir); err == nil {
-			behindOutput, _ := s.runGit(brewDir, "rev-list", "--count", "HEAD..origin/HEAD")
+			target, latestVersion := s.homebrewUpdateTarget(brewDir)
+			behindOutput, _ := s.runGit(brewDir, "rev-list", "--count", "HEAD.."+target)
 
 			behindCount := strings.TrimSpace(string(behindOutput))
 			if behindCount != "" && behindCount != "0" {
-				latestTag, _ := s.runGit(brewDir, "describe", "--tags", "origin/HEAD")
-				latestVersion := strings.TrimSpace(string(latestTag))
-
-				if latestVersion != "" {
-					result["isUpToDate"] = false
-					result["latestVersion"] = latestVersion
-				} else {
-					result["isUpToDate"] = false
-					result["latestVersion"] = "latest"
-				}
+				result["isUpToDate"] = false
+				result["latestVersion"] = latestVersion
 			}
 		}
 	}
 
 	return result, nil
+}
+
+// homebrewReleaseTag matches the tags `brew update` considers releases.
+var homebrewReleaseTag = regexp.MustCompile(`^\d+\.\d+\.\d+$`)
+
+// homebrewUpdateTarget returns the git ref `brew update` would move Homebrew
+// to, and its version. Most installations follow releases: brew update puts
+// them on a "stable" branch at the newest release tag, although it fetches the
+// development branch too. Only developer installations stay on main.
+func (s *serviceImpl) homebrewUpdateTarget(brewDir string) (ref, version string) {
+	branch, err := s.runGit(brewDir, "rev-parse", "--abbrev-ref", "HEAD")
+	name := strings.TrimSpace(string(branch))
+	if err == nil && (name == "stable" || name == "HEAD") { // HEAD: a tag is checked out
+		tags, _ := s.runGit(brewDir, "tag", "--list", "--sort=-version:refname")
+		for _, tag := range strings.Fields(string(tags)) {
+			if homebrewReleaseTag.MatchString(tag) {
+				return "refs/tags/" + tag, tag
+			}
+		}
+	}
+
+	described, err := s.runGit(brewDir, "describe", "--tags", "origin/HEAD")
+	if version = strings.TrimSpace(string(described)); err != nil || version == "" {
+		version = "latest"
+	}
+	return "origin/HEAD", version
 }
 
 func (s *serviceImpl) UpdateHomebrew(ctx context.Context) string {
