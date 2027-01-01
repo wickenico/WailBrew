@@ -10,7 +10,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"runtime"
 	"strings"
 	"sync"
@@ -267,6 +266,7 @@ func (a *App) getBrewEnv() []string {
 }
 
 // buildCaskOpts builds HOMEBREW_CASK_OPTS by merging UI-configured options with custom options.
+// Homebrew splits it like a shell, so words with spaces are quoted.
 // Note: --no-quarantine is intentionally NOT added here; it is deprecated by Homebrew (Sep 2025).
 // Quarantine removal is handled post-install via xattr(1) when NoQuarantine is enabled.
 func (a *App) buildCaskOpts() string {
@@ -275,12 +275,16 @@ func (a *App) buildCaskOpts() string {
 
 	// Add UI-configured appdir if set
 	if cfg.CaskAppDir != "" {
-		opts = append(opts, fmt.Sprintf("--appdir=%s", cfg.CaskAppDir))
+		opts = append(opts, system.QuoteShellWord(caskAppDirOption+cfg.CaskAppDir))
 	}
 
 	// Parse and append custom opts, but skip --appdir if already set via UI
 	if cfg.CustomCaskOpts != "" {
-		customParts := strings.Fields(cfg.CustomCaskOpts)
+		customParts, err := system.SplitShellWords(cfg.CustomCaskOpts)
+		if err != nil {
+			// Saved before the options were checked: brew reports what is wrong.
+			return strings.Join(append(opts, cfg.CustomCaskOpts), " ")
+		}
 		hasAppDir := cfg.CaskAppDir != ""
 
 		for _, part := range customParts {
@@ -288,12 +292,14 @@ func (a *App) buildCaskOpts() string {
 			if hasAppDir && strings.HasPrefix(part, "--appdir") {
 				continue
 			}
-			opts = append(opts, part)
+			opts = append(opts, system.QuoteShellWord(part))
 		}
 	}
 
 	return strings.Join(opts, " ")
 }
+
+const caskAppDirOption = "--appdir="
 
 // ServiceStartup saves the application context and sets up services.
 func (a *App) ServiceStartup(ctx context.Context, _ application.ServiceOptions) error {
@@ -1364,22 +1370,35 @@ func (a *App) SetOutdatedFlag(flag string) error {
 	return nil
 }
 
+// GetCaskAppDir returns the custom folder casks install apps into, or "" for
+// the default. It comes from the setting, the custom cask options or the
+// environment, whichever brew gets to see.
 func (a *App) GetCaskAppDir() string {
 	cfg := a.config.Snapshot()
 	if cfg.CaskAppDir != "" {
 		return cfg.CaskAppDir
 	}
 
-	caskOpts := os.Getenv("HOMEBREW_CASK_OPTS")
-	if caskOpts != "" {
-		re := regexp.MustCompile(`--appdir=([^\s]+)`)
-		matches := re.FindStringSubmatch(caskOpts)
-		if len(matches) > 1 {
-			return matches[1]
+	caskOpts := a.buildCaskOpts()
+	if caskOpts == "" {
+		caskOpts = os.Getenv("HOMEBREW_CASK_OPTS")
+	}
+	words, err := system.SplitShellWords(caskOpts)
+	if err != nil {
+		return ""
+	}
+	appDir := ""
+	for _, word := range words {
+		if dir, ok := strings.CutPrefix(word, caskAppDirOption); ok {
+			appDir = dir // the last one wins, as in Homebrew
 		}
 	}
-
-	return ""
+	if rest, ok := strings.CutPrefix(appDir, "~/"); ok {
+		if home, err := os.UserHomeDir(); err == nil {
+			appDir = filepath.Join(home, rest)
+		}
+	}
+	return appDir
 }
 
 // GetCaskIcon returns the installed macOS application's icon as a small PNG data URL.
@@ -1499,6 +1518,11 @@ func (a *App) GetCustomCaskOpts() string {
 }
 
 func (a *App) SetCustomCaskOpts(opts string) error {
+	// Homebrew refuses every command while the options cannot be parsed.
+	if _, err := system.SplitShellWords(opts); err != nil {
+		return fmt.Errorf("invalid cask options: %w", err)
+	}
+
 	if err := a.config.Update(func(c *Config) {
 		c.CustomCaskOpts = strings.TrimSpace(opts)
 	}); err != nil {

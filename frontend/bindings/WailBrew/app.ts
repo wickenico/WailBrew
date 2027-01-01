@@ -273,6 +273,11 @@ export function GetBrewVulnerabilities(): $CancellablePromise<brew$0.Vulnerabili
     });
 }
 
+/**
+ * GetCaskAppDir returns the custom folder casks install apps into, or "" for
+ * the default. It comes from the setting, the custom cask options or the
+ * environment, whichever brew gets to see.
+ */
 export function GetCaskAppDir(): $CancellablePromise<string> {
     return $Call.ByID(4033948427);
 }
