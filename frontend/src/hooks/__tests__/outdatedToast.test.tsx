@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { GetBrewUpdatablePackagesWithUpdate } from "../../../bindings/WailBrew/app";
 import i18n from "../../i18n";
 import { resolveAllBindings } from "../../test/bindings";
+import { outdated } from "../../test/rows";
 import type { PackageEntry } from "../../types";
 import { useBackgroundUpdates } from "../useBackgroundUpdates";
 
@@ -18,7 +19,7 @@ afterEach(async () => {
 });
 
 async function check(shownOutdated: PackageEntry[] | null, found: string[]) {
-    vi.mocked(GetBrewUpdatablePackagesWithUpdate).mockResolvedValue(found.map((name) => [name, "1", "2"]));
+    vi.mocked(GetBrewUpdatablePackagesWithUpdate).mockResolvedValue(found.flatMap((name) => outdated(name, "1", "2")));
     render(<Toaster />);
     vi.spyOn(Date, "now").mockReturnValueOnce(0);
     const { result } = renderHook(() =>

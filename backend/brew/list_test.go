@@ -2,7 +2,7 @@ package brew
 
 import "testing"
 
-func TestParseNameListOutput_filtersDiagnosticsAndKeepsNames(t *testing.T) {
+func TestParseNameList_filtersDiagnosticsAndKeepsNames(t *testing.T) {
 	output := []byte(`Warning: The following taps are not trusted:
 example/tap
 
@@ -13,18 +13,18 @@ node
 python@3.12
 `)
 
-	results := parseNameListOutput(output)
+	results := parseNameList(output)
 	if len(results) != 4 {
 		t.Fatalf("expected 4 names (1 tap line + 3 formulae), got %d: %v", len(results), results)
 	}
 
-	if results[1][0] != "firefox" {
-		t.Fatalf("expected firefox, got %q", results[1][0])
+	if results[1] != "firefox" {
+		t.Fatalf("expected firefox, got %q", results[1])
 	}
 }
 
-func TestParseNameListOutput_empty(t *testing.T) {
-	if results := parseNameListOutput(nil); results != nil {
-		t.Fatalf("expected nil for empty output, got %v", results)
+func TestParseNameList_empty(t *testing.T) {
+	if results := parseNameList(nil); len(results) != 0 {
+		t.Fatalf("expected no names for empty output, got %v", results)
 	}
 }

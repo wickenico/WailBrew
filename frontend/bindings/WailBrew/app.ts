@@ -114,15 +114,15 @@ export function GetAdoptableApps(): $CancellablePromise<brew$0.AdoptScanResult |
     });
 }
 
-export function GetAllBrewCasks(): $CancellablePromise<string[][]> {
+export function GetAllBrewCasks(): $CancellablePromise<string[]> {
     return $Call.ByID(2552268525).then(($result: any) => {
-        return $$createType8($result);
+        return $$createType7($result);
     });
 }
 
-export function GetAllBrewPackages(): $CancellablePromise<string[][]> {
+export function GetAllBrewPackages(): $CancellablePromise<string[]> {
     return $Call.ByID(1044816123).then(($result: any) => {
-        return $$createType8($result);
+        return $$createType7($result);
     });
 }
 
@@ -158,13 +158,13 @@ export function GetAutoRelaunch(): $CancellablePromise<boolean> {
 
 export function GetBrewCaskSizes(caskNames: string[]): $CancellablePromise<{ [_ in string]?: string }> {
     return $Call.ByID(3943155425, caskNames).then(($result: any) => {
-        return $$createType9($result);
+        return $$createType8($result);
     });
 }
 
-export function GetBrewCasks(): $CancellablePromise<string[][]> {
+export function GetBrewCasks(): $CancellablePromise<brew$0.InstalledPackage[]> {
     return $Call.ByID(1296961726).then(($result: any) => {
-        return $$createType8($result);
+        return $$createType10($result);
     });
 }
 
@@ -188,13 +188,13 @@ export function GetBrewPackageInfoAsJson(packageName: string): $CancellablePromi
 
 export function GetBrewPackageSizes(packageNames: string[]): $CancellablePromise<{ [_ in string]?: string }> {
     return $Call.ByID(2218893729, packageNames).then(($result: any) => {
-        return $$createType9($result);
+        return $$createType8($result);
     });
 }
 
-export function GetBrewPackages(): $CancellablePromise<string[][]> {
+export function GetBrewPackages(): $CancellablePromise<brew$0.InstalledPackage[]> {
     return $Call.ByID(3008320638).then(($result: any) => {
-        return $$createType8($result);
+        return $$createType10($result);
     });
 }
 
@@ -217,11 +217,11 @@ export function GetBrewServicePid(name: string): $CancellablePromise<number> {
 }
 
 /**
- * GetBrewServices returns all Homebrew-managed services as rows of [name, status, user].
+ * GetBrewServices returns all Homebrew-managed services.
  */
-export function GetBrewServices(): $CancellablePromise<string[][]> {
+export function GetBrewServices(): $CancellablePromise<brew$0.ServiceEntry[]> {
     return $Call.ByID(3836214487).then(($result: any) => {
-        return $$createType8($result);
+        return $$createType12($result);
     });
 }
 
@@ -229,9 +229,9 @@ export function GetBrewTapInfo(repositoryName: string): $CancellablePromise<stri
     return $Call.ByID(1040599504, repositoryName);
 }
 
-export function GetBrewUpdatablePackages(): $CancellablePromise<string[][]> {
+export function GetBrewUpdatablePackages(): $CancellablePromise<brew$0.OutdatedPackage[]> {
     return $Call.ByID(3825373322).then(($result: any) => {
-        return $$createType8($result);
+        return $$createType14($result);
     });
 }
 
@@ -239,9 +239,9 @@ export function GetBrewUpdatablePackages(): $CancellablePromise<string[][]> {
  * GetBrewUpdatablePackagesWithUpdate updates the database first, then gets updatable packages
  * Use this for manual refresh when you want to ensure fresh data
  */
-export function GetBrewUpdatablePackagesWithUpdate(): $CancellablePromise<string[][]> {
+export function GetBrewUpdatablePackagesWithUpdate(): $CancellablePromise<brew$0.OutdatedPackage[]> {
     return $Call.ByID(3512867295).then(($result: any) => {
-        return $$createType8($result);
+        return $$createType14($result);
     });
 }
 
@@ -251,7 +251,7 @@ export function GetBrewUpdatablePackagesWithUpdate(): $CancellablePromise<string
  */
 export function GetBrewVulnerabilities(): $CancellablePromise<brew$0.VulnerabilityReport | null> {
     return $Call.ByID(3737617467).then(($result: any) => {
-        return $$createType11($result);
+        return $$createType16($result);
     });
 }
 
@@ -357,7 +357,7 @@ export function GetMacOSVersion(): $CancellablePromise<string> {
 
 export function GetMirrorSource(): $CancellablePromise<{ [_ in string]?: string }> {
     return $Call.ByID(1372592345).then(($result: any) => {
-        return $$createType9($result);
+        return $$createType8($result);
     });
 }
 
@@ -367,7 +367,7 @@ export function GetNoQuarantine(): $CancellablePromise<boolean> {
 
 export function GetOutdatedCounts(): $CancellablePromise<{ [_ in string]?: number }> {
     return $Call.ByID(2770386267).then(($result: any) => {
-        return $$createType12($result);
+        return $$createType17($result);
     });
 }
 
@@ -402,7 +402,7 @@ export function GetSortFavoritesToTop(): $CancellablePromise<boolean> {
  */
 export function GetStartupData(): $CancellablePromise<$models.StartupData | null> {
     return $Call.ByID(1375937000).then(($result: any) => {
-        return $$createType14($result);
+        return $$createType19($result);
     });
 }
 
@@ -411,7 +411,7 @@ export function GetStartupData(): $CancellablePromise<$models.StartupData | null
  */
 export function GetStartupDataWithUpdate(): $CancellablePromise<$models.StartupData | null> {
     return $Call.ByID(2097312769).then(($result: any) => {
-        return $$createType14($result);
+        return $$createType19($result);
     });
 }
 
@@ -420,7 +420,7 @@ export function GetStartupDataWithUpdate(): $CancellablePromise<$models.StartupD
  */
 export function GetStartupLocalData(): $CancellablePromise<$models.StartupData | null> {
     return $Call.ByID(337416675).then(($result: any) => {
-        return $$createType14($result);
+        return $$createType19($result);
     });
 }
 
@@ -445,7 +445,7 @@ export function GetTranslation(key: string, params: { [_ in string]?: string }):
  */
 export function GetTrendingPackages(kind: string, metric: string, period: string): $CancellablePromise<brew$0.TrendingResult | null> {
     return $Call.ByID(2818682379, kind, metric, period).then(($result: any) => {
-        return $$createType16($result);
+        return $$createType21($result);
     });
 }
 
@@ -489,7 +489,7 @@ export function IsConfigDirectoryOverridden(): $CancellablePromise<boolean> {
  */
 export function ListSnapshots(): $CancellablePromise<$models.SnapshotEntry[]> {
     return $Call.ByID(1566084222).then(($result: any) => {
-        return $$createType17($result);
+        return $$createType22($result);
     });
 }
 
@@ -549,7 +549,7 @@ export function PreviewBrewCommand(action: string, targets: string[], isCask: bo
  */
 export function PreviewBrewfile(filePath: string): $CancellablePromise<$models.BrewfilePreview | null> {
     return $Call.ByID(3479581125, filePath).then(($result: any) => {
-        return $$createType19($result);
+        return $$createType24($result);
     });
 }
 
@@ -766,7 +766,7 @@ export function TakeMissingBrewPathNotice(): $CancellablePromise<string> {
  */
 export function TakePendingDeepLink(): $CancellablePromise<$models.DeepLink | null> {
     return $Call.ByID(2589717223).then(($result: any) => {
-        return $$createType21($result);
+        return $$createType26($result);
     });
 }
 
@@ -842,17 +842,22 @@ const $$createType4 = brew$0.SnapshotEntry.createFrom;
 const $$createType5 = brew$0.AdoptScanResult.createFrom;
 const $$createType6 = $Create.Nullable($$createType5);
 const $$createType7 = $Create.Array($Create.Any);
-const $$createType8 = $Create.Array($$createType7);
-const $$createType9 = $Create.Map($Create.Any, $Create.Any);
-const $$createType10 = brew$0.VulnerabilityReport.createFrom;
-const $$createType11 = $Create.Nullable($$createType10);
-const $$createType12 = $Create.Map($Create.Any, $Create.Any);
-const $$createType13 = brew$0.StartupData.createFrom;
-const $$createType14 = $Create.Nullable($$createType13);
-const $$createType15 = brew$0.TrendingResult.createFrom;
+const $$createType8 = $Create.Map($Create.Any, $Create.Any);
+const $$createType9 = brew$0.InstalledPackage.createFrom;
+const $$createType10 = $Create.Array($$createType9);
+const $$createType11 = brew$0.ServiceEntry.createFrom;
+const $$createType12 = $Create.Array($$createType11);
+const $$createType13 = brew$0.OutdatedPackage.createFrom;
+const $$createType14 = $Create.Array($$createType13);
+const $$createType15 = brew$0.VulnerabilityReport.createFrom;
 const $$createType16 = $Create.Nullable($$createType15);
-const $$createType17 = $Create.Array($$createType4);
-const $$createType18 = brew$0.BrewfilePreview.createFrom;
+const $$createType17 = $Create.Map($Create.Any, $Create.Any);
+const $$createType18 = brew$0.StartupData.createFrom;
 const $$createType19 = $Create.Nullable($$createType18);
-const $$createType20 = $models.DeepLink.createFrom;
+const $$createType20 = brew$0.TrendingResult.createFrom;
 const $$createType21 = $Create.Nullable($$createType20);
+const $$createType22 = $Create.Array($$createType4);
+const $$createType23 = brew$0.BrewfilePreview.createFrom;
+const $$createType24 = $Create.Nullable($$createType23);
+const $$createType25 = $models.DeepLink.createFrom;
+const $$createType26 = $Create.Nullable($$createType25);

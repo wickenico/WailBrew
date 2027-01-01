@@ -4,13 +4,47 @@ import (
 	"sync"
 )
 
-// StartupData contains all data needed for app initialization
+// StartupData holds all lists of the app. Each list fails on its own: its
+// error is set next to an empty list.
 type StartupData struct {
-	Packages  [][]string `json:"packages"`
-	Casks     [][]string `json:"casks"`
-	Updatable [][]string `json:"updatable"`
-	Leaves    []string   `json:"leaves"`
-	Taps      [][]string `json:"taps"`
+	Packages       []InstalledPackage `json:"packages"`
+	PackagesError  string             `json:"packagesError"`
+	Casks          []InstalledPackage `json:"casks"`
+	CasksError     string             `json:"casksError"`
+	Updatable      []OutdatedPackage  `json:"updatable"`
+	UpdatableError string             `json:"updatableError"`
+	Leaves         []string           `json:"leaves"`
+	LeavesError    string             `json:"leavesError"`
+	Taps           []Tap              `json:"taps"`
+	TapsError      string             `json:"tapsError"`
+}
+
+func (d *StartupData) loadPackages(s *ListService) {
+	d.Packages, d.PackagesError = listResult(s.GetBrewPackages())
+}
+
+func (d *StartupData) loadCasks(s *ListService) {
+	d.Casks, d.CasksError = listResult(s.GetBrewCasks())
+}
+
+func (d *StartupData) loadUpdatable(s *OutdatedService) {
+	d.Updatable, d.UpdatableError = listResult(s.GetBrewUpdatablePackages())
+}
+
+func (d *StartupData) loadLeaves(s *ListService) {
+	d.Leaves, d.LeavesError = listResult(s.GetBrewLeaves())
+}
+
+func (d *StartupData) loadTaps(s *ListService) {
+	d.Taps, d.TapsError = listResult(s.GetBrewTaps())
+}
+
+// listResult splits a list call into the rows and the text of its error.
+func listResult[T any](rows []T, err error) ([]T, string) {
+	if err != nil {
+		return []T{}, err.Error()
+	}
+	return rows, ""
 }
 
 // StartupService provides optimized startup data loading
@@ -34,94 +68,45 @@ func NewStartupService(
 }
 
 // GetStartupLocalData loads installed state before starting any database update.
-// Keep leaves after the parallel reads to avoid contention on Homebrew locks.
+// Leaves follow the parallel reads to avoid contention on Homebrew locks.
 func (s *StartupService) GetStartupLocalData() *StartupData {
 	var wg sync.WaitGroup
-	result := &StartupData{}
-	wg.Go(func() { result.Packages = s.listService.GetBrewPackages() })
-	wg.Go(func() { result.Casks = s.listService.GetBrewCasks() })
-	wg.Go(func() { result.Taps = s.listService.GetBrewTaps() })
+	result := &StartupData{Updatable: []OutdatedPackage{}}
+	wg.Go(func() { result.loadPackages(s.listService) })
+	wg.Go(func() { result.loadCasks(s.listService) })
+	wg.Go(func() { result.loadTaps(s.listService) })
 	wg.Wait()
-	result.Leaves = s.listService.GetBrewLeaves()
+	result.loadLeaves(s.listService)
 	return result
 }
 
-// GetStartupData fetches all startup data in parallel with deduplication
-// This replaces multiple individual calls from the frontend
+// GetStartupData loads all lists without updating the database first.
 func (s *StartupService) GetStartupData() *StartupData {
 	var wg sync.WaitGroup
 	result := &StartupData{}
-
-	// Run data fetches in parallel; leaves runs afterward to avoid Homebrew lock contention
-	wg.Add(4)
-
-	go func() {
-		defer wg.Done()
-		result.Packages = s.listService.GetBrewPackages()
-	}()
-
-	go func() {
-		defer wg.Done()
-		result.Casks = s.listService.GetBrewCasks()
-	}()
-
-	go func() {
-		defer wg.Done()
-		// GetBrewUpdatablePackages already handles its own validation
-		result.Updatable = s.outdatedService.GetBrewUpdatablePackages()
-	}()
-
-	go func() {
-		defer wg.Done()
-		result.Taps = s.listService.GetBrewTaps()
-	}()
-
+	wg.Go(func() { result.loadPackages(s.listService) })
+	wg.Go(func() { result.loadCasks(s.listService) })
+	wg.Go(func() { result.loadUpdatable(s.outdatedService) })
+	wg.Go(func() { result.loadTaps(s.listService) })
 	wg.Wait()
-	result.Leaves = s.listService.GetBrewLeaves()
+	result.loadLeaves(s.listService)
 	return result
 }
 
-// GetStartupDataWithUpdate fetches all startup data after updating the database
-// Use this when you want to ensure fresh data (e.g., manual refresh or startup)
-// Optimized to run database update in parallel with fetching other data to minimize startup time
-// Returns only StartupData (like GetStartupData) to match Wails binding expectations
+// GetStartupDataWithUpdate loads all lists and updates the database, for a
+// manual refresh. The installed lists do not need the new database, so they
+// load meanwhile. Outdated packages and leaves follow afterwards: in parallel
+// they would wait for Homebrew's locks and could time out.
 func (s *StartupService) GetStartupDataWithUpdate() *StartupData {
 	var wg sync.WaitGroup
 	result := &StartupData{}
-
-	// Start database update in background (has its own 5-minute cache, so often returns immediately)
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
-		// Update database - errors are ignored as we can still show current data
-		_ = s.databaseService.UpdateBrewDatabase()
-	}()
-
-	// Fetch other data in parallel (these don't require fresh database)
-	wg.Add(3)
-
-	go func() {
-		defer wg.Done()
-		result.Packages = s.listService.GetBrewPackages()
-	}()
-
-	go func() {
-		defer wg.Done()
-		result.Casks = s.listService.GetBrewCasks()
-	}()
-
-	go func() {
-		defer wg.Done()
-		result.Taps = s.listService.GetBrewTaps()
-	}()
-
-	// Wait for database update and other data to complete
+	// A failed update is reported separately; the current data still loads.
+	wg.Go(func() { _ = s.databaseService.UpdateBrewDatabase() })
+	wg.Go(func() { result.loadPackages(s.listService) })
+	wg.Go(func() { result.loadCasks(s.listService) })
+	wg.Go(func() { result.loadTaps(s.listService) })
 	wg.Wait()
-
-	// Fetch outdated packages and leaves after parallel brew commands finish
-	// to avoid Homebrew lock contention causing false timeouts
-	result.Updatable = s.outdatedService.GetBrewUpdatablePackages()
-	result.Leaves = s.listService.GetBrewLeaves()
-
+	result.loadUpdatable(s.outdatedService)
+	result.loadLeaves(s.listService)
 	return result
 }

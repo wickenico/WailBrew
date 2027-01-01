@@ -7,6 +7,7 @@ import {
     SetOutdatedFlag,
 } from "../../bindings/WailBrew/app";
 import type { PackageEntry } from "../types";
+import { errorMessage } from "../utils/errors";
 import { updatablePackageEntries } from "../utils/packages";
 
 export type OutdatedMode = "none" | "greedy" | "greedy-auto-updates";
@@ -66,15 +67,10 @@ export function useOutdatedMode(options: OutdatedModeOptions) {
             await SetOutdatedFlag(mode);
             setOutdatedMode(mode);
             clearSelection();
-            const rows = await GetBrewUpdatablePackages();
-            if (rows.length === 1 && rows[0][0] === "Error") {
-                setUpdatablePackages([]);
-                setUpdatableError(`${t("errors.failedUpdatablePackages")}: ${rows[0][1]}`);
-                return;
-            }
-            setUpdatablePackages(updatablePackageEntries(rows));
+            setUpdatablePackages(updatablePackageEntries(await GetBrewUpdatablePackages()));
         } catch (error) {
-            setUpdatableError(`${t("errors.failedUpdatablePackages")}: ${String(error)}`);
+            setUpdatablePackages([]);
+            setUpdatableError(`${t("errors.failedUpdatablePackages")}: ${errorMessage(error)}`);
         } finally {
             setSwitchingOutdatedMode(false);
         }

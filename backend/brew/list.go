@@ -2,6 +2,7 @@ package brew
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"sort"
 	"strings"
@@ -32,50 +33,39 @@ func isPackageNameLine(line string) bool {
 	return !isBrewDiagnosticLine(line)
 }
 
-func parseNameListOutput(output []byte) [][]string {
-	outputStr := strings.TrimSpace(string(output))
-	if outputStr == "" {
-		return nil
-	}
-
-	lines := strings.Split(outputStr, "\n")
-	var results [][]string
-	for _, line := range lines {
+// parseNameList returns the package, cask or tap names in the output of a
+// command that prints one name per line.
+func parseNameList(output []byte) []string {
+	names := []string{}
+	for _, line := range strings.Split(string(output), "\n") {
 		line = strings.TrimSpace(line)
 		if isPackageNameLine(line) {
-			results = append(results, []string{line, "", ""})
+			names = append(names, line)
 		}
 	}
-	return results
+	return names
 }
 
-func (s *ListService) emptyCatalogError() [][]string {
-	return [][]string{{"Error", s.getBackendMsg("backend.errors.emptyCatalog", nil)}}
-}
-
-func (s *ListService) fetchCatalogNames(command string) [][]string {
+// fetchCatalogNames runs `brew formulae` or `brew casks`. An empty catalog is
+// an error: Homebrew prints nothing while it is still downloading it.
+func (s *ListService) fetchCatalogNames(command string) ([]string, error) {
 	output, err := s.executor.RunStdoutOnly(command)
 	if err != nil {
 		s.reportFailure(err)
-		return [][]string{{"Error", err.Error() + "\n\n" + s.getBackendMsg("backend.errors.freshInstall", nil)}}
+		return nil, s.withHint(err, "backend.errors.freshInstall")
 	}
-
-	results := parseNameListOutput(output)
-	if len(results) > 0 {
-		return results
+	if names := parseNameList(output); len(names) > 0 {
+		return names, nil
 	}
 
 	// Retry once without cache in case a transient empty response was cached.
 	output, err = s.executor.RunNoCacheStdoutOnly(command)
-	if err != nil {
-		return s.emptyCatalogError()
+	if err == nil {
+		if names := parseNameList(output); len(names) > 0 {
+			return names, nil
+		}
 	}
-
-	results = parseNameListOutput(output)
-	if len(results) == 0 {
-		return s.emptyCatalogError()
-	}
-	return results
+	return nil, errors.New(s.getBackendMsg("backend.errors.emptyCatalog", nil))
 }
 
 // commandRunner is the subset of *Executor used for listing packages. It exists so
@@ -89,10 +79,15 @@ type commandRunner interface {
 	RunWithTimeoutStdoutOnly(timeout time.Duration, args ...string) ([]byte, error)
 }
 
-// validationMessage explains that brew itself cannot be used. The lists report
+// validationError explains that brew itself cannot be used. The lists report
 // other failures as the bare cause: the UI names the list that failed.
-func validationMessage(getBackendMsg func(string, map[string]string) string, err error) string {
-	return getBackendMsg("backend.errors.validation", map[string]string{"error": err.Error()})
+func validationError(getBackendMsg func(string, map[string]string) string, err error) error {
+	return errors.New(getBackendMsg("backend.errors.validation", map[string]string{"error": err.Error()}))
+}
+
+// withHint adds a translated explanation or remedy to the cause of a failure.
+func (s *ListService) withHint(err error, key string) error {
+	return fmt.Errorf("%w\n\n%s", err, s.getBackendMsg(key, nil))
 }
 
 // ListService provides package listing functionality
@@ -133,55 +128,45 @@ func (s *ListService) log(message string) {
 	}
 }
 
-// GetAllBrewPackages retrieves all available brew packages
-func (s *ListService) GetAllBrewPackages() [][]string {
+// GetAllBrewPackages lists the names of all available formulae
+func (s *ListService) GetAllBrewPackages() ([]string, error) {
 	return s.fetchCatalogNames("formulae")
 }
 
 // GetBrewPackages retrieves the list of installed Homebrew packages
-func (s *ListService) GetBrewPackages() [][]string {
+func (s *ListService) GetBrewPackages() ([]InstalledPackage, error) {
 	// Validate brew installation first
 	if err := s.validateFunc(); err != nil {
-		return [][]string{{"Error", validationMessage(s.getBackendMsg, err)}}
+		return nil, validationError(s.getBackendMsg, err)
 	}
 
 	output, err := s.executor.RunStdoutOnly("list", "--formula", "--versions")
 	if err != nil {
 		s.reportFailure(err)
-		return [][]string{{"Error", err.Error()}}
+		return nil, err
 	}
 
-	outputStr := strings.TrimSpace(string(output))
-	if outputStr == "" {
-		return [][]string{}
-	}
-
-	lines := strings.Split(outputStr, "\n")
-	var packageNames []string
-	packageVersions := make(map[string]string)
-	installReasonByName := make(map[string]string)
-
-	for _, line := range lines {
+	packages := []InstalledPackage{}
+	for _, line := range strings.Split(string(output), "\n") {
 		line = strings.TrimSpace(line)
 		if line == "" || isBrewDiagnosticLine(line) {
 			continue
 		}
 
 		parts := strings.Fields(line)
+		pkg := InstalledPackage{Name: parts[0], InstalledVersion: "Unknown", InstallReason: "unknown"}
 		if len(parts) >= 2 {
-			packageNames = append(packageNames, parts[0])
-			packageVersions[parts[0]] = parts[1]
-		} else if len(parts) == 1 {
-			packageNames = append(packageNames, parts[0])
-			packageVersions[parts[0]] = "Unknown"
+			pkg.InstalledVersion = parts[1]
 		}
+		packages = append(packages, pkg)
+	}
+	if len(packages) == 0 {
+		return packages, nil
 	}
 
 	// Resolve install origin (on request vs as dependency) and pin state from
 	// Homebrew JSON metadata.
 	infoOutput, infoErr := loadInstalledInfo(s.executor, "--formula")
-	pinnedByName := make(map[string]bool)
-	descriptionByName := make(map[string]string)
 	if infoErr == nil || isPartialResult(infoErr) {
 		var info struct {
 			Formulae []struct {
@@ -200,39 +185,31 @@ func (s *ListService) GetBrewPackages() [][]string {
 			// an "unknown" origin. Log it so that degradation is traceable.
 			s.log(fmt.Sprintf("Failed to parse install-reason metadata from brew info: %v", err))
 		} else {
-			for _, f := range info.Formulae {
-				reason := "unknown"
+			details := make(map[string]int, len(info.Formulae))
+			for i, f := range info.Formulae {
+				details[f.Name] = i
+			}
+			for i := range packages {
+				index, ok := details[packages[i].Name]
+				if !ok {
+					continue
+				}
+				f := info.Formulae[index]
+				packages[i].IsPinned = f.Pinned
+				packages[i].Desc = f.Desc
 				if len(f.Installed) > 0 {
 					switch {
 					case f.Installed[0].InstalledOnRequest:
-						reason = "on_request"
+						packages[i].InstallReason = "on_request"
 					case f.Installed[0].InstalledAsDependency:
-						reason = "dependency"
+						packages[i].InstallReason = "dependency"
 					}
 				}
-				installReasonByName[f.Name] = reason
-				pinnedByName[f.Name] = f.Pinned
-				descriptionByName[f.Name] = f.Desc
 			}
 		}
 	}
 
-	// Build result with name, version, and empty size (lazy loaded)
-	var packages [][]string
-	for _, name := range packageNames {
-		version := packageVersions[name]
-		reason := installReasonByName[name]
-		if reason == "" {
-			reason = "unknown"
-		}
-		pinned := "false"
-		if pinnedByName[name] {
-			pinned = "true"
-		}
-		packages = append(packages, []string{name, version, "", reason, pinned, descriptionByName[name]})
-	}
-
-	return packages
+	return packages, nil
 }
 
 // extractCaskInstalledVersion reads the installed version from brew info JSON.
@@ -255,10 +232,10 @@ func extractCaskInstalledVersion(installed json.RawMessage) string {
 	return ""
 }
 
-// GetBrewCasks returns rows of name, installed version, size, pinned, full name, description, and app bundle.
-func (s *ListService) GetBrewCasks() [][]string {
+// GetBrewCasks retrieves the list of installed casks
+func (s *ListService) GetBrewCasks() ([]InstalledPackage, error) {
 	if err := s.validateFunc(); err != nil {
-		return [][]string{{"Error", validationMessage(s.getBackendMsg, err)}}
+		return nil, validationError(s.getBackendMsg, err)
 	}
 	installed, err := loadInstalledCasks(s.executor)
 	if isPartialResult(err) {
@@ -271,87 +248,64 @@ func (s *ListService) GetBrewCasks() [][]string {
 	if err != nil {
 		s.reportFailure(err)
 		if IsBrokenRubyStateError(err.Error()) {
-			return [][]string{{"Error", err.Error() + "\n\n" + s.getBackendMsg("backend.errors.brokenHomebrew", nil)}}
+			return nil, s.withHint(err, "backend.errors.brokenHomebrew")
 		}
-		return [][]string{{"Error", err.Error()}}
+		return nil, err
 	}
-	casks := make([][]string, 0, len(installed))
+	casks := make([]InstalledPackage, 0, len(installed))
 	for _, cask := range installed {
 		version := extractCaskInstalledVersion(cask.Installed)
 		if version == "" {
 			version = "Unknown"
 		}
-		pinned := "false"
-		if cask.Pinned {
-			pinned = "true"
-		}
-		casks = append(casks, []string{cask.Token, version, "", pinned, cask.FullToken, cask.Desc, cask.appBundle()})
+		casks = append(casks, InstalledPackage{
+			Name:             cask.Token,
+			FullName:         cask.FullToken,
+			InstalledVersion: version,
+			IsPinned:         cask.Pinned,
+			Desc:             cask.Desc,
+			AppBundle:        cask.appBundle(),
+		})
 	}
-	return casks
+	return casks, nil
 }
 
-// GetAllBrewCasks retrieves all available brew casks
-func (s *ListService) GetAllBrewCasks() [][]string {
+// GetAllBrewCasks lists the full names of all available casks
+func (s *ListService) GetAllBrewCasks() ([]string, error) {
 	return s.fetchCatalogNames("casks")
 }
 
 // GetBrewLeaves retrieves the list of leaf packages
-func (s *ListService) GetBrewLeaves() []string {
+func (s *ListService) GetBrewLeaves() ([]string, error) {
 	output, err := s.executor.RunWithTimeoutStdoutOnly(90*time.Second, "leaves")
 	if err != nil {
-		return []string{fmt.Sprintf("Error: %v", err)}
+		return nil, err
 	}
-
-	outputStr := strings.TrimSpace(string(output))
-	if outputStr == "" {
-		return []string{}
-	}
-
-	lines := strings.Split(outputStr, "\n")
-	var results []string
-	for _, line := range lines {
-		line = strings.TrimSpace(line)
-		if isPackageNameLine(line) {
-			results = append(results, line)
-		}
-	}
-
-	return results
+	return parseNameList(output), nil
 }
 
 // GetBrewTaps retrieves the list of tapped repositories
-func (s *ListService) GetBrewTaps() [][]string {
+func (s *ListService) GetBrewTaps() ([]Tap, error) {
 	output, err := s.executor.RunStdoutOnly("tap")
 	if err != nil {
 		s.reportFailure(err)
-		return [][]string{{"Error", err.Error()}}
+		return nil, err
 	}
 
-	outputStr := strings.TrimSpace(string(output))
-	if outputStr == "" {
-		return [][]string{}
+	names := parseNameList(output)
+	taps := make([]Tap, 0, len(names))
+	if len(names) == 0 {
+		return taps, nil
 	}
-
 	trustMap := s.getTapTrustMap()
-
-	lines := strings.Split(outputStr, "\n")
-	var taps [][]string
-	for _, line := range lines {
-		line = strings.TrimSpace(line)
-		if isPackageNameLine(line) {
-			trusted := ""
-			if v, ok := trustMap[line]; ok {
-				if v {
-					trusted = "true"
-				} else {
-					trusted = "false"
-				}
-			}
-			taps = append(taps, []string{line, "Active", trusted})
+	for _, name := range names {
+		tap := Tap{Name: name}
+		if trusted, ok := trustMap[name]; ok {
+			tap.Trusted = &trusted
 		}
+		taps = append(taps, tap)
 	}
-
-	return taps
+	return taps, nil
 }
 
 // installedTap is the subset of `brew tap-info --installed --json=v1` WailBrew

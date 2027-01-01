@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { GetBrewUpdatablePackagesWithUpdate, TakePendingDeepLink } from "../../../bindings/WailBrew/app";
 import { showAppToast } from "../../components/AppToast";
 import { resetEventBus } from "../../test/eventBus";
+import { outdated } from "../../test/rows";
 import { updatablePackageEntries } from "../../utils/packages";
 import { useBackgroundUpdates } from "../useBackgroundUpdates";
 import { useDeepLinks } from "../useDeepLinks";
@@ -28,13 +29,13 @@ it("refreshes rows and clears errors even when the update count stays unchanged"
     vi.useFakeTimers();
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.mocked(GetBrewUpdatablePackagesWithUpdate)
-        .mockResolvedValueOnce([["Error", "offline"]])
-        .mockResolvedValueOnce([["other", "1", "2"]])
-        .mockResolvedValueOnce([["other", "1", "3"]])
+        .mockRejectedValueOnce(new Error("offline"))
+        .mockResolvedValueOnce(outdated("other", "1", "2"))
+        .mockResolvedValueOnce(outdated("other", "1", "3"))
         .mockRejectedValueOnce(new Error("unavailable"))
         .mockResolvedValueOnce([]);
     const { result } = renderHook(() => {
-        const [rows, setRows] = useState(updatablePackageEntries([["old", "1", "2"]]));
+        const [rows, setRows] = useState(updatablePackageEntries(outdated("old", "1", "2")));
         const [error, setError] = useState("");
         const background = useBackgroundUpdates({
             shownOutdated: error ? null : rows,

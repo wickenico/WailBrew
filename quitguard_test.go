@@ -169,11 +169,13 @@ func (s quitProbeService) UpdateBrewDatabase() error {
 	return nil
 }
 
-func (quitProbeService) GetBrewUpdatablePackages() [][]string { return nil }
+func (quitProbeService) GetBrewUpdatablePackages() ([]brew.OutdatedPackage, error) {
+	return nil, nil
+}
 
-func (s quitProbeService) GetBrewPackages() [][]string {
+func (s quitProbeService) GetBrewPackages() ([]brew.InstalledPackage, error) {
 	s.probe()
-	return nil
+	return nil, nil
 }
 
 func TestOnlyMutatingOperationsNeedConfirmation(t *testing.T) {
@@ -186,8 +188,8 @@ func TestOnlyMutatingOperationsNeedConfirmation(t *testing.T) {
 		{"uninstall", func(a *App) { a.RemoveBrewPackage("wget", false, false, false) }, quitAsk},
 		{"upgrade all", func(a *App) { a.UpdateAllBrewPackages("") }, quitAsk},
 		{"restore snapshot", func(a *App) { a.RestoreSnapshot("x", false) }, quitAsk},
-		{"database refresh", func(a *App) { a.GetBrewUpdatablePackagesWithUpdate() }, quitAllow},
-		{"list packages", func(a *App) { a.GetBrewPackages() }, quitAllow},
+		{"database refresh", func(a *App) { _, _ = a.GetBrewUpdatablePackagesWithUpdate() }, quitAllow},
+		{"list packages", func(a *App) { _, _ = a.GetBrewPackages() }, quitAllow},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

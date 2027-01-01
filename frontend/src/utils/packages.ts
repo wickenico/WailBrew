@@ -1,3 +1,4 @@
+import type { InstalledPackage, OutdatedPackage } from "../../bindings/WailBrew/backend/brew/models";
 import type { PackageDetails, PackageEntry } from "../types";
 
 export const packageTarget = (pkg: PackageEntry): string => pkg.fullName || pkg.name;
@@ -11,15 +12,47 @@ export function packageDetails(info: Record<string, unknown>, unavailable: strin
     };
 }
 
-export function installedFormulaEntries(rows: string[][]): PackageEntry[] {
-    return rows.map(([name, installedVersion, size, installReason, pinned, desc]) => ({
+/** What the lists need of a backend row; the remaining fields are empty for some packages. */
+type InstalledRow = Pick<InstalledPackage, "name" | "installedVersion"> & Partial<InstalledPackage>;
+type OutdatedRow = Pick<OutdatedPackage, "name" | "installedVersion" | "latestVersion"> & Partial<OutdatedPackage>;
+
+// Sizes are measured later, see loadSizesInBackground.
+const installedEntry = ({ name, installedVersion, isPinned = false, desc }: InstalledRow): PackageEntry => ({
+    name,
+    installedVersion,
+    size: "",
+    isInstalled: true,
+    isPinned,
+    ...(desc ? { desc } : {}),
+});
+
+export function installedFormulaEntries(rows: InstalledRow[]): PackageEntry[] {
+    return rows.map((row) => ({
+        ...installedEntry(row),
+        installReason: (row.installReason as PackageEntry["installReason"]) || "unknown",
+    }));
+}
+
+export function installedCaskEntries(rows: InstalledRow[]): PackageEntry[] {
+    return rows.map((row) => ({
+        ...installedEntry(row),
+        fullName: row.fullName,
+        isCask: true,
+        ...(row.appBundle ? { appBundle: row.appBundle } : {}),
+    }));
+}
+
+export function updatablePackageEntries(rows: OutdatedRow[] | null): PackageEntry[] {
+    // Go's nil slice is serialized as null when no outdated packages remain.
+    return (rows ?? []).map(({ name, fullName, installedVersion, latestVersion, size, warning, isCask = false }) => ({
         name,
+        fullName: fullName || undefined,
         installedVersion,
+        latestVersion,
         size,
-        installReason: (installReason as PackageEntry["installReason"]) || "unknown",
+        warning: warning || undefined,
         isInstalled: true,
-        isPinned: pinned === "true",
-        ...(desc ? { desc } : {}),
+        isCask,
     }));
 }
 
@@ -53,32 +86,4 @@ export function markInstalled(catalog: PackageEntry[], installedNames: Set<strin
         const isInstalled = installedNames.has(pkg.name);
         return pkg.isInstalled === isInstalled ? pkg : { ...pkg, isInstalled };
     });
-}
-
-export function installedCaskEntries(rows: string[][]): PackageEntry[] {
-    return rows.map(([name, installedVersion, size, pinned, fullName, desc, appBundle]) => ({
-        name,
-        fullName,
-        installedVersion,
-        size,
-        isInstalled: true,
-        isCask: true,
-        isPinned: pinned === "true",
-        ...(desc ? { desc } : {}),
-        ...(appBundle ? { appBundle } : {}),
-    }));
-}
-
-export function updatablePackageEntries(rows: string[][] | null): PackageEntry[] {
-    // Go's nil slice is serialized as null when no outdated packages remain.
-    return (rows ?? []).map(([name, installedVersion, latestVersion, size, warning, type, fullName]) => ({
-        name,
-        fullName,
-        installedVersion,
-        latestVersion,
-        size,
-        warning: warning || undefined,
-        isInstalled: true,
-        isCask: type === "cask",
-    }));
 }

@@ -306,6 +306,156 @@ export class FormulaFindings {
 }
 
 /**
+ * InstalledPackage is an installed formula or cask. Its size is measured
+ * separately, because that is slow.
+ */
+export class InstalledPackage {
+    "name": string;
+
+    /**
+     * FullName includes the tap of a cask from a third-party tap. Casks only.
+     */
+    "fullName": string;
+    "installedVersion": string;
+
+    /**
+     * InstallReason is "on_request", "dependency" or "unknown". Formulae only.
+     */
+    "installReason": string;
+    "isPinned": boolean;
+    "desc": string;
+
+    /**
+     * AppBundle is the path of the installed app. Casks only.
+     */
+    "appBundle": string;
+
+    /** Creates a new InstalledPackage instance. */
+    constructor($$source: Partial<InstalledPackage> = {}) {
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+        if (!("fullName" in $$source)) {
+            this["fullName"] = "";
+        }
+        if (!("installedVersion" in $$source)) {
+            this["installedVersion"] = "";
+        }
+        if (!("installReason" in $$source)) {
+            this["installReason"] = "";
+        }
+        if (!("isPinned" in $$source)) {
+            this["isPinned"] = false;
+        }
+        if (!("desc" in $$source)) {
+            this["desc"] = "";
+        }
+        if (!("appBundle" in $$source)) {
+            this["appBundle"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new InstalledPackage instance from a string or object.
+     */
+    static createFrom($$source: any = {}): InstalledPackage {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new InstalledPackage($$parsedSource as Partial<InstalledPackage>);
+    }
+}
+
+/**
+ * OutdatedPackage is an installed package with an available update.
+ */
+export class OutdatedPackage {
+    "name": string;
+
+    /**
+     * FullName includes the tap of a cask from a third-party tap. Casks only.
+     */
+    "fullName": string;
+    "isCask": boolean;
+    "installedVersion": string;
+    "latestVersion": string;
+
+    /**
+     * Size is "Unknown" until the package has been measured.
+     */
+    "size": string;
+    "warning": string;
+
+    /** Creates a new OutdatedPackage instance. */
+    constructor($$source: Partial<OutdatedPackage> = {}) {
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+        if (!("fullName" in $$source)) {
+            this["fullName"] = "";
+        }
+        if (!("isCask" in $$source)) {
+            this["isCask"] = false;
+        }
+        if (!("installedVersion" in $$source)) {
+            this["installedVersion"] = "";
+        }
+        if (!("latestVersion" in $$source)) {
+            this["latestVersion"] = "";
+        }
+        if (!("size" in $$source)) {
+            this["size"] = "";
+        }
+        if (!("warning" in $$source)) {
+            this["warning"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new OutdatedPackage instance from a string or object.
+     */
+    static createFrom($$source: any = {}): OutdatedPackage {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new OutdatedPackage($$parsedSource as Partial<OutdatedPackage>);
+    }
+}
+
+/**
+ * ServiceEntry represents a single Homebrew-managed background service as
+ * reported by `brew services list --json`.
+ */
+export class ServiceEntry {
+    "name": string;
+    "status": string;
+    "user": string;
+
+    /** Creates a new ServiceEntry instance. */
+    constructor($$source: Partial<ServiceEntry> = {}) {
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+        if (!("status" in $$source)) {
+            this["status"] = "";
+        }
+        if (!("user" in $$source)) {
+            this["user"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new ServiceEntry instance from a string or object.
+     */
+    static createFrom($$source: any = {}): ServiceEntry {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new ServiceEntry($$parsedSource as Partial<ServiceEntry>);
+    }
+}
+
+/**
  * SnapshotEntry describes one saved Brewfile snapshot.
  */
 export class SnapshotEntry {
@@ -346,31 +496,52 @@ export class SnapshotEntry {
 }
 
 /**
- * StartupData contains all data needed for app initialization
+ * StartupData holds all lists of the app. Each list fails on its own: its
+ * error is set next to an empty list.
  */
 export class StartupData {
-    "packages": string[][];
-    "casks": string[][];
-    "updatable": string[][];
+    "packages": InstalledPackage[];
+    "packagesError": string;
+    "casks": InstalledPackage[];
+    "casksError": string;
+    "updatable": OutdatedPackage[];
+    "updatableError": string;
     "leaves": string[];
-    "taps": string[][];
+    "leavesError": string;
+    "taps": Tap[];
+    "tapsError": string;
 
     /** Creates a new StartupData instance. */
     constructor($$source: Partial<StartupData> = {}) {
         if (!("packages" in $$source)) {
             this["packages"] = [];
         }
+        if (!("packagesError" in $$source)) {
+            this["packagesError"] = "";
+        }
         if (!("casks" in $$source)) {
             this["casks"] = [];
+        }
+        if (!("casksError" in $$source)) {
+            this["casksError"] = "";
         }
         if (!("updatable" in $$source)) {
             this["updatable"] = [];
         }
+        if (!("updatableError" in $$source)) {
+            this["updatableError"] = "";
+        }
         if (!("leaves" in $$source)) {
             this["leaves"] = [];
         }
+        if (!("leavesError" in $$source)) {
+            this["leavesError"] = "";
+        }
         if (!("taps" in $$source)) {
             this["taps"] = [];
+        }
+        if (!("tapsError" in $$source)) {
+            this["tapsError"] = "";
         }
 
         Object.assign(this, $$source);
@@ -380,28 +551,57 @@ export class StartupData {
      * Creates a new StartupData instance from a string or object.
      */
     static createFrom($$source: any = {}): StartupData {
-        const $$createField0_0 = $$createType11;
-        const $$createField1_0 = $$createType11;
-        const $$createField2_0 = $$createType11;
-        const $$createField3_0 = $$createType4;
-        const $$createField4_0 = $$createType11;
+        const $$createField0_0 = $$createType12;
+        const $$createField2_0 = $$createType12;
+        const $$createField4_0 = $$createType14;
+        const $$createField6_0 = $$createType4;
+        const $$createField8_0 = $$createType16;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("packages" in $$parsedSource) {
             $$parsedSource["packages"] = $$createField0_0($$parsedSource["packages"]);
         }
         if ("casks" in $$parsedSource) {
-            $$parsedSource["casks"] = $$createField1_0($$parsedSource["casks"]);
+            $$parsedSource["casks"] = $$createField2_0($$parsedSource["casks"]);
         }
         if ("updatable" in $$parsedSource) {
-            $$parsedSource["updatable"] = $$createField2_0($$parsedSource["updatable"]);
+            $$parsedSource["updatable"] = $$createField4_0($$parsedSource["updatable"]);
         }
         if ("leaves" in $$parsedSource) {
-            $$parsedSource["leaves"] = $$createField3_0($$parsedSource["leaves"]);
+            $$parsedSource["leaves"] = $$createField6_0($$parsedSource["leaves"]);
         }
         if ("taps" in $$parsedSource) {
-            $$parsedSource["taps"] = $$createField4_0($$parsedSource["taps"]);
+            $$parsedSource["taps"] = $$createField8_0($$parsedSource["taps"]);
         }
         return new StartupData($$parsedSource as Partial<StartupData>);
+    }
+}
+
+/**
+ * Tap is a tapped repository.
+ */
+export class Tap {
+    "name": string;
+
+    /**
+     * Trusted is missing when Homebrew does not say (before Homebrew 6).
+     */
+    "trusted"?: boolean | null;
+
+    /** Creates a new Tap instance. */
+    constructor($$source: Partial<Tap> = {}) {
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new Tap instance from a string or object.
+     */
+    static createFrom($$source: any = {}): Tap {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new Tap($$parsedSource as Partial<Tap>);
     }
 }
 
@@ -538,7 +738,7 @@ export class TrendingResult {
      * Creates a new TrendingResult instance from a string or object.
      */
     static createFrom($$source: any = {}): TrendingResult {
-        const $$createField5_0 = $$createType13;
+        const $$createField5_0 = $$createType18;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("packages" in $$parsedSource) {
             $$parsedSource["packages"] = $$createField5_0($$parsedSource["packages"]);
@@ -675,10 +875,10 @@ export class VulnerabilityReport {
      * Creates a new VulnerabilityReport instance from a string or object.
      */
     static createFrom($$source: any = {}): VulnerabilityReport {
-        const $$createField0_0 = $$createType15;
+        const $$createField0_0 = $$createType20;
         const $$createField1_0 = $$createType4;
         const $$createField4_0 = $$createType4;
-        const $$createField5_0 = $$createType16;
+        const $$createField5_0 = $$createType21;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("findings" in $$parsedSource) {
             $$parsedSource["findings"] = $$createField0_0($$parsedSource["findings"]);
@@ -708,9 +908,14 @@ const $$createType7 = BrewfileEntry.createFrom;
 const $$createType8 = $Create.Array($$createType7);
 const $$createType9 = Vulnerability.createFrom;
 const $$createType10 = $Create.Array($$createType9);
-const $$createType11 = $Create.Array($$createType4);
-const $$createType12 = TrendingPackage.createFrom;
-const $$createType13 = $Create.Array($$createType12);
-const $$createType14 = FormulaFindings.createFrom;
-const $$createType15 = $Create.Array($$createType14);
-const $$createType16 = $Create.Map($Create.Any, $Create.Any);
+const $$createType11 = InstalledPackage.createFrom;
+const $$createType12 = $Create.Array($$createType11);
+const $$createType13 = OutdatedPackage.createFrom;
+const $$createType14 = $Create.Array($$createType13);
+const $$createType15 = Tap.createFrom;
+const $$createType16 = $Create.Array($$createType15);
+const $$createType17 = TrendingPackage.createFrom;
+const $$createType18 = $Create.Array($$createType17);
+const $$createType19 = FormulaFindings.createFrom;
+const $$createType20 = $Create.Array($$createType19);
+const $$createType21 = $Create.Map($Create.Any, $Create.Any);

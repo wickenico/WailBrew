@@ -14,8 +14,8 @@ describe("installedFormulaEntries", () => {
     it("maps install reason and pin state", () => {
         expect(
             installedFormulaEntries([
-                ["wget", "1.21", "", "on_request", "true"],
-                ["openssl@3", "3.3.0", "", "", "false"],
+                { name: "wget", installedVersion: "1.21", installReason: "on_request", isPinned: true },
+                { name: "openssl@3", installedVersion: "3.3.0" },
             ]),
         ).toEqual([
             {
@@ -94,15 +94,15 @@ describe("installedCaskEntries", () => {
     it("full names and pins", () => {
         expect(
             installedCaskEntries([
-                ["orca", "1.4.224", "794M", "false", "stablyai/orca/orca"],
-                ["firefox", "120.0", "300M", "true", "firefox"],
+                { name: "orca", installedVersion: "1.4.224", fullName: "stablyai/orca/orca" },
+                { name: "firefox", installedVersion: "120.0", fullName: "firefox", isPinned: true },
             ]),
         ).toEqual([
             {
                 name: "orca",
                 fullName: "stablyai/orca/orca",
                 installedVersion: "1.4.224",
-                size: "794M",
+                size: "",
                 isInstalled: true,
                 isCask: true,
                 isPinned: false,
@@ -111,7 +111,7 @@ describe("installedCaskEntries", () => {
                 name: "firefox",
                 fullName: "firefox",
                 installedVersion: "120.0",
-                size: "300M",
+                size: "",
                 isInstalled: true,
                 isCask: true,
                 isPinned: true,
@@ -127,8 +127,16 @@ describe("updatablePackageEntries", () => {
 
     it("cask and formula names", () => {
         const packages = updatablePackageEntries([
-            ["orca", "1.4.224", "1.4.226", "794M", "auto updates", "cask", "stablyai/orca/orca"],
-            ["wget", "1.0", "2.0", "", "", "formula"],
+            {
+                name: "orca",
+                fullName: "stablyai/orca/orca",
+                isCask: true,
+                installedVersion: "1.4.224",
+                latestVersion: "1.4.226",
+                size: "794M",
+                warning: "auto updates",
+            },
+            { name: "wget", fullName: "", installedVersion: "1.0", latestVersion: "2.0" },
         ]);
         expect(packages[0]).toMatchObject({
             name: "orca",

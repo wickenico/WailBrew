@@ -24,12 +24,12 @@ func TestGetBrewUpdatablePackages_casks(t *testing.T) {
 		func() string { return "" },
 		func(string, map[string]string) string { return "auto updates" },
 	)
-	want := [][]string{
-		{"orca", "1.4.224", "1.4.226", "794M", "auto updates", "cask", "stablyai/orca/orca"},
-		{"firefox", "120.0", "121.0", "300M", "", "cask", "firefox"},
+	want := []OutdatedPackage{
+		{Name: "orca", FullName: "stablyai/orca/orca", IsCask: true, InstalledVersion: "1.4.224", LatestVersion: "1.4.226", Size: "794M", Warning: "auto updates"},
+		{Name: "firefox", FullName: "firefox", IsCask: true, InstalledVersion: "120.0", LatestVersion: "121.0", Size: "300M"},
 	}
-	if got := service.GetBrewUpdatablePackages(); !reflect.DeepEqual(got, want) {
-		t.Fatalf("got %v, want %v", got, want)
+	if got, err := service.GetBrewUpdatablePackages(); err != nil || !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %+v, %v, want %+v", got, err, want)
 	}
 }
 
@@ -41,9 +41,9 @@ func TestGetBrewUpdatablePackages_missingCask(t *testing.T) {
 		"info --json=v2 --installed": `{"casks":[]}`,
 	}}
 	service := newTestOutdatedService(runner)
-	want := [][]string{{"firefox", "120.0", "121.0", "Unknown", "", "cask", "firefox"}}
-	if got := service.GetBrewUpdatablePackages(); !reflect.DeepEqual(got, want) {
-		t.Fatalf("got %v, want %v", got, want)
+	want := []OutdatedPackage{{Name: "firefox", FullName: "firefox", IsCask: true, InstalledVersion: "120.0", LatestVersion: "121.0", Size: "Unknown"}}
+	if got, err := service.GetBrewUpdatablePackages(); err != nil || !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %+v, %v, want %+v", got, err, want)
 	}
 }
 
@@ -58,17 +58,16 @@ func TestGetBrewUpdatablePackages_reportDespiteNonZeroExit(t *testing.T) {
 		errs:   map[string]error{"outdated --json=v2": errors.New("exit status 1")},
 	}
 	service := newTestOutdatedService(runner)
-	want := [][]string{{"wget", "1.21", "1.25", "Unknown", "", "formula"}}
-	if got := service.GetBrewUpdatablePackages(); !reflect.DeepEqual(got, want) {
-		t.Fatalf("got %v, want %v", got, want)
+	want := []OutdatedPackage{{Name: "wget", InstalledVersion: "1.21", LatestVersion: "1.25", Size: "Unknown"}}
+	if got, err := service.GetBrewUpdatablePackages(); err != nil || !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %+v, %v, want %+v", got, err, want)
 	}
 }
 
 func TestGetBrewUpdatablePackages_failureWithoutReport(t *testing.T) {
 	runner := &fakeRunner{errs: map[string]error{"outdated --json=v2": errors.New("exit status 1")}}
-	rows := newTestOutdatedService(runner).GetBrewUpdatablePackages()
-	if len(rows) != 1 || rows[0][0] != "Error" {
-		t.Fatalf("expected Error, got %v", rows)
+	if got, err := newTestOutdatedService(runner).GetBrewUpdatablePackages(); err == nil {
+		t.Fatalf("expected an error, got %v", got)
 	}
 }
 

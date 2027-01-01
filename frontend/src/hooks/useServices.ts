@@ -45,19 +45,14 @@ export function useServices({ active, setError }: ServicesOptions) {
         if (loadingServices) return;
         setLoadingServices(true);
         try {
-            const rows = await GetBrewServices();
-            const safeRows = (rows || []) as string[][];
-            if (safeRows.length === 1 && safeRows[0][0] === "Error") {
-                setError(safeRows[0][1]);
-                setServices([]);
-            } else {
-                setServices(safeRows.map(([name, status, user]) => ({ name, status, user })));
-            }
-            setServicesLoaded(true);
+            setServices(await GetBrewServices());
         } catch (err) {
             console.error("Error loading services:", err);
+            setError(errorMessage(err));
             setServices([]);
         } finally {
+            // A failed load is not repeated until the next refresh.
+            setServicesLoaded(true);
             setLoadingServices(false);
         }
     };

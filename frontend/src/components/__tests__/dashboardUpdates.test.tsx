@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { GetBrewPath, GetHomebrewVersion } from "../../../bindings/WailBrew/app";
 import i18n from "../../i18n";
+import { outdated } from "../../test/rows";
 import { updatablePackageEntries } from "../../utils/packages";
 import DashboardView from "../DashboardView";
 
@@ -17,7 +18,7 @@ vi.mock("recharts", () => ({
 it("distinguishes confirmed zero updates from unknown counts and keeps partial results visible", async () => {
     vi.mocked(GetBrewPath).mockResolvedValue("/opt/homebrew/bin/brew");
     vi.mocked(GetHomebrewVersion).mockResolvedValue("Homebrew 7");
-    const rows = updatablePackageEntries([["jq", "1", "2"]]);
+    const rows = updatablePackageEntries(outdated("jq", "1", "2"));
     const props = {
         formulae: rows,
         casks: [],

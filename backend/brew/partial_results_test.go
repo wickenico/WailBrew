@@ -27,9 +27,9 @@ func TestGetBrewCasks_partialInstalledInfo(t *testing.T) {
 	var reported string
 	service := newTestListServiceWithFailureHook(runner, nil, func(diagnostic string) { reported = diagnostic })
 
-	rows := service.GetBrewCasks()
-	if len(rows) != 1 || rows[0][0] != "firefox" {
-		t.Fatalf("expected the loadable cask, got %v", rows)
+	casks, err := service.GetBrewCasks()
+	if err != nil || len(casks) != 1 || casks[0].Name != "firefox" {
+		t.Fatalf("expected the loadable cask, got %v, %v", casks, err)
 	}
 	if !strings.Contains(reported, "brew trust acme/tools") {
 		t.Fatalf("diagnostic not reported, got %q", reported)

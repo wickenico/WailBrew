@@ -3,7 +3,6 @@ package brew
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"os"
 	"regexp"
@@ -22,11 +21,11 @@ type Service interface {
 	GetStartupDataWithUpdate() *StartupData
 
 	// Package listing
-	GetAllBrewPackages() [][]string
-	GetAllBrewCasks() [][]string
+	GetAllBrewPackages() ([]string, error)
+	GetAllBrewCasks() ([]string, error)
 	GetUntrustedTaps() []string
-	GetBrewPackages() [][]string
-	GetBrewCasks() [][]string
+	GetBrewPackages() ([]InstalledPackage, error)
+	GetBrewCasks() ([]InstalledPackage, error)
 	GetBrewTapInfo(repositoryName string) (string, error)
 
 	// Package sizes
@@ -40,7 +39,7 @@ type Service interface {
 	RetryFailedRefresh()
 
 	// Outdated packages
-	GetBrewUpdatablePackages() [][]string
+	GetBrewUpdatablePackages() ([]OutdatedPackage, error)
 	GetOutdatedCounts() map[string]int
 	IsPackageCask(packageName string) bool
 	IsAppAlreadyExistsError(stderrOutput string) bool
@@ -63,7 +62,7 @@ type Service interface {
 	UntrustBrewTap(ctx context.Context, tapName string) (string, error)
 
 	// Services operations
-	GetBrewServices() [][]string
+	GetBrewServices() ([]ServiceEntry, error)
 	GetBrewServiceInfo(name string) (string, error)
 	GetBrewServicePid(name string) int
 	StartBrewService(ctx context.Context, name string) string
@@ -289,11 +288,11 @@ func (s *serviceImpl) GetInstalledStateFingerprint() string {
 }
 
 // Package listing methods
-func (s *serviceImpl) GetAllBrewPackages() [][]string {
+func (s *serviceImpl) GetAllBrewPackages() ([]string, error) {
 	return s.listService.GetAllBrewPackages()
 }
 
-func (s *serviceImpl) GetAllBrewCasks() [][]string {
+func (s *serviceImpl) GetAllBrewCasks() ([]string, error) {
 	return s.listService.GetAllBrewCasks()
 }
 
@@ -301,11 +300,11 @@ func (s *serviceImpl) GetUntrustedTaps() []string {
 	return s.listService.GetUntrustedTaps()
 }
 
-func (s *serviceImpl) GetBrewPackages() [][]string {
+func (s *serviceImpl) GetBrewPackages() ([]InstalledPackage, error) {
 	return s.listService.GetBrewPackages()
 }
 
-func (s *serviceImpl) GetBrewCasks() [][]string {
+func (s *serviceImpl) GetBrewCasks() ([]InstalledPackage, error) {
 	return s.listService.GetBrewCasks()
 }
 
@@ -334,7 +333,7 @@ func (s *serviceImpl) GetBrewUpdateWarning() *UpdateWarning {
 }
 
 // Outdated package methods
-func (s *serviceImpl) GetBrewUpdatablePackages() [][]string {
+func (s *serviceImpl) GetBrewUpdatablePackages() ([]OutdatedPackage, error) {
 	return s.outdatedService.GetBrewUpdatablePackages()
 }
 
@@ -459,7 +458,7 @@ func (s *serviceImpl) UntrustBrewTap(ctx context.Context, tapName string) (strin
 }
 
 // Services methods
-func (s *serviceImpl) GetBrewServices() [][]string {
+func (s *serviceImpl) GetBrewServices() ([]ServiceEntry, error) {
 	return s.servicesService.GetBrewServices()
 }
 
@@ -849,7 +848,7 @@ type WailbrewCaskInfo struct {
 
 func (s *serviceImpl) GetWailbrewCaskInfo() (WailbrewCaskInfo, error) {
 	if err := s.validateFunc(); err != nil {
-		return WailbrewCaskInfo{}, errors.New(validationMessage(s.getBackendMsg, err))
+		return WailbrewCaskInfo{}, validationError(s.getBackendMsg, err)
 	}
 
 	infoOutput, err := s.executor.RunStdoutOnly("info", "--cask", "--json=v2", "wailbrew")

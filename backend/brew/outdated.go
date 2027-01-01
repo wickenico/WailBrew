@@ -48,10 +48,10 @@ func NewOutdatedService(
 }
 
 // GetBrewUpdatablePackages checks which packages have updates available using brew outdated
-func (s *OutdatedService) GetBrewUpdatablePackages() [][]string {
+func (s *OutdatedService) GetBrewUpdatablePackages() ([]OutdatedPackage, error) {
 	// Validate brew installation first
 	if err := s.validateFunc(); err != nil {
-		return [][]string{{"Error", validationMessage(s.getBackendMsg, err)}}
+		return nil, validationError(s.getBackendMsg, err)
 	}
 
 	// Use brew outdated with JSON output for accurate detection
@@ -61,7 +61,7 @@ func (s *OutdatedService) GetBrewUpdatablePackages() [][]string {
 
 	output, err := s.executor.RunWithTimeout(outdatedTimeout, args...)
 	if err != nil && !hasJSONReport(output) {
-		return [][]string{{"Error", err.Error()}}
+		return nil, err
 	}
 	if err != nil && s.logFunc != nil {
 		// brew outdated exits non-zero when it cannot load some packages, but
@@ -72,13 +72,13 @@ func (s *OutdatedService) GetBrewUpdatablePackages() [][]string {
 	outputStr := strings.TrimSpace(string(output))
 	// If output is empty or "[]", no packages are outdated
 	if outputStr == "" || outputStr == "[]" {
-		return [][]string{}
+		return []OutdatedPackage{}, nil
 	}
 
 	// Extract JSON portion from output (in case there are warnings before the JSON)
 	jsonOutput, warnings, err := s.extractJSON(outputStr)
 	if err != nil {
-		return [][]string{{"Error", err.Error()}}
+		return nil, err
 	}
 
 	// Parse warnings to map them to specific packages
@@ -108,10 +108,10 @@ func (s *OutdatedService) GetBrewUpdatablePackages() [][]string {
 	}
 
 	if err := json.Unmarshal([]byte(jsonOutput), &brewOutdated); err != nil {
-		return [][]string{{"Error", err.Error()}}
+		return nil, err
 	}
 
-	var updatablePackages [][]string
+	updatablePackages := []OutdatedPackage{}
 	var formulaeNames []string
 	var caskNames []string
 	installedCasks := make(map[string]installedCask)
@@ -141,19 +141,11 @@ func (s *OutdatedService) GetBrewUpdatablePackages() [][]string {
 
 		formulaeNames = append(formulaeNames, formula.Name)
 
-		// Get warning for this package if any
-		warning := ""
-		if w, found := warningMap[formula.Name]; found {
-			warning = w
-		}
-
-		updatablePackages = append(updatablePackages, []string{
-			formula.Name,
-			installedVersion,
-			formula.CurrentVersion,
-			"",        // size placeholder, will be filled below
-			warning,   // warning message
-			"formula", // package type
+		updatablePackages = append(updatablePackages, OutdatedPackage{
+			Name:             formula.Name,
+			InstalledVersion: installedVersion,
+			LatestVersion:    formula.CurrentVersion,
+			Warning:          warningMap[formula.Name],
 		})
 	}
 
@@ -180,11 +172,7 @@ func (s *OutdatedService) GetBrewUpdatablePackages() [][]string {
 			installedVersion = cask.InstalledVersions[0]
 		}
 
-		// Get warning for this cask if any
-		warning := ""
-		if w, found := warningMap[cask.Name]; found {
-			warning = w
-		}
+		warning := warningMap[cask.Name]
 		if installed.AutoUpdates {
 			autoUpdateWarning := s.getBackendMsg("backend.outdated.autoUpdateCask", nil)
 			if warning != "" {
@@ -194,14 +182,13 @@ func (s *OutdatedService) GetBrewUpdatablePackages() [][]string {
 			}
 		}
 
-		updatablePackages = append(updatablePackages, []string{
-			caskToken(cask.Name),
-			installedVersion,
-			cask.CurrentVersion,
-			"",                  // size placeholder, will be filled below
-			warning,             // warning message
-			"cask",              // package type
-			installed.FullToken, // full name
+		updatablePackages = append(updatablePackages, OutdatedPackage{
+			Name:             caskToken(cask.Name),
+			FullName:         installed.FullToken,
+			IsCask:           true,
+			InstalledVersion: installedVersion,
+			LatestVersion:    cask.CurrentVersion,
+			Warning:          warning,
 		})
 	}
 
@@ -211,17 +198,18 @@ func (s *OutdatedService) GetBrewUpdatablePackages() [][]string {
 
 	// Fill in size information
 	for i := range updatablePackages {
-		name := updatablePackages[i][0]
-		if size, found := formulaeSizes[name]; found {
-			updatablePackages[i][3] = size
-		} else if size, found := caskSizes[name]; found {
-			updatablePackages[i][3] = size
-		} else {
-			updatablePackages[i][3] = "Unknown"
+		pkg := &updatablePackages[i]
+		sizes := formulaeSizes
+		if pkg.IsCask {
+			sizes = caskSizes
+		}
+		pkg.Size = sizes[pkg.Name]
+		if pkg.Size == "" {
+			pkg.Size = "Unknown"
 		}
 	}
 
-	return updatablePackages
+	return updatablePackages, nil
 }
 
 func (s *OutdatedService) outdatedArgs(mode string) []string {

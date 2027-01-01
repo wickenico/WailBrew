@@ -12,11 +12,9 @@ import (
 // ServiceEntry represents a single Homebrew-managed background service as
 // reported by `brew services list --json`.
 type ServiceEntry struct {
-	Name     string `json:"name"`
-	Status   string `json:"status"`
-	User     string `json:"user"`
-	File     string `json:"file"`
-	ExitCode *int   `json:"exit_code"`
+	Name   string `json:"name"`
+	Status string `json:"status"`
+	User   string `json:"user"`
 }
 
 // ServicesService provides management of Homebrew background services (launchd).
@@ -48,39 +46,37 @@ func NewServicesService(
 	}
 }
 
-// GetBrewServices returns all Homebrew-managed services as rows of
-// [name, status, user]. Status is dynamic, so the underlying command is run
+// GetBrewServices returns all Homebrew-managed services. Status is dynamic, so the underlying command is run
 // without the shared cache.
-func (s *ServicesService) GetBrewServices() [][]string {
+func (s *ServicesService) GetBrewServices() ([]ServiceEntry, error) {
 	output, err := s.executor.RunNoCache("services", "list", "--json")
 	if err != nil {
-		return [][]string{{"Error", err.Error()}}
+		return nil, err
 	}
 
 	jsonOutput, _, err := ExtractJSONFromOutput(string(output))
 	if err != nil {
 		// No JSON usually means there are no services at all.
-		return [][]string{}
+		return []ServiceEntry{}, nil
 	}
 
 	var entries []ServiceEntry
 	if err := json.Unmarshal([]byte(jsonOutput), &entries); err != nil {
-		return [][]string{{"Error", err.Error()}}
+		return nil, err
 	}
 
-	services := make([][]string, 0, len(entries))
+	services := make([]ServiceEntry, 0, len(entries))
 	for _, entry := range entries {
 		if entry.Name == "" {
 			continue
 		}
-		status := entry.Status
-		if status == "" {
-			status = "unknown"
+		if entry.Status == "" {
+			entry.Status = "unknown"
 		}
-		services = append(services, []string{entry.Name, status, entry.User})
+		services = append(services, entry)
 	}
 
-	return services
+	return services, nil
 }
 
 // GetBrewServiceInfo returns the raw `brew services info <name>` output for the

@@ -2,7 +2,6 @@ package brew
 
 import (
 	"encoding/json"
-	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -70,7 +69,7 @@ type brewReportJSON struct {
 func (s *serviceImpl) GetBrewVulnerabilities() (*VulnerabilityReport, error) {
 	if s.validateFunc != nil {
 		if err := s.validateFunc(); err != nil {
-			return nil, errors.New(validationMessage(s.getBackendMsg, err))
+			return nil, validationError(s.getBackendMsg, err)
 		}
 	}
 

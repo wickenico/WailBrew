@@ -15,16 +15,16 @@ func TestStartupLocalDataDoesNotRequireDatabaseOrOutdatedService(t *testing.T) {
 	// need fresh remote metadata.
 	startup := NewStartupService(newTestListService(runner, nil), nil, nil)
 	data := startup.GetStartupLocalData()
-	if len(data.Packages) != 1 || data.Packages[0][0] != "jq" {
+	if len(data.Packages) != 1 || data.Packages[0].Name != "jq" {
 		t.Fatalf("installed formulae: %v", data.Packages)
 	}
-	if len(data.Casks) != 1 || data.Casks[0][0] != "demo" {
+	if len(data.Casks) != 1 || data.Casks[0].Name != "demo" {
 		t.Fatalf("installed casks: %v", data.Casks)
 	}
-	if len(data.Taps) != 1 || data.Taps[0][0] != "owner/tools" || len(data.Leaves) != 1 || data.Leaves[0] != "jq" {
+	if len(data.Taps) != 1 || data.Taps[0].Name != "owner/tools" || len(data.Leaves) != 1 || data.Leaves[0] != "jq" {
 		t.Fatalf("local taps and leaves: %v, %v", data.Taps, data.Leaves)
 	}
-	if data.Updatable != nil {
+	if len(data.Updatable) != 0 {
 		t.Fatalf("initial local load must not report outdated data: %v", data.Updatable)
 	}
 }

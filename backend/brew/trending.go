@@ -229,13 +229,13 @@ func (s *trendingService) knownNames(kind TrendingKind) map[string]bool {
 		s.log(fmt.Sprintf("Trending packages: brew %s failed: %v", command, err))
 		return nil
 	}
-	entries := parseNameListOutput(output)
-	if len(entries) == 0 {
+	list := parseNameList(output)
+	if len(list) == 0 {
 		return nil
 	}
-	names := make(map[string]bool, len(entries))
-	for _, entry := range entries {
-		names[entry[0]] = true
+	names := make(map[string]bool, len(list))
+	for _, name := range list {
+		names[name] = true
 	}
 	return names
 }

@@ -7,13 +7,15 @@ import {
     GetStartupData,
     GetStartupDataWithUpdate,
 } from "../../../bindings/WailBrew/app";
+import { StartupData } from "../../../bindings/WailBrew/backend/brew/models";
 import { resolveAllBindings } from "../../test/bindings";
+import { installed, outdated } from "../../test/rows";
 import type { PackageEntry } from "../../types";
 import { usePackageRefresh } from "../usePackageRefresh";
 
 vi.mock("../../../bindings/WailBrew/app");
 
-const empty = { packages: [], casks: [], updatable: [], leaves: [], taps: [] };
+const empty = new StartupData();
 const node: PackageEntry = { name: "node", installedVersion: "1", size: "50 MB", isInstalled: true };
 const jq: PackageEntry = { name: "jq", installedVersion: "1", size: "2 MB", isInstalled: true };
 
@@ -60,7 +62,7 @@ function setup(check: () => Promise<void> | null = () => null) {
 }
 
 it("keeps the rows on screen during a quiet refresh and measures only what changed", async () => {
-    let finish!: (data: typeof empty) => void;
+    let finish!: (data: StartupData) => void;
     vi.mocked(GetStartupData).mockReturnValue(new Promise((resolve) => (finish = resolve)) as never);
     vi.mocked(GetBrewPackageSizes).mockResolvedValue({ node: "60 MB" });
     const { result, loads } = setup();
@@ -75,11 +77,7 @@ it("keeps the rows on screen during a quiet refresh and measures only what chang
     await act(async () => {
         finish({
             ...empty,
-            packages: [
-                ["node", "2"],
-                ["jq", "1"],
-                ["wget", "1"],
-            ] as never,
+            packages: [...installed("node", "2"), ...installed("jq", "1"), ...installed("wget", "1")],
         });
         await done;
     });
@@ -96,7 +94,7 @@ it("keeps the rows on screen during a quiet refresh and measures only what chang
 });
 
 it("keeps the previous rows when a list fails to load", async () => {
-    vi.mocked(GetStartupData).mockResolvedValue({ ...empty, packages: [["Error", "timed out"]] });
+    vi.mocked(GetStartupData).mockResolvedValue({ ...empty, packagesError: "timed out" });
     const { result } = setup();
     await act(() => result.current.refresh.refreshQuietly());
     expect(result.current.packages).toEqual([node, jq]);
@@ -107,7 +105,7 @@ it("asks for outdated packages again when a check was running during the operati
     let finishCheck!: () => void;
     const check = new Promise<void>((resolve) => (finishCheck = resolve));
     vi.mocked(GetStartupData).mockResolvedValue(empty);
-    vi.mocked(GetBrewUpdatablePackages).mockResolvedValue([["jq", "1", "2"]]);
+    vi.mocked(GetBrewUpdatablePackages).mockResolvedValue(outdated("jq", "1", "2"));
     const { result } = setup(() => check);
     await act(() => result.current.refresh.refreshQuietly());
     expect(result.current.updatable).toEqual([]);

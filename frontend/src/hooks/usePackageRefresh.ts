@@ -13,7 +13,7 @@ import {
 import type { PackageEntry, RepositoryEntry } from "../types";
 import { loadSizesInBackground } from "../utils/packageSizes";
 import { carryOverSizes, markInstalled, packageTarget, updatablePackageEntries } from "../utils/packages";
-import { isErrorRows, parseLists } from "../utils/startupData";
+import { parseLists } from "../utils/startupData";
 
 type SetEntries = Dispatch<SetStateAction<PackageEntry[]>>;
 
@@ -216,8 +216,7 @@ export function usePackageRefresh(options: RefreshOptions) {
     const reloadOutdated = async () => {
         try {
             await ClearBrewCache();
-            const rows = await GetBrewUpdatablePackages();
-            if (!isErrorRows(rows)) showOutdated(updatablePackageEntries(rows));
+            showOutdated(updatablePackageEntries(await GetBrewUpdatablePackages()));
         } catch (err) {
             console.error("Error reloading outdated packages:", err);
         }

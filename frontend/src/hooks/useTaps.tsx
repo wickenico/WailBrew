@@ -127,11 +127,11 @@ export function useTaps(options: TapsOptions) {
         // Remember what exists before tapping, to announce what the tap added.
         // Best effort: if the lists cannot be read, the tap still runs and
         // only the "new packages" summary is skipped (#597).
-        const [oldAllPackages, oldCasks] = await Promise.all([GetAllBrewPackages(), GetBrewCasks()]).catch(
-            () => [[], []] as string[][][],
-        );
-        const oldFormulaNames = new Set(oldAllPackages.map(([name]: string[]) => name));
-        const oldCaskNames = new Set(oldCasks.map(([name]: string[]) => name));
+        const readNames = async () => {
+            const [formulae, casks] = await Promise.all([GetAllBrewPackages(), GetBrewCasks()]);
+            return { formulae: new Set(formulae), casks: new Set(casks.map((cask) => cask.name)) };
+        };
+        const before = await readNames().catch(() => null);
 
         listeners.listen(
             "repositoryTapProgress",
@@ -144,11 +144,9 @@ export function useTaps(options: TapsOptions) {
             async (_, status) => {
                 if (status !== "completed") return;
                 try {
-                    const [newAllPackages, newCasks] = await Promise.all([GetAllBrewPackages(), GetBrewCasks()]);
-                    const newFormulae = newAllPackages
-                        .map(([name]: string[]) => name)
-                        .filter((n) => !oldFormulaNames.has(n));
-                    const newCaskNames = newCasks.map(([name]: string[]) => name).filter((n) => !oldCaskNames.has(n));
+                    const after = before && (await readNames());
+                    const newFormulae = [...(after?.formulae ?? [])].filter((name) => !before?.formulae.has(name));
+                    const newCaskNames = [...(after?.casks ?? [])].filter((name) => !before?.casks.has(name));
 
                     if (newFormulae.length + newCaskNames.length > 0) {
                         toast.dismiss("newPackagesDiscovered");

@@ -7,8 +7,10 @@ import {
     GetStartupLocalData,
     TakePendingDeepLink,
 } from "../../../bindings/WailBrew/app";
+import { type OutdatedPackage, StartupData } from "../../../bindings/WailBrew/backend/brew/models";
 import { showAppToast } from "../../components/AppToast";
 import { resetEventBus } from "../../test/eventBus";
+import { installed, outdated } from "../../test/rows";
 import type { PackageEntry } from "../../types";
 import { useBackgroundUpdates } from "../useBackgroundUpdates";
 import { useDeepLinks } from "../useDeepLinks";
@@ -24,17 +26,13 @@ beforeEach(() => {
 });
 
 it("makes local packages usable while the first update check is still blocked, including Strict Mode", async () => {
-    vi.mocked(GetStartupLocalData).mockResolvedValue({
-        packages: [["jq", "1.7", "", "on_request", "false"]],
-        casks: [],
-        taps: [],
-        leaves: ["jq"],
-        updatable: [],
-    });
+    vi.mocked(GetStartupLocalData).mockResolvedValue(
+        new StartupData({ packages: installed("jq", "1.7"), leaves: ["jq"] }),
+    );
     vi.mocked(GetBrewPackageSizes).mockResolvedValue({});
-    let finishUpdate!: (rows: string[][]) => void;
+    let finishUpdate!: (rows: OutdatedPackage[]) => void;
     vi.mocked(GetBrewUpdatablePackagesWithUpdate).mockReturnValue(
-        new Promise<string[][]>((resolve) => {
+        new Promise<OutdatedPackage[]>((resolve) => {
             finishUpdate = resolve;
         }) as ReturnType<typeof GetBrewUpdatablePackagesWithUpdate>,
     );
@@ -83,7 +81,7 @@ it("makes local packages usable while the first update check is still blocked, i
     expect(GetStartupLocalData).toHaveBeenCalledOnce();
     expect(GetBrewUpdatablePackagesWithUpdate).toHaveBeenCalledOnce();
     expect(result.current.background.waitForCheck()).not.toBeNull();
-    await act(async () => finishUpdate([["jq", "1.7", "1.8"]]));
+    await act(async () => finishUpdate(outdated("jq", "1.7", "1.8")));
     expect(result.current.pending).toBe(false);
     expect(result.current.updatable[0].latestVersion).toBe("1.8");
     expect(onCheckFinished).toHaveBeenCalledOnce();

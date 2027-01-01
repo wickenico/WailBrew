@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { GetBrewUpdatablePackagesWithUpdate, GetKeepInMenuBar } from "../../bindings/WailBrew/app";
 import { showAppToast, ToastCard } from "../components/AppToast";
 import type { PackageEntry } from "../types";
+import { errorMessage } from "../utils/errors";
 import { carryOverSizes, packageTarget, updatablePackageEntries } from "../utils/packages";
 
 const CHECK_INTERVAL_MS = 15 * 60 * 1000;
@@ -23,7 +24,7 @@ async function checksWhileHidden(): Promise<boolean> {
 interface BackgroundUpdateOptions {
     /** The outdated packages on screen, or null while they are loading or failed to load. */
     shownOutdated: PackageEntry[] | null;
-    setUpdatablePackages: Dispatch<SetStateAction<ReturnType<typeof updatablePackageEntries>>>;
+    setUpdatablePackages: Dispatch<SetStateAction<PackageEntry[]>>;
     setUpdatableError: (message: string) => void;
     /** Opens the "outdated packages" view from the toast action. */
     onViewOutdated: () => void;
@@ -66,15 +67,7 @@ export function useBackgroundUpdates(options: BackgroundUpdateOptions) {
 
             try {
                 // Use the "with update" version to ensure fresh data for background checks
-                const updatable = (await GetBrewUpdatablePackagesWithUpdate()) ?? [];
-
-                if (updatable.length === 1 && updatable[0][0] === "Error") {
-                    console.error("Background check failed:", updatable[0][1]);
-                    setUpdatableError(`${t("errors.failedUpdatablePackages")}: ${updatable[0][1]}`);
-                    return;
-                }
-
-                const entries = updatablePackageEntries(updatable);
+                const entries = updatablePackageEntries(await GetBrewUpdatablePackagesWithUpdate());
                 const known = knownOutdated.current && new Set(knownOutdated.current.map(outdatedKey));
                 const newCount = known ? entries.filter((pkg) => !known.has(outdatedKey(pkg))).length : 0;
 
@@ -96,7 +89,7 @@ export function useBackgroundUpdates(options: BackgroundUpdateOptions) {
                 knownOutdated.current = entries;
             } catch (error) {
                 console.error("Background update check error:", error);
-                setUpdatableError(`${t("errors.failedUpdatablePackages")}: ${String(error)}`);
+                setUpdatableError(`${t("errors.failedUpdatablePackages")}: ${errorMessage(error)}`);
             } finally {
                 running.current = null;
                 setIsRunning(false);

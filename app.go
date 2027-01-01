@@ -567,11 +567,11 @@ func (a *App) GetInstalledStateFingerprint() string {
 	return a.brewService.GetInstalledStateFingerprint()
 }
 
-func (a *App) GetAllBrewPackages() [][]string {
+func (a *App) GetAllBrewPackages() ([]string, error) {
 	return a.brewService.GetAllBrewPackages()
 }
 
-func (a *App) GetAllBrewCasks() [][]string {
+func (a *App) GetAllBrewCasks() ([]string, error) {
 	return a.brewService.GetAllBrewCasks()
 }
 
@@ -581,11 +581,11 @@ func (a *App) GetUntrustedTaps() []string {
 	return a.brewService.GetUntrustedTaps()
 }
 
-func (a *App) GetBrewPackages() [][]string {
+func (a *App) GetBrewPackages() ([]brew.InstalledPackage, error) {
 	return a.brewService.GetBrewPackages()
 }
 
-func (a *App) GetBrewCasks() [][]string {
+func (a *App) GetBrewCasks() ([]brew.InstalledPackage, error) {
 	return a.brewService.GetBrewCasks()
 }
 
@@ -601,7 +601,7 @@ func (a *App) GetBrewCaskSizes(caskNames []string) map[string]string {
 	return a.brewService.GetBrewCaskSizes(caskNames)
 }
 
-func (a *App) GetBrewUpdatablePackages() [][]string {
+func (a *App) GetBrewUpdatablePackages() ([]brew.OutdatedPackage, error) {
 	return a.brewService.GetBrewUpdatablePackages()
 }
 
@@ -611,16 +611,16 @@ func (a *App) GetOutdatedCounts() map[string]int {
 
 // GetBrewUpdatablePackagesWithUpdate updates the database first, then gets updatable packages
 // Use this for manual refresh when you want to ensure fresh data
-func (a *App) GetBrewUpdatablePackagesWithUpdate() [][]string {
+func (a *App) GetBrewUpdatablePackagesWithUpdate() ([]brew.OutdatedPackage, error) {
 	if a.eventEmitter != nil {
 		a.eventEmitter.Emit("brewUpdatePending", "")
 	}
 	// Update the formula database first to get latest information
 	_ = a.brewService.UpdateBrewDatabase() // reported by emitUpdateWarning
 
-	packages := a.brewService.GetBrewUpdatablePackages()
+	packages, err := a.brewService.GetBrewUpdatablePackages()
 	a.emitUpdateWarning()
-	return packages
+	return packages, err
 }
 
 func (a *App) InstallBrewPackage(packageName string, isCask bool) string {
@@ -791,8 +791,8 @@ func (a *App) PreviewBrewCommand(action string, targets []string, isCask bool, z
 	}
 }
 
-// GetBrewServices returns all Homebrew-managed services as rows of [name, status, user].
-func (a *App) GetBrewServices() [][]string {
+// GetBrewServices returns all Homebrew-managed services.
+func (a *App) GetBrewServices() ([]brew.ServiceEntry, error) {
 	return a.brewService.GetBrewServices()
 }
 

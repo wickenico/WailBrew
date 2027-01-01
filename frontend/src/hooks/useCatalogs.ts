@@ -7,6 +7,7 @@ import {
     GetBrewPackages,
     GetUntrustedTaps,
 } from "../../bindings/WailBrew/app";
+import type { InstalledPackage } from "../../bindings/WailBrew/backend/brew/models";
 import type { PackageEntry } from "../types";
 import { errorMessage } from "../utils/errors";
 
@@ -17,6 +18,19 @@ interface CatalogOptions {
     startupLoading: boolean;
     setError: (message: string) => void;
 }
+
+/** The names the catalog lists installed packages under. Without them the catalog still loads, unmarked. */
+const installedNames = async (installed: Promise<InstalledPackage[]>): Promise<Set<string>> => {
+    try {
+        return new Set((await installed).map((pkg) => pkg.fullName || pkg.name));
+    } catch (error) {
+        console.error("Error loading installed packages:", error);
+        return new Set();
+    }
+};
+
+const catalogEntries = (names: string[], installed: Set<string>): PackageEntry[] =>
+    names.map((name) => ({ name, installedVersion: "", desc: "", size: "", isInstalled: installed.has(name) }));
 
 /**
  * The "all formulae" and "all casks" catalogs, loaded lazily when their view opens.
@@ -53,36 +67,14 @@ export function useCatalogs({ view, startupLoading, setError }: CatalogOptions) 
 
         setLoadingAllPackages(true);
         try {
-            // Fetch both all available and currently installed packages from backend
-            const [all, installed] = await Promise.all([GetAllBrewPackages(), GetBrewPackages(), loadUntrustedTaps()]);
-            const safeAll = all || [];
-
-            if (safeAll.length === 1 && safeAll[0][0] === "Error") {
-                setError(`${t("errors.failedAllPackages")}: ${safeAll[0][1]}`);
-                setAllPackages([]);
-                setAllPackagesLoaded(false);
-                setAllPackagesFailed(true);
-            } else if (safeAll.length === 0) {
-                setError(t("errors.failedAllPackages"));
-                setAllPackages([]);
-                setAllPackagesLoaded(false);
-                setAllPackagesFailed(true);
-            } else {
-                const installedNames = new Set(
-                    (installed || []).filter((pkg) => pkg.length > 0 && pkg[0] !== "Error").map((pkg) => pkg[0]),
-                );
-                setAllPackages(
-                    safeAll.map(([name, desc, size]) => ({
-                        name,
-                        installedVersion: "",
-                        desc,
-                        size,
-                        isInstalled: installedNames.has(name),
-                    })),
-                );
-                setAllPackagesLoaded(true);
-                setAllPackagesFailed(false);
-            }
+            const [all, installed] = await Promise.all([
+                GetAllBrewPackages(),
+                installedNames(GetBrewPackages()),
+                loadUntrustedTaps(),
+            ]);
+            setAllPackages(catalogEntries(all, installed));
+            setAllPackagesLoaded(true);
+            setAllPackagesFailed(false);
         } catch (err) {
             console.error("Error loading all packages:", err);
             setError(`${t("errors.failedAllPackages")}: ${errorMessage(err)}`);
@@ -99,37 +91,14 @@ export function useCatalogs({ view, startupLoading, setError }: CatalogOptions) 
 
         setLoadingAllCasks(true);
         try {
-            // Fetch both all available and currently installed casks from backend
-            const [all, installed] = await Promise.all([GetAllBrewCasks(), GetBrewCasks(), loadUntrustedTaps()]);
-            const safeAll = all || [];
-
-            if (safeAll.length === 1 && safeAll[0][0] === "Error") {
-                setError(`${t("errors.failedAllCasks")}: ${safeAll[0][1]}`);
-                setAllCasksAll([]);
-                setAllCasksLoaded(false);
-                setAllCasksFailed(true);
-            } else if (safeAll.length === 0) {
-                setError(t("errors.failedAllCasks"));
-                setAllCasksAll([]);
-                setAllCasksLoaded(false);
-                setAllCasksFailed(true);
-            } else {
-                const installedNames = new Set(
-                    (installed || []).filter((pkg) => pkg.length > 0 && pkg[0] !== "Error").map((pkg) => pkg[4]),
-                );
-                setAllCasksAll(
-                    safeAll.map(([name, desc, size]) => ({
-                        name,
-                        installedVersion: "",
-                        desc,
-                        size,
-                        isInstalled: installedNames.has(name),
-                        isCask: true,
-                    })),
-                );
-                setAllCasksLoaded(true);
-                setAllCasksFailed(false);
-            }
+            const [all, installed] = await Promise.all([
+                GetAllBrewCasks(),
+                installedNames(GetBrewCasks()),
+                loadUntrustedTaps(),
+            ]);
+            setAllCasksAll(catalogEntries(all, installed).map((cask) => ({ ...cask, isCask: true })));
+            setAllCasksLoaded(true);
+            setAllCasksFailed(false);
         } catch (err) {
             console.error("Error loading all casks:", err);
             setError(`${t("errors.failedAllCasks")}: ${errorMessage(err)}`);

@@ -57,12 +57,12 @@ func TestGetBrewPackages_installReasonSurvivesStderrWarnings(t *testing.T) {
 
 	service := newTestListService(runner, nil)
 
-	packages := service.GetBrewPackages()
+	packages, _ := service.GetBrewPackages()
 
 	if len(packages) != 1 {
 		t.Fatalf("expected 1 package, got %v", packages)
 	}
-	if reason := packages[0][3]; reason != "on_request" {
+	if reason := packages[0].InstallReason; reason != "on_request" {
 		t.Fatalf("expected install reason %q, got %q", "on_request", reason)
 	}
 }
@@ -83,19 +83,19 @@ func TestGetBrewPackages_surfacesPinnedState(t *testing.T) {
 	}
 
 	service := newTestListService(runner, nil)
-	packages := service.GetBrewPackages()
+	packages, _ := service.GetBrewPackages()
 
 	if len(packages) != 2 {
 		t.Fatalf("expected 2 packages, got %v", packages)
 	}
-	if pinned := packages[0][4]; pinned != "true" {
-		t.Fatalf("expected wget to be pinned, got %q", pinned)
+	if !packages[0].IsPinned {
+		t.Fatal("expected wget to be pinned")
 	}
-	if packages[0][5] != "Download files" {
+	if packages[0].Desc != "Download files" {
 		t.Fatalf("expected formula description: %v", packages[0])
 	}
-	if pinned := packages[1][4]; pinned != "false" {
-		t.Fatalf("expected jq to be unpinned, got %q", pinned)
+	if packages[1].IsPinned {
+		t.Fatal("expected jq to be unpinned")
 	}
 }
 
@@ -105,9 +105,13 @@ func TestGetBrewCasks_surfacesPinnedState(t *testing.T) {
 	runner := &fakeRunner{stdout: map[string]string{
 		"info --json=v2 --installed": `{"casks":[{"token":"firefox","full_token":"firefox","pinned":true,"installed":"120.0","desc":"Web browser","artifacts":[{"app":["Firefox.app"],"target":"/Applications/Firefox.app"}]}]}`,
 	}}
-	casks := newTestListService(runner, nil).GetBrewCasks()
-	if len(casks) != 1 || len(casks[0]) != 7 || casks[0][3] != "true" || casks[0][4] != "firefox" || casks[0][5] != "Web browser" || casks[0][6] != "/Applications/Firefox.app" {
-		t.Fatalf("expected a pinned official cask: %v", casks)
+	casks, err := newTestListService(runner, nil).GetBrewCasks()
+	want := []InstalledPackage{{
+		Name: "firefox", FullName: "firefox", InstalledVersion: "120.0", IsPinned: true,
+		Desc: "Web browser", AppBundle: "/Applications/Firefox.app",
+	}}
+	if err != nil || !reflect.DeepEqual(casks, want) {
+		t.Fatalf("got %+v, %v, want %+v", casks, err, want)
 	}
 }
 
@@ -115,9 +119,9 @@ func TestGetBrewCasks_fullName(t *testing.T) {
 	runner := &fakeRunner{stdout: map[string]string{
 		"info --json=v2 --installed": `{"casks":[{"token":"orca","full_token":"stablyai/orca/orca","installed":"1.4.226","pinned":true}]}`,
 	}}
-	casks := newTestListService(runner, nil).GetBrewCasks()
-	want := [][]string{{"orca", "1.4.226", "", "true", "stablyai/orca/orca", "", ""}}
-	if !reflect.DeepEqual(casks, want) {
+	casks, err := newTestListService(runner, nil).GetBrewCasks()
+	want := []InstalledPackage{{Name: "orca", FullName: "stablyai/orca/orca", InstalledVersion: "1.4.226", IsPinned: true}}
+	if err != nil || !reflect.DeepEqual(casks, want) {
 		t.Fatalf("got %v, want %v", casks, want)
 	}
 
@@ -125,9 +129,9 @@ func TestGetBrewCasks_fullName(t *testing.T) {
 
 func TestGetBrewCasks_infoError(t *testing.T) {
 	runner := &fakeRunner{errs: map[string]error{"info --json=v2 --installed": errors.New("lookup failed"), "info --cask --json=v2 --installed": errors.New("lookup failed")}}
-	casks := newTestListService(runner, nil).GetBrewCasks()
-	if want := [][]string{{"Error", "lookup failed"}}; !reflect.DeepEqual(casks, want) {
-		t.Fatalf("got %v, want %v", casks, want)
+	casks, err := newTestListService(runner, nil).GetBrewCasks()
+	if err == nil || err.Error() != "lookup failed" || casks != nil {
+		t.Fatalf("got %v, %v, want the cause", casks, err)
 	}
 }
 
@@ -140,21 +144,24 @@ func TestListErrorsAreTranslated(t *testing.T) {
 		"formulae":                          errors.New("exit status 1"),
 	}}
 	service := newTestListService(runner, nil)
-	for name, tc := range map[string]struct {
-		rows [][]string
+	_, brokenErr := service.GetBrewCasks()
+	_, failedErr := service.GetAllBrewPackages()
+	_, emptyErr := service.GetAllBrewCasks()
+	service.validateFunc = func() error { return errors.New("brew not found") }
+	_, validationErr := service.GetBrewPackages()
+	for _, tc := range []struct {
+		name string
+		err  error
 		want string
 	}{
-		"broken Homebrew": {service.GetBrewCasks(), broken.Error() + "\n\nbackend.errors.brokenHomebrew"},
-		"failed catalog":  {service.GetAllBrewPackages(), "exit status 1\n\nbackend.errors.freshInstall"},
-		"empty catalog":   {service.GetAllBrewCasks(), "backend.errors.emptyCatalog"},
+		{"broken Homebrew", brokenErr, broken.Error() + "\n\nbackend.errors.brokenHomebrew"},
+		{"failed catalog", failedErr, "exit status 1\n\nbackend.errors.freshInstall"},
+		{"empty catalog", emptyErr, "backend.errors.emptyCatalog"},
+		{"validation", validationErr, "backend.errors.validation brew not found"},
 	} {
-		if want := [][]string{{"Error", tc.want}}; !reflect.DeepEqual(tc.rows, want) {
-			t.Errorf("%s: got %v, want %v", name, tc.rows, want)
+		if tc.err == nil || tc.err.Error() != tc.want {
+			t.Errorf("%s: got %v, want %s", tc.name, tc.err, tc.want)
 		}
-	}
-	service.validateFunc = func() error { return errors.New("brew not found") }
-	if got := service.GetBrewPackages(); got[0][1] != "backend.errors.validation brew not found" {
-		t.Errorf("validation error = %v", got)
 	}
 }
 
@@ -195,7 +202,7 @@ func TestGetBrewCasks_reportsDiagnosticWhenTapIsUntrusted(t *testing.T) {
 		reported = append(reported, stderr)
 	})
 
-	service.GetBrewCasks()
+	_, _ = service.GetBrewCasks()
 
 	if len(reported) != 1 {
 		t.Fatalf("expected the failure diagnostic to be reported once, got %d", len(reported))
@@ -219,7 +226,7 @@ func TestGetBrewPackages_logsWhenInstallReasonJSONIsUnreadable(t *testing.T) {
 	var logged []string
 	service := newTestListService(runner, func(msg string) { logged = append(logged, msg) })
 
-	service.GetBrewPackages()
+	_, _ = service.GetBrewPackages()
 
 	if len(logged) == 0 {
 		t.Fatal("expected a log entry when the install-reason JSON could not be parsed")
@@ -236,8 +243,8 @@ func TestGetBrewPackages_fallsBackWhenCombinedInfoFails(t *testing.T) {
 		},
 		errs: map[string]error{"info --json=v2 --installed": errors.New("untrusted tap")},
 	}
-	pkgs := newTestListService(runner, nil).GetBrewPackages()
-	if len(pkgs) != 1 || pkgs[0][3] != "on_request" {
+	pkgs, _ := newTestListService(runner, nil).GetBrewPackages()
+	if len(pkgs) != 1 || pkgs[0].InstallReason != "on_request" {
 		t.Fatalf("expected wget with on_request via fallback, got %v", pkgs)
 	}
 }
@@ -305,4 +312,34 @@ func TestGetUntrustedTaps(t *testing.T) {
 
 func (f *fakeRunner) RunWithTimeout(_ time.Duration, args ...string) ([]byte, error) {
 	return f.Run(args...)
+}
+
+func TestGetBrewTaps(t *testing.T) {
+	runner := &fakeRunner{stdout: map[string]string{
+		"tap":                            "good/tap\nbad/tap\nold/tap\n",
+		"tap-info --installed --json=v1": `[{"name":"good/tap","trusted":true},{"name":"bad/tap","trusted":false},{"name":"old/tap"}]`,
+	}}
+	yes, no := true, false
+	want := []Tap{{Name: "good/tap", Trusted: &yes}, {Name: "bad/tap", Trusted: &no}, {Name: "old/tap"}}
+	if got, err := newTestListService(runner, nil).GetBrewTaps(); err != nil || !reflect.DeepEqual(got, want) {
+		t.Errorf("got %+v, %v, want %+v", got, err, want)
+	}
+}
+
+// A failed list must not take the others down, and the UI must never get null.
+func TestStartupDataReportsErrorsPerList(t *testing.T) {
+	runner := &fakeRunner{
+		stdout: map[string]string{"list --formula --versions": "wget 1.21\n"},
+		errs:   map[string]error{"tap": errors.New("taps failed"), "leaves": errors.New("leaves failed")},
+	}
+	data := NewStartupService(newTestListService(runner, nil), newTestOutdatedService(runner), nil).GetStartupData()
+	if len(data.Packages) != 1 || data.PackagesError != "" {
+		t.Errorf("packages = %v, %q", data.Packages, data.PackagesError)
+	}
+	if data.Taps == nil || data.TapsError != "taps failed" || data.Leaves == nil || data.LeavesError != "leaves failed" {
+		t.Errorf("data = %+v", data)
+	}
+	if data.Updatable == nil || data.UpdatableError != "" {
+		t.Errorf("updatable = %v, %q", data.Updatable, data.UpdatableError)
+	}
 }
