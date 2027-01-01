@@ -60,7 +60,7 @@ const AboutDialog: React.FC<AboutDialogProps> = ({ open, onClose, appVersion, on
                 <div className="about-content">
                     <div className="about-app-section">
                         <h1>{t("about.appName")}</h1>
-                        <p className="about-version">v{appVersion}</p>
+                        <p className="about-version">{appVersion && `v${appVersion}`}</p>
 
                         <div className="about-icon">
                             <img src={appIcon} alt="WailBrew" />

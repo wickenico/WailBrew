@@ -8,7 +8,6 @@ export {
     BrewfileEntry,
     BrewfilePreview,
     FormulaFindings,
-    NewPackagesInfo,
     SnapshotEntry,
     StartupData,
     TrendingKind,

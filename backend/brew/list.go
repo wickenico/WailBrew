@@ -99,9 +99,6 @@ func validationMessage(getBackendMsg func(string, map[string]string) string, err
 type ListService struct {
 	executor      commandRunner
 	validateFunc  func() error
-	knownPackages func() map[string]bool
-	lockKnown     func()
-	unlockKnown   func()
 	logFunc       func(string)
 	onFailure     func(string)
 	getBackendMsg func(string, map[string]string) string
@@ -110,13 +107,10 @@ type ListService struct {
 // NewListService creates a new list service. onFailure receives the diagnostic
 // text of a failed read command so the caller can classify it — for example to
 // offer the trust action when a tap is untrusted.
-func NewListService(executor commandRunner, validateFunc func() error, knownPackages func() map[string]bool, lockFunc func(), unlockFunc func(), logFunc func(string), onFailure func(string), getBackendMsg func(string, map[string]string) string) *ListService {
+func NewListService(executor commandRunner, validateFunc func() error, logFunc func(string), onFailure func(string), getBackendMsg func(string, map[string]string) string) *ListService {
 	return &ListService{
 		executor:      executor,
 		validateFunc:  validateFunc,
-		knownPackages: knownPackages,
-		lockKnown:     lockFunc,
-		unlockKnown:   unlockFunc,
 		logFunc:       logFunc,
 		onFailure:     onFailure,
 		getBackendMsg: getBackendMsg,
@@ -141,29 +135,7 @@ func (s *ListService) log(message string) {
 
 // GetAllBrewPackages retrieves all available brew packages
 func (s *ListService) GetAllBrewPackages() [][]string {
-	results := s.fetchCatalogNames("formulae")
-	if len(results) == 1 && results[0][0] == "Error" {
-		return results
-	}
-
-	// Initialize known packages on first call
-	s.lockKnown()
-	knownPkgs := s.knownPackages()
-	if len(knownPkgs) == 0 {
-		for _, entry := range results {
-			knownPkgs["formula:"+entry[0]] = true
-		}
-		// Also add casks
-		caskOutput, err := s.executor.RunStdoutOnly("casks")
-		if err == nil {
-			for _, entry := range parseNameListOutput(caskOutput) {
-				knownPkgs["cask:"+entry[0]] = true
-			}
-		}
-	}
-	s.unlockKnown()
-
-	return results
+	return s.fetchCatalogNames("formulae")
 }
 
 // GetBrewPackages retrieves the list of installed Homebrew packages

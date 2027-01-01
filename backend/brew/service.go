@@ -27,8 +27,6 @@ type Service interface {
 	GetUntrustedTaps() []string
 	GetBrewPackages() [][]string
 	GetBrewCasks() [][]string
-	GetBrewLeaves() []string
-	GetBrewTaps() [][]string
 	GetBrewTapInfo(repositoryName string) (string, error)
 
 	// Package sizes
@@ -37,12 +35,9 @@ type Service interface {
 
 	// Database operations
 	UpdateBrewDatabase() error
-	UpdateBrewDatabaseWithOutput() (string, error)
 	// GetBrewUpdateWarning explains the last `brew update` when it failed, else nil.
 	GetBrewUpdateWarning() *UpdateWarning
 	RetryFailedRefresh()
-	ParseNewPackagesFromUpdateOutput(output string) *NewPackagesInfo
-	CheckForNewPackages() (*NewPackagesInfo, error)
 
 	// Outdated packages
 	GetBrewUpdatablePackages() [][]string
@@ -102,7 +97,6 @@ type Service interface {
 	GetHomebrewVersion() (string, error)
 	CheckHomebrewUpdate() (map[string]interface{}, error)
 	UpdateHomebrew(ctx context.Context) string
-	GetHomebrewCaskVersion() (string, error)
 	GetWailbrewCaskInfo() (WailbrewCaskInfo, error)
 	ExportBrewfile(filePath string) error
 	PreviewBrewfile(filePath string) (*BrewfilePreview, error)
@@ -121,12 +115,6 @@ type Service interface {
 	// GetInstalledStateFingerprint returns a value that changes whenever the
 	// installed packages change, including changes made outside WailBrew.
 	GetInstalledStateFingerprint() string
-}
-
-// NewPackagesInfo contains information about newly discovered packages
-type NewPackagesInfo struct {
-	NewFormulae []string `json:"newFormulae"`
-	NewCasks    []string `json:"newCasks"`
 }
 
 // serviceImpl implements the Service interface
@@ -185,9 +173,6 @@ func NewService(
 	listService := NewListService(
 		executor,
 		validateFunc,
-		func() map[string]bool { return databaseService.knownPackages },
-		func() { databaseService.knownPackagesMux.Lock() },
-		func() { databaseService.knownPackagesMux.Unlock() },
 		logFunc,
 		func(stderr string) {
 			// A read failed. If Homebrew blocked it on an untrusted tap and this
@@ -324,14 +309,6 @@ func (s *serviceImpl) GetBrewCasks() [][]string {
 	return s.listService.GetBrewCasks()
 }
 
-func (s *serviceImpl) GetBrewLeaves() []string {
-	return s.listService.GetBrewLeaves()
-}
-
-func (s *serviceImpl) GetBrewTaps() [][]string {
-	return s.listService.GetBrewTaps()
-}
-
 func (s *serviceImpl) GetBrewTapInfo(repositoryName string) (string, error) {
 	return s.listService.GetBrewTapInfo(repositoryName)
 }
@@ -350,22 +327,10 @@ func (s *serviceImpl) UpdateBrewDatabase() error {
 	return s.databaseService.UpdateBrewDatabase()
 }
 
-func (s *serviceImpl) UpdateBrewDatabaseWithOutput() (string, error) {
-	return s.databaseService.UpdateBrewDatabaseWithOutput()
-}
-
 func (s *serviceImpl) RetryFailedRefresh() { s.databaseService.invalidateFailure("") }
 
 func (s *serviceImpl) GetBrewUpdateWarning() *UpdateWarning {
 	return s.databaseService.UpdateWarning()
-}
-
-func (s *serviceImpl) ParseNewPackagesFromUpdateOutput(output string) *NewPackagesInfo {
-	return s.databaseService.ParseNewPackagesFromUpdateOutput(output)
-}
-
-func (s *serviceImpl) CheckForNewPackages() (*NewPackagesInfo, error) {
-	return s.databaseService.CheckForNewPackages()
 }
 
 // Outdated package methods
@@ -871,14 +836,6 @@ func (s *serviceImpl) UpdateHomebrew(ctx context.Context) string {
 
 	s.eventEmitter.Emit("homebrewUpdateComplete", finalMessage)
 	return finalMessage
-}
-
-func (s *serviceImpl) GetHomebrewCaskVersion() (string, error) {
-	info, err := s.GetWailbrewCaskInfo()
-	if err != nil {
-		return "", err
-	}
-	return info.Version, nil
 }
 
 // WailbrewCaskInfo is what Homebrew knows about the wailbrew cask.

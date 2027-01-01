@@ -169,6 +169,8 @@ func (s quitProbeService) UpdateBrewDatabase() error {
 	return nil
 }
 
+func (quitProbeService) GetBrewUpdatablePackages() [][]string { return nil }
+
 func (s quitProbeService) GetBrewPackages() [][]string {
 	s.probe()
 	return nil
@@ -184,7 +186,7 @@ func TestOnlyMutatingOperationsNeedConfirmation(t *testing.T) {
 		{"uninstall", func(a *App) { a.RemoveBrewPackage("wget", false, false, false) }, quitAsk},
 		{"upgrade all", func(a *App) { a.UpdateAllBrewPackages("") }, quitAsk},
 		{"restore snapshot", func(a *App) { a.RestoreSnapshot("x", false) }, quitAsk},
-		{"database refresh", func(a *App) { _ = a.UpdateBrewDatabase() }, quitAllow},
+		{"database refresh", func(a *App) { a.GetBrewUpdatablePackagesWithUpdate() }, quitAllow},
 		{"list packages", func(a *App) { a.GetBrewPackages() }, quitAllow},
 	}
 	for _, tt := range tests {

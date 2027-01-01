@@ -220,7 +220,7 @@ const Sidebar: React.FC<SidebarProps> = ({
             <div className="sidebar-footer">
                 <span className="sidebar-footer-version">
                     <img src={appIcon} alt="" />
-                    WailBrew v{appVersion}
+                    WailBrew {appVersion && `v${appVersion}`}
                 </span>
                 <button type="button" onClick={onOpenAbout}>
                     {t("about.title")}

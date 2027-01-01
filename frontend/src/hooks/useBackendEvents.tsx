@@ -2,7 +2,7 @@ import { AlertTriangle } from "lucide-react";
 import { useEffect, useRef } from "react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
-import { NewPackagesToast, showAppToast, ToastCard } from "../components/AppToast";
+import { showAppToast, ToastCard } from "../components/AppToast";
 import { changeDisplaySize, type DisplaySizeChange } from "../utils/displaySize";
 import { onEvent } from "../utils/events";
 import { isXcodeLicenseError } from "../utils/xcodeLicense";
@@ -20,11 +20,9 @@ interface BackendEventOptions {
     showRestart: () => void;
     toggleShortcuts: () => void;
     openSessionLogs: () => void | Promise<void>;
-    /** "New packages" toasts only belong to the first load, not to manual refreshes. */
-    isInitialLoad: () => boolean;
 }
 
-/** Events the Go backend pushes: menu actions, tap trust, session log errors, new packages. */
+/** Events the Go backend pushes: menu actions, tap trust, session log errors. */
 export function useBackendEvents(options: BackendEventOptions) {
     const { t } = useTranslation();
     const optionsRef = useRef(options);
@@ -82,28 +80,6 @@ export function useBackendEvents(options: BackendEventOptions) {
                         action={{ label: t("toast.viewSessionLogs"), onClick: () => o().openSessionLogs() }}
                     />
                 ));
-            }),
-            onEvent("newPackagesDiscovered", (data: string) => {
-                try {
-                    const { newFormulae = [], newCasks = [] } = JSON.parse(data);
-                    const totalNew = newFormulae.length + newCasks.length;
-
-                    if (totalNew > 0 && o().isInitialLoad()) {
-                        // Dismiss any existing new packages toast to prevent duplicates
-                        toast.dismiss("newPackagesDiscovered");
-
-                        showAppToast("newPackagesDiscovered", 10000, (toastId) => (
-                            <NewPackagesToast
-                                toastId={toastId}
-                                newFormulae={newFormulae}
-                                newCasks={newCasks}
-                                onViewAll={() => o().setView("all")}
-                            />
-                        ));
-                    }
-                } catch (error) {
-                    console.error("Failed to parse new packages data:", error);
-                }
             }),
         ];
         return () => {

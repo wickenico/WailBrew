@@ -6,7 +6,6 @@ import {
     GetSessionLogEntries,
     SaveWindowGeometry,
     SetDockBadgeCount,
-    SetDockBadgeCountSync,
     SetLanguage,
 } from "../../bindings/WailBrew/app";
 import { mapToSupportedLanguage } from "../i18n/languageUtils";
@@ -79,25 +78,7 @@ export function useAppShell(updatableCount: number) {
 
     // Dock badge shows the number of updatable packages
     useEffect(() => {
-        const updateBadge = async () => {
-            console.log(`[WailBrew] Updating dock badge to: ${updatableCount}`);
-            try {
-                // Try async version first
-                await SetDockBadgeCount(updatableCount);
-                console.log("[WailBrew] Dock badge set successfully (async)");
-            } catch (err) {
-                console.error("[WailBrew] Failed to update dock badge (async):", err);
-
-                // Try sync version as fallback
-                try {
-                    await SetDockBadgeCountSync(updatableCount);
-                    console.log("[WailBrew] Dock badge set successfully (sync fallback)");
-                } catch (error_) {
-                    console.error("[WailBrew] Failed to update dock badge (sync):", error_);
-                }
-            }
-        };
-        void updateBadge();
+        SetDockBadgeCount(updatableCount).catch((err) => console.error("Failed to update dock badge:", err));
     }, [updatableCount]);
 
     const openSessionLogs = async () => {
@@ -112,7 +93,7 @@ export function useAppShell(updatableCount: number) {
     };
 
     return {
-        appVersion: loadedAppVersion ?? "0.5.0",
+        appVersion: loadedAppVersion ?? "",
         loadedAppVersion,
         showSessionLogs,
         sessionLogs,

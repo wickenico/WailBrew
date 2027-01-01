@@ -3,7 +3,6 @@ package brew
 import (
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -25,7 +24,7 @@ printf 'Updated Homebrew\n'
 	}
 
 	service := NewDatabaseService(NewExecutor(brewPath, nil, nil))
-	if _, err := service.UpdateBrewDatabaseWithOutput(); err == nil || !strings.Contains(err.Error(), "temporary network failure") {
+	if err := service.UpdateBrewDatabase(); err == nil || !strings.Contains(err.Error(), "temporary network failure") {
 		t.Fatalf("first update error = %v, want network failure", err)
 	}
 	if err := service.UpdateBrewDatabase(); err == nil || !strings.Contains(err.Error(), "temporary network failure") {
@@ -44,9 +43,8 @@ printf 'Updated Homebrew\n'
 	assertAttempts(1)
 
 	service.lastUpdateTime = time.Now().Add(-brewUpdateRetryInterval)
-	output, err := service.UpdateBrewDatabaseWithOutput()
-	if err != nil || output != "Updated Homebrew\n" {
-		t.Fatalf("retry returned (%q, %v), want successful output", output, err)
+	if err := service.UpdateBrewDatabase(); err != nil {
+		t.Fatalf("retry failed: %v", err)
 	}
 	assertAttempts(2)
 
@@ -155,54 +153,5 @@ fi
 	db.invalidateFailure("")
 	if db.lastUpdateTime.IsZero() {
 		t.Fatal("manual retry invalidated a success")
-	}
-}
-
-func TestParseNewPackagesFromUpdateOutput(t *testing.T) {
-	db := NewDatabaseService(nil)
-	for _, tt := range []struct {
-		name, output    string
-		formulae, casks []string
-	}{
-		{name: "empty output"},
-		{name: "no new packages", output: "==> Updating Homebrew...\nAlready up-to-date."},
-		{
-			name: "only new sections in output order",
-			output: `==> Updated Homebrew!
-Updated 2 taps (homebrew/core and homebrew/cask).
-==> New Formulae
-zstd: Compression utility
-
-  foo@2: Tool: second version
-==> New Casks
-visual-studio-code: Code editor
-alfred: Application launcher
-==> Outdated Formulae
-git
-==> Outdated Casks
-firefox`,
-			formulae: []string{"zstd", "foo@2"},
-			casks:    []string{"visual-studio-code", "alfred"},
-		},
-		{
-			name:     "formulae without descriptions",
-			output:   "==> New Formulae\r\n  jq  \r\n==> Deleted Formulae\r\nold-tool\r\n",
-			formulae: []string{"jq"},
-		},
-		{
-			name:   "standalone casks without trailing newline",
-			output: "==> New Casks\nwailbrew: Homebrew GUI",
-			casks:  []string{"wailbrew"},
-		},
-	} {
-		t.Run(tt.name, func(t *testing.T) {
-			got := db.ParseNewPackagesFromUpdateOutput(tt.output)
-			if got == nil || got.NewFormulae == nil || got.NewCasks == nil {
-				t.Fatalf("expected non-nil package lists, got %#v", got)
-			}
-			if !slices.Equal(got.NewFormulae, tt.formulae) || !slices.Equal(got.NewCasks, tt.casks) {
-				t.Errorf("got formulae %v, casks %v; want formulae %v, casks %v", got.NewFormulae, got.NewCasks, tt.formulae, tt.casks)
-			}
-		})
 	}
 }

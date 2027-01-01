@@ -182,12 +182,12 @@ func TestGetCaskSizesReadFailure(t *testing.T) {
 			s := NewSizeService(runner)
 			stage := filepath.Join(caskroom, "firefox", "120.0")
 			writeSizeFile(t, filepath.Join(stage, "Firefox.app", "firefox"), 1024*1024)
-			if got := s.CalculateCaskSize("firefox"); got != "Unknown" {
+			if got := s.GetPackageSizes([]string{"firefox"}, true)["firefox"]; got != "Unknown" {
 				t.Fatalf("failed lookup size = %q, want Unknown", got)
 			}
 			runner.errs[tc.failing] = nil
 			runner.stdout[command] = fmt.Sprintf(`{"casks":[{"token":"firefox","full_token":"firefox","installed":"120.0","artifacts":[{"app":["Firefox.app"],"target":%q}]}]}`, filepath.Join(stage, "Firefox.app"))
-			if got := s.CalculateCaskSize("firefox"); got == "Unknown" {
+			if got := s.GetPackageSizes([]string{"firefox"}, true)["firefox"]; got == "Unknown" {
 				t.Fatal("failed lookup prevented a later measurement")
 			}
 		})
@@ -204,7 +204,7 @@ func TestCaskSizeBrewPrefix(t *testing.T) {
 		"info --json=v2 --installed": fmt.Sprintf(`{"casks":[{"token":"firefox","full_token":"firefox","installed":"120.0","artifacts":[{"app":["Firefox.app"],"target":%q}]}]}`, app),
 	}}
 	s := NewSizeService(runner)
-	if got := s.CalculateCaskSize("firefox"); got == "Unknown" {
+	if got := s.GetPackageSizes([]string{"firefox"}, true)["firefox"]; got == "Unknown" {
 		t.Fatal("size lookup did not use Homebrew's Caskroom")
 	}
 }
@@ -227,7 +227,7 @@ func TestCaskSizeWithoutTargets(t *testing.T) {
 			}}
 			s := NewSizeService(runner)
 			writeSizeFile(t, filepath.Join(caskroom, "firefox", "120.0", "metadata"), 1)
-			if got := s.CalculateCaskSize("firefox"); got != "Unknown" {
+			if got := s.GetPackageSizes([]string{"firefox"}, true)["firefox"]; got != "Unknown" {
 				t.Fatalf("size without installed targets = %q, want Unknown", got)
 			}
 		})

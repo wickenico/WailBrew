@@ -10,7 +10,6 @@ export {
     BrewLocationSuggestion,
     BrewfilePreview,
     DeepLink,
-    NewPackagesInfo,
     SnapshotEntry,
     StartupData,
     UpdateInfo

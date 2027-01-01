@@ -11,9 +11,6 @@ type SetEntries = Dispatch<SetStateAction<PackageEntry[]>>;
 /** How long the dev-only loading timer stays visible after the load ends. */
 const LOADING_TIMER_LINGER_MS = 5000;
 
-/** Window in which backend events (e.g. "new packages") still count as part of the initial load. */
-const INITIAL_LOAD_GRACE_MS = 3000;
-
 interface StartupDataOptions {
     setPackages: SetEntries;
     setCasks: SetEntries;
@@ -34,7 +31,6 @@ interface StartupDataOptions {
     checkInitialUpdates: () => Promise<void>;
     startBackgroundChecks: () => void;
     stopBackgroundChecks: () => void;
-    markInitialLoadDone: () => void;
 }
 
 /**
@@ -91,9 +87,6 @@ export function useStartupData(options: StartupDataOptions) {
 
                 o().setLoading(false);
                 lingerLoadingTimer();
-
-                // Mark initial load as complete after a short delay to allow backend events to fire
-                setTimeout(() => o().markInitialLoadDone(), INITIAL_LOAD_GRACE_MS);
 
                 loadSizesInBackground({
                     packages: parsed.packages,

@@ -321,7 +321,6 @@ const WailBrewApp = () => {
     const [showAbout, setShowAbout] = useState<boolean>(false);
     const [showUpdate, setShowUpdate] = useState<boolean>(false);
     const [showRestart, setShowRestart] = useState<boolean>(false);
-    const isInitialLoad = useRef<boolean>(true);
 
     // Loading timer for development (DEV only — isolated to LoadingTimer component)
     const [loadingStartTime, setLoadingStartTime] = useState<number | null>(null);
@@ -376,9 +375,6 @@ const WailBrewApp = () => {
         checkInitialUpdates: background.checkInitialUpdates,
         startBackgroundChecks: background.start,
         stopBackgroundChecks: background.stop,
-        markInitialLoadDone: () => {
-            isInitialLoad.current = false;
-        },
     });
 
     // Homebrew-managed services (list loads lazily when the view opens)
@@ -600,7 +596,6 @@ const WailBrewApp = () => {
         showRestart: () => setShowRestart(true),
         toggleShortcuts,
         openSessionLogs,
-        isInitialLoad: () => isInitialLoad.current,
     });
 
     // Settings is a temporary view: keep the previous page's search when

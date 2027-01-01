@@ -306,42 +306,6 @@ export class FormulaFindings {
 }
 
 /**
- * NewPackagesInfo contains information about newly discovered packages
- */
-export class NewPackagesInfo {
-    "newFormulae": string[];
-    "newCasks": string[];
-
-    /** Creates a new NewPackagesInfo instance. */
-    constructor($$source: Partial<NewPackagesInfo> = {}) {
-        if (!("newFormulae" in $$source)) {
-            this["newFormulae"] = [];
-        }
-        if (!("newCasks" in $$source)) {
-            this["newCasks"] = [];
-        }
-
-        Object.assign(this, $$source);
-    }
-
-    /**
-     * Creates a new NewPackagesInfo instance from a string or object.
-     */
-    static createFrom($$source: any = {}): NewPackagesInfo {
-        const $$createField0_0 = $$createType4;
-        const $$createField1_0 = $$createType4;
-        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
-        if ("newFormulae" in $$parsedSource) {
-            $$parsedSource["newFormulae"] = $$createField0_0($$parsedSource["newFormulae"]);
-        }
-        if ("newCasks" in $$parsedSource) {
-            $$parsedSource["newCasks"] = $$createField1_0($$parsedSource["newCasks"]);
-        }
-        return new NewPackagesInfo($$parsedSource as Partial<NewPackagesInfo>);
-    }
-}
-
-/**
  * SnapshotEntry describes one saved Brewfile snapshot.
  */
 export class SnapshotEntry {

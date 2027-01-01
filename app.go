@@ -69,9 +69,6 @@ type UpdateInfo struct {
 	ReleaseURL string `json:"releaseUrl"`
 }
 
-// NewPackagesInfo contains information about newly discovered packages
-type NewPackagesInfo = brew.NewPackagesInfo
-
 // Config represents the application configuration (see config.GetConfigPath for location)
 type Config = config.Config
 
@@ -488,19 +485,6 @@ func (a *App) SetLanguage(language string) {
 	}
 }
 
-// GetCurrentLanguage returns the current language
-func (a *App) GetCurrentLanguage() string {
-	return a.currentLanguage
-}
-
-// GetSessionLogs returns all session logs as a string
-func (a *App) GetSessionLogs() string {
-	if a.sessionLogManager != nil {
-		return a.sessionLogManager.Get()
-	}
-	return ""
-}
-
 // GetSessionLogEntries returns the individual session log entries so the
 // frontend can display and copy each logged command on its own.
 func (a *App) GetSessionLogEntries() []string {
@@ -605,14 +589,6 @@ func (a *App) GetBrewCasks() [][]string {
 	return a.brewService.GetBrewCasks()
 }
 
-func (a *App) GetBrewLeaves() []string {
-	return a.brewService.GetBrewLeaves()
-}
-
-func (a *App) GetBrewTaps() [][]string {
-	return a.brewService.GetBrewTaps()
-}
-
 func (a *App) GetBrewTapInfo(repositoryName string) (string, error) {
 	return a.brewService.GetBrewTapInfo(repositoryName)
 }
@@ -625,25 +601,7 @@ func (a *App) GetBrewCaskSizes(caskNames []string) map[string]string {
 	return a.brewService.GetBrewCaskSizes(caskNames)
 }
 
-func (a *App) UpdateBrewDatabase() error {
-	return a.brewService.UpdateBrewDatabase()
-}
-
-func (a *App) UpdateBrewDatabaseWithOutput() (string, error) {
-	return a.brewService.UpdateBrewDatabaseWithOutput()
-}
-
-func (a *App) ParseNewPackagesFromUpdateOutput(output string) *NewPackagesInfo {
-	return a.brewService.ParseNewPackagesFromUpdateOutput(output)
-}
-
-func (a *App) CheckForNewPackages() (*NewPackagesInfo, error) {
-	return a.brewService.CheckForNewPackages()
-}
-
 func (a *App) GetBrewUpdatablePackages() [][]string {
-	// Note: Database update is now handled separately via GetStartupDataWithUpdate
-	// or UpdateBrewDatabase to avoid redundant calls during startup
 	return a.brewService.GetBrewUpdatablePackages()
 }
 
@@ -658,50 +616,7 @@ func (a *App) GetBrewUpdatablePackagesWithUpdate() [][]string {
 		a.eventEmitter.Emit("brewUpdatePending", "")
 	}
 	// Update the formula database first to get latest information
-	updateOutput, err := a.brewService.UpdateBrewDatabaseWithOutput()
-	// DISABLED: New packages detection and toast notification disabled
-	// Detection logic commented out to avoid unnecessary work
-	/*
-		var newPackages *NewPackagesInfo
-		var shouldEmitEvent bool
-
-		// Maximum number of "new" packages to consider as a legitimate update
-		// If more than this, it's likely a fresh database sync (first run) rather than actual new packages
-		const maxReasonableNewPackages = 100
-
-		if err == nil && updateOutput != "" {
-			// Try to detect new packages from update output
-			newPackages = a.brewService.ParseNewPackagesFromUpdateOutput(updateOutput)
-			totalNew := len(newPackages.NewFormulae) + len(newPackages.NewCasks)
-			// Only emit event if there are new packages AND it's not an unreasonably large number
-			// (which would indicate a fresh database sync rather than actual new packages)
-			if totalNew > 0 && totalNew <= maxReasonableNewPackages {
-				shouldEmitEvent = true
-			}
-		} else {
-			// Fallback: try to detect new packages by comparing current list
-			detectedPackages, err := a.brewService.CheckForNewPackages()
-			if err == nil {
-				totalNew := len(detectedPackages.NewFormulae) + len(detectedPackages.NewCasks)
-				if totalNew > 0 && totalNew <= maxReasonableNewPackages {
-					newPackages = detectedPackages
-					shouldEmitEvent = true
-				}
-			}
-		}
-
-		// Emit event only once if new packages were discovered
-		if shouldEmitEvent && newPackages != nil && a.wailsApp != nil {
-			eventData := map[string]interface{}{
-				"newFormulae": newPackages.NewFormulae,
-				"newCasks":    newPackages.NewCasks,
-			}
-			jsonData, _ := json.Marshal(eventData)
-			a.wailsApp.Event.Emit("newPackagesDiscovered", string(jsonData))
-		}
-	*/
-	_ = updateOutput // Suppress unused variable warning
-	_ = err          // Reported via the brewUpdateWarning event instead
+	_ = a.brewService.UpdateBrewDatabase() // reported by emitUpdateWarning
 
 	packages := a.brewService.GetBrewUpdatablePackages()
 	a.emitUpdateWarning()
@@ -987,10 +902,6 @@ func (a *App) CheckHomebrewUpdate() (map[string]interface{}, error) {
 func (a *App) UpdateHomebrew() string {
 	defer a.quitGuard.begin()()
 	return a.brewService.UpdateHomebrew(a.ctx)
-}
-
-func (a *App) GetHomebrewCaskVersion() (string, error) {
-	return a.brewService.GetHomebrewCaskVersion()
 }
 
 func (a *App) ExportBrewfile(filePath string) error {
@@ -1296,11 +1207,6 @@ func (a *App) SetProxy(proxy string) error {
 		return fmt.Errorf("failed to save config: %v", err)
 	}
 
-	// Update brew executor with new environment
-	if a.brewExecutor != nil {
-		a.brewExecutor = brew.NewExecutor(a.brewPath, a.getBrewEnv(), a.appendSessionLog)
-	}
-
 	return nil
 }
 
@@ -1509,11 +1415,6 @@ func (a *App) SetCaskAppDir(appDir string) error {
 		return fmt.Errorf("failed to save config: %v", err)
 	}
 
-	// Update brew executor with new environment
-	if a.brewExecutor != nil {
-		a.brewExecutor = brew.NewExecutor(a.brewPath, a.getBrewEnv(), a.appendSessionLog)
-	}
-
 	return nil
 }
 
@@ -1557,11 +1458,6 @@ func (a *App) SetCustomCaskOpts(opts string) error {
 		c.CustomCaskOpts = strings.TrimSpace(opts)
 	}); err != nil {
 		return fmt.Errorf("failed to save config: %v", err)
-	}
-
-	// Update brew executor with new environment
-	if a.brewExecutor != nil {
-		a.brewExecutor = brew.NewExecutor(a.brewPath, a.getBrewEnv(), a.appendSessionLog)
 	}
 
 	return nil
@@ -1825,29 +1721,10 @@ func (a *App) RestartApp() error {
 
 // DOCK OPERATIONS - macOS-specific
 
-// SetDockBadge sets the macOS dock badge with the given label
-// Pass an empty string to clear the badge
-func (a *App) SetDockBadge(label string) {
-	system.SetDockBadge(label)
-}
-
 // SetDockBadgeCount sets the macOS dock badge with a numeric count and shows
 // the same count in the menu bar
 // Pass 0 to clear the badge
 func (a *App) SetDockBadgeCount(count int) {
 	system.SetDockBadgeCount(count)
-	a.setTrayCount(count)
-}
-
-// SetDockBadgeSync sets the macOS dock badge synchronously (for testing)
-// Pass an empty string to clear the badge
-func (a *App) SetDockBadgeSync(label string) {
-	system.SetDockBadgeSync(label)
-}
-
-// SetDockBadgeCountSync sets the macOS dock badge with a numeric count synchronously
-// Pass 0 to clear the badge
-func (a *App) SetDockBadgeCountSync(count int) {
-	system.SetDockBadgeCountSync(count)
 	a.setTrayCount(count)
 }

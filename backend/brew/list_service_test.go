@@ -171,8 +171,6 @@ func newTestListServiceWithFailureHook(runner commandRunner, logFunc func(string
 	}
 	return NewListService(runner,
 		func() error { return nil },
-		func() map[string]bool { return map[string]bool{} },
-		func() {}, func() {},
 		logFunc, onFailure, testBackendMsg)
 }
 
@@ -268,7 +266,7 @@ func TestGetTapTrustMap_parsesOutputWhenTapInfoExitsNonZero(t *testing.T) {
 			`{"name":"mongodb/brew","installed":true,"trusted":true}]`,
 		err: errors.New("exit status 1"),
 	}
-	service := NewListService(runner, nil, nil, nil, nil, nil, nil, nil)
+	service := NewListService(runner, nil, nil, nil, nil)
 
 	got := service.getTapTrustMap()
 	want := map[string]bool{"hashicorp/tap": false, "mongodb/brew": true}
@@ -279,7 +277,7 @@ func TestGetTapTrustMap_parsesOutputWhenTapInfoExitsNonZero(t *testing.T) {
 
 func TestGetTapTrustMap_emptyWhenTapInfoFailsWithoutOutput(t *testing.T) {
 	runner := &failingOutputRunner{err: errors.New("exit status 1")}
-	service := NewListService(runner, nil, nil, nil, nil, nil, nil, nil)
+	service := NewListService(runner, nil, nil, nil, nil)
 
 	if got := service.getTapTrustMap(); len(got) != 0 {
 		t.Fatalf("getTapTrustMap() = %v, want empty map", got)

@@ -71,7 +71,6 @@ it("makes local packages usable while the first update check is still blocked, i
                 checkInitialUpdates: background.checkInitialUpdates,
                 startBackgroundChecks: background.start,
                 stopBackgroundChecks: background.stop,
-                markInitialLoadDone: noop,
             });
             return { packages, updatable, loading, error, pending, background };
         },

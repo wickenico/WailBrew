@@ -94,7 +94,7 @@ func (s *StartupService) GetStartupDataWithUpdate() *StartupData {
 	go func() {
 		defer wg.Done()
 		// Update database - errors are ignored as we can still show current data
-		_, _ = s.databaseService.UpdateBrewDatabaseWithOutput()
+		_ = s.databaseService.UpdateBrewDatabase()
 	}()
 
 	// Fetch other data in parallel (these don't require fresh database)

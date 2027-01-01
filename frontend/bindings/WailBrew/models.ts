@@ -92,16 +92,6 @@ export class DeepLink {
 }
 
 /**
- * NewPackagesInfo contains information about newly discovered packages
- */
-export const NewPackagesInfo = brew$0.NewPackagesInfo;
-
-/**
- * NewPackagesInfo contains information about newly discovered packages
- */
-export type NewPackagesInfo = brew$0.NewPackagesInfo;
-
-/**
  * SnapshotEntry describes one saved Brewfile snapshot, exposed to the
  * frontend for the Snapshots view.
  */

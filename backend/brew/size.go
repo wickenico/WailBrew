@@ -149,12 +149,6 @@ func (s *SizeService) CalculateFormulaSize(formulaName string) string {
 	return s.duSize(cellarPath)
 }
 
-// CalculateCaskSize calculates the disk size of an installed cask.
-// Results are cached by path to avoid redundant du subprocess calls.
-func (s *SizeService) CalculateCaskSize(caskName string) string {
-	return s.duSize(s.installedCaskPaths()[caskName]...)
-}
-
 // cellarPath returns the Cellar path of a formula.
 func (s *SizeService) cellarPath(formulaName string) string {
 	cellar := s.cellarDir()

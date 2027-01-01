@@ -91,7 +91,6 @@ it("only suppresses refresh log alerts where the inline warning is shown", async
         showRestart: vi.fn(),
         toggleShortcuts: vi.fn(),
         openSessionLogs: vi.fn(),
-        isInitialLoad: () => false,
     };
     const { rerender } = renderHook((inOutdatedView: boolean) => useBackendEvents({ ...options, inOutdatedView }), {
         initialProps: true,

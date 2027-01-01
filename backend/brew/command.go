@@ -68,8 +68,8 @@ func BuildUpgradeArgs(name string, isCask bool, outdatedFlag string, force bool)
 
 // BuildUpgradeSelectedArgs builds the arguments for upgrading an explicit list
 // of packages of one type. Formulae and casks are upgraded in separate runs so
-// the casks can carry --cask. No greedy flag is passed here: casks that need it
-// are retried individually via BuildUpgradeArgs.
+// the casks can carry --cask. No greedy flag is needed: Homebrew also upgrades
+// auto-updating casks when they are named.
 func BuildUpgradeSelectedArgs(names []string, isCask bool) []string {
 	args := []string{"upgrade"}
 	if isCask {
