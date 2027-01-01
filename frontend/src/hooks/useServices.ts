@@ -20,19 +20,19 @@ const BOOTSTRAP_FAILURE =
 interface ServicesOptions {
     /** True while the services view is open and the app has finished loading; triggers the lazy load. */
     active: boolean;
-    setError: (message: string) => void;
 }
 
 /**
  * Homebrew-managed services (`brew services`): the lazily loaded list, the
  * selection, the info dialog, and start/stop/restart/run with live output.
  */
-export function useServices({ active, setError }: ServicesOptions) {
+export function useServices({ active }: ServicesOptions) {
     const { t } = useTranslation();
     const listeners = useOperationListeners();
 
     const [services, setServices] = useState<ServiceEntry[]>([]);
     const [servicesLoaded, setServicesLoaded] = useState(false);
+    const [servicesError, setServicesError] = useState("");
     const [loadingServices, setLoadingServices] = useState(false);
     const [selectedService, setSelectedService] = useState<ServiceEntry | null>(null);
     const [serviceActionLogs, setServiceActionLogs] = useState<string | null>(null);
@@ -46,9 +46,10 @@ export function useServices({ active, setError }: ServicesOptions) {
         setLoadingServices(true);
         try {
             setServices(await GetBrewServices());
+            setServicesError("");
         } catch (err) {
             console.error("Error loading services:", err);
-            setError(errorMessage(err));
+            setServicesError(errorMessage(err));
             setServices([]);
         } finally {
             // A failed load is not repeated until the next refresh.
@@ -72,6 +73,7 @@ export function useServices({ active, setError }: ServicesOptions) {
     /** Forget the list so the next visit reloads it (e.g. after a full refresh). */
     const resetServices = useCallback(() => {
         setServices([]);
+        setServicesError("");
         setServicesLoaded(false);
     }, []);
 
@@ -178,6 +180,7 @@ export function useServices({ active, setError }: ServicesOptions) {
         dialogOpen: Boolean(serviceActionLogs !== null || showServiceInfo),
         serviceActionStatus: listeners.status,
         services,
+        servicesError,
         loadingServices,
         selectedService,
         serviceActionLogs,

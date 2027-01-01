@@ -16,7 +16,6 @@ interface CatalogOptions {
     view: string;
     /** The initial startup (which runs brew update) must finish before the catalogs are queried. */
     startupLoading: boolean;
-    setError: (message: string) => void;
 }
 
 /** The names the catalog lists installed packages under. Without them the catalog still loads, unmarked. */
@@ -37,7 +36,7 @@ const catalogEntries = (names: string[], installed: Set<string>): PackageEntry[]
  * Wait for the initial startup to complete first: otherwise the API cache may not be
  * populated yet on a fresh Homebrew installation, resulting in an empty list.
  */
-export function useCatalogs({ view, startupLoading, setError }: CatalogOptions) {
+export function useCatalogs({ view, startupLoading }: CatalogOptions) {
     const { t } = useTranslation();
     const [allPackages, setAllPackages] = useState<PackageEntry[]>([]);
     const [allPackagesLoaded, setAllPackagesLoaded] = useState(false);
@@ -48,8 +47,8 @@ export function useCatalogs({ view, startupLoading, setError }: CatalogOptions) 
     // A failed load is not retried automatically while its view stays open:
     // the effects below would otherwise reload in an endless loop (#597).
     // Opening the view again or refreshing tries again.
-    const [allPackagesFailed, setAllPackagesFailed] = useState(false);
-    const [allCasksFailed, setAllCasksFailed] = useState(false);
+    const [allPackagesError, setAllPackagesError] = useState("");
+    const [allCasksError, setAllCasksError] = useState("");
     // Taps whose packages Homebrew leaves out of the catalog views until trusted.
     const [untrustedTaps, setUntrustedTaps] = useState<string[]>([]);
 
@@ -74,13 +73,12 @@ export function useCatalogs({ view, startupLoading, setError }: CatalogOptions) 
             ]);
             setAllPackages(catalogEntries(all, installed));
             setAllPackagesLoaded(true);
-            setAllPackagesFailed(false);
+            setAllPackagesError("");
         } catch (err) {
             console.error("Error loading all packages:", err);
-            setError(`${t("errors.failedAllPackages")}: ${errorMessage(err)}`);
+            setAllPackagesError(`${t("errors.failedAllPackages")}: ${errorMessage(err)}`);
             setAllPackages([]);
             setAllPackagesLoaded(false);
-            setAllPackagesFailed(true);
         } finally {
             setLoadingAllPackages(false);
         }
@@ -98,13 +96,12 @@ export function useCatalogs({ view, startupLoading, setError }: CatalogOptions) 
             ]);
             setAllCasksAll(catalogEntries(all, installed).map((cask) => ({ ...cask, isCask: true })));
             setAllCasksLoaded(true);
-            setAllCasksFailed(false);
+            setAllCasksError("");
         } catch (err) {
             console.error("Error loading all casks:", err);
-            setError(`${t("errors.failedAllCasks")}: ${errorMessage(err)}`);
+            setAllCasksError(`${t("errors.failedAllCasks")}: ${errorMessage(err)}`);
             setAllCasksAll([]);
             setAllCasksLoaded(false);
-            setAllCasksFailed(true);
         } finally {
             setLoadingAllCasks(false);
         }
@@ -112,22 +109,22 @@ export function useCatalogs({ view, startupLoading, setError }: CatalogOptions) 
 
     // biome-ignore lint/correctness/useExhaustiveDependencies: loaders are recreated every render
     useEffect(() => {
-        if (view === "all" && !startupLoading && !allPackagesLoaded && !loadingAllPackages && !allPackagesFailed) {
+        if (view === "all" && !startupLoading && !allPackagesLoaded && !loadingAllPackages && !allPackagesError) {
             void loadAllPackages();
         }
-    }, [view, startupLoading, allPackagesLoaded, loadingAllPackages, allPackagesFailed]);
+    }, [view, startupLoading, allPackagesLoaded, loadingAllPackages, allPackagesError]);
 
     // biome-ignore lint/correctness/useExhaustiveDependencies: loaders are recreated every render
     useEffect(() => {
-        if (view === "allCasks" && !startupLoading && !allCasksLoaded && !loadingAllCasks && !allCasksFailed) {
+        if (view === "allCasks" && !startupLoading && !allCasksLoaded && !loadingAllCasks && !allCasksError) {
             void loadAllCasks();
         }
-    }, [view, startupLoading, allCasksLoaded, loadingAllCasks, allCasksFailed]);
+    }, [view, startupLoading, allCasksLoaded, loadingAllCasks, allCasksError]);
 
     // Leaving a catalog view allows the next visit to try again.
     useEffect(() => {
-        if (view !== "all") setAllPackagesFailed(false);
-        if (view !== "allCasks") setAllCasksFailed(false);
+        if (view !== "all") setAllPackagesError("");
+        if (view !== "allCasks") setAllCasksError("");
     }, [view]);
 
     /** Forget both catalogs, e.g. when Homebrew's location changes. */
@@ -136,16 +133,16 @@ export function useCatalogs({ view, startupLoading, setError }: CatalogOptions) 
         setAllPackagesLoaded(false);
         setAllCasksAll([]);
         setAllCasksLoaded(false);
-        setAllPackagesFailed(false);
-        setAllCasksFailed(false);
+        setAllPackagesError("");
+        setAllCasksError("");
     };
 
     /** Load both catalogs again, keeping the current rows on screen meanwhile. */
     const reloadCatalogs = () => {
         setAllPackagesLoaded(false);
         setAllCasksLoaded(false);
-        setAllPackagesFailed(false);
-        setAllCasksFailed(false);
+        setAllPackagesError("");
+        setAllCasksError("");
     };
 
     return {
@@ -153,10 +150,12 @@ export function useCatalogs({ view, startupLoading, setError }: CatalogOptions) 
         setAllPackages,
         allPackagesLoaded,
         loadingAllPackages,
+        allPackagesError,
         allCasksAll,
         setAllCasksAll,
         allCasksLoaded,
         loadingAllCasks,
+        allCasksError,
         untrustedTaps,
         loadAllPackages,
         loadAllCasks,

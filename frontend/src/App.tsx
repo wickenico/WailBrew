@@ -131,7 +131,7 @@ const WailBrewApp = () => {
     const { hasXcodeLicenseError, clearXcodeLicenseError } = useXcodeLicenseError();
     const brewLocation = useBrewLocation({ setError, refreshPackages: () => handleRefreshPackages() });
     const updateWarning = useUpdateWarning();
-    const catalogs = useCatalogs({ view, startupLoading: loading, setError });
+    const catalogs = useCatalogs({ view, startupLoading: loading });
     const { allPackages, allCasksAll } = catalogs;
     const favorites = useFavoritesAndPins({
         updatablePackages,
@@ -215,7 +215,7 @@ const WailBrewApp = () => {
     });
 
     // Homebrew-managed services (list loads lazily when the view opens)
-    const services = useServices({ active: view === "services" && !loading, setError });
+    const services = useServices({ active: view === "services" && !loading });
 
     // Repositories (taps): selection, tap/untap flows and info dialog
     const taps = useTaps({
@@ -655,7 +655,7 @@ const WailBrewApp = () => {
                             footerKey="footers.allFormulas"
                             columns={ALL_PACKAGES_COLUMNS}
                             loading={loading || catalogs.loadingAllPackages}
-                            errors={[error]}
+                            errors={[error, catalogs.allPackagesError]}
                             withCards
                             refresh={{
                                 onClick: catalogs.loadAllPackages,
@@ -673,7 +673,7 @@ const WailBrewApp = () => {
                             footerKey="footers.allCasks"
                             columns={ALL_PACKAGES_COLUMNS}
                             loading={loading || catalogs.loadingAllCasks}
-                            errors={[error]}
+                            errors={[error, catalogs.allCasksError]}
                             withCards
                             refresh={{
                                 onClick: catalogs.loadAllCasks,
@@ -739,7 +739,7 @@ const WailBrewApp = () => {
                             }
                             searchQuery={searchQuery}
                             onSearchChange={setSearchQuery}
-                            errors={[error]}
+                            errors={[error, services.servicesError]}
                             content={
                                 <ServicesTable
                                     services={services.services.filter(matchesSearch)}

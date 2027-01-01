@@ -77,4 +77,13 @@ describe("App", () => {
         // The lists are read again, as more packages are visible now
         await waitFor(() => expect(app.GetStartupData).toHaveBeenCalled());
     });
+
+    it("shows a failed services list only in the services view", async () => {
+        vi.mocked(app.GetBrewServices).mockRejectedValue(new Error("services are broken"));
+        await renderApp();
+        await act(() => emit("setView", "services"));
+        await screen.findByText("services are broken");
+        await act(() => emit("setView", "installed"));
+        expect(screen.queryByText("services are broken")).toBeNull();
+    });
 });

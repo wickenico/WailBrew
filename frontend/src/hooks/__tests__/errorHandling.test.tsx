@@ -38,7 +38,7 @@ describe("error handling", () => {
         try {
             vi.mocked(GetBrewServiceInfo).mockRejectedValue(new Error("offline"));
             vi.mocked(GetBrewTapInfo).mockRejectedValue({ message: "offline" });
-            const services = renderHook(() => useServices({ active: false, setError: vi.fn() }));
+            const services = renderHook(() => useServices({ active: false }));
             const taps = renderHook(() =>
                 useTaps({
                     refreshPackages: vi.fn(),
@@ -125,13 +125,11 @@ describe("error handling", () => {
         vi.mocked(GetAllBrewPackages).mockRejectedValue(new Error("offline"));
         vi.mocked(GetBrewPackages).mockResolvedValue([]);
         vi.mocked(GetUntrustedTaps).mockResolvedValue([]);
-        const setError = vi.fn();
-        renderHook(() => useCatalogs({ view: "all", startupLoading: false, setError }));
+        const { result } = renderHook(() => useCatalogs({ view: "all", startupLoading: false }));
 
-        await waitFor(() => expect(setError).toHaveBeenCalled());
+        await waitFor(() => expect(result.current.allPackagesError).toContain("offline"));
         await new Promise((resolve) => setTimeout(resolve, 50));
         expect(GetAllBrewPackages).toHaveBeenCalledTimes(1);
-        expect(setError.mock.calls[0][0]).toContain("offline");
     });
 });
 
