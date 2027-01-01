@@ -1193,6 +1193,10 @@ var validLandingTabs = map[string]bool{
 	"doctor":       true,
 	"cleanup":      true,
 	"security":     true,
+	"trending":     true,
+	"adoptable":    true,
+	"services":     true,
+	"snapshots":    true,
 }
 
 func (a *App) GetLandingTab() string {
