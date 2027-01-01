@@ -817,17 +817,17 @@ func (s *serviceImpl) UpdateHomebrew(ctx context.Context) string {
 	case phaseStdoutPipe:
 		errorMsg := s.getBackendMsg("backend.errors.creatingPipe", map[string]string{"error": err.Error()})
 		s.eventEmitter.Emit("homebrewUpdateProgress", errorMsg)
-		s.eventEmitter.Emit("homebrewUpdateComplete", errorMsg)
+		s.eventEmitter.Emit("homebrewUpdateComplete", outcome(failed, errorMsg))
 		return errorMsg
 	case phaseStderrPipe:
 		errorMsg := s.getBackendMsg("backend.errors.creatingErrorPipe", map[string]string{"error": err.Error()})
 		s.eventEmitter.Emit("homebrewUpdateProgress", errorMsg)
-		s.eventEmitter.Emit("homebrewUpdateComplete", errorMsg)
+		s.eventEmitter.Emit("homebrewUpdateComplete", outcome(failed, errorMsg))
 		return errorMsg
 	case phaseStart:
 		errorMsg := s.getBackendMsg("backend.errors.startingHomebrewUpdate", map[string]string{"error": err.Error()})
 		s.eventEmitter.Emit("homebrewUpdateProgress", errorMsg)
-		s.eventEmitter.Emit("homebrewUpdateComplete", errorMsg)
+		s.eventEmitter.Emit("homebrewUpdateComplete", outcome(failed, errorMsg))
 		return errorMsg
 	}
 
@@ -838,7 +838,7 @@ func (s *serviceImpl) UpdateHomebrew(ctx context.Context) string {
 		finalMessage = s.getBackendMsg("backend.homebrewUpdate.success", map[string]string{})
 	}
 
-	s.eventEmitter.Emit("homebrewUpdateComplete", finalMessage)
+	s.eventEmitter.Emit("homebrewUpdateComplete", outcome(statusFor(err), finalMessage))
 	return finalMessage
 }
 

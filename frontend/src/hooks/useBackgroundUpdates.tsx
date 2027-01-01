@@ -1,7 +1,12 @@
 import { RefreshCw } from "lucide-react";
 import { type Dispatch, type SetStateAction, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { GetBrewUpdatablePackagesWithUpdate, GetKeepInMenuBar } from "../../bindings/WailBrew/app";
+import {
+    GetBrewUpdatablePackagesWithUpdate,
+    GetKeepInMenuBar,
+    GetNotificationSettings,
+    NotifyNewUpdates,
+} from "../../bindings/WailBrew/app";
 import { showAppToast, ToastCard } from "../components/AppToast";
 import type { PackageEntry } from "../types";
 import { errorMessage } from "../utils/errors";
@@ -11,13 +16,29 @@ const CHECK_INTERVAL_MS = 15 * 60 * 1000;
 
 const outdatedKey = (pkg: PackageEntry) => `${pkg.isCask ? "cask" : "formula"}:${packageTarget(pkg)}`;
 
-/** With "keep running in menu bar" the count next to the icon must stay current without a visible window. */
+const MAX_NOTIFIED_NAMES = 3;
+
+/**
+ * Without a visible window, checks are only useful for the count next to the
+ * menu bar icon ("keep running in menu bar") and for update notifications.
+ */
 async function checksWhileHidden(): Promise<boolean> {
     try {
-        return await GetKeepInMenuBar();
+        if (await GetKeepInMenuBar()) return true;
+        const notifications = await GetNotificationSettings();
+        return notifications.enabled && notifications.updates;
     } catch (error) {
-        console.error("Failed to get keep-in-menu-bar setting:", error);
+        console.error("Failed to get settings for background checks:", error);
         return false;
+    }
+}
+
+/** A failed notification must not make the check itself look failed. */
+async function notifyNewUpdates(title: string, body: string) {
+    try {
+        await NotifyNewUpdates(title, body);
+    } catch (error) {
+        console.error("Failed to send a notification:", error);
     }
 }
 
@@ -69,18 +90,24 @@ export function useBackgroundUpdates(options: BackgroundUpdateOptions) {
                 // Use the "with update" version to ensure fresh data for background checks
                 const entries = updatablePackageEntries(await GetBrewUpdatablePackagesWithUpdate());
                 const known = knownOutdated.current && new Set(knownOutdated.current.map(outdatedKey));
-                const newCount = known ? entries.filter((pkg) => !known.has(outdatedKey(pkg))).length : 0;
+                const newPackages = known ? entries.filter((pkg) => !known.has(outdatedKey(pkg))) : [];
+                const newCount = newPackages.length;
 
                 setUpdatablePackages((previous) => carryOverSizes(previous, entries).entries);
                 setUpdatableError("");
 
-                // Show a toast only when new outdated packages are discovered
+                // Tell the user only when new outdated packages are discovered
                 if (!initial && newCount > 0) {
+                    const title = t("toast.newOutdatedPackages", { count: newCount });
+                    const names = newPackages.slice(0, MAX_NOTIFIED_NAMES).map((pkg) => pkg.name);
+                    if (newCount > names.length) names.push(t("toast.andMore", { count: newCount - names.length }));
+                    // The backend skips this while the window is in front: the toast is enough then.
+                    void notifyNewUpdates(title, names.join(", "));
                     showAppToast("startup-outdated-discovered", 8000, (toastId) => (
                         <ToastCard
                             toastId={toastId}
                             icon={<RefreshCw size={20} color="var(--accent)" />}
-                            title={t("toast.newOutdatedPackages", { count: newCount })}
+                            title={title}
                             action={{ label: t("toast.viewOutdated"), onClick: onViewOutdated }}
                         />
                     ));

@@ -1049,6 +1049,26 @@
         "hint": "Argomenti aggiuntivi per il comando 'brew outdated'. Esempi: --verbose, --formula, --cask. Verranno aggiunti all’opzione di rilevamento configurata sopra nell’interfaccia.",
         "preview": "Nuovi argomenti"
       }
+    },
+    "notifications": {
+      "heading": "Notifiche",
+      "enabled": {
+        "title": "Notifiche di macOS",
+        "description": "Ti avvisa quando WailBrew non è in primo piano."
+      },
+      "updates": {
+        "title": "Nuovi aggiornamenti dei pacchetti",
+        "description": "Quando un controllo in background trova aggiornamenti. I controlli continuano anche con la finestra nascosta."
+      },
+      "finished": {
+        "title": "Operazioni completate",
+        "description": "Quando un'installazione, un aggiornamento, una disinstallazione o un'importazione di Brewfile è terminata."
+      },
+      "failed": {
+        "title": "Operazioni non riuscite",
+        "description": "Quando una di queste operazioni si interrompe con un errore."
+      },
+      "blocked": "macOS non consente a WailBrew di mostrare notifiche."
     }
   },
   "backend": {
@@ -1184,6 +1204,10 @@
       "title": "Password amministratore richiesta",
       "message": "Homebrew ha bisogno dei privilegi di amministratore per continuare. Inserisci la tua password:",
       "messageFor": "Homebrew ha bisogno dei privilegi di amministratore per '{{name}}'. Inserisci la tua password:"
+    },
+    "notification": {
+      "finished": "Completato",
+      "failed": "Non riuscito"
     }
   },
   "view": {

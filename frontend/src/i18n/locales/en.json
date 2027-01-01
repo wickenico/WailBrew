@@ -1049,6 +1049,26 @@
         "hint": "Additional arguments for 'brew outdated' command. Example: --verbose, --formula, --cask. These will be appended to the UI-configured outdated flag above.",
         "preview": "New arguments"
       }
+    },
+    "notifications": {
+      "heading": "Notifications",
+      "enabled": {
+        "title": "macOS Notifications",
+        "description": "Notify you while WailBrew is not in front."
+      },
+      "updates": {
+        "title": "New Package Updates",
+        "description": "When a background check finds updates. Also keeps checking while the window is hidden."
+      },
+      "finished": {
+        "title": "Finished Operations",
+        "description": "When an installation, update, removal or Brewfile import is done."
+      },
+      "failed": {
+        "title": "Failed Operations",
+        "description": "When one of these operations stops with an error."
+      },
+      "blocked": "macOS does not allow WailBrew to show notifications."
     }
   },
   "backend": {
@@ -1184,6 +1204,10 @@
       "title": "Administrator Password Required",
       "message": "Homebrew needs administrator privileges to continue. Please enter your password:",
       "messageFor": "Homebrew needs administrator privileges for '{{name}}'. Please enter your password:"
+    },
+    "notification": {
+      "finished": "Finished",
+      "failed": "Failed"
     }
   },
   "view": {

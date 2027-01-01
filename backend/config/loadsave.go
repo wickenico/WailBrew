@@ -34,6 +34,8 @@ type Config struct {
 
 	KeepInMenuBar bool `json:"keepInMenuBar,omitempty"` // Closing the window keeps WailBrew running in the macOS menu bar
 
+	Notifications NotificationSettings `json:"notifications"`
+
 	Favorites          []string `json:"favorites,omitempty"`          // Names of formulae/casks marked as favorites
 	SortFavoritesToTop bool     `json:"sortFavoritesToTop,omitempty"` // Pin favorited packages to the top of package tables
 
@@ -48,6 +50,23 @@ type Config struct {
 
 	loadErr      error
 	resolvedPath string // internal: remembers which file was loaded so Save() writes back to the same location
+}
+
+// NotificationSettings selects the macOS notifications WailBrew sends while
+// its window is not in front.
+type NotificationSettings struct {
+	Enabled  bool `json:"enabled"`  // Off until the user turns it on, because macOS then asks for permission
+	Updates  bool `json:"updates"`  // A background check found new package updates
+	Finished bool `json:"finished"` // An install, update or removal has finished
+	Failed   bool `json:"failed"`   // An install, update or removal has failed
+}
+
+// New returns the configuration of a fresh install.
+func New() *Config {
+	return &Config{
+		AutoRelaunch:  true,
+		Notifications: NotificationSettings{Updates: true, Finished: true, Failed: true},
+	}
 }
 
 // GetConfigPath resolves the config file path using a cascading lookup:
@@ -132,7 +151,8 @@ func (c *Config) Load() error {
 		c.loadErr = err
 		return err
 	}
-	next := &Config{resolvedPath: path, AutoRelaunch: true}
+	next := New()
+	next.resolvedPath = path
 	data, err := os.ReadFile(path)
 	if os.IsNotExist(err) {
 		// A dangling symlink is not a fresh install.
@@ -201,7 +221,8 @@ func (c *Config) Reset() error {
 	if err = os.Remove(path); err != nil && !os.IsNotExist(err) {
 		return err
 	}
-	*c = Config{AutoRelaunch: true, resolvedPath: path}
+	*c = *New()
+	c.resolvedPath = path
 	return nil
 }
 

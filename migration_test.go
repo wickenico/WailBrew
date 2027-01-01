@@ -82,7 +82,7 @@ func TestUpgradeFrom0158PreservesSettingsAndSnapshots(t *testing.T) {
 			if err != nil || resolved != path {
 				t.Fatalf("config resolved to %q, want %q (%v)", resolved, path, err)
 			}
-			var want Config
+			want := *config.New() // settings added since then get their defaults
 			if err := json.Unmarshal([]byte(legacy0158Config), &want); err != nil {
 				t.Fatal(err)
 			}

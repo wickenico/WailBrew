@@ -79,6 +79,7 @@ import { isMacPlatform } from "../utils/shortcuts";
 import ClipboardButton from "./ClipboardButton";
 import ConfigDirectorySetting from "./ConfigDirectorySetting";
 import { LANGUAGE_OPTIONS } from "./LanguageSwitcher";
+import NotificationSettings from "./NotificationSettings";
 
 interface SettingsViewProps {
     onRefreshPackages: () => void;
@@ -1107,6 +1108,11 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                             </div>
                         )}
                     </SettingsGroup>
+                    {isMacPlatform() && (
+                        <SettingsGroup title={t("settings.notifications.heading")}>
+                            <NotificationSettings />
+                        </SettingsGroup>
+                    )}
                     <SettingsGroup
                         title={t("settings.categories.systemInfo")}
                         action={

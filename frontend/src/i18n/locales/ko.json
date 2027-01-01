@@ -995,6 +995,26 @@
     "sortFavoritesToTop": {
       "title": "즐겨찾기를 맨 위로 정렬",
       "description": "즐겨찾기로 표시한 패키지를 일반 정렬 순서보다 앞서 패키지 테이블 맨 위에 고정합니다."
+    },
+    "notifications": {
+      "heading": "알림",
+      "enabled": {
+        "title": "macOS 알림",
+        "description": "WailBrew가 맨 앞에 있지 않을 때 알려 줍니다."
+      },
+      "updates": {
+        "title": "새 패키지 업데이트",
+        "description": "백그라운드 확인에서 업데이트를 찾았을 때 알립니다. 창이 숨겨져 있어도 계속 확인합니다."
+      },
+      "finished": {
+        "title": "완료된 작업",
+        "description": "설치, 업데이트, 제거 또는 Brewfile 가져오기가 끝났을 때 알립니다."
+      },
+      "failed": {
+        "title": "실패한 작업",
+        "description": "이러한 작업이 오류로 중단되었을 때 알립니다."
+      },
+      "blocked": "macOS에서 WailBrew의 알림 표시를 허용하지 않습니다."
     }
   },
   "backend": {
@@ -1130,6 +1150,10 @@
       "title": "관리자 암호 필요",
       "message": "계속하려면 Homebrew에 관리자 권한이 필요합니다. 암호를 입력하세요:",
       "messageFor": "'{{name}}'에 대해 Homebrew에 관리자 권한이 필요합니다. 암호를 입력하세요:"
+    },
+    "notification": {
+      "finished": "완료",
+      "failed": "실패"
     }
   },
   "view": {

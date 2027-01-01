@@ -223,7 +223,7 @@ var (
 func (s *ActionsService) failBundle(name, detail string, messages installMessageKeys) string {
 	msg := s.getBackendMsg(messages.failed, map[string]string{"name": name, "error": detail})
 	s.eventEmitter.Emit("brewfileImportProgress", msg)
-	s.eventEmitter.Emit("brewfileImportComplete", msg)
+	s.eventEmitter.Emit("brewfileImportComplete", outcome(failed, msg))
 	return outcome(failed, msg)
 }
 
@@ -254,7 +254,7 @@ func (s *ActionsService) installBundle(ctx context.Context, filePath, name strin
 	if errors.Is(err, ErrCancelled) {
 		msg := s.cancelledMessage(name)
 		s.eventEmitter.Emit("brewfileImportProgress", msg)
-		s.eventEmitter.Emit("brewfileImportComplete", msg)
+		s.eventEmitter.Emit("brewfileImportComplete", outcome(cancelled, msg))
 		return outcome(cancelled, msg)
 	}
 	if err != nil {
@@ -263,6 +263,6 @@ func (s *ActionsService) installBundle(ctx context.Context, filePath, name strin
 
 	msg := s.getBackendMsg(messages.success, map[string]string{"name": name})
 	s.eventEmitter.Emit("brewfileImportProgress", msg)
-	s.eventEmitter.Emit("brewfileImportComplete", msg)
+	s.eventEmitter.Emit("brewfileImportComplete", outcome(completed, msg))
 	return outcome(completed, msg)
 }

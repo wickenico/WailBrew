@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { CheckHomebrewUpdate, GetHomebrewVersion, UpdateHomebrew } from "../../bindings/WailBrew/app";
 import { errorMessage } from "../utils/errors";
 import { onEvent } from "../utils/events";
+import { parseOperationResult } from "../utils/operationResult";
 
 /** Homebrew itself: installed version, whether an update exists (checked when the view opens), and `brew update` output. */
 export function useHomebrewUpdate(active: boolean) {
@@ -58,8 +59,8 @@ export function useHomebrewUpdate(active: boolean) {
             );
         });
 
-        const completeListener = onEvent("homebrewUpdateComplete", async (finalMessage: string) => {
-            setHomebrewLog((prevLogs) => `${prevLogs}\n${finalMessage}`);
+        const completeListener = onEvent("homebrewUpdateComplete", async (payload: string) => {
+            setHomebrewLog((prevLogs) => `${prevLogs}\n${parseOperationResult(payload).message}`);
 
             // Refresh version after update
             try {

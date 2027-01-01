@@ -995,6 +995,26 @@
     "sortFavoritesToTop": {
       "title": "Trier les favoris en haut",
       "description": "Épingle les paquets que vous avez marqués comme favoris en haut des tableaux de paquets, avant l'ordre de tri habituel."
+    },
+    "notifications": {
+      "heading": "Notifications",
+      "enabled": {
+        "title": "Notifications macOS",
+        "description": "Vous prévient lorsque WailBrew n'est pas au premier plan."
+      },
+      "updates": {
+        "title": "Nouvelles mises à jour de paquets",
+        "description": "Lorsqu'une vérification en arrière-plan trouve des mises à jour. Les vérifications continuent aussi quand la fenêtre est masquée."
+      },
+      "finished": {
+        "title": "Opérations terminées",
+        "description": "Lorsqu'une installation, une mise à jour, une désinstallation ou un import de Brewfile est terminé."
+      },
+      "failed": {
+        "title": "Opérations en échec",
+        "description": "Lorsqu'une de ces opérations s'arrête sur une erreur."
+      },
+      "blocked": "macOS n'autorise pas WailBrew à afficher des notifications."
     }
   },
   "backend": {
@@ -1130,6 +1150,10 @@
       "title": "Mot de passe administrateur requis",
       "message": "Homebrew a besoin des privilèges d'administrateur pour continuer. Saisissez votre mot de passe :",
       "messageFor": "Homebrew a besoin des privilèges d'administrateur pour « {{name}} ». Saisissez votre mot de passe :"
+    },
+    "notification": {
+      "finished": "Terminé",
+      "failed": "Échec"
     }
   },
   "view": {

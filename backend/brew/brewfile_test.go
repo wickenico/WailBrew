@@ -231,7 +231,7 @@ echo "warning on stderr" >&2
 			t.Errorf("progress is missing %q:\n%s", want, progress)
 		}
 	}
-	if complete := emitter.data("brewfileImportComplete"); len(complete) != 1 || outcome(completed, complete[0]) != result {
+	if complete := emitter.data("brewfileImportComplete"); len(complete) != 1 || complete[0] != result {
 		t.Errorf("complete events = %q, want [%q]", complete, result)
 	}
 }
@@ -244,7 +244,7 @@ func TestImportBrewfileReportsFailure(t *testing.T) {
 	if !strings.Contains(result, "backend.brewfile.failed Brewfile") {
 		t.Fatalf("result = %q", result)
 	}
-	if complete := emitter.data("brewfileImportComplete"); len(complete) != 1 || outcome(failed, complete[0]) != result {
+	if complete := emitter.data("brewfileImportComplete"); len(complete) != 1 || complete[0] != result {
 		t.Errorf("complete events = %q", complete)
 	}
 }
@@ -264,7 +264,7 @@ func TestRestoreSnapshotStreamsOutput(t *testing.T) {
 			t.Errorf("progress is missing %q:\n%s", want, progress)
 		}
 	}
-	if complete := emitter.data("brewfileImportComplete"); len(complete) != 1 || outcome(completed, complete[0]) != result {
+	if complete := emitter.data("brewfileImportComplete"); len(complete) != 1 || complete[0] != result {
 		t.Errorf("complete events = %q, want [%q]", complete, result)
 	}
 }

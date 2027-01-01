@@ -47,12 +47,16 @@ const brewEnvNonInteractive = "NONINTERACTIVE=1"
 
 // wailsEventEmitter implements brew.EventEmitter for Wails.
 type wailsEventEmitter struct {
-	app *application.App
+	app    *application.App
+	onEmit func(event, data string) // optional, called after each event
 }
 
 func (e *wailsEventEmitter) Emit(event string, data string) {
 	if e.app != nil {
 		e.app.Event.Emit(event, data)
+	}
+	if e.onEmit != nil {
+		e.onEmit(event, data)
 	}
 }
 
@@ -90,7 +94,8 @@ type App struct {
 	i18nManager       *i18n.Manager
 	eventEmitter      *wailsEventEmitter
 	deepLinks         deepLinkQueue
-	tray              *trayMenu // nil except on macOS
+	tray              *trayMenu       // nil except on macOS
+	notifier          system.Notifier // nil when notifications are not available
 	// Set while a closed fullscreen window leaves fullscreen before it is hidden.
 	hideAfterFullscreen atomic.Bool
 	quitGuard           quitGuard
@@ -168,7 +173,7 @@ func detectBrewPath() string {
 // NewApp creates a new App application struct
 func NewApp() *App {
 	brewPath := detectBrewPath()
-	cfg := &config.Config{AutoRelaunch: true}
+	cfg := config.New()
 	_ = cfg.Load() // Window setup needs the geometry. ServiceStartup reports any load error.
 
 	app := &App{
@@ -343,7 +348,8 @@ func (a *App) ServiceStartup(ctx context.Context, _ application.ServiceOptions) 
 		}
 	}
 
-	a.eventEmitter = &wailsEventEmitter{app: a.wailsApp}
+	a.setupNotifications()
+	a.eventEmitter = &wailsEventEmitter{app: a.wailsApp, onEmit: a.notifyOperation}
 
 	// Initialize brew executor + service with all dependencies
 	a.reconfigureBrew()

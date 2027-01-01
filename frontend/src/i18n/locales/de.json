@@ -995,6 +995,26 @@
     "sortFavoritesToTop": {
       "title": "Favoriten nach oben sortieren",
       "description": "Zeigt deine Favoriten unabhängig von der Sortierung ganz oben in den Pakettabellen an."
+    },
+    "notifications": {
+      "heading": "Mitteilungen",
+      "enabled": {
+        "title": "macOS-Mitteilungen",
+        "description": "Benachrichtigt dich, wenn WailBrew nicht im Vordergrund ist."
+      },
+      "updates": {
+        "title": "Neue Paket-Updates",
+        "description": "Wenn die Hintergrundprüfung Updates findet. Prüft auch weiter, während das Fenster ausgeblendet ist."
+      },
+      "finished": {
+        "title": "Abgeschlossene Vorgänge",
+        "description": "Wenn eine Installation, Aktualisierung, Deinstallation oder ein Brewfile-Import fertig ist."
+      },
+      "failed": {
+        "title": "Fehlgeschlagene Vorgänge",
+        "description": "Wenn einer dieser Vorgänge mit einem Fehler abbricht."
+      },
+      "blocked": "macOS erlaubt WailBrew keine Mitteilungen."
     }
   },
   "backend": {
@@ -1130,6 +1150,10 @@
       "title": "Administratorpasswort erforderlich",
       "message": "Homebrew benötigt Administratorrechte, um fortzufahren. Bitte gib dein Passwort ein:",
       "messageFor": "Homebrew benötigt Administratorrechte für „{{name}}“. Bitte gib dein Passwort ein:"
+    },
+    "notification": {
+      "finished": "Abgeschlossen",
+      "failed": "Fehlgeschlagen"
     }
   },
   "view": {

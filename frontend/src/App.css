@@ -4631,6 +4631,12 @@ button.settings-card-header:focus-visible {
   content: "⚠ ";
 }
 
+.settings-notification-action {
+  margin-inline-start: -7px;
+  font-family: inherit;
+  color: var(--accent-text);
+}
+
 .settings-toggle {
   position: relative;
   box-sizing: border-box;

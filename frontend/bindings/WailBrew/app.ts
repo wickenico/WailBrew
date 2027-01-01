@@ -13,6 +13,9 @@ import { Call as $Call, CancellablePromise as $CancellablePromise, Create as $Cr
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
 import * as brew$0 from "./backend/brew/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as config$0 from "./backend/config/models.js";
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -374,9 +377,18 @@ export function GetNoQuarantine(): $CancellablePromise<boolean> {
     return $Call.ByID(3534233036);
 }
 
+/**
+ * GetNotificationSettings returns which notifications the user wants.
+ */
+export function GetNotificationSettings(): $CancellablePromise<config$0.NotificationSettings> {
+    return $Call.ByID(3644715773).then(($result: any) => {
+        return $$createType19($result);
+    });
+}
+
 export function GetOutdatedCounts(): $CancellablePromise<{ [_ in string]?: number }> {
     return $Call.ByID(2770386267).then(($result: any) => {
-        return $$createType19($result);
+        return $$createType20($result);
     });
 }
 
@@ -411,7 +423,7 @@ export function GetSortFavoritesToTop(): $CancellablePromise<boolean> {
  */
 export function GetStartupData(): $CancellablePromise<$models.StartupData | null> {
     return $Call.ByID(1375937000).then(($result: any) => {
-        return $$createType21($result);
+        return $$createType22($result);
     });
 }
 
@@ -420,7 +432,7 @@ export function GetStartupData(): $CancellablePromise<$models.StartupData | null
  */
 export function GetStartupDataWithUpdate(): $CancellablePromise<$models.StartupData | null> {
     return $Call.ByID(2097312769).then(($result: any) => {
-        return $$createType21($result);
+        return $$createType22($result);
     });
 }
 
@@ -429,7 +441,7 @@ export function GetStartupDataWithUpdate(): $CancellablePromise<$models.StartupD
  */
 export function GetStartupLocalData(): $CancellablePromise<$models.StartupData | null> {
     return $Call.ByID(337416675).then(($result: any) => {
-        return $$createType21($result);
+        return $$createType22($result);
     });
 }
 
@@ -454,7 +466,7 @@ export function GetTranslation(key: string, params: { [_ in string]?: string }):
  */
 export function GetTrendingPackages(kind: string, metric: string, period: string): $CancellablePromise<brew$0.TrendingResult | null> {
     return $Call.ByID(2818682379, kind, metric, period).then(($result: any) => {
-        return $$createType23($result);
+        return $$createType24($result);
     });
 }
 
@@ -498,7 +510,7 @@ export function IsConfigDirectoryOverridden(): $CancellablePromise<boolean> {
  */
 export function ListSnapshots(): $CancellablePromise<$models.SnapshotEntry[]> {
     return $Call.ByID(1566084222).then(($result: any) => {
-        return $$createType24($result);
+        return $$createType25($result);
     });
 }
 
@@ -507,6 +519,14 @@ export function ListSnapshots(): $CancellablePromise<$models.SnapshotEntry[]> {
  */
 export function MoveConfigDirectory(directory: string): $CancellablePromise<string> {
     return $Call.ByID(271990665, directory);
+}
+
+/**
+ * NotifyNewUpdates tells the user about updates a background check found.
+ * The frontend knows which ones are new and passes the translated texts.
+ */
+export function NotifyNewUpdates(title: string, body: string): $CancellablePromise<void> {
+    return $Call.ByID(1519434008, title, body);
 }
 
 /**
@@ -526,6 +546,13 @@ export function OpenConfigFile(): $CancellablePromise<void> {
  */
 export function OpenFullDiskAccessSettings(): $CancellablePromise<void> {
     return $Call.ByID(1346137382);
+}
+
+/**
+ * OpenNotificationSettings opens WailBrew's notification settings of macOS.
+ */
+export function OpenNotificationSettings(): $CancellablePromise<void> {
+    return $Call.ByID(2378896255);
 }
 
 /**
@@ -558,7 +585,7 @@ export function PreviewBrewCommand(action: string, targets: string[], isCask: bo
  */
 export function PreviewBrewfile(filePath: string): $CancellablePromise<$models.BrewfilePreview | null> {
     return $Call.ByID(3479581125, filePath).then(($result: any) => {
-        return $$createType26($result);
+        return $$createType27($result);
     });
 }
 
@@ -578,6 +605,14 @@ export function PromptExportBrewfile(): $CancellablePromise<void> {
  */
 export function RemoveBrewPackage(packageName: string, zap: boolean, isCask: boolean, unpin: boolean): $CancellablePromise<string> {
     return $Call.ByID(4107447163, packageName, zap, isCask, unpin);
+}
+
+/**
+ * RequestNotificationPermission reports whether macOS lets WailBrew notify. It
+ * waits for the answer when macOS has not asked the user yet.
+ */
+export function RequestNotificationPermission(): $CancellablePromise<boolean> {
+    return $Call.ByID(3109134518);
 }
 
 export function RestartApp(): $CancellablePromise<void> {
@@ -724,6 +759,10 @@ export function SetNoQuarantine(val: boolean): $CancellablePromise<void> {
     return $Call.ByID(1076860752, val);
 }
 
+export function SetNotificationSettings(settings: config$0.NotificationSettings): $CancellablePromise<void> {
+    return $Call.ByID(2707217417, settings);
+}
+
 export function SetOutdatedFlag(flag: string): $CancellablePromise<void> {
     return $Call.ByID(2232710849, flag);
 }
@@ -775,7 +814,7 @@ export function TakeMissingBrewPathNotice(): $CancellablePromise<string> {
  */
 export function TakePendingDeepLink(): $CancellablePromise<$models.DeepLink | null> {
     return $Call.ByID(2589717223).then(($result: any) => {
-        return $$createType28($result);
+        return $$createType29($result);
     });
 }
 
@@ -862,13 +901,14 @@ const $$createType15 = brew$0.VulnerabilityReport.createFrom;
 const $$createType16 = $Create.Nullable($$createType15);
 const $$createType17 = brew$0.CatalogInfo.createFrom;
 const $$createType18 = $Create.Nullable($$createType17);
-const $$createType19 = $Create.Map($Create.Any, $Create.Any);
-const $$createType20 = brew$0.StartupData.createFrom;
-const $$createType21 = $Create.Nullable($$createType20);
-const $$createType22 = brew$0.TrendingResult.createFrom;
-const $$createType23 = $Create.Nullable($$createType22);
-const $$createType24 = $Create.Array($$createType4);
-const $$createType25 = brew$0.BrewfilePreview.createFrom;
-const $$createType26 = $Create.Nullable($$createType25);
-const $$createType27 = $models.DeepLink.createFrom;
-const $$createType28 = $Create.Nullable($$createType27);
+const $$createType19 = config$0.NotificationSettings.createFrom;
+const $$createType20 = $Create.Map($Create.Any, $Create.Any);
+const $$createType21 = brew$0.StartupData.createFrom;
+const $$createType22 = $Create.Nullable($$createType21);
+const $$createType23 = brew$0.TrendingResult.createFrom;
+const $$createType24 = $Create.Nullable($$createType23);
+const $$createType25 = $Create.Array($$createType4);
+const $$createType26 = brew$0.BrewfilePreview.createFrom;
+const $$createType27 = $Create.Nullable($$createType26);
+const $$createType28 = $models.DeepLink.createFrom;
+const $$createType29 = $Create.Nullable($$createType28);

@@ -111,6 +111,7 @@ Thank you to everyone who has contributed, tested, reported bugs, suggested idea
 - Dashboard showing installed packages, dependencies, available updates and Homebrew information
 - Configurable launch view (Installed by default)
 - Background update checks while the app window is visible, in-app notifications and a Dock badge
+- Optional macOS notifications while WailBrew is not in front: new package updates, finished and failed operations; each can be turned on or off in the settings
 - Menu bar icon with the number of outdated packages and quick actions; optionally keeps running and checking for updates after the window is closed
 - Configurable outdated-check flags, including greedy cask options; explicit incomplete and failed update states
 

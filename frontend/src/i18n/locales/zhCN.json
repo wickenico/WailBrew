@@ -995,6 +995,26 @@
     "sortFavoritesToTop": {
       "title": "将收藏置顶",
       "description": "将您标记为收藏的软件包固定在软件包表格的顶部，排在常规排序之前。"
+    },
+    "notifications": {
+      "heading": "通知",
+      "enabled": {
+        "title": "macOS 通知",
+        "description": "当 WailBrew 不在最前面时通知你。"
+      },
+      "updates": {
+        "title": "新的软件包更新",
+        "description": "后台检查发现更新时通知。窗口隐藏时也会继续检查。"
+      },
+      "finished": {
+        "title": "已完成的操作",
+        "description": "安装、更新、卸载或 Brewfile 导入完成时通知。"
+      },
+      "failed": {
+        "title": "失败的操作",
+        "description": "上述操作因错误而停止时通知。"
+      },
+      "blocked": "macOS 不允许 WailBrew 显示通知。"
     }
   },
   "backend": {
@@ -1130,6 +1150,10 @@
       "title": "需要管理员密码",
       "message": "Homebrew 需要管理员权限才能继续。请输入您的密码：",
       "messageFor": "Homebrew 需要管理员权限来处理“{{name}}”。请输入您的密码："
+    },
+    "notification": {
+      "finished": "已完成",
+      "failed": "失败"
     }
   },
   "view": {

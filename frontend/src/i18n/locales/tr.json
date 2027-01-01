@@ -995,6 +995,26 @@
     "sortFavoritesToTop": {
       "title": "Favorileri Üste Sırala",
       "description": "Favori olarak işaretlediğiniz paketleri, normal sıralama düzeninin önünde paket tablolarının en üstüne sabitler."
+    },
+    "notifications": {
+      "heading": "Bildirimler",
+      "enabled": {
+        "title": "macOS Bildirimleri",
+        "description": "WailBrew önde değilken sizi bilgilendirir."
+      },
+      "updates": {
+        "title": "Yeni Paket Güncellemeleri",
+        "description": "Arka plan denetimi güncelleme bulduğunda. Pencere gizliyken de denetlemeye devam eder."
+      },
+      "finished": {
+        "title": "Tamamlanan İşlemler",
+        "description": "Bir kurulum, güncelleme, kaldırma veya Brewfile içe aktarma bittiğinde."
+      },
+      "failed": {
+        "title": "Başarısız İşlemler",
+        "description": "Bu işlemlerden biri hatayla durduğunda."
+      },
+      "blocked": "macOS, WailBrew'un bildirim göstermesine izin vermiyor."
     }
   },
   "backend": {
@@ -1130,6 +1150,10 @@
       "title": "Yönetici Parolası Gerekli",
       "message": "Homebrew'un devam etmek için yönetici ayrıcalıklarına ihtiyacı var. Lütfen parolanızı girin:",
       "messageFor": "Homebrew'un '{{name}}' için yönetici ayrıcalıklarına ihtiyacı var. Lütfen parolanızı girin:"
+    },
+    "notification": {
+      "finished": "Tamamlandı",
+      "failed": "Başarısız"
     }
   },
   "view": {

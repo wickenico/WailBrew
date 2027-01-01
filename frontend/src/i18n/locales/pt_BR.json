@@ -995,6 +995,26 @@
     "sortFavoritesToTop": {
       "title": "Ordenar favoritos no topo",
       "description": "Fixa os pacotes marcados como favoritos no topo das tabelas de pacotes, antes da ordem de classificação normal."
+    },
+    "notifications": {
+      "heading": "Notificações",
+      "enabled": {
+        "title": "Notificações do macOS",
+        "description": "Avisa você quando o WailBrew não está em primeiro plano."
+      },
+      "updates": {
+        "title": "Novas atualizações de pacotes",
+        "description": "Quando uma verificação em segundo plano encontra atualizações. Também continua verificando com a janela oculta."
+      },
+      "finished": {
+        "title": "Operações concluídas",
+        "description": "Quando uma instalação, atualização, desinstalação ou importação de Brewfile termina."
+      },
+      "failed": {
+        "title": "Operações com falha",
+        "description": "Quando uma dessas operações é interrompida por um erro."
+      },
+      "blocked": "O macOS não permite que o WailBrew mostre notificações."
     }
   },
   "backend": {
@@ -1130,6 +1150,10 @@
       "title": "Senha de administrador necessária",
       "message": "O Homebrew precisa de privilégios de administrador para continuar. Digite sua senha:",
       "messageFor": "O Homebrew precisa de privilégios de administrador para '{{name}}'. Digite sua senha:"
+    },
+    "notification": {
+      "finished": "Concluído",
+      "failed": "Falhou"
     }
   },
   "view": {
