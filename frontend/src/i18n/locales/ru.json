@@ -1102,7 +1102,12 @@
       "success": "✅ Brewfile '{{name}}' успешно импортирован!",
       "failed": "❌ Не удалось импортировать Brewfile '{{name}}': {{error}}"
     },
-    "cancelled": "⏹️ '{{name}}' отменено."
+    "cancelled": "⏹️ '{{name}}' отменено.",
+    "cleanup": {
+      "success": "✅ Команда «{{command}}» успешно выполнена!",
+      "nothing": "✅ Удалять нечего.",
+      "failed": "❌ Ошибка команды «{{command}}»: {{error}}"
+    }
   },
   "view": {
     "settings": "Settings"

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
     GetBrewCleanupDryRun,
@@ -8,12 +8,17 @@ import {
     RunBrewCleanupDryRun,
 } from "../../bindings/WailBrew/app";
 import { errorMessage } from "../utils/errors";
+import type { OperationStatus } from "../utils/operationResult";
+import { streamCommand } from "../utils/streamCommand";
 
 /** `brew cleanup` and `brew autoremove`: dry runs, real runs and the reclaimable-space estimate. */
 export function useCleanup(refreshPackages: () => Promise<void>) {
     const { t } = useTranslation();
     const [cleanupLog, setCleanupLog] = useState("");
     const [cleanupEstimate, setCleanupEstimate] = useState("");
+    const [isCleanupRunning, setIsCleanupRunning] = useState(false);
+    const [cleanupStatus, setCleanupStatus] = useState<OperationStatus>();
+    const runningRef = useRef(false);
 
     const loadEstimate = async (clearOnError = false) => {
         try {
@@ -24,15 +29,29 @@ export function useCleanup(refreshPackages: () => Promise<void>) {
         }
     };
 
-    // Runs one cleanup command and shows its output, or the error instead of
-    // leaving the "Running…" text in place (#597).
-    const run = async (runningText: string, command: () => Promise<string>, after?: () => Promise<void>) => {
+    // Runs one cleanup command, showing its output as it arrives. `after` runs
+    // even when the command failed or was stopped: it may be half done.
+    const run = async (runningText: string, command: () => PromiseLike<string>, after?: () => Promise<void>) => {
+        if (runningRef.current) return;
+        runningRef.current = true;
+        setIsCleanupRunning(true);
+        setCleanupStatus(undefined);
         setCleanupLog(runningText);
+        let output = "";
+        const append = (text: string) => {
+            output = output ? `${output}\n${text}` : text;
+            setCleanupLog(output);
+        };
         try {
-            setCleanupLog(await command());
+            const { message, status } = await streamCommand("cleanupProgress", command, append);
+            append(message);
+            setCleanupStatus(status);
         } catch (error) {
-            setCleanupLog(`❌ ${errorMessage(error)}`);
-            return;
+            append(`❌ ${errorMessage(error)}`);
+            setCleanupStatus("failed");
+        } finally {
+            runningRef.current = false;
+            setIsCleanupRunning(false);
         }
         await after?.();
     };
@@ -54,7 +73,12 @@ export function useCleanup(refreshPackages: () => Promise<void>) {
     return {
         cleanupLog,
         cleanupEstimate,
-        clearCleanupLog: () => setCleanupLog(""),
+        cleanupStatus,
+        isCleanupRunning,
+        clearCleanupLog: () => {
+            setCleanupLog("");
+            setCleanupStatus(undefined);
+        },
         runDryRun,
         runCleanup,
         runAutoremoveDryRun,

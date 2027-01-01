@@ -1092,7 +1092,12 @@
       "success": "✅ Brewfile '{{name}}' erfolgreich importiert!",
       "failed": "❌ Import von Brewfile '{{name}}' fehlgeschlagen: {{error}}"
     },
-    "cancelled": "⏹️ '{{name}}' abgebrochen."
+    "cancelled": "⏹️ '{{name}}' abgebrochen.",
+    "cleanup": {
+      "success": "✅ „{{command}}“ erfolgreich abgeschlossen!",
+      "nothing": "✅ Nichts zu entfernen.",
+      "failed": "❌ „{{command}}“ fehlgeschlagen: {{error}}"
+    }
   },
   "view": {
     "settings": "Settings"

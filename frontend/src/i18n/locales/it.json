@@ -1146,7 +1146,12 @@
       "success": "✅ Brewfile '{{name}}' importato correttamente!",
       "failed": "❌ Importazione del Brewfile '{{name}}' non riuscita: {{error}}"
     },
-    "cancelled": "⏹️ '{{name}}' annullato."
+    "cancelled": "⏹️ '{{name}}' annullato.",
+    "cleanup": {
+      "success": "✅ '{{command}}' completato con successo!",
+      "nothing": "✅ Niente da rimuovere.",
+      "failed": "❌ '{{command}}' non riuscito: {{error}}"
+    }
   },
   "view": {
     "settings": "Impostazioni"

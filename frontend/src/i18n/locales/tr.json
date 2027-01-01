@@ -1092,7 +1092,12 @@
       "success": "✅ '{{name}}' Brewfile'ı başarıyla içe aktarıldı!",
       "failed": "❌ '{{name}}' Brewfile'ı içe aktarılamadı: {{error}}"
     },
-    "cancelled": "⏹️ '{{name}}' iptal edildi."
+    "cancelled": "⏹️ '{{name}}' iptal edildi.",
+    "cleanup": {
+      "success": "✅ '{{command}}' başarıyla tamamlandı!",
+      "nothing": "✅ Kaldırılacak bir şey yok.",
+      "failed": "❌ '{{command}}' başarısız oldu: {{error}}"
+    }
   },
   "view": {
     "settings": "Settings"

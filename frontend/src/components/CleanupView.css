@@ -99,7 +99,13 @@
   transition: background var(--transition), border-color var(--transition), color var(--transition);
 }
 
-.cleanup-btn:hover {
+.cleanup-btn:disabled,
+.cleanup-clear:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.cleanup-btn:hover:not(:disabled) {
   background: var(--hover-bg);
   border-color: var(--accent);
   color: var(--accent-text);
@@ -111,7 +117,7 @@
   color: var(--text-inverse);
 }
 
-.cleanup-btn-primary:hover {
+.cleanup-btn-primary:hover:not(:disabled) {
   background: var(--accent-hover);
   border-color: transparent;
   color: var(--text-inverse);
@@ -135,10 +141,19 @@
   border-width: 1px;
 }
 
-.cleanup-clear {
+.cleanup-log-bar {
   position: absolute;
   top: 10px;
   right: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cleanup-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 4px 10px;
   border: 1px solid var(--glass-border);
   border-radius: 8px;
@@ -148,7 +163,7 @@
   cursor: pointer;
 }
 
-.cleanup-clear:hover {
+.cleanup-clear:hover:not(:disabled) {
   color: var(--accent-text);
   border-color: var(--accent);
 }

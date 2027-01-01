@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { onEvent } from "../utils/events";
 import { type OperationStatus, parseOperationResult } from "../utils/operationResult";
+import { PROGRESS_FLUSH_MS } from "../utils/streamCommand";
 
-/** How long progress lines are collected before the log re-renders. */
-export const PROGRESS_FLUSH_MS = 100;
+export { PROGRESS_FLUSH_MS };
 
 /**
  * Manages the "subscribe to progress + complete events, run, unsubscribe"

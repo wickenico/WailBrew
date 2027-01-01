@@ -1092,7 +1092,12 @@
       "success": "✅ Brewfile '{{name}}' 导入成功！",
       "failed": "❌ 导入 Brewfile '{{name}}' 失败：{{error}}"
     },
-    "cancelled": "⏹️ '{{name}}' 已取消。"
+    "cancelled": "⏹️ '{{name}}' 已取消。",
+    "cleanup": {
+      "success": "✅ “{{command}}” 已成功完成！",
+      "nothing": "✅ 没有可移除的内容。",
+      "failed": "❌ “{{command}}” 失败：{{error}}"
+    }
   },
   "view": {
     "settings": "设置"

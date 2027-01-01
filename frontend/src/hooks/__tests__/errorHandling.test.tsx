@@ -6,6 +6,7 @@ import {
     GetBrewServiceInfo,
     GetBrewTapInfo,
     GetUntrustedTaps,
+    RunBrewCleanup,
     RunBrewCleanupDryRun,
     RunBrewDoctor,
     UntapBrewRepository,
@@ -66,6 +67,25 @@ describe("error handling", () => {
         const { result } = renderHook(() => useCleanup(vi.fn().mockResolvedValue(undefined)));
         await act(() => result.current.runDryRun());
         expect(result.current.cleanupLog).toBe("❌ brew not found");
+    });
+
+    it("streams the cleanup output and reports a cancelled run", async () => {
+        let finish: (value: string) => void = () => {};
+        vi.mocked(RunBrewCleanup).mockReturnValue(new Promise((resolve) => (finish = resolve)) as never);
+        const { result } = renderHook(() => useCleanup(vi.fn().mockResolvedValue(undefined)));
+
+        act(() => void result.current.runCleanup());
+        expect(result.current.isCleanupRunning).toBe(true);
+        act(() => void result.current.runCleanup());
+        expect(RunBrewCleanup).toHaveBeenCalledTimes(1);
+
+        await act(() => emit("cleanupProgress", "Removing: old node"));
+        await waitFor(() => expect(result.current.cleanupLog).toBe("Removing: old node"));
+        await act(async () => finish(JSON.stringify({ message: "Cancelled.", status: "cancelled" })));
+        expect(result.current.cleanupLog).toBe("Removing: old node\nCancelled.");
+        expect(result.current.cleanupStatus).toBe("cancelled");
+        expect(result.current.isCleanupRunning).toBe(false);
+        expect(listenerCount("cleanupProgress")).toBe(0);
     });
 
     it("shows a doctor error instead of the running text", async () => {

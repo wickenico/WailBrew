@@ -14,6 +14,7 @@ import {
 import type { PackageEntry } from "../types";
 import { installedCaskEntries, packageTarget, updatablePackageEntries } from "../utils/packages";
 import { isErrorRows } from "../utils/startupData";
+import { streamCommand } from "../utils/streamCommand";
 import { useHideableOperation } from "./useHideableOperation";
 import { useOperationListeners } from "./useOperationListeners";
 
@@ -127,8 +128,9 @@ export function useUpdateOperations(options: UpdateOptions) {
                 return prev ? `${prev}\n\n${line}` : line;
             });
 
-            const output = await RunBrewCleanup();
-            setUpdateLogs((prev) => (prev ? `${prev}\n${output}` : output));
+            const append = (text: string) => setUpdateLogs((prev) => (prev ? `${prev}\n${text}` : text));
+            const { message } = await streamCommand("cleanupProgress", RunBrewCleanup, append);
+            append(message);
         } catch (error) {
             const errorMsg = `❌ ${t("dialogs.autoCleanupFailed")}: ${String(error)}`;
             setUpdateLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));

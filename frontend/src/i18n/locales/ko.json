@@ -1092,7 +1092,12 @@
       "success": "✅ Brewfile '{{name}}'을(를) 가져왔습니다!",
       "failed": "❌ Brewfile '{{name}}' 가져오기 실패: {{error}}"
     },
-    "cancelled": "⏹️ '{{name}}' 취소됨."
+    "cancelled": "⏹️ '{{name}}' 취소됨.",
+    "cleanup": {
+      "success": "✅ '{{command}}' 완료!",
+      "nothing": "✅ 제거할 항목이 없습니다.",
+      "failed": "❌ '{{command}}' 실패: {{error}}"
+    }
   },
   "view": {
     "settings": "Settings"

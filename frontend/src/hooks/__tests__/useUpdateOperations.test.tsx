@@ -85,11 +85,14 @@ describe("useUpdateOperations", () => {
         vi.mocked(GetBrewUpdatablePackages).mockResolvedValue([]);
         vi.mocked(GetBrewCasks).mockResolvedValue([]);
         vi.mocked(GetAutoCleanupAfterUpgrade).mockResolvedValue(true);
-        vi.mocked(RunBrewCleanup).mockResolvedValue("Removed 3 old versions");
+        vi.mocked(RunBrewCleanup).mockImplementation((async () => {
+            await emit("cleanupProgress", "Removing: old node");
+            return JSON.stringify({ message: "✅ Cleaned up", status: "completed" });
+        }) as never);
         const { result } = setup();
         await act(async () => result.current.startPackageUpdate(node));
         await act(() => emit("packageUpdateComplete", JSON.stringify({ message: "✅ Updated", status: "completed" })));
-        expect(result.current.updateLogs).toContain("Removed 3 old versions");
+        expect(result.current.updateLogs).toContain("Removing: old node\n✅ Cleaned up");
     });
 
     it("update all: tracks the package being upgraded and counts outdated packages of the filter", async () => {

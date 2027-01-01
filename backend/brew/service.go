@@ -94,10 +94,10 @@ type Service interface {
 	ExecuteBrewDoctorCommand(command string) string
 	GetDeprecatedFormulae(doctorOutput string) []string
 	GetBrewCleanupDryRun() (string, error)
-	RunBrewCleanupDryRun() string
-	RunBrewCleanup() string
-	RunBrewAutoremoveDryRun() string
-	RunBrewAutoremove() string
+	RunBrewCleanupDryRun(ctx context.Context) string
+	RunBrewCleanup(ctx context.Context) string
+	RunBrewAutoremoveDryRun(ctx context.Context) string
+	RunBrewAutoremove(ctx context.Context) string
 	GetHomebrewVersion() (string, error)
 	CheckHomebrewUpdate() (map[string]interface{}, error)
 	UpdateHomebrew(ctx context.Context) string
@@ -723,69 +723,6 @@ func (s *serviceImpl) GetDeprecatedFormulae(doctorOutput string) []string {
 	}
 
 	return deprecated
-}
-
-func (s *serviceImpl) GetBrewCleanupDryRun() (string, error) {
-	output, err := s.executor.RunNoCacheWithTimeout(120*time.Second, "cleanup", "--dry-run")
-	// Don't discard output on error — brew cleanup --dry-run often exits non-zero
-	// due to warnings but still produces valid output with the summary line.
-	if err != nil && len(output) == 0 {
-		return "", fmt.Errorf("failed to run brew cleanup --dry-run: %w", err)
-	}
-
-	outputStr := string(output)
-	lines := strings.Split(outputStr, "\n")
-	for _, line := range lines {
-		if strings.Contains(line, "would free approximately") {
-			re := regexp.MustCompile(`approximately ([\d.]+\s*(MB|GB|KB|B))`)
-			matches := re.FindStringSubmatch(line)
-			if len(matches) > 1 {
-				return matches[1], nil
-			}
-		}
-	}
-
-	return "0B", nil
-}
-
-func (s *serviceImpl) RunBrewCleanupDryRun() string {
-	output, err := s.executor.RunNoCacheWithTimeout(120*time.Second, "cleanup", "--dry-run")
-	if err != nil {
-		return fmt.Sprintf("Error running brew cleanup --dry-run: %v\n\nOutput:\n%s", err, string(output))
-	}
-	return string(output)
-}
-
-func (s *serviceImpl) RunBrewCleanup() string {
-	output, err := s.executor.RunNoCacheWithTimeout(120*time.Second, "cleanup")
-	// Cleanup can change installed versions and cached files, even on failure.
-	s.executor.ClearCache()
-	if err != nil {
-		return fmt.Sprintf("Error running brew cleanup: %v\n\nOutput:\n%s", err, string(output))
-	}
-	return string(output)
-}
-
-// RunBrewAutoremoveDryRun lists the formulae `brew autoremove` would uninstall
-// (dependencies that nothing requires anymore) without removing anything.
-func (s *serviceImpl) RunBrewAutoremoveDryRun() string {
-	output, err := s.executor.RunNoCacheWithTimeout(120*time.Second, "autoremove", "--dry-run")
-	if err != nil {
-		return fmt.Sprintf("Error running brew autoremove --dry-run: %v\n\nOutput:\n%s", err, string(output))
-	}
-	return string(output)
-}
-
-// RunBrewAutoremove uninstalls formulae that were only installed as
-// dependencies and are no longer needed.
-func (s *serviceImpl) RunBrewAutoremove() string {
-	output, err := s.executor.RunNoCacheWithTimeout(300*time.Second, "autoremove")
-	// Autoremove changes the installed set, even when it fails part-way.
-	s.executor.ClearCache()
-	if err != nil {
-		return fmt.Sprintf("Error running brew autoremove: %v\n\nOutput:\n%s", err, string(output))
-	}
-	return string(output)
 }
 
 func (s *serviceImpl) GetHomebrewVersion() (string, error) {

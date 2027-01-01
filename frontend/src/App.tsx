@@ -272,6 +272,8 @@ const WailBrewApp = () => {
     const {
         cleanupLog,
         cleanupEstimate,
+        cleanupStatus,
+        isCleanupRunning,
         clearCleanupLog,
         runDryRun,
         runCleanup,
@@ -975,7 +977,8 @@ const WailBrewApp = () => {
 
     const { handleRefreshPackages, rememberInstalledState } = usePackageRefresh({
         loading,
-        operationRunning: isUpdateRunning || isInstallRunning || isUninstallRunning || background.isRunning,
+        operationRunning:
+            isUpdateRunning || isInstallRunning || isUninstallRunning || isCleanupRunning || background.isRunning,
         waitForBackgroundCheck: background.waitForCheck,
         packages,
         casks,
@@ -1714,6 +1717,9 @@ const WailBrewApp = () => {
                         <CleanupView
                             cleanupLog={cleanupLog}
                             cleanupEstimate={cleanupEstimate}
+                            isRunning={isCleanupRunning}
+                            status={cleanupStatus}
+                            onCancel={cancelRunningOperations}
                             onClearLog={clearCleanupLog}
                             onRunDryRun={runDryRun}
                             onRunCleanup={runCleanup}

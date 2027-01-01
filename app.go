@@ -955,21 +955,21 @@ func (a *App) GetBrewCleanupDryRun() (string, error) {
 }
 
 func (a *App) RunBrewCleanupDryRun() string {
-	return a.brewService.RunBrewCleanupDryRun()
+	return a.brewService.RunBrewCleanupDryRun(a.ctx)
 }
 
 func (a *App) RunBrewCleanup() string {
 	defer a.quitGuard.begin()()
-	return a.brewService.RunBrewCleanup()
+	return a.brewService.RunBrewCleanup(a.ctx)
 }
 
 func (a *App) RunBrewAutoremoveDryRun() string {
-	return a.brewService.RunBrewAutoremoveDryRun()
+	return a.brewService.RunBrewAutoremoveDryRun(a.ctx)
 }
 
 func (a *App) RunBrewAutoremove() string {
 	defer a.quitGuard.begin()()
-	return a.brewService.RunBrewAutoremove()
+	return a.brewService.RunBrewAutoremove(a.ctx)
 }
 
 func (a *App) GetHomebrewVersion() (string, error) {

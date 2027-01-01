@@ -1097,7 +1097,12 @@
       "success": "✅ ה-Brewfile '{{name}}' יובא בהצלחה!",
       "failed": "❌ ייבוא ה-Brewfile '{{name}}' נכשל: {{error}}"
     },
-    "cancelled": "⏹️ '{{name}}' בוטל."
+    "cancelled": "⏹️ '{{name}}' בוטל.",
+    "cleanup": {
+      "success": "✅ הפקודה '{{command}}' הושלמה בהצלחה!",
+      "nothing": "✅ אין מה להסיר.",
+      "failed": "❌ הפקודה '{{command}}' נכשלה: {{error}}"
+    }
   },
   "view": {
     "settings": "Settings"
