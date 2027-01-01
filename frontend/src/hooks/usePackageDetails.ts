@@ -13,6 +13,12 @@ interface DetailsOptions {
     findKnownPackage: (name: string) => PackageEntry | undefined;
 }
 
+/** Adds loaded details to the selection, unless something else has been selected (or nothing) meanwhile. */
+function withDetails(current: PackageEntry | null, pkg: PackageEntry, details: PackageDetails): PackageEntry | null {
+    const isSame = current && packageTarget(current) === packageTarget(pkg) && !!current.isCask === !!pkg.isCask;
+    return isSame ? { ...current, ...details } : current;
+}
+
 /** Selecting a package loads its details once (description, homepage, dependencies ...) and caches them. */
 export function usePackageDetails(options: DetailsOptions) {
     const { t } = useTranslation();
@@ -21,30 +27,36 @@ export function usePackageDetails(options: DetailsOptions) {
     const [loadingDetailsFor, setLoadingDetailsFor] = useState<string | null>(null);
     const [packageCache, setPackageCache] = useState<Map<string, PackageDetails>>(new Map());
 
-    const handleSelect = async (pkg: PackageEntry) => {
-        const { setSelectedPackage, clearSelectedRepository } = optionsRef.current;
-        setSelectedPackage(pkg);
-        clearSelectedRepository();
-
-        const target = packageTarget(pkg);
-        const cached = packageCache.get(target);
-        if (cached) {
-            setSelectedPackage({ ...pkg, ...cached });
-            return;
-        }
-
+    /** Loads and caches details. A failed lookup is not cached, so selecting the package again retries. */
+    const loadDetails = async (target: string): Promise<PackageDetails> => {
         setLoadingDetailsFor(target);
         try {
             const info = await GetBrewPackageInfoAsJson(target);
             const details = packageDetails(info, t("common.notAvailable"));
-            setPackageCache((prev) => new Map(prev).set(target, details));
-            setSelectedPackage({ ...pkg, ...details });
+            // The backend reports a failed lookup as { error } instead of rejecting
+            if (info.error) console.error(`Loading details for ${target} failed:`, info.error);
+            else setPackageCache((prev) => new Map(prev).set(target, details));
+            return details;
         } catch (error) {
-            // Not cached, so selecting the package again retries.
             console.error(`Loading details for ${target} failed:`, error);
+            return packageDetails({}, t("common.notAvailable"));
         } finally {
-            setLoadingDetailsFor(null);
+            // Another package may be loading by now
+            setLoadingDetailsFor((prev) => (prev === target ? null : prev));
         }
+    };
+
+    const handleSelect = async (pkg: PackageEntry) => {
+        const { setSelectedPackage, clearSelectedRepository } = optionsRef.current;
+        clearSelectedRepository();
+
+        const target = packageTarget(pkg);
+        const cached = packageCache.get(target);
+        setSelectedPackage(cached ? { ...pkg, ...cached } : pkg);
+        if (cached) return;
+
+        const details = await loadDetails(target);
+        setSelectedPackage((current) => withDetails(current, pkg, details));
     };
 
     const handleSelectDeprecatedFormula = async (formula: string) => {
@@ -54,30 +66,18 @@ export function usePackageDetails(options: DetailsOptions) {
             return;
         }
 
-        const basePackage: PackageEntry = findKnownPackage(formula) || {
-            name: formula,
-            installedVersion: "",
-            isInstalled: true,
+        const known = findKnownPackage(formula);
+        const basePackage: PackageEntry = {
+            ...(known || { name: formula, installedVersion: "", isInstalled: true }),
             isCask: false,
         };
 
         const cached = packageCache.get(formula);
-        if (cached) {
-            setSelectedDeprecatedPackage({ ...basePackage, ...cached, isCask: false });
-            return;
-        }
+        setSelectedDeprecatedPackage(cached ? { ...basePackage, ...cached } : basePackage);
+        if (cached) return;
 
-        setSelectedDeprecatedPackage(basePackage);
-        setLoadingDetailsFor(formula);
-
-        try {
-            const info = await GetBrewPackageInfoAsJson(formula);
-            const details = packageDetails(info, t("common.notAvailable"));
-            setPackageCache((prev) => new Map(prev).set(formula, details));
-            setSelectedDeprecatedPackage({ ...basePackage, ...details, isCask: false });
-        } finally {
-            setLoadingDetailsFor(null);
-        }
+        const details = await loadDetails(formula);
+        setSelectedDeprecatedPackage((current) => withDetails(current, basePackage, details));
     };
 
     /** Forgets cached details of a package that was removed. */
