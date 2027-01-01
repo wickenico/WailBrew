@@ -4,6 +4,7 @@ import (
 	"embed"
 	"log"
 	"runtime"
+	"sync"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
@@ -70,13 +71,22 @@ func main() {
 			Appearance: application.DefaultAppearance,
 		},
 	}
-	if (service.config.WindowX != 0 || service.config.WindowY != 0) && isOnScreen(service.config.WindowX, service.config.WindowY) {
+	restorePosition := service.config.WindowX != 0 || service.config.WindowY != 0
+	if restorePosition {
 		windowOptions.InitialPosition = application.WindowXY
 		windowOptions.X = service.config.WindowX
 		windowOptions.Y = service.config.WindowY
 	}
 
 	mainWindow := app.Window.NewWithOptions(windowOptions)
+	if restorePosition {
+		// The screens are not known before the app runs. This event also fires
+		// when the page reloads, which must not move the window again.
+		var once sync.Once
+		mainWindow.OnWindowEvent(events.Common.WindowRuntimeReady, func(*application.WindowEvent) {
+			once.Do(func() { service.recoverOffscreenWindow(mainWindow) })
+		})
+	}
 	service.registerWindowClosing(mainWindow)
 	service.setMainWindow(mainWindow)
 	service.setupTray()

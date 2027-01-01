@@ -350,10 +350,31 @@ func (a *App) ServiceStartup(ctx context.Context, _ application.ServiceOptions) 
 	return nil
 }
 
-// isOnScreen rejects obviously stale coordinates from disconnected displays.
-func isOnScreen(x, y int) bool {
-	const minCoord, maxCoord = -200, 10000
-	return x >= minCoord && y >= minCoord && x < maxCoord && y < maxCoord
+// recoverOffscreenWindow centers the window when its restored position is on a
+// display that is no longer connected. Displays left of or above the primary
+// one have negative coordinates, so only the actual screens can tell.
+func (a *App) recoverOffscreenWindow(window *application.WebviewWindow) {
+	var workAreas []application.Rect
+	for _, screen := range a.wailsApp.Screen.GetAll() {
+		workAreas = append(workAreas, screen.WorkArea)
+	}
+	if len(workAreas) > 0 && !isReachable(window.Bounds(), workAreas) {
+		window.Center()
+	}
+}
+
+// isReachable reports whether enough of the window's title bar is on one of
+// the screens to grab it.
+func isReachable(window application.Rect, workAreas []application.Rect) bool {
+	const titleBarHeight, minWidth, minHeight = 40, 80, 10
+	titleBar := window
+	titleBar.Height = min(window.Height, titleBarHeight)
+	for _, area := range workAreas {
+		if visible := titleBar.Intersect(area); visible.Width >= minWidth && visible.Height >= minHeight {
+			return true
+		}
+	}
+	return false
 }
 
 // ServiceShutdown cleans up resources when the application exits.
