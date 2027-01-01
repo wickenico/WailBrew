@@ -82,8 +82,10 @@ type caskInfoV2 struct {
 //     caller should skip quarantine removal and emit an informational message.
 //   - On any other failure, err is non-nil.
 //
-// The appDir argument is the directory to prepend when the cask artifact only
-// records the bare filename; pass "" to default to /Applications.
+// Homebrew reports the full path as the artifact's target, including a custom
+// app directory or a renamed bundle. The appDir argument is only the directory
+// to prepend when there is just a bare filename; pass "" to default to
+// /Applications.
 func ResolveCaskAppPath(brewPath, caskName, appDir string) (appPath string, isPkg bool, err error) {
 	if appDir == "" {
 		appDir = "/Applications"
@@ -132,13 +134,16 @@ func parseCaskArtifacts(jsonBytes []byte, appDir string) (appPath string, isPkg 
 		// Check for "app" key
 		if appList, ok := obj["app"]; ok {
 			if arr, ok := appList.([]interface{}); ok && len(arr) > 0 {
-				name, ok := arr[0].(string)
-				if ok && name != "" {
+				name, _ := arr[0].(string)
+				if target := appArtifactTarget(obj, arr); target != "" {
+					name = target
+				}
+				if name != "" {
 					// The artifact may be a bare filename or an absolute path
-					if strings.HasPrefix(name, "/") {
+					if filepath.IsAbs(name) {
 						return name, false, nil
 					}
-					return appDir + "/" + name, false, nil
+					return filepath.Join(appDir, name), false, nil
 				}
 			}
 		}
@@ -154,6 +159,21 @@ func parseCaskArtifacts(jsonBytes []byte, appDir string) (appPath string, isPkg 
 	}
 
 	return "", false, fmt.Errorf("no app or pkg artifact found for cask %s", cask.Token)
+}
+
+// appArtifactTarget returns where an app artifact is installed, if the cask
+// info says so. Some Homebrew versions put the target inside the app array.
+func appArtifactTarget(artifact map[string]interface{}, app []interface{}) string {
+	if target, _ := artifact["target"].(string); target != "" {
+		return target
+	}
+	if len(app) > 1 {
+		if options, ok := app[1].(map[string]interface{}); ok {
+			target, _ := options["target"].(string)
+			return target
+		}
+	}
+	return ""
 }
 
 // AppNameFromPath returns the process name to use with pgrep / AppleScript

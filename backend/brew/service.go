@@ -171,6 +171,7 @@ func NewService(
 	parseWarnings func(string) map[string]string,
 	getNoQuarantine func() bool,
 	getAutoRelaunch func() bool,
+	getCaskAppDir func() string,
 	getSnapshotsDir func() (string, error),
 ) Service {
 	// Create database service first (needs executor)
@@ -234,6 +235,7 @@ func NewService(
 		getOutdatedFlag,
 		getNoQuarantine,
 		getAutoRelaunch,
+		getCaskAppDir,
 		logFunc,
 	)
 

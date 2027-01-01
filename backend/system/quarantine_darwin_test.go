@@ -146,6 +146,33 @@ func TestAppNameFromPath(t *testing.T) {
 	}
 }
 
+func TestParseCaskArtifacts_UsesTarget(t *testing.T) {
+	tests := []struct {
+		name     string
+		artifact map[string]interface{}
+		want     string
+	}{
+		{
+			"custom app directory",
+			map[string]interface{}{"app": []interface{}{"Firefox.app"}, "target": "/Users/me/My Apps/Firefox.app"},
+			"/Users/me/My Apps/Firefox.app",
+		},
+		{
+			"renamed bundle inside the app array",
+			map[string]interface{}{"app": []interface{}{"Tool.app", map[string]interface{}{"target": "Tool Beta.app"}}},
+			"/Fallback/Tool Beta.app",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, isPkg, err := parseCaskArtifacts(buildArtifactJSON(t, tt.artifact), "/Fallback")
+			if err != nil || isPkg || got != tt.want {
+				t.Errorf("got %q, isPkg=%v, err=%v; want %q", got, isPkg, err, tt.want)
+			}
+		})
+	}
+}
+
 // fakeTools puts scripts in front of the PATH.
 func fakeTools(t *testing.T, scripts map[string]string) {
 	t.Helper()

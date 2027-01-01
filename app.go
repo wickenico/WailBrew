@@ -1560,6 +1560,7 @@ func (a *App) reconfigureBrew() {
 		brew.ParseWarnings,
 		func() bool { return a.GetNoQuarantine() },
 		func() bool { return a.GetAutoRelaunch() },
+		func() string { return a.GetCaskAppDir() },
 		func() (string, error) {
 			path, err := a.config.ResolvedPath()
 			return filepath.Join(filepath.Dir(path), "snapshots"), err

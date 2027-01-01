@@ -48,6 +48,7 @@ func NewActionsService(
 	getOutdatedFlag func() string,
 	getNoQuarantine func() bool,
 	getAutoRelaunch func() bool,
+	getCaskAppDir func() string,
 	logCallback func(string),
 ) *ActionsService {
 	return &ActionsService{
@@ -62,11 +63,8 @@ func NewActionsService(
 		getOutdatedFlag:  getOutdatedFlag,
 		getNoQuarantine:  getNoQuarantine,
 		getAutoRelaunch:  getAutoRelaunch,
-		// getCaskAppDir is populated separately — the App-level setting is not
-		// available at construction time in the current wiring, so we use a
-		// safe no-op default that resolves to /Applications.
-		getCaskAppDir: func() string { return "" },
-		logCallback:   logCallback,
+		getCaskAppDir:    getCaskAppDir,
+		logCallback:      logCallback,
 	}
 }
 

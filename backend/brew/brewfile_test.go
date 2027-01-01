@@ -199,7 +199,7 @@ func newImportTestService(t *testing.T, script string) (*ActionsService, *record
 	}
 	service := NewActionsService(brewPath, func() []string { return nil }, msg, emitter,
 		func(string) bool { return false }, func(string) bool { return false }, func(string) []string { return nil },
-		func() error { return nil }, func() string { return "" }, func() bool { return false }, func() bool { return false }, nil)
+		func() error { return nil }, func() string { return "" }, func() bool { return false }, func() bool { return false }, func() string { return "" }, nil)
 	return service, emitter, dir
 }
 
