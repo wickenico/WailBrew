@@ -375,7 +375,8 @@
       "generic": "漏洞扫描失败。"
     },
     "badge": "{{count}} 个已知漏洞。最高严重性：{{severity}}",
-    "packageSection": "漏洞"
+    "packageSection": "漏洞",
+    "fixInCommit": "已在源代码中修复，未列出发布版本"
   },
   "adoptable": {
     "searchPlaceholder": "搜索应用或 Cask",

@@ -375,7 +375,8 @@
       "generic": "The vulnerability scan failed."
     },
     "badge": "{{count}} known vulnerabilities. Highest severity: {{severity}}",
-    "packageSection": "Vulnerabilities"
+    "packageSection": "Vulnerabilities",
+    "fixInCommit": "Fixed in the source code, no released version listed"
   },
   "adoptable": {
     "searchPlaceholder": "Search apps or casks",

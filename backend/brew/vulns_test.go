@@ -73,6 +73,29 @@ func TestParseVulnReportKeepsOpenAdvisoriesAndDropsPatchedOnlyFormulae(t *testin
 	}
 }
 
+func TestParseVulnReportCountsOnlyReleasedVersionsAsFix(t *testing.T) {
+	const commit = "6b1e6dd9b6f2a1c0f3f5d1e2a7b8c9d0e1f2a3b4"
+	for name, test := range map[string]struct {
+		fixed string
+		want  bool
+	}{
+		"commit only":        {`"` + commit + `"`, false},
+		"commit and version": {`"` + commit + `", "3.5.11"`, true},
+		"version only":       {`"3.5.11"`, true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			report, err := parseVulnReport([]byte(`{"findings": [{"formula": "openssl@3", "version": "3.5.10", "vulnerabilities": [
+				{"id": "CVE-1", "severity": "HIGH", "fixed_versions": [` + test.fixed + `]}]}], "checked": 1, "complete": true}`))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := report.Findings[0].Vulnerabilities[0].FixAvailable; got != test.want {
+				t.Errorf("FixAvailable = %v, want %v", got, test.want)
+			}
+		})
+	}
+}
+
 func TestParseVulnReportEmptyScan(t *testing.T) {
 	report, err := parseVulnReport([]byte(`{
   "findings": [],

@@ -375,7 +375,8 @@
       "generic": "La scansione delle vulnerabilità non è riuscita."
     },
     "badge": "{{count}} vulnerabilità note. Gravità più alta: {{severity}}",
-    "packageSection": "Vulnerabilità"
+    "packageSection": "Vulnerabilità",
+    "fixInCommit": "Corretta nel codice sorgente, nessuna versione rilasciata indicata"
   },
   "adoptable": {
     "searchPlaceholder": "Cerca app o cask",

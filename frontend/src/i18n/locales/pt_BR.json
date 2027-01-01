@@ -375,7 +375,8 @@
       "generic": "A verificação de vulnerabilidades falhou."
     },
     "badge": "{{count}} vulnerabilidades conhecidas. Maior gravidade: {{severity}}",
-    "packageSection": "Vulnerabilidades"
+    "packageSection": "Vulnerabilidades",
+    "fixInCommit": "Corrigida no código-fonte, sem versão lançada indicada"
   },
   "adoptable": {
     "searchPlaceholder": "Buscar apps ou casks",

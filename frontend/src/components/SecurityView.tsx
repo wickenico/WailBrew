@@ -3,10 +3,11 @@ import { ExternalLink, LoaderCircle, ShieldAlert, ShieldCheck } from "lucide-rea
 import type React from "react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { VulnerabilityReport } from "../types";
+import type { Vulnerability, VulnerabilityReport } from "../types";
 import {
     type FixFilter,
     filterFindings,
+    fixedReleases,
     highestSeverity,
     osvUrl,
     type SeverityFilter,
@@ -38,6 +39,13 @@ const SecurityView: React.FC<SecurityViewProps> = ({ report, error, scanning, on
     const unscannedNames = report
         ? Object.entries(report.unscannedFormulae).map(([name, reason]) => (reason ? `${name} (${reason})` : name))
         : [];
+
+    const describeFix = (vulnerability: Vulnerability) => {
+        if (vulnerability.fixAvailable) {
+            return t("security.fixedIn", { versions: fixedReleases(vulnerability).join(", ") });
+        }
+        return t(vulnerability.fixedVersions.length > 0 ? "security.fixInCommit" : "security.noFix");
+    };
 
     return (
         <div className="security-view">
@@ -177,11 +185,7 @@ const SecurityView: React.FC<SecurityViewProps> = ({ report, error, scanning, on
                                                             <ExternalLink size={12} />
                                                         </button>
                                                         <span className="security-fix">
-                                                            {vulnerability.fixAvailable
-                                                                ? t("security.fixedIn", {
-                                                                      versions: vulnerability.fixedVersions.join(", "),
-                                                                  })
-                                                                : t("security.noFix")}
+                                                            {describeFix(vulnerability)}
                                                         </span>
                                                     </div>
                                                     {vulnerability.summary && <p>{vulnerability.summary}</p>}

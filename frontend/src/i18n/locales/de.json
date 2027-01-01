@@ -375,7 +375,8 @@
       "generic": "Die Schwachstellenprüfung ist fehlgeschlagen."
     },
     "badge": "{{count}} bekannte Schwachstellen. Höchste Schwere: {{severity}}",
-    "packageSection": "Schwachstellen"
+    "packageSection": "Schwachstellen",
+    "fixInCommit": "Im Quellcode behoben, keine veröffentlichte Version angegeben"
   },
   "adoptable": {
     "searchPlaceholder": "Apps suchen",

@@ -791,7 +791,15 @@ export class Vulnerability {
     "severity": string;
     "summary": string;
     "aliases": string[];
+
+    /**
+     * FixedVersions may hold Git commits instead of versions, see isCommitHash.
+     */
     "fixedVersions": string[];
+
+    /**
+     * FixAvailable is set when a released version has the fix.
+     */
     "fixAvailable": boolean;
 
     /** Creates a new Vulnerability instance. */

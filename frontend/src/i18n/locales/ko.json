@@ -375,7 +375,8 @@
       "generic": "취약점 검사에 실패했습니다."
     },
     "badge": "알려진 취약점 {{count}}건. 가장 높은 심각도: {{severity}}",
-    "packageSection": "취약점"
+    "packageSection": "취약점",
+    "fixInCommit": "소스 코드에서 수정됨, 명시된 릴리스 버전 없음"
   },
   "adoptable": {
     "searchPlaceholder": "앱 또는 cask 검색",

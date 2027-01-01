@@ -375,7 +375,8 @@
       "generic": "Güvenlik açığı taraması başarısız oldu."
     },
     "badge": "{{count}} bilinen güvenlik açığı. En yüksek önem: {{severity}}",
-    "packageSection": "Güvenlik açıkları"
+    "packageSection": "Güvenlik açıkları",
+    "fixInCommit": "Kaynak kodunda düzeltildi, yayınlanmış sürüm belirtilmemiş"
   },
   "adoptable": {
     "searchPlaceholder": "Uygulama veya cask ara",

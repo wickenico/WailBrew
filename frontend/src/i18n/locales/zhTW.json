@@ -375,7 +375,8 @@
       "generic": "漏洞掃描失敗。"
     },
     "badge": "{{count}} 個已知漏洞。最高嚴重性：{{severity}}",
-    "packageSection": "漏洞"
+    "packageSection": "漏洞",
+    "fixInCommit": "已在原始碼中修復，未列出發布版本"
   },
   "adoptable": {
     "searchPlaceholder": "搜尋 App 或 cask",

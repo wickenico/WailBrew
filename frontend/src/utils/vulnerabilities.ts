@@ -126,6 +126,10 @@ function findingForPackage(report: VulnerabilityReport, name: string): FormulaFi
     return suffix.length === 1 ? suffix[0] : undefined;
 }
 
+/** The released versions that fix a vulnerability, without the Git commits some advisories list. */
+export const fixedReleases = (vulnerability: Vulnerability): string[] =>
+    vulnerability.fixedVersions.filter((version) => !/^[0-9a-f]{40}$/.test(version));
+
 export function annotatePackage(pkg: PackageEntry, report: VulnerabilityReport | null): PackageEntry {
     if (!report || pkg.isCask) {
         return clearVulnerability(pkg);

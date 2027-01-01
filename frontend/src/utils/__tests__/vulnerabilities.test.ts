@@ -3,6 +3,7 @@ import type { FormulaFindings, VulnerabilityReport } from "../../types";
 import {
     annotatePackage,
     filterFindings,
+    fixedReleases,
     highestSeverity,
     openVulnerabilities,
     vulnerabilityErrorKind,
@@ -73,6 +74,14 @@ describe("filterFindings", () => {
 
     it("drops a formula when every advisory is filtered out", () => {
         expect(filterFindings([wget], "critical", "all")).toEqual([]);
+    });
+});
+
+describe("fixedReleases", () => {
+    it("leaves out Git commits", () => {
+        const fixedVersions = ["6b1e6dd9b6f2a1c0f3f5d1e2a7b8c9d0e1f2a3b4", "3.5.11"];
+
+        expect(fixedReleases({ ...curl.vulnerabilities[0], fixedVersions })).toEqual(["3.5.11"]);
     });
 });
 

@@ -375,7 +375,8 @@
       "generic": "סריקת הפגיעויות נכשלה."
     },
     "badge": "{{count}} פגיעויות ידועות. החומרה הגבוהה ביותר: {{severity}}",
-    "packageSection": "פגיעויות"
+    "packageSection": "פגיעויות",
+    "fixInCommit": "תוקן בקוד המקור, לא צוינה גרסה שפורסמה"
   },
   "adoptable": {
     "searchPlaceholder": "חיפוש אפליקציות או casks",

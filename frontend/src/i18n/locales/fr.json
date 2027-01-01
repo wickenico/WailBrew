@@ -375,7 +375,8 @@
       "generic": "L'analyse des vulnérabilités a échoué."
     },
     "badge": "{{count}} vulnérabilités connues. Sévérité la plus haute : {{severity}}",
-    "packageSection": "Vulnérabilités"
+    "packageSection": "Vulnérabilités",
+    "fixInCommit": "Corrigée dans le code source, aucune version publiée indiquée"
   },
   "adoptable": {
     "searchPlaceholder": "Rechercher des apps ou des casks",

@@ -3,6 +3,8 @@ package brew
 import (
 	"encoding/json"
 	"fmt"
+	"regexp"
+	"slices"
 	"strings"
 	"time"
 )
@@ -11,12 +13,14 @@ const vulnScanTimeout = 5 * time.Minute
 
 // Vulnerability is one open advisory reported by `brew vulns`.
 type Vulnerability struct {
-	ID            string   `json:"id"`
-	Severity      string   `json:"severity"`
-	Summary       string   `json:"summary"`
-	Aliases       []string `json:"aliases"`
+	ID       string   `json:"id"`
+	Severity string   `json:"severity"`
+	Summary  string   `json:"summary"`
+	Aliases  []string `json:"aliases"`
+	// FixedVersions may hold Git commits instead of versions, see isCommitHash.
 	FixedVersions []string `json:"fixedVersions"`
-	FixAvailable  bool     `json:"fixAvailable"`
+	// FixAvailable is set when a released version has the fix.
+	FixAvailable bool `json:"fixAvailable"`
 }
 
 // FormulaFindings groups the open advisories for one installed formula.
@@ -125,7 +129,7 @@ func normalizeVulnReport(raw brewReportJSON) *VulnerabilityReport {
 				Summary:       strings.TrimSpace(vuln.Summary),
 				Aliases:       aliases,
 				FixedVersions: fixed,
-				FixAvailable:  len(fixed) > 0,
+				FixAvailable:  slices.ContainsFunc(fixed, func(v string) bool { return !isCommitHash(v) }),
 			})
 		}
 		if len(open) == 0 {
@@ -160,6 +164,14 @@ func normalizeVulnReport(raw brewReportJSON) *VulnerabilityReport {
 		OutdatedWithoutSBOM: outdated,
 		UnscannedFormulae:   unscanned,
 	}
+}
+
+var commitHash = regexp.MustCompile(`^[0-9a-f]{40}$`)
+
+// isCommitHash tells a Git commit from a version. Many advisories list only the
+// commit of a fix; like `brew vulns --fix-available`, that is no released fix.
+func isCommitHash(version string) bool {
+	return commitHash.MatchString(version)
 }
 
 func normalizeSeverity(value string) string {
