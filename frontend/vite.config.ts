@@ -8,6 +8,6 @@ export default defineConfig({
 	plugins: [react(), wails('./bindings')],
   test: {
     environment: 'jsdom',
-    setupFiles: ['./src/test/setup.ts'],
+    setupFiles: ['./src/test/intervals.ts', './src/test/setup.ts'],
   },
 })
