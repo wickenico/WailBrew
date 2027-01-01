@@ -14,7 +14,7 @@ interface UpdateDialogsProps {
     selection: PackageSelection;
 }
 
-/** Confirmations of the three update kinds, and the log with the upgrade queue. */
+/** Confirmations of the update kinds, and the log with the upgrade queue. */
 export default function UpdateDialogs({ update, selectedPackage, selection }: UpdateDialogsProps) {
     const { t } = useTranslation();
     const {
@@ -22,6 +22,7 @@ export default function UpdateDialogs({ update, selectedPackage, selection }: Up
         showUpdateConfirm,
         showUpdateAllConfirm,
         showUpdateSelectedConfirm,
+        affectedPackages,
         updateLogs,
         isUpdateRunning,
         updateOp,
@@ -29,10 +30,12 @@ export default function UpdateDialogs({ update, selectedPackage, selection }: Up
         handleUpdateConfirmed,
         handleUpdateAllConfirmed,
         handleUpdateSelectedConfirmed,
+        handleUpdateAffectedConfirmed,
         closeUpdateLogs,
         hideUpdateConfirm,
         hideUpdateAllConfirm,
         hideUpdateSelectedConfirm,
+        hideUpdateAffectedConfirm,
         upgradeQueue,
         removeFromUpgradeQueue,
         clearUpgradeQueue,
@@ -69,6 +72,17 @@ export default function UpdateDialogs({ update, selectedPackage, selection }: Up
                     action: "upgrade-selected",
                     targets: selection.selectedFormulaTargets,
                     caskTargets: selection.selectedCaskTargets,
+                }}
+            />
+            <ConfirmDialog
+                open={affectedPackages !== null}
+                message={t("dialogs.confirmUpdateAffected")}
+                onConfirm={handleUpdateAffectedConfirmed}
+                onCancel={hideUpdateAffectedConfirm}
+                confirmLabel={t("buttons.yesUpdate")}
+                commandSpec={{
+                    action: "upgrade-selected",
+                    targets: (affectedPackages ?? []).map(packageTarget),
                 }}
             />
             <LogDialog

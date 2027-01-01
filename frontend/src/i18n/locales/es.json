@@ -376,7 +376,15 @@
     },
     "badge": "{{count}} vulnerabilidades conocidas. Gravedad más alta: {{severity}}",
     "packageSection": "Vulnerabilidades",
-    "fixInCommit": "Corregida en el código fuente, sin versión publicada indicada"
+    "fixInCommit": "Corregida en el código fuente, sin versión publicada indicada",
+    "update": {
+      "all": "Actualizar afectados ({{count}})",
+      "to": "Actualizar a {{version}}",
+      "nameTo": "Actualizar {{name}} a {{version}}",
+      "none": "No hay una versión más reciente en Homebrew",
+      "paused": "Actualizaciones en pausa",
+      "changed": "Ha cambiado desde este análisis"
+    }
   },
   "adoptable": {
     "searchPlaceholder": "Buscar apps o casks",
@@ -535,7 +543,8 @@
     "granularAppAccessRequired": "macOS bloqueó cambios en «{{app}}». En Privacidad y seguridad › Anulación de las protecciones del sistema y las apps (antes Gestión de apps), permite que WailBrew o la terminal o el IDE desde el que lo iniciaste gestione solo esta app, si la opción está disponible. Reinicia y vuelve a intentarlo.",
     "permissionDeniedPaths": "Rutas indicadas en los errores de permisos:",
     "appManagementRequiredUninstall": "macOS no permite que WailBrew elimine \"{{app}}\". Para desinstalarla, WailBrew necesita el permiso de Gestión de apps. Permite WailBrew en Ajustes del Sistema › Privacidad y seguridad › Gestión de apps, reinicia WailBrew y vuelve a intentarlo. Si iniciaste WailBrew desde una terminal o un IDE, permite esa app en su lugar y reiníciala.",
-    "untapBlockedHint": "Homebrew no removerá este repositorio mientras los paquetes de arriba estén instalados. Haz clic en un paquete para abrirlo y desinstalarlo primero, o remuévelo de todos modos: los paquetes seguirán instalados pero ya no recibirán actualizaciones."
+    "untapBlockedHint": "Homebrew no removerá este repositorio mientras los paquetes de arriba estén instalados. Haz clic en un paquete para abrirlo y desinstalarlo primero, o remuévelo de todos modos: los paquetes seguirán instalados pero ya no recibirán actualizaciones.",
+    "confirmUpdateAffected": "¿Actualizar los paquetes afectados a las versiones más recientes de Homebrew? Es posible que una versión más reciente no corrija todas las vulnerabilidades, por lo que WailBrew volverá a analizar después."
   },
   "errors": {
     "loadingFormulas": "❌ Error al cargar programas CLI!",

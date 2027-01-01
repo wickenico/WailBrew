@@ -376,7 +376,15 @@
     },
     "badge": "{{count}} known vulnerabilities. Highest severity: {{severity}}",
     "packageSection": "Vulnerabilities",
-    "fixInCommit": "Fixed in the source code, no released version listed"
+    "fixInCommit": "Fixed in the source code, no released version listed",
+    "update": {
+      "all": "Update affected ({{count}})",
+      "to": "Update to {{version}}",
+      "nameTo": "Update {{name}} to {{version}}",
+      "none": "No newer version in Homebrew",
+      "paused": "Updates paused",
+      "changed": "Changed since this scan"
+    }
   },
   "adoptable": {
     "searchPlaceholder": "Search apps or casks",
@@ -535,7 +543,8 @@
     "granularAppAccessRequired": "macOS blocked changes to “{{app}}”. Under Privacy & Security › System & App Protection Override (formerly App Management), allow WailBrew or the terminal or IDE that launched it to manage only this app if that option is available. Restart and retry.",
     "permissionDeniedPaths": "Paths reported in permission errors:",
     "appManagementRequiredUninstall": "macOS does not allow WailBrew to remove \"{{app}}\". WailBrew needs the App Management permission to uninstall it. Allow WailBrew under System Settings › Privacy & Security › App Management, then restart WailBrew and try again. If WailBrew was started from a terminal or an IDE, allow that app instead and restart it.",
-    "untapBlockedHint": "Homebrew will not untap this repository while the packages above are installed. Click a package to open it and uninstall it first, or untap anyway: the packages stay installed but no longer receive updates."
+    "untapBlockedHint": "Homebrew will not untap this repository while the packages above are installed. Click a package to open it and uninstall it first, or untap anyway: the packages stay installed but no longer receive updates.",
+    "confirmUpdateAffected": "Update the affected packages to the newest versions in Homebrew? A newer version may not fix every vulnerability, so WailBrew scans again afterwards."
   },
   "errors": {
     "loadingFormulas": "❌ Error loading formulae!",

@@ -376,7 +376,15 @@
     },
     "badge": "{{count}} vulnérabilités connues. Sévérité la plus haute : {{severity}}",
     "packageSection": "Vulnérabilités",
-    "fixInCommit": "Corrigée dans le code source, aucune version publiée indiquée"
+    "fixInCommit": "Corrigée dans le code source, aucune version publiée indiquée",
+    "update": {
+      "all": "Mettre à jour les concernés ({{count}})",
+      "to": "Mettre à jour vers {{version}}",
+      "nameTo": "Mettre à jour {{name}} vers {{version}}",
+      "none": "Aucune version plus récente dans Homebrew",
+      "paused": "Mises à jour suspendues",
+      "changed": "Modifié depuis cette analyse"
+    }
   },
   "adoptable": {
     "searchPlaceholder": "Rechercher des apps ou des casks",
@@ -535,7 +543,8 @@
     "granularAppAccessRequired": "macOS a bloqué les modifications de « {{app}} ». Dans Confidentialité et sécurité › Ignorer les protections du système et des apps (anciennement Gestion des apps), autorisez WailBrew ou le terminal ou l’IDE qui l’a lancé à gérer uniquement cette app, si cette option est disponible. Redémarrez et réessayez.",
     "permissionDeniedPaths": "Chemins indiqués dans les erreurs d’autorisation :",
     "appManagementRequiredUninstall": "macOS n'autorise pas WailBrew à supprimer \"{{app}}\". Pour la désinstaller, WailBrew a besoin de l'autorisation Gestion des apps. Autorisez WailBrew dans Réglages Système › Confidentialité et sécurité › Gestion des apps, redémarrez WailBrew puis réessayez. Si WailBrew a été lancé depuis un terminal ou un IDE, autorisez plutôt cette app et redémarrez-la.",
-    "untapBlockedHint": "Homebrew ne détappera pas ce dépôt tant que les paquets ci-dessus sont installés. Cliquez sur un paquet pour l'ouvrir et le désinstaller d'abord, ou détappez quand même : les paquets restent installés mais ne reçoivent plus de mises à jour."
+    "untapBlockedHint": "Homebrew ne détappera pas ce dépôt tant que les paquets ci-dessus sont installés. Cliquez sur un paquet pour l'ouvrir et le désinstaller d'abord, ou détappez quand même : les paquets restent installés mais ne reçoivent plus de mises à jour.",
+    "confirmUpdateAffected": "Mettre à jour les paquets concernés vers les dernières versions dans Homebrew ? Une version plus récente peut ne pas corriger toutes les vulnérabilités, WailBrew relance donc une analyse ensuite."
   },
   "errors": {
     "loadingFormulas": "❌ Erreur lors du chargement des formules !",

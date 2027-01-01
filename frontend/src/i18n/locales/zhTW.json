@@ -376,7 +376,15 @@
     },
     "badge": "{{count}} 個已知漏洞。最高嚴重性：{{severity}}",
     "packageSection": "漏洞",
-    "fixInCommit": "已在原始碼中修復，未列出發布版本"
+    "fixInCommit": "已在原始碼中修復，未列出發布版本",
+    "update": {
+      "all": "更新受影響的套件 ({{count}})",
+      "to": "更新至 {{version}}",
+      "nameTo": "將 {{name}} 更新至 {{version}}",
+      "none": "Homebrew 中沒有更新的版本",
+      "paused": "更新已暫停",
+      "changed": "此次掃描後已變更"
+    }
   },
   "adoptable": {
     "searchPlaceholder": "搜尋 App 或 cask",
@@ -535,7 +543,8 @@
     "granularAppAccessRequired": "macOS 阻止了對「{{app}}」的變更。請在「隱私權與安全性 › 覆蓋系統與 App 防護」（原「App 管理」）中，若有相關選項，僅允許 WailBrew 或啟動它的終端機或 IDE 管理此 App。重新啟動後再試。",
     "permissionDeniedPaths": "權限錯誤中回報的路徑：",
     "appManagementRequiredUninstall": "macOS 不允許 WailBrew 移除「{{app}}」。要解除安裝它，WailBrew 需要「App 管理」權限。請在「系統設定 › 隱私權與安全性 › App 管理」中允許 WailBrew，然後重新啟動 WailBrew 再試一次。如果 WailBrew 是從終端機或 IDE 啟動的，請改為允許該 App 並將其重新啟動。",
-    "untapBlockedHint": "只要上方的套件仍已安裝，Homebrew 就不會取消連接此儲存庫。點擊套件即可開啟並先解除安裝，或仍然取消連接：套件會保持安裝，但不再收到更新。"
+    "untapBlockedHint": "只要上方的套件仍已安裝，Homebrew 就不會取消連接此儲存庫。點擊套件即可開啟並先解除安裝，或仍然取消連接：套件會保持安裝，但不再收到更新。",
+    "confirmUpdateAffected": "要將受影響的套件更新至 Homebrew 中的最新版本嗎？新版本不一定能修復所有漏洞，因此 WailBrew 會在更新後重新掃描。"
   },
   "errors": {
     "loadingFormulas": "❌ 載入套件時發生錯誤！",

@@ -120,7 +120,7 @@ Thank you to everyone who has contributed, tested, reported bugs, suggested idea
 
 **🩺 Maintenance & security**
 - Built-in `brew doctor`, cleanup and autoremove with previews
-- Scan installed formulae for known vulnerabilities using `brew vulns` when supported by the installed Homebrew version; results may be incomplete
+- Scan installed formulae for known vulnerabilities using `brew vulns` when supported by the installed Homebrew version, and update the affected ones in one click; results may be incomplete
 - Export and import standard Brewfiles with preview and confirmation; create named or timestamped snapshots of your Homebrew setup
 - Update Homebrew itself and inspect its version and path
 
@@ -339,7 +339,7 @@ WailBrew manages packages using your local Homebrew installation. Some operation
 | Trending | GET `formulae.brew.sh/api/analytics/…` for the selected package type, metric and time period; reads aggregate Homebrew download counts. | When viewing Trending; cached results can be shown if the request fails |
 | Package details | GET `formulae.brew.sh/api/formula/<name>.json` or `/api/cask/<name>.json`; the selected package name is part of the URL. | When opening uncached core package details; tap-qualified names are excluded from this direct lookup |
 | Adoptable apps | GET `formulae.brew.sh/api/cask.json` (with conditional cache revalidation). Matching the downloaded catalog to locally installed app bundles happens on your Mac. | When scanning for adoptable apps |
-| Security scan | `brew vulns --json`; Homebrew may contact OSV.dev using package/version or SBOM information needed for vulnerability lookup. | When a vulnerability scan is requested |
+| Security scan | `brew vulns --json`; Homebrew may contact OSV.dev using package/version or SBOM information needed for vulnerability lookup. | When a vulnerability scan is requested, and after updating affected packages from the Security view |
 | Report a bug from the session log | GitHub issue-form URL containing the WailBrew version, OS/architecture if available, and a bounded log excerpt. | Only when clicking Report a Bug; the issue is not submitted automatically |
 | Proxy test | GET to the entered test URL (default `https://brew.sh`) through the entered proxy. | When clicking the proxy test button |
 

@@ -1,10 +1,11 @@
 import { Browser } from "@wailsio/runtime";
-import { ExternalLink, LoaderCircle, ShieldAlert, ShieldCheck } from "lucide-react";
+import { CircleArrowUp, ExternalLink, LoaderCircle, ShieldAlert, ShieldCheck } from "lucide-react";
 import type React from "react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { Vulnerability, VulnerabilityReport } from "../types";
+import type { PackageEntry, Vulnerability, VulnerabilityReport } from "../types";
 import {
+    type FindingUpdate,
     type FixFilter,
     filterFindings,
     fixedReleases,
@@ -19,13 +20,27 @@ interface SecurityViewProps {
     error: string | null;
     scanning: boolean;
     onScan: () => void;
+    /** What can be done about each finding, by formula. */
+    updates: ReadonlyMap<string, FindingUpdate>;
+    /** An update is already running. */
+    updateDisabled: boolean;
+    onUpdate: (packages: PackageEntry[]) => void;
     onOpenFormula: (name: string) => void;
 }
 
 const SEVERITY_FILTERS: SeverityFilter[] = ["all", "low", "medium", "high", "critical"];
 const FIX_FILTERS: FixFilter[] = ["all", "available", "unavailable"];
 
-const SecurityView: React.FC<SecurityViewProps> = ({ report, error, scanning, onScan, onOpenFormula }) => {
+const SecurityView: React.FC<SecurityViewProps> = ({
+    report,
+    error,
+    scanning,
+    onScan,
+    updates,
+    updateDisabled,
+    onUpdate,
+    onOpenFormula,
+}) => {
     const { t } = useTranslation();
     const [severity, setSeverity] = useState<SeverityFilter>("all");
     const [fix, setFix] = useState<FixFilter>("all");
@@ -34,6 +49,11 @@ const SecurityView: React.FC<SecurityViewProps> = ({ report, error, scanning, on
         () => (report ? filterFindings(report.findings, severity, fix) : []),
         [report, severity, fix],
     );
+    // Like the list itself, limited by the filters
+    const updatable = findings.flatMap((finding) => {
+        const update = updates.get(finding.formula);
+        return update?.state === "available" ? [update.pkg] : [];
+    });
     const findingCount = findings.reduce((total, finding) => total + finding.vulnerabilities.length, 0);
 
     const unscannedNames = report
@@ -47,6 +67,26 @@ const SecurityView: React.FC<SecurityViewProps> = ({ report, error, scanning, on
         return t(vulnerability.fixedVersions.length > 0 ? "security.fixInCommit" : "security.noFix");
     };
 
+    const renderUpdate = (update: FindingUpdate | undefined) => {
+        if (!update) return null;
+        if (update.state !== "available") {
+            return <span className="security-update-state">{t(`security.update.${update.state}`)}</span>;
+        }
+        const { pkg } = update;
+        return (
+            <button
+                type="button"
+                className="security-update-button"
+                disabled={updateDisabled}
+                onClick={() => onUpdate([pkg])}
+                aria-label={t("security.update.nameTo", { name: pkg.name, version: pkg.latestVersion })}
+            >
+                <CircleArrowUp size={14} />
+                {t("security.update.to", { version: pkg.latestVersion })}
+            </button>
+        );
+    };
+
     return (
         <div className="security-view">
             <div className="header-row">
@@ -54,6 +94,17 @@ const SecurityView: React.FC<SecurityViewProps> = ({ report, error, scanning, on
                     <h3>{t("headers.security")}</h3>
                 </div>
                 <div className="header-actions">
+                    {updatable.length > 0 && !scanning && (
+                        <button
+                            type="button"
+                            className="doctor-button"
+                            onClick={() => onUpdate(updatable)}
+                            disabled={updateDisabled}
+                        >
+                            <CircleArrowUp size={16} />
+                            {t("security.update.all", { count: updatable.length })}
+                        </button>
+                    )}
                     <button type="button" className="doctor-button" onClick={onScan} disabled={scanning}>
                         {scanning ? <LoaderCircle className="security-spinner" size={16} /> : <ShieldAlert size={16} />}
                         {scanning ? t("security.scanning") : t("security.scan")}
@@ -163,6 +214,7 @@ const SecurityView: React.FC<SecurityViewProps> = ({ report, error, scanning, on
                                                     {t("security.installedVersion", { version: finding.version })}
                                                 </span>
                                             )}
+                                            {renderUpdate(updates.get(finding.formula))}
                                         </div>
                                         <ul>
                                             {finding.vulnerabilities.map((vulnerability) => (

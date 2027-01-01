@@ -88,6 +88,7 @@ import type { PackageEntry, RepositoryEntry, View } from "./types";
 import { packageTarget } from "./utils/packages";
 import { ALL_PACKAGES_COLUMNS, INSTALLED_COLUMNS, LEAVES_COLUMNS } from "./utils/tableColumns";
 import { installedNameSet } from "./utils/trending";
+import { findingUpdates } from "./utils/vulnerabilities";
 import "./App.css";
 import "./style.css";
 
@@ -152,8 +153,8 @@ const WailBrewApp = () => {
     const { requestTrust } = trust;
     const { infoLogs, infoPackage, isInfoRunning, handleShowInfoLogs, closePackageInfo, resetPackageInfo } =
         usePackageInfo();
-    const { vulnerabilityReport, vulnerabilityError, scanningVulnerabilities, scanVulnerabilities } =
-        useVulnerabilityScan();
+    const { vulnerabilityReport, scannedVersions, vulnerabilityError, scanningVulnerabilities, scanVulnerabilities } =
+        useVulnerabilityScan(packages);
     const securityCount = vulnerabilityReport ? vulnerabilityReport.findings.length : -1;
     const { adoptResult, adoptError, scanningAdoptable, scanAdoptableApps } = useAdoptableScan(view === "adoptable");
     const doctor = useDoctor({
@@ -353,6 +354,7 @@ const WailBrewApp = () => {
         clearSelectedPackages: selection.clear,
         refreshPackages: () => refreshQuietly(),
         recordUpdates: (count) => sponsorPrompt.recordUpdates(count),
+        rescanVulnerabilities: () => void scanVulnerabilities(),
         revealIfRunning,
     });
 
@@ -795,6 +797,13 @@ const WailBrewApp = () => {
                             error={vulnerabilityError}
                             scanning={scanningVulnerabilities}
                             onScan={scanVulnerabilities}
+                            updates={findingUpdates(vulnerabilityReport?.findings ?? [], {
+                                packages,
+                                updatablePackages: loading || updatableError ? null : updatablePackages,
+                                scannedVersions,
+                            })}
+                            updateDisabled={update.isUpdateRunning}
+                            onUpdate={update.handleUpdateAffected}
                             onOpenFormula={(name) => {
                                 const pkg = packages.find((item) => item.name === name) ?? {
                                     name,

@@ -126,6 +126,51 @@ function findingForPackage(report: VulnerabilityReport, name: string): FormulaFi
     return suffix.length === 1 ? suffix[0] : undefined;
 }
 
+/**
+ * What can be done about a finding:
+ * - `available`: Homebrew has a newer version (which need not contain the fix)
+ * - `paused`: the formula is pinned
+ * - `none`: the newest version is installed
+ * - `changed`: it was updated or removed after the scan
+ */
+export type FindingUpdate = { state: "available"; pkg: PackageEntry } | { state: "paused" | "none" | "changed" };
+
+interface FindingUpdateOptions {
+    packages: PackageEntry[];
+    /** Null while the outdated list is unknown. */
+    updatablePackages: PackageEntry[] | null;
+    /** The installed version of each formula when the scan started. */
+    scannedVersions: ReadonlyMap<string, string>;
+}
+
+/** Findings use full names ("owner/tap/name"), the installed list short ones. Only one of them can be installed. */
+const shortName = (name: string) => name.slice(name.lastIndexOf("/") + 1);
+
+/** The update state of each finding by formula. Findings without one are not known yet. */
+export function findingUpdates(
+    findings: FormulaFindings[],
+    { packages, updatablePackages, scannedVersions }: FindingUpdateOptions,
+): Map<string, FindingUpdate> {
+    const installed = new Map(packages.map((pkg) => [pkg.name, pkg]));
+    const outdated = new Map(updatablePackages?.filter((pkg) => !pkg.isCask).map((pkg) => [shortName(pkg.name), pkg]));
+    const updates = new Map<string, FindingUpdate>();
+    for (const { formula } of findings) {
+        const name = shortName(formula);
+        const scanned = scannedVersions.get(name);
+        const pkg = outdated.get(name);
+        if (scanned !== undefined && scanned !== installed.get(name)?.installedVersion) {
+            updates.set(formula, { state: "changed" });
+        } else if (installed.get(name)?.isPinned) {
+            updates.set(formula, { state: "paused" });
+        } else if (pkg) {
+            updates.set(formula, { state: "available", pkg });
+        } else if (updatablePackages) {
+            updates.set(formula, { state: "none" });
+        }
+    }
+    return updates;
+}
+
 /** The released versions that fix a vulnerability, without the Git commits some advisories list. */
 export const fixedReleases = (vulnerability: Vulnerability): string[] =>
     vulnerability.fixedVersions.filter((version) => !/^[0-9a-f]{40}$/.test(version));

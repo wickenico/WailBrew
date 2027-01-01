@@ -376,7 +376,15 @@
     },
     "badge": "{{count}} bekannte Schwachstellen. Höchste Schwere: {{severity}}",
     "packageSection": "Schwachstellen",
-    "fixInCommit": "Im Quellcode behoben, keine veröffentlichte Version angegeben"
+    "fixInCommit": "Im Quellcode behoben, keine veröffentlichte Version angegeben",
+    "update": {
+      "all": "Betroffene aktualisieren ({{count}})",
+      "to": "Auf {{version}} aktualisieren",
+      "nameTo": "{{name}} auf {{version}} aktualisieren",
+      "none": "Keine neuere Version in Homebrew",
+      "paused": "Updates pausiert",
+      "changed": "Seit diesem Scan geändert"
+    }
   },
   "adoptable": {
     "searchPlaceholder": "Apps suchen",
@@ -535,7 +543,8 @@
     "granularAppAccessRequired": "macOS hat Änderungen an „{{app}}“ blockiert. Erlaube WailBrew oder dem Terminal bzw. der IDE, aus der du WailBrew gestartet hast, unter „Datenschutz & Sicherheit › Umgehen von Schutzfunktionen für System und Apps“ (früher „App-Verwaltung“) nach Möglichkeit nur den Zugriff auf diese App. Starte die App neu und versuche es erneut.",
     "permissionDeniedPaths": "Pfade aus den Berechtigungsfehlern:",
     "appManagementRequiredUninstall": "macOS erlaubt WailBrew nicht, \"{{app}}\" zu entfernen. Zum Deinstallieren braucht WailBrew die Berechtigung „App-Verwaltung“. Erlaube WailBrew unter Systemeinstellungen › Datenschutz & Sicherheit › App-Verwaltung, starte WailBrew neu und versuche es erneut. Wurde WailBrew aus einem Terminal oder einer IDE gestartet, erlaube stattdessen diese App und starte sie neu.",
-    "untapBlockedHint": "Klicke oben auf ein Paket, um es zu öffnen und zuerst zu deinstallieren. Wenn du das Repository trotzdem entfernst, bleiben die Pakete installiert, erhalten aber keine Updates mehr."
+    "untapBlockedHint": "Klicke oben auf ein Paket, um es zu öffnen und zuerst zu deinstallieren. Wenn du das Repository trotzdem entfernst, bleiben die Pakete installiert, erhalten aber keine Updates mehr.",
+    "confirmUpdateAffected": "Betroffene Pakete auf die neuesten Versionen in Homebrew aktualisieren? Eine neuere Version behebt möglicherweise nicht jede Schwachstelle, daher scannt WailBrew danach erneut."
   },
   "errors": {
     "loadingFormulas": "❌ Fehler beim Laden der Formeln!",

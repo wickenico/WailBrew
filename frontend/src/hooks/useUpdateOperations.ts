@@ -28,6 +28,8 @@ interface UpdateOptions {
     refreshPackages: () => Promise<void>;
     /** Counts successful updates for the sponsor prompt. */
     recordUpdates: (count: number) => void;
+    /** Runs after affected packages were updated, to see what is fixed now. */
+    rescanVulnerabilities: () => void;
     /** Shows the already-running update instead of starting a second one. */
     revealIfRunning: (isRunning: boolean, op: ReturnType<typeof useHideableOperation>, messageKey: string) => boolean;
 }
@@ -42,6 +44,10 @@ export function useUpdateOperations(options: UpdateOptions) {
     const [showUpdateConfirm, setShowUpdateConfirm] = useState(false);
     const [showUpdateAllConfirm, setShowUpdateAllConfirm] = useState(false);
     const [showUpdateSelectedConfirm, setShowUpdateSelectedConfirm] = useState(false);
+    // Vulnerable packages waiting for the confirmation to update them
+    const [affectedPackages, setAffectedPackages] = useState<PackageEntry[] | null>(null);
+    // Scan again once the update and everything queued behind it has finished
+    const rescanPendingRef = useRef(false);
     const [updateLogs, setUpdateLogs] = useState<string | null>(null);
     const [isUpdateRunning, setIsUpdateRunning] = useState(false);
     const [isUpdateAllOperation, setIsUpdateAllOperation] = useState(false);
@@ -189,7 +195,13 @@ export function useUpdateOperations(options: UpdateOptions) {
         if (isUpdateRunning) return;
         runningTargetRef.current = null;
         setRunningUpdateTarget(null);
-        if (upgradeQueue.length === 0) return;
+        if (upgradeQueue.length === 0) {
+            if (rescanPendingRef.current && listeners.status !== "cancelled") {
+                optionsRef.current.rescanVulnerabilities();
+            }
+            rescanPendingRef.current = false;
+            return;
+        }
         const outdated = new Set(optionsRef.current.updatablePackages.map(packageTarget));
         const [next, ...rest] = upgradeQueue;
         setUpgradeQueue(rest);
@@ -289,14 +301,35 @@ export function useUpdateOperations(options: UpdateOptions) {
     const handleUpdateSelectedConfirmed = async () => {
         setShowUpdateSelectedConfirm(false);
         if (revealRunningUpdate()) return;
-        const { selectedTargets, selectedFormulaTargets, selectedCaskTargets } = optionsRef.current;
+        const { selectedFormulaTargets, selectedCaskTargets } = optionsRef.current;
+        await startBatchUpdate(selectedFormulaTargets, selectedCaskTargets, () =>
+            optionsRef.current.clearSelectedPackages(),
+        );
+    };
 
+    /** Asks before it updates packages the vulnerability scan has findings for. */
+    const handleUpdateAffected = (pkgs: PackageEntry[]) => {
+        if (pkgs.length === 0 || revealRunningUpdate()) return;
+        setAffectedPackages(pkgs);
+    };
+
+    const handleUpdateAffectedConfirmed = async () => {
+        setAffectedPackages(null);
+        if (!affectedPackages || revealRunningUpdate()) return;
+        rescanPendingRef.current = true;
+        // Only formulae are scanned.
+        await startBatchUpdate(affectedPackages.map(packageTarget), []);
+    };
+
+    /** Updates several packages in one go. */
+    const startBatchUpdate = async (formulae: string[], casks: string[], onCompleted?: () => void) => {
+        const count = formulae.length + casks.length;
         setIsUpdateAllOperation(true);
         setCurrentlyUpdatingPackage(null);
-        setUpdateLogTitle(t("dialogs.updateSelectedLogs", { count: selectedTargets.length }));
+        setUpdateLogTitle(t("dialogs.updateSelectedLogs", { count }));
         updateOp.setIsHidden(false);
         updateOp.resultRef.current = null;
-        setUpdateLogs(t("dialogs.updatingSelected", { count: selectedTargets.length }));
+        setUpdateLogs(t("dialogs.updatingSelected", { count }));
         setIsUpdateRunning(true);
 
         listeners.listen(
@@ -307,21 +340,22 @@ export function useUpdateOperations(options: UpdateOptions) {
             "packageUpdateComplete",
             async (finalMessage, status) => {
                 updateOp.resultRef.current = finalMessage;
-                if (status === "completed") optionsRef.current.recordUpdates(selectedTargets.length);
+                if (status === "completed") optionsRef.current.recordUpdates(count);
                 try {
                     await optionsRef.current.refreshPackages();
                     if (status === "completed") await runAutoCleanupIfEnabled();
                 } finally {
                     setIsUpdateRunning(false);
                 }
-                // Clear selections after successful update
-                if (status === "completed") optionsRef.current.clearSelectedPackages();
+                if (status === "completed") onCompleted?.();
             },
         );
 
         try {
-            await UpdateSelectedBrewPackages(selectedFormulaTargets, selectedCaskTargets);
+            await UpdateSelectedBrewPackages(formulae, casks);
         } catch (error) {
+            // Nothing was updated, so there is nothing new to scan.
+            rescanPendingRef.current = false;
             const errorMsg = t("errors.operationFailed", { error: String(error) });
             updateOp.resultRef.current = errorMsg;
             setUpdateLogs((prev) => (prev ? `${prev}\n${errorMsg}` : errorMsg));
@@ -359,12 +393,14 @@ export function useUpdateOperations(options: UpdateOptions) {
             showUpdateConfirm ||
                 showUpdateAllConfirm ||
                 showUpdateSelectedConfirm ||
+                affectedPackages ||
                 (updateLogs !== null && !updateOp.isHidden),
         ),
         updateStatus: listeners.status,
         showUpdateConfirm,
         showUpdateAllConfirm,
         showUpdateSelectedConfirm,
+        affectedPackages,
         updateLogs,
         isUpdateRunning,
         updateOp,
@@ -376,10 +412,13 @@ export function useUpdateOperations(options: UpdateOptions) {
         handleUpdateAllConfirmed,
         handleUpdateSelected,
         handleUpdateSelectedConfirmed,
+        handleUpdateAffected,
+        handleUpdateAffectedConfirmed,
         closeUpdateLogs,
         hideUpdateConfirm: () => setShowUpdateConfirm(false),
         hideUpdateAllConfirm: () => setShowUpdateAllConfirm(false),
         hideUpdateSelectedConfirm: () => setShowUpdateSelectedConfirm(false),
+        hideUpdateAffectedConfirm: () => setAffectedPackages(null),
         upgradeQueue,
         runningUpdateTarget,
         removeFromUpgradeQueue,

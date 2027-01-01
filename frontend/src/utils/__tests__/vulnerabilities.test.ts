@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { FormulaFindings, VulnerabilityReport } from "../../types";
+import type { FormulaFindings, PackageEntry, VulnerabilityReport } from "../../types";
 import {
     annotatePackage,
     filterFindings,
+    findingUpdates,
     fixedReleases,
     highestSeverity,
     openVulnerabilities,
@@ -74,6 +75,67 @@ describe("filterFindings", () => {
 
     it("drops a formula when every advisory is filtered out", () => {
         expect(filterFindings([wget], "critical", "all")).toEqual([]);
+    });
+});
+
+describe("findingUpdates", () => {
+    const installed = (name: string, installedVersion: string, more: Partial<PackageEntry> = {}): PackageEntry => ({
+        name,
+        installedVersion,
+        isInstalled: true,
+        ...more,
+    });
+    const packages = [installed("curl", "8.7.1"), installed("wget", "1.21")];
+    const scannedVersions = new Map([
+        ["curl", "8.7.1"],
+        ["wget", "1.21"],
+    ]);
+    const newerCurl = installed("curl", "8.7.1", { latestVersion: "8.8.0" });
+
+    it("offers an update for outdated formulae only", () => {
+        const updates = findingUpdates([curl, wget], { packages, updatablePackages: [newerCurl], scannedVersions });
+
+        expect(updates.get("curl")).toEqual({ state: "available", pkg: newerCurl });
+        expect(updates.get("wget")).toEqual({ state: "none" });
+    });
+
+    it("matches a tap-qualified formula and ignores a cask of the same name", () => {
+        const finding = { ...curl, formula: "example/tap/curl" };
+        const cask = { ...newerCurl, isCask: true };
+
+        expect(
+            findingUpdates([finding], { packages, updatablePackages: [newerCurl], scannedVersions }).get(
+                "example/tap/curl",
+            ),
+        ).toEqual({ state: "available", pkg: newerCurl });
+        expect(findingUpdates([curl], { packages, updatablePackages: [cask], scannedVersions }).get("curl")).toEqual({
+            state: "none",
+        });
+    });
+
+    it("never offers to update a pinned formula", () => {
+        const updates = findingUpdates([curl], {
+            packages: [installed("curl", "8.7.1", { isPinned: true })],
+            updatablePackages: [newerCurl],
+            scannedVersions,
+        });
+
+        expect(updates.get("curl")).toEqual({ state: "paused" });
+    });
+
+    it("tells when a formula was updated or removed after the scan", () => {
+        const updates = findingUpdates([curl, wget], {
+            packages: [installed("curl", "8.8.0")],
+            updatablePackages: [],
+            scannedVersions,
+        });
+
+        expect(updates.get("curl")).toEqual({ state: "changed" });
+        expect(updates.get("wget")).toEqual({ state: "changed" });
+    });
+
+    it("says nothing while the outdated list is unknown", () => {
+        expect(findingUpdates([curl], { packages, updatablePackages: null, scannedVersions }).size).toBe(0);
     });
 });
 

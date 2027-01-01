@@ -28,6 +28,7 @@ function setup(overrides: Partial<Parameters<typeof useUpdateOperations>[0]> = {
         clearSelectedPackages: vi.fn(),
         refreshPackages: vi.fn().mockResolvedValue(undefined),
         recordUpdates: vi.fn(),
+        rescanVulnerabilities: vi.fn(),
         revealIfRunning: vi.fn().mockReturnValue(false),
         ...overrides,
     };
@@ -105,6 +106,75 @@ describe("useUpdateOperations", () => {
         await act(() => emit("packageUpdateComplete", JSON.stringify({ message: "✅ Done", status: "completed" })));
         expect(options.clearSelectedPackages).toHaveBeenCalled();
         expect(options.recordUpdates).toHaveBeenCalledWith(2);
+    });
+
+    describe("affected packages from the vulnerability scan", () => {
+        const complete = (status: string) =>
+            act(() => emit("packageUpdateComplete", JSON.stringify({ message: "done", status })));
+        const updateAffected = async (setupResult: ReturnType<typeof setup>) => {
+            act(() => setupResult.result.current.handleUpdateAffected([node]));
+            await act(async () => setupResult.result.current.handleUpdateAffectedConfirmed());
+        };
+
+        it("asks first, updates exactly those packages and scans again", async () => {
+            vi.mocked(UpdateSelectedBrewPackages).mockResolvedValue(undefined as never);
+            const hook = setup();
+            act(() => hook.result.current.handleUpdateAffected([node]));
+            expect(hook.result.current.dialogOpen).toBe(true);
+            expect(UpdateSelectedBrewPackages).not.toHaveBeenCalled();
+
+            await act(async () => hook.result.current.handleUpdateAffectedConfirmed());
+            expect(UpdateSelectedBrewPackages).toHaveBeenCalledWith(["node"], []);
+            expect(hook.options.rescanVulnerabilities).not.toHaveBeenCalled();
+
+            await complete("completed");
+            expect(hook.options.recordUpdates).toHaveBeenCalledWith(1);
+            expect(hook.options.rescanVulnerabilities).toHaveBeenCalledTimes(1);
+            // The selection in the updatable view is unrelated.
+            expect(hook.options.clearSelectedPackages).not.toHaveBeenCalled();
+        });
+
+        it("waits for queued updates before it scans again", async () => {
+            vi.mocked(UpdateSelectedBrewPackages).mockResolvedValue(undefined as never);
+            vi.mocked(UpdateBrewPackage).mockResolvedValue(undefined as never);
+            const hook = setup();
+            await updateAffected(hook);
+            act(() => hook.result.current.handleUpdate({ ...node, name: "firefox", isCask: true }));
+
+            await complete("completed");
+            expect(UpdateBrewPackage).toHaveBeenCalledWith("firefox", true);
+            expect(hook.options.rescanVulnerabilities).not.toHaveBeenCalled();
+            await complete("completed");
+            expect(hook.options.rescanVulnerabilities).toHaveBeenCalledTimes(1);
+        });
+
+        it("scans again after a partial failure, as some packages may be updated", async () => {
+            vi.mocked(UpdateSelectedBrewPackages).mockResolvedValue(undefined as never);
+            const hook = setup();
+            await updateAffected(hook);
+            await complete("failed");
+            expect(hook.options.rescanVulnerabilities).toHaveBeenCalledTimes(1);
+        });
+
+        it("does not scan after a cancelled update or one that could not start", async () => {
+            vi.mocked(UpdateSelectedBrewPackages).mockResolvedValueOnce(undefined as never);
+            const hook = setup();
+            await updateAffected(hook);
+            await complete("cancelled");
+
+            vi.mocked(UpdateSelectedBrewPackages).mockRejectedValueOnce(new Error("offline"));
+            await updateAffected(hook);
+            expect(hook.result.current.isUpdateRunning).toBe(false);
+            expect(hook.options.rescanVulnerabilities).not.toHaveBeenCalled();
+        });
+
+        it("does not scan after any other update", async () => {
+            vi.mocked(UpdateSelectedBrewPackages).mockResolvedValue(undefined as never);
+            const hook = setup();
+            await act(async () => hook.result.current.handleUpdateSelectedConfirmed());
+            await complete("completed");
+            expect(hook.options.rescanVulnerabilities).not.toHaveBeenCalled();
+        });
     });
 
     it("shows a backend failure in the log", async () => {

@@ -376,7 +376,15 @@
     },
     "badge": "{{count}} 个已知漏洞。最高严重性：{{severity}}",
     "packageSection": "漏洞",
-    "fixInCommit": "已在源代码中修复，未列出发布版本"
+    "fixInCommit": "已在源代码中修复，未列出发布版本",
+    "update": {
+      "all": "更新受影响的包 ({{count}})",
+      "to": "更新到 {{version}}",
+      "nameTo": "将 {{name}} 更新到 {{version}}",
+      "none": "Homebrew 中没有更新的版本",
+      "paused": "更新已暂停",
+      "changed": "此次扫描后已更改"
+    }
   },
   "adoptable": {
     "searchPlaceholder": "搜索应用或 Cask",
@@ -535,7 +543,8 @@
     "granularAppAccessRequired": "macOS 阻止了对“{{app}}”的修改。在“隐私与安全性 › 系统与 App 保护覆盖”（原“App 管理”）中，如果提供相关选项，请仅允许 WailBrew 或启动它的终端或 IDE 管理此 App。重新启动后重试。",
     "permissionDeniedPaths": "权限错误中报告的路径：",
     "appManagementRequiredUninstall": "macOS 不允许 WailBrew 移除 “{{app}}”。要卸载它，WailBrew 需要“App 管理”权限。请在“系统设置 › 隐私与安全性 › App 管理”中允许 WailBrew，然后重新启动 WailBrew 并重试。如果 WailBrew 是从终端或 IDE 启动的，请改为允许该应用并将其重新启动。",
-    "untapBlockedHint": "只要上面的软件包仍已安装，Homebrew 就不会移除此软件源。点击软件包可打开并先卸载它，或仍然移除：软件包会保持安装，但不再收到更新。"
+    "untapBlockedHint": "只要上面的软件包仍已安装，Homebrew 就不会移除此软件源。点击软件包可打开并先卸载它，或仍然移除：软件包会保持安装，但不再收到更新。",
+    "confirmUpdateAffected": "要将受影响的包更新到 Homebrew 中的最新版本吗？新版本不一定能修复所有漏洞，因此 WailBrew 会在更新后重新扫描。"
   },
   "errors": {
     "loadingFormulas": "❌ 加载 Formulae 失败！",

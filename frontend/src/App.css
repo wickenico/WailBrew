@@ -5371,6 +5371,29 @@ button.settings-card-header:focus-visible {
   color: var(--accent-text);
 }
 
+.security-formula-header .security-update-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+  padding: 4px 10px;
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.security-formula-header .security-update-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.security-update-state {
+  margin-inline-start: auto;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
 .security-version,
 .security-fix {
   color: var(--text-secondary);

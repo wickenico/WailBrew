@@ -376,7 +376,15 @@
     },
     "badge": "알려진 취약점 {{count}}건. 가장 높은 심각도: {{severity}}",
     "packageSection": "취약점",
-    "fixInCommit": "소스 코드에서 수정됨, 명시된 릴리스 버전 없음"
+    "fixInCommit": "소스 코드에서 수정됨, 명시된 릴리스 버전 없음",
+    "update": {
+      "all": "영향받는 패키지 업데이트 ({{count}})",
+      "to": "{{version}}(으)로 업데이트",
+      "nameTo": "{{name}}을(를) {{version}}(으)로 업데이트",
+      "none": "Homebrew에 더 새로운 버전 없음",
+      "paused": "업데이트 일시 중지됨",
+      "changed": "이 검사 이후 변경됨"
+    }
   },
   "adoptable": {
     "searchPlaceholder": "앱 또는 cask 검색",
@@ -535,7 +543,8 @@
     "granularAppAccessRequired": "macOS가 “{{app}}”의 변경을 차단했습니다. 개인정보 보호 및 보안 › 시스템 및 앱 보호 기능 오버라이드(이전 앱 관리)에서 해당 옵션이 제공되면 WailBrew 또는 WailBrew를 실행한 터미널이나 IDE가 이 앱만 관리하도록 허용하세요. 다시 시작하고 재시도하세요.",
     "permissionDeniedPaths": "권한 오류에 표시된 경로:",
     "appManagementRequiredUninstall": "macOS에서 WailBrew가 \"{{app}}\"을(를) 제거하도록 허용하지 않습니다. 제거하려면 WailBrew에 앱 관리 권한이 필요합니다. 시스템 설정 › 개인정보 보호 및 보안 › 앱 관리에서 WailBrew를 허용하고 WailBrew를 다시 시작한 다음 다시 시도하세요. 터미널이나 IDE에서 WailBrew를 실행했다면 대신 해당 앱을 허용하고 다시 시작하세요.",
-    "untapBlockedHint": "위의 패키지가 설치되어 있는 동안에는 Homebrew가 이 저장소를 untap하지 않습니다. 패키지를 클릭해 열고 먼저 제거하거나, 그래도 untap하세요. 패키지는 설치된 채로 남지만 더 이상 업데이트를 받지 않습니다."
+    "untapBlockedHint": "위의 패키지가 설치되어 있는 동안에는 Homebrew가 이 저장소를 untap하지 않습니다. 패키지를 클릭해 열고 먼저 제거하거나, 그래도 untap하세요. 패키지는 설치된 채로 남지만 더 이상 업데이트를 받지 않습니다.",
+    "confirmUpdateAffected": "영향받는 패키지를 Homebrew의 최신 버전으로 업데이트할까요? 새 버전이 모든 취약점을 수정하지 않을 수 있으므로 WailBrew가 이후 다시 검사합니다."
   },
   "errors": {
     "loadingFormulas": "❌ Formulae 로딩 오류!",
