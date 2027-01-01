@@ -9,6 +9,9 @@ import (
 	"sync"
 )
 
+// historyFile is stored next to the configuration and moves with it.
+const historyFile = "history.json"
+
 // Serializes configuration I/O and relocation within this process.
 var storageMu sync.Mutex
 
@@ -124,6 +127,16 @@ func GetSnapshotsDir() (string, error) {
 		return "", err
 	}
 	return filepath.Join(filepath.Dir(configPath), "snapshots"), nil
+}
+
+// GetHistoryPath resolves the file with the history of installed packages,
+// alongside the resolved config file.
+func GetHistoryPath() (string, error) {
+	configPath, err := GetConfigPath()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(filepath.Dir(configPath), historyFile), nil
 }
 
 // ResolvedPath returns the config file path that was determined during Load.
@@ -281,6 +294,11 @@ func (c *Config) save() error {
 
 // Stage beside the destination so the final rename stays on one filesystem.
 // CreateTemp gives the new settings file owner-only permissions.
+// WriteFileAtomic replaces the file at path, so that it is never half written.
+func WriteFileAtomic(path string, data []byte) error {
+	return writeJSONAtomic(path, data)
+}
+
 func writeJSONAtomic(path string, data []byte) error {
 	f, err := os.CreateTemp(filepath.Dir(path), ".wailbrew-*")
 	if err != nil {

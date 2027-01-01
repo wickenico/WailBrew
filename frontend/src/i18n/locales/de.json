@@ -664,7 +664,8 @@
       "clearConfigFailed": "Fehler beim Löschen der Konfiguration",
       "clearConfigSuccess": "Konfiguration gelöscht",
       "clearConfigSuccessMessage": "Die Konfigurationsdatei wurde entfernt. Ab jetzt werden die Standardeinstellungen verwendet.",
-      "viewSessionLogs": "Sitzungsprotokolle anzeigen..."
+      "viewSessionLogs": "Sitzungsprotokolle anzeigen...",
+      "history": "Verlauf..."
     },
     "help": {
       "title": "Hilfe",
@@ -1256,5 +1257,19 @@
     "preview": "Ankündigung als Vorschau",
     "loadError": "Deine Startansicht konnte nicht geladen werden. Deine Einstellungen bleiben unverändert.",
     "saving": "Speichern…"
+  },
+  "history": {
+    "title": "Verlauf",
+    "empty": "Noch nichts aufgezeichnet. Ab jetzt installierte, aktualisierte oder entfernte Pakete erscheinen hier.",
+    "installed": "Installiert",
+    "updated": "Aktualisiert",
+    "removed": "Entfernt",
+    "failed": "Fehlgeschlagen",
+    "outside": "Außerhalb von WailBrew",
+    "noticedAt": "bemerkt um {{time}}",
+    "packages": "Pakete: {{count}}",
+    "showMore": "Mehr anzeigen",
+    "clear": "Verlauf löschen",
+    "confirmClear": "Den gesamten Verlauf löschen? Deine Pakete bleiben unverändert. Das kann nicht rückgängig gemacht werden."
   }
 }

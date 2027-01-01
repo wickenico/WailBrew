@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"WailBrew/backend/history"
 	"WailBrew/backend/system"
 )
 
@@ -115,6 +116,9 @@ type Service interface {
 	// GetInstalledStateFingerprint returns a value that changes whenever the
 	// installed packages change, including changes made outside WailBrew.
 	GetInstalledStateFingerprint() string
+
+	// GetInstalledVersions returns the installed version of every package.
+	GetInstalledVersions() (history.State, error)
 }
 
 // serviceImpl implements the Service interface
@@ -286,6 +290,10 @@ func (s *serviceImpl) ClearCache() {
 
 func (s *serviceImpl) GetInstalledStateFingerprint() string {
 	return s.installedState.Fingerprint()
+}
+
+func (s *serviceImpl) GetInstalledVersions() (history.State, error) {
+	return s.installedState.Versions()
 }
 
 // Package listing methods

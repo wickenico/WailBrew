@@ -664,7 +664,8 @@
       "clearConfigFailed": "Failed to Clear Config",
       "clearConfigSuccess": "Config Cleared",
       "clearConfigSuccessMessage": "The config file has been removed. Defaults will be used from now on.",
-      "viewSessionLogs": "View Session Logs..."
+      "viewSessionLogs": "View Session Logs...",
+      "history": "History..."
     },
     "help": {
       "title": "Help",
@@ -1256,5 +1257,19 @@
     "preview": "Preview announcement",
     "loadError": "Could not load your start view. Your settings will remain unchanged.",
     "saving": "Saving…"
+  },
+  "history": {
+    "title": "History",
+    "empty": "Nothing recorded yet. Packages that are installed, updated or removed from now on appear here.",
+    "installed": "Installed",
+    "updated": "Updated",
+    "removed": "Removed",
+    "failed": "Failed",
+    "outside": "Outside WailBrew",
+    "noticedAt": "noticed at {{time}}",
+    "packages": "Packages: {{count}}",
+    "showMore": "Show more",
+    "clear": "Clear history",
+    "confirmClear": "Delete the whole history? Your packages are not affected. This cannot be undone."
   }
 }

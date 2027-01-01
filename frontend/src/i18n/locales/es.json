@@ -664,7 +664,8 @@
       "clearConfigFailed": "No se pudo borrar la configuración",
       "clearConfigSuccess": "Configuración borrada",
       "clearConfigSuccessMessage": "Se ha eliminado el archivo de configuración. A partir de ahora se usarán los valores predeterminados.",
-      "viewSessionLogs": "Ver logs de sesión..."
+      "viewSessionLogs": "Ver logs de sesión...",
+      "history": "Historial..."
     },
     "help": {
       "title": "Ayuda",
@@ -1256,5 +1257,19 @@
     "preview": "Vista previa del anuncio",
     "loadError": "No se pudo cargar la vista inicial. Tus ajustes no cambiarán.",
     "saving": "Guardando…"
+  },
+  "history": {
+    "title": "Historial",
+    "empty": "Aún no hay nada registrado. Aquí aparecerán los paquetes que se instalen, actualicen o eliminen a partir de ahora.",
+    "installed": "Instalado",
+    "updated": "Actualizado",
+    "removed": "Eliminado",
+    "failed": "Con error",
+    "outside": "Fuera de WailBrew",
+    "noticedAt": "detectado a las {{time}}",
+    "packages": "Paquetes: {{count}}",
+    "showMore": "Mostrar más",
+    "clear": "Borrar historial",
+    "confirmClear": "¿Borrar todo el historial? Tus paquetes no se ven afectados. Esta acción no se puede deshacer."
   }
 }

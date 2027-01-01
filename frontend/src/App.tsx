@@ -19,6 +19,7 @@ import TapDialogs from "./components/dialogs/TapDialogs";
 import TrustDialogs from "./components/dialogs/TrustDialogs";
 import UninstallDialogs from "./components/dialogs/UninstallDialogs";
 import UpdateDialogs from "./components/dialogs/UpdateDialogs";
+import HistoryView from "./components/HistoryView";
 import HomebrewView from "./components/HomebrewView";
 import InstalledFilterPills from "./components/InstalledFilterPills";
 import { LoadingTimer } from "./components/LoadingTimer";
@@ -130,7 +131,7 @@ const WailBrewApp = () => {
     const [loadingStartTime, setLoadingStartTime] = useState<number | null>(null);
     const packageTableRef = useRef<PackageTableRef | null>(null);
 
-    const { view, lastPage, setView, closeSettings } = useNavigation();
+    const { view, lastPage, setView, closeTemporaryView } = useNavigation();
     const [cards, setCards] = useCardView();
     const installedFormulae = useMemo(() => byTarget(packages), [packages]);
     const installedCasks = useMemo(() => byTarget(casks), [casks]);
@@ -310,8 +311,8 @@ const WailBrewApp = () => {
         openSessionLogs,
     });
 
-    // Settings is a temporary view: keep the previous page's search when
-    // opening and closing it, but reset on real page navigation.
+    // Settings and history are temporary views: keep the previous page's search
+    // when opening and closing them, but reset on real page navigation.
     // biome-ignore lint/correctness/useExhaustiveDependencies: reset search on navigation.
     useEffect(() => {
         if (keepSearchRef.current) keepSearchRef.current = false;
@@ -936,13 +937,14 @@ const WailBrewApp = () => {
                             onReveal={snapshots.handleRevealSnapshot}
                         />
                     )}
+                    {view === "history" && <HistoryView onShowInfo={handleShowInfoLogs} onClose={closeTemporaryView} />}
                     {view === "settings" && (
                         <SettingsView
                             onRefreshPackages={handleRefreshPackages}
                             onSortFavoritesToTopChange={favorites.setSortFavoritesToTop}
                             cards={cards}
                             onPackageViewChange={setCards}
-                            onClose={closeSettings}
+                            onClose={closeTemporaryView}
                             escapeDisabled={otherDialogOpen || showAnnouncement}
                         />
                     )}

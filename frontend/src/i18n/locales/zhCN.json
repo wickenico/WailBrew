@@ -664,7 +664,8 @@
       "clearConfigFailed": "无法清除配置文件",
       "clearConfigSuccess": "配置已清除",
       "clearConfigSuccessMessage": "配置文件已删除。此后将使用默认设置。",
-      "viewSessionLogs": "查看会话日志..."
+      "viewSessionLogs": "查看会话日志...",
+      "history": "历史记录..."
     },
     "help": {
       "title": "帮助",
@@ -1256,5 +1257,19 @@
     "preview": "预览公告",
     "loadError": "无法加载启动视图。你的设置将保持不变。",
     "saving": "正在保存…"
+  },
+  "history": {
+    "title": "历史记录",
+    "empty": "暂无记录。从现在起安装、更新或移除的软件包会显示在这里。",
+    "installed": "已安装",
+    "updated": "已更新",
+    "removed": "已移除",
+    "failed": "失败",
+    "outside": "在 WailBrew 之外",
+    "noticedAt": "发现于 {{time}}",
+    "packages": "软件包：{{count}}",
+    "showMore": "显示更多",
+    "clear": "清除历史记录",
+    "confirmClear": "要删除全部历史记录吗？你的软件包不会受影响。此操作无法撤销。"
   }
 }

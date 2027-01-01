@@ -664,7 +664,8 @@
       "clearConfigFailed": "Yapılandırma Temizlenemedi",
       "clearConfigSuccess": "Yapılandırma Temizlendi",
       "clearConfigSuccessMessage": "Yapılandırma dosyası kaldırıldı. Bundan sonra varsayılan ayarlar kullanılacak.",
-      "viewSessionLogs": "Oturum Günlüklerini Görüntüle..."
+      "viewSessionLogs": "Oturum Günlüklerini Görüntüle...",
+      "history": "Geçmiş..."
     },
     "help": {
       "title": "Yardım",
@@ -1256,5 +1257,19 @@
     "preview": "Duyuru önizlemesi",
     "loadError": "Başlangıç görünümü yüklenemedi. Ayarlarınız değişmeyecek.",
     "saving": "Kaydediliyor…"
+  },
+  "history": {
+    "title": "Geçmiş",
+    "empty": "Henüz kayıt yok. Bundan sonra kurulan, güncellenen veya kaldırılan paketler burada görünür.",
+    "installed": "Kuruldu",
+    "updated": "Güncellendi",
+    "removed": "Kaldırıldı",
+    "failed": "Başarısız",
+    "outside": "WailBrew dışında",
+    "noticedAt": "fark edildi: {{time}}",
+    "packages": "Paketler: {{count}}",
+    "showMore": "Daha fazla göster",
+    "clear": "Geçmişi temizle",
+    "confirmClear": "Tüm geçmiş silinsin mi? Paketleriniz etkilenmez. Bu işlem geri alınamaz."
   }
 }

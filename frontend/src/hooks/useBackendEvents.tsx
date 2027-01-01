@@ -3,9 +3,11 @@ import { useEffect, useRef } from "react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { showAppToast, ToastCard } from "../components/AppToast";
+import type { View } from "../types";
 import { changeDisplaySize, type DisplaySizeChange } from "../utils/displaySize";
 import { onEvent } from "../utils/events";
 import { isXcodeLicenseError } from "../utils/xcodeLicense";
+import { isTemporaryView } from "./useNavigation";
 
 const refreshErrorToast = "session-log-refresh-error";
 
@@ -40,7 +42,7 @@ export function useBackendEvents(options: BackendEventOptions) {
         const unsubscribers = [
             onEvent("setView", (data: string) => {
                 o().setView(data);
-                if (data !== "settings") o().clearSelection();
+                if (!isTemporaryView(data as View)) o().clearSelection();
             }),
             onEvent("refreshPackages", () => {
                 window.location.reload();

@@ -664,7 +664,8 @@
       "clearConfigFailed": "구성 지우기 실패",
       "clearConfigSuccess": "구성이 지워졌습니다",
       "clearConfigSuccessMessage": "구성 파일이 삭제되었습니다. 이제부터 기본값이 사용됩니다.",
-      "viewSessionLogs": "세션 로그 보기..."
+      "viewSessionLogs": "세션 로그 보기...",
+      "history": "기록..."
     },
     "help": {
       "title": "도움말",
@@ -1256,5 +1257,19 @@
     "preview": "안내 미리 보기",
     "loadError": "시작 화면을 불러올 수 없습니다. 기존 설정은 변경되지 않습니다.",
     "saving": "저장 중…"
+  },
+  "history": {
+    "title": "기록",
+    "empty": "아직 기록이 없습니다. 이제부터 설치, 업데이트 또는 제거되는 패키지가 여기에 표시됩니다.",
+    "installed": "설치됨",
+    "updated": "업데이트됨",
+    "removed": "제거됨",
+    "failed": "실패",
+    "outside": "WailBrew 외부",
+    "noticedAt": "{{time}}에 감지됨",
+    "packages": "패키지: {{count}}",
+    "showMore": "더 보기",
+    "clear": "기록 지우기",
+    "confirmClear": "전체 기록을 삭제할까요? 패키지에는 영향이 없습니다. 이 작업은 되돌릴 수 없습니다."
   }
 }

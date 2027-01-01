@@ -33,6 +33,9 @@ func isolatedConfig(t *testing.T) (*Config, string) {
 	if err := os.WriteFile(filepath.Join(snapshots, "test.Brewfile"), []byte("brew \"go\"\n"), 0600); err != nil {
 		t.Fatal(err)
 	}
+	if err := os.WriteFile(filepath.Join(filepath.Dir(path), historyFile), []byte("{}"), 0600); err != nil {
+		t.Fatal(err)
+	}
 	return c, filepath.Dir(path)
 }
 
@@ -65,6 +68,9 @@ func TestMoveConfigDirectory(t *testing.T) {
 	data, err := os.ReadFile(filepath.Join(target, "snapshots", "test.Brewfile"))
 	if err != nil || string(data) != "brew \"go\"\n" {
 		t.Fatalf("lost snapshot: %s %v", data, err)
+	}
+	if data, err := os.ReadFile(filepath.Join(target, historyFile)); err != nil || string(data) != "{}" {
+		t.Fatalf("lost history: %s %v", data, err)
 	}
 	info, err := os.Stat(path)
 	if err != nil || info.Mode().Perm() != 0600 {

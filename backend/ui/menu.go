@@ -115,6 +115,7 @@ func Build(wailsApp *application.App, app AppInterface) *application.Menu {
 		promptClearConfig(wailsApp, app, getT, showError, showInfo)
 	})
 	toolsMenu.AddSeparator()
+	add(toolsMenu, getT("menu.tools.history"), "", func() { emit("setView", "history") })
 	add(toolsMenu, getT("menu.tools.viewSessionLogs"), "", func() { emit("showSessionLogs") })
 
 	if runtime.GOOS == "darwin" {

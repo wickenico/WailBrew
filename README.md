@@ -123,6 +123,7 @@ Thank you to everyone who has contributed, tested, reported bugs, suggested idea
 - Built-in `brew doctor`, cleanup and autoremove with previews
 - Scan installed formulae for known vulnerabilities using `brew vulns` when supported by the installed Homebrew version, and update the affected ones in one click; results may be incomplete
 - Export and import standard Brewfiles with preview and confirmation; create named or timestamped snapshots of your Homebrew setup
+- History of installed, updated and removed packages with versions and times (Tools → History), including changes made outside WailBrew, such as in a terminal
 - Update Homebrew itself and inspect its version and path
 
 **🎛️ Settings & integrations**

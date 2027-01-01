@@ -664,7 +664,8 @@
       "clearConfigFailed": "Falha ao Limpar Configuração",
       "clearConfigSuccess": "Configuração Limpa",
       "clearConfigSuccessMessage": "O arquivo de configuração foi removido. Os valores padrão serão usados a partir de agora.",
-      "viewSessionLogs": "Visualizar Logs de Sessão..."
+      "viewSessionLogs": "Visualizar Logs de Sessão...",
+      "history": "Histórico..."
     },
     "help": {
       "title": "Ajuda",
@@ -1256,5 +1257,19 @@
     "preview": "Prévia do anúncio",
     "loadError": "Não foi possível carregar a tela inicial. Suas configurações não serão alteradas.",
     "saving": "Salvando…"
+  },
+  "history": {
+    "title": "Histórico",
+    "empty": "Nada registrado ainda. Os pacotes instalados, atualizados ou removidos a partir de agora aparecerão aqui.",
+    "installed": "Instalado",
+    "updated": "Atualizado",
+    "removed": "Removido",
+    "failed": "Falhou",
+    "outside": "Fora do WailBrew",
+    "noticedAt": "detectado às {{time}}",
+    "packages": "Pacotes: {{count}}",
+    "showMore": "Mostrar mais",
+    "clear": "Limpar histórico",
+    "confirmClear": "Apagar todo o histórico? Seus pacotes não são afetados. Isso não pode ser desfeito."
   }
 }

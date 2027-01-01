@@ -20,6 +20,7 @@ import (
 
 	"WailBrew/backend/brew"
 	"WailBrew/backend/config"
+	"WailBrew/backend/history"
 	"WailBrew/backend/logging"
 	"WailBrew/backend/system"
 	"WailBrew/backend/ui"
@@ -58,6 +59,12 @@ func (e *wailsEventEmitter) Emit(event string, data string) {
 	if e.onEmit != nil {
 		e.onEmit(event, data)
 	}
+}
+
+// onEvent follows the operations of the brew service.
+func (a *App) onEvent(event, data string) {
+	a.recordFailure(event, data)
+	a.notifyOperation(event, data)
 }
 
 // UpdateInfo contains information about available updates
@@ -99,6 +106,7 @@ type App struct {
 	// Set while a closed fullscreen window leaves fullscreen before it is hidden.
 	hideAfterFullscreen atomic.Bool
 	quitGuard           quitGuard
+	history             historyRecorder
 	askQuit             func(answer func(quit bool)) // replaces the quit dialog in tests
 }
 
@@ -182,6 +190,7 @@ func NewApp() *App {
 		config:            cfg,
 		askpassManager:    system.NewManager(),
 		sessionLogManager: logging.NewManager(),
+		history:           historyRecorder{store: history.NewStore(config.GetHistoryPath)},
 	}
 
 	// Initialize i18n manager
@@ -349,7 +358,7 @@ func (a *App) ServiceStartup(ctx context.Context, _ application.ServiceOptions) 
 	}
 
 	a.setupNotifications()
-	a.eventEmitter = &wailsEventEmitter{app: a.wailsApp, onEmit: a.notifyOperation}
+	a.eventEmitter = &wailsEventEmitter{app: a.wailsApp, onEmit: a.onEvent}
 
 	// Initialize brew executor + service with all dependencies
 	a.reconfigureBrew()
@@ -570,6 +579,7 @@ func (a *App) ClearBrewCache() {
 // The frontend compares it when the window regains focus to decide whether the
 // installed lists need reloading. An empty string means "unknown".
 func (a *App) GetInstalledStateFingerprint() string {
+	go a.recordOutsideChanges()
 	return a.brewService.GetInstalledStateFingerprint()
 }
 
@@ -635,7 +645,7 @@ func (a *App) GetBrewUpdatablePackagesWithUpdate() ([]brew.OutdatedPackage, erro
 }
 
 func (a *App) InstallBrewPackage(packageName string, isCask bool) string {
-	defer a.quitGuard.begin()()
+	defer a.beginPackageChange()()
 	return a.brewService.InstallBrewPackage(a.ctx, packageName, isCask)
 }
 
@@ -655,7 +665,7 @@ func (a *App) GetTrendingPackages(kind string, metric string, period string) (*b
 // AdoptBrewCask brings an existing app under Homebrew management. replace
 // overwrites the app with the cask's version when plain adoption refused.
 func (a *App) AdoptBrewCask(token string, replace bool) string {
-	defer a.quitGuard.begin()()
+	defer a.beginPackageChange()()
 	return a.brewService.AdoptBrewCask(a.ctx, token, replace)
 }
 
@@ -664,26 +674,26 @@ func (a *App) AdoptBrewCask(token string, replace bool) string {
 // still uninstalled as the cask. unpin removes the package's pin first, which
 // Homebrew requires before it uninstalls a pinned package.
 func (a *App) RemoveBrewPackage(packageName string, zap bool, isCask bool, unpin bool) string {
-	defer a.quitGuard.begin()()
+	defer a.beginPackageChange()()
 	return a.brewService.RemoveBrewPackage(a.ctx, packageName, zap, isCask, unpin)
 }
 
 // UpdateBrewPackage upgrades a single package. isCask comes from the outdated
 // list, which separates formulae and casks reliably.
 func (a *App) UpdateBrewPackage(packageName string, isCask bool) string {
-	defer a.quitGuard.begin()()
+	defer a.beginPackageChange()()
 	return a.brewService.UpdateBrewPackage(a.ctx, packageName, isCask)
 }
 
 // UpdateSelectedBrewPackages upgrades the selected formulae and casks. They are
 // passed separately so the casks can be upgraded with --cask.
 func (a *App) UpdateSelectedBrewPackages(formulae []string, casks []string) string {
-	defer a.quitGuard.begin()()
+	defer a.beginPackageChange()()
 	return a.brewService.UpdateSelectedBrewPackages(a.ctx, formulae, casks)
 }
 
 func (a *App) UpdateAllBrewPackages(packageType string) string {
-	defer a.quitGuard.begin()()
+	defer a.beginPackageChange()()
 	return a.brewService.UpdateAllBrewPackages(a.ctx, packageType)
 }
 
@@ -872,7 +882,7 @@ func (a *App) RunBrewDoctor() (string, error) {
 }
 
 func (a *App) ExecuteBrewDoctorCommand(command string) string {
-	defer a.quitGuard.begin()()
+	defer a.beginPackageChange()()
 	return a.brewService.ExecuteBrewDoctorCommand(command)
 }
 
@@ -889,7 +899,7 @@ func (a *App) RunBrewCleanupDryRun() string {
 }
 
 func (a *App) RunBrewCleanup() string {
-	defer a.quitGuard.begin()()
+	defer a.beginPackageChange()()
 	return a.brewService.RunBrewCleanup(a.ctx)
 }
 
@@ -898,7 +908,7 @@ func (a *App) RunBrewAutoremoveDryRun() string {
 }
 
 func (a *App) RunBrewAutoremove() string {
-	defer a.quitGuard.begin()()
+	defer a.beginPackageChange()()
 	return a.brewService.RunBrewAutoremove(a.ctx)
 }
 
@@ -968,7 +978,7 @@ func (a *App) PreviewBrewfile(filePath string) (*BrewfilePreview, error) {
 // brewfileImportProgress events and ending with brewfileImportComplete.
 // cleanup also removes everything that is not listed in it.
 func (a *App) ImportBrewfile(filePath string, cleanup bool) string {
-	defer a.quitGuard.begin()()
+	defer a.beginPackageChange()()
 	return a.brewService.ImportBrewfile(a.ctx, filePath, cleanup)
 }
 
@@ -995,7 +1005,7 @@ func (a *App) ListSnapshots() ([]SnapshotEntry, error) {
 // same events as ImportBrewfile. cleanup additionally removes anything
 // installed but not listed in it.
 func (a *App) RestoreSnapshot(fileName string, cleanup bool) string {
-	defer a.quitGuard.begin()()
+	defer a.beginPackageChange()()
 	a.configFolderMu.RLock()
 	defer a.configFolderMu.RUnlock()
 	return a.brewService.RestoreSnapshot(a.ctx, fileName, cleanup)

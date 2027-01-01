@@ -156,4 +156,5 @@ export type View =
     | "cleanup"
     | "snapshots"
     | "dashboard"
+    | "history"
     | "settings";

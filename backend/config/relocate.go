@@ -56,7 +56,7 @@ func writeLocation(path string) error {
 	return writeJSONAtomic(locator, data)
 }
 
-// MoveToDirectory copies settings and snapshots before committing the new
+// MoveToDirectory copies settings, snapshots and history before committing the new
 // location. Failures before that commit leave the original location active.
 // A nonempty destination is rejected; unrelated files in the source stay put.
 // The returned warning describes cleanup failures after a successful move.
@@ -111,7 +111,7 @@ func (c *Config) MoveToDirectory(target string) (warning string, err error) {
 	}
 	newPath := filepath.Join(target, "config.json")
 	committed := false
-	configCreated, snapshotsCreated := false, false
+	configCreated, snapshotsCreated, historyCreated := false, false, false
 	defer func() {
 		if !committed {
 			if configCreated {
@@ -119,6 +119,9 @@ func (c *Config) MoveToDirectory(target string) (warning string, err error) {
 			}
 			if snapshotsCreated {
 				_ = os.RemoveAll(filepath.Join(target, "snapshots"))
+			}
+			if historyCreated {
+				_ = os.Remove(filepath.Join(target, historyFile))
 			}
 		}
 	}()
@@ -170,12 +173,21 @@ func (c *Config) MoveToDirectory(target string) (warning string, err error) {
 	} else if !os.IsNotExist(statErr) {
 		return "", statErr
 	}
+	oldHistory := filepath.Join(source, historyFile)
+	if history, readErr := os.ReadFile(oldHistory); readErr == nil {
+		historyCreated = true
+		if err := writeJSONAtomic(filepath.Join(target, historyFile), history); err != nil {
+			return "", fmt.Errorf("copy history: %w", err)
+		}
+	} else if !os.IsNotExist(readErr) {
+		return "", readErr
+	}
 	if err := writeLocation(newPath); err != nil {
 		return "", fmt.Errorf("remember configuration folder: %w", err)
 	}
 	c.resolvedPath = newPath
 	committed = true
-	for _, path := range []string{current, oldSnapshots} {
+	for _, path := range []string{current, oldSnapshots, oldHistory} {
 		if err := os.RemoveAll(path); err != nil {
 			warning = "The new folder is active, but some files could not be removed from " + source
 		}

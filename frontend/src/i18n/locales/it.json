@@ -664,7 +664,8 @@
       "clearConfigFailed": "Impossibile cancellare la configurazione",
       "clearConfigSuccess": "Configurazione cancellata",
       "clearConfigSuccessMessage": "Il file di configurazione è stato rimosso. Da ora verranno usate le impostazioni predefinite.",
-      "viewSessionLogs": "Visualizza registri sessione…"
+      "viewSessionLogs": "Visualizza registri sessione…",
+      "history": "Cronologia..."
     },
     "help": {
       "title": "Aiuto",
@@ -1256,5 +1257,19 @@
     "preview": "Anteprima dell’annuncio",
     "loadError": "Impossibile caricare la vista iniziale. Le impostazioni rimarranno invariate.",
     "saving": "Salvataggio…"
+  },
+  "history": {
+    "title": "Cronologia",
+    "empty": "Ancora nessuna registrazione. I pacchetti installati, aggiornati o rimossi da ora in poi appariranno qui.",
+    "installed": "Installato",
+    "updated": "Aggiornato",
+    "removed": "Rimosso",
+    "failed": "Non riuscito",
+    "outside": "Fuori da WailBrew",
+    "noticedAt": "rilevato alle {{time}}",
+    "packages": "Pacchetti: {{count}}",
+    "showMore": "Mostra altro",
+    "clear": "Cancella cronologia",
+    "confirmClear": "Cancellare tutta la cronologia? I tuoi pacchetti non verranno modificati. L'operazione non può essere annullata."
   }
 }

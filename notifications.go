@@ -58,17 +58,24 @@ func (a *App) notify(id, title, body string) {
 	}
 }
 
+// operationOutcome is the payload of the events that end an operation.
+type operationOutcome struct {
+	Status  string `json:"status"`
+	Message string `json:"message"`
+}
+
+func parseOutcome(data string) (result operationOutcome, ok bool) {
+	return result, json.Unmarshal([]byte(data), &result) == nil
+}
+
 // notifyOperation tells the user how an operation ended. Cancelled ones are
 // not news: the user stopped them.
 func (a *App) notifyOperation(event, data string) {
 	if !notifyingEvents[event] {
 		return
 	}
-	var result struct {
-		Status  string `json:"status"`
-		Message string `json:"message"`
-	}
-	if json.Unmarshal([]byte(data), &result) != nil {
+	result, ok := parseOutcome(data)
+	if !ok {
 		return
 	}
 	settings := a.GetNotificationSettings()

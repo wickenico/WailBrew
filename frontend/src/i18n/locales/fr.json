@@ -664,7 +664,8 @@
       "clearConfigFailed": "Échec de l'effacement de la configuration",
       "clearConfigSuccess": "Configuration effacée",
       "clearConfigSuccessMessage": "Le fichier de configuration a été supprimé. Les valeurs par défaut seront désormais utilisées.",
-      "viewSessionLogs": "Afficher les journaux de session..."
+      "viewSessionLogs": "Afficher les journaux de session...",
+      "history": "Historique..."
     },
     "help": {
       "title": "Aide",
@@ -1256,5 +1257,19 @@
     "preview": "Aperçu de l’annonce",
     "loadError": "Impossible de charger votre vue de démarrage. Vos réglages resteront inchangés.",
     "saving": "Enregistrement…"
+  },
+  "history": {
+    "title": "Historique",
+    "empty": "Rien d'enregistré pour l'instant. Les paquets installés, mis à jour ou supprimés à partir de maintenant apparaîtront ici.",
+    "installed": "Installé",
+    "updated": "Mis à jour",
+    "removed": "Supprimé",
+    "failed": "Échoué",
+    "outside": "Hors de WailBrew",
+    "noticedAt": "remarqué à {{time}}",
+    "packages": "Paquets : {{count}}",
+    "showMore": "Afficher plus",
+    "clear": "Effacer l'historique",
+    "confirmClear": "Effacer tout l'historique ? Vos paquets ne sont pas concernés. Cette action est irréversible."
   }
 }
