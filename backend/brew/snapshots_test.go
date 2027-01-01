@@ -3,6 +3,7 @@ package brew
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -123,5 +124,43 @@ func TestDeleteSnapshotRejectsPathTraversal(t *testing.T) {
 
 	if _, err := os.Stat(outsideFile); err != nil {
 		t.Errorf("outside file should be untouched, stat error = %v", err)
+	}
+}
+
+func TestCreateSnapshotKeepsLabelsOfEveryScript(t *testing.T) {
+	dir := t.TempDir()
+	brew := filepath.Join(dir, "brew")
+	script := "#!/bin/sh\nfor arg; do case $arg in --file=*) echo 'brew \"git\"' > \"${arg#--file=}\";; esac; done\n"
+	if err := os.WriteFile(brew, []byte(script), 0o700); err != nil {
+		t.Fatal(err)
+	}
+
+	tests := []struct{ label, want string }{
+		{"Work setup", "Work-setup"},
+		{"Büro Mac", "Büro-Mac"},
+		{"Bu\u0308ro", "Bu\u0308ro"}, // decomposed, as macOS may pass it on
+		{"备份", "备份"},
+		{"גיבוי", "גיבוי"},
+		{"../a/b:c", "..-a-b-c"},
+		{" / ", ""},
+		{strings.Repeat("备", 100), strings.Repeat("备", 66)},
+	}
+	for _, tt := range tests {
+		snapshots := filepath.Join(t.TempDir(), "snapshots")
+		svc := NewSnapshotService(brew, func() []string { return nil }, func() (string, error) { return snapshots, nil })
+
+		created, err := svc.CreateSnapshot(tt.label)
+		if err != nil {
+			t.Errorf("CreateSnapshot(%q) error = %v", tt.label, err)
+			continue
+		}
+		listed, err := svc.ListSnapshots()
+		if err != nil || len(listed) != 1 || listed[0].Label != tt.want || created.Label != tt.want {
+			t.Errorf("label %q: created %q, listed %+v, %v; want %q", tt.label, created.Label, listed, err, tt.want)
+			continue
+		}
+		if err := svc.DeleteSnapshot(listed[0].FileName); err != nil {
+			t.Errorf("DeleteSnapshot(%q) error = %v", listed[0].FileName, err)
+		}
 	}
 }

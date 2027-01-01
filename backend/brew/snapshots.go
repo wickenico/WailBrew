@@ -11,6 +11,7 @@ import (
 	"sort"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"WailBrew/backend/system"
 )
@@ -57,8 +58,24 @@ var snapshotFileNamePattern = regexp.MustCompile(`^(\d{4}-\d{2}-\d{2}_\d{2}-\d{2
 
 // snapshotLabelSanitizer strips anything from a user-provided label that
 // isn't safe in a filename, collapsing runs of unsafe characters to a single
-// hyphen.
-var snapshotLabelSanitizer = regexp.MustCompile(`[^a-zA-Z0-9._]+`)
+// hyphen. Letters, combining marks and digits of every script are kept.
+var snapshotLabelSanitizer = regexp.MustCompile(`[^\p{L}\p{M}\p{N}._]+`)
+
+// maxSnapshotLabelBytes keeps the file name below the usual limit of 255
+// bytes; letters outside ASCII take up to four bytes each.
+const maxSnapshotLabelBytes = 200
+
+func cleanSnapshotLabel(label string) string {
+	label = strings.Trim(snapshotLabelSanitizer.ReplaceAllString(label, "-"), "-")
+	if len(label) <= maxSnapshotLabelBytes {
+		return label
+	}
+	end := maxSnapshotLabelBytes
+	for !utf8.RuneStart(label[end]) {
+		end--
+	}
+	return strings.TrimRight(label[:end], "-")
+}
 
 // CreateSnapshot dumps the currently installed formulae, casks, and taps into
 // a new timestamped Brewfile under the snapshots directory. label is
@@ -74,7 +91,7 @@ func (s *SnapshotService) CreateSnapshot(label string) (SnapshotEntry, error) {
 	}
 
 	timestamp := time.Now().Format(snapshotTimestampLayout)
-	cleanLabel := strings.Trim(snapshotLabelSanitizer.ReplaceAllString(strings.TrimSpace(label), "-"), "-")
+	cleanLabel := cleanSnapshotLabel(label)
 
 	fileName := timestamp + ".Brewfile"
 	if cleanLabel != "" {
