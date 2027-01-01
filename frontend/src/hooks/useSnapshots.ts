@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import {
@@ -13,15 +13,13 @@ import type { SnapshotEntry } from "../types";
 interface SnapshotOptions {
     /** Snapshots load lazily the first time this is true. */
     active: boolean;
-    /** Reloads all lists after a restore. */
-    refreshPackages: () => Promise<void>;
+    /** Runs the restore with a live log and reloads all lists afterwards (useBrewfileImport). */
+    runRestore: (title: string, run: () => PromiseLike<string>) => Promise<void>;
 }
 
 /** Brewfile snapshots: list, create, restore (optionally removing extras), delete, reveal. */
-export function useSnapshots({ active, refreshPackages }: SnapshotOptions) {
+export function useSnapshots({ active, runRestore }: SnapshotOptions) {
     const { t } = useTranslation();
-    const refreshRef = useRef(refreshPackages);
-    refreshRef.current = refreshPackages;
 
     const [snapshots, setSnapshots] = useState<SnapshotEntry[]>([]);
     const [snapshotsLoaded, setSnapshotsLoaded] = useState(false);
@@ -80,14 +78,11 @@ export function useSnapshots({ active, refreshPackages }: SnapshotOptions) {
     const handleConfirmRestoreSnapshot = async () => {
         if (!snapshotToRestore) return;
         const snapshot = snapshotToRestore;
+        const cleanup = restoreCleanup;
         setSnapshotToRestore(null);
-        try {
-            await RestoreSnapshot(snapshot.fileName, restoreCleanup);
-            toast.success(t("snapshots.restoreSuccess", { name: snapshot.label || snapshot.fileName }));
-            await refreshRef.current();
-        } catch (err) {
-            toast.error(t("snapshots.restoreFailed", { error: String(err) }));
-        }
+        await runRestore(t("snapshots.restoring", { name: snapshot.label || snapshot.fileName }), () =>
+            RestoreSnapshot(snapshot.fileName, cleanup),
+        );
     };
 
     const handleDeleteSnapshot = (snapshot: SnapshotEntry) => setSnapshotToDelete(snapshot);

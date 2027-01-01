@@ -1137,6 +1137,7 @@
     "loadFailed": "載入快照失敗：{{error}}",
     "createSuccess": "快照已建立",
     "createFailed": "建立快照失敗：{{error}}",
+    "restoring": "正在還原快照「{{name}}」",
     "restoreSuccess": "已還原快照「{{name}}」",
     "restoreFailed": "還原快照失敗：{{error}}",
     "deleteSuccess": "已刪除快照「{{name}}」",

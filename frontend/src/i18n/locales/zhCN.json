@@ -1137,6 +1137,7 @@
     "loadFailed": "加载快照失败：{{error}}",
     "createSuccess": "快照已创建",
     "createFailed": "创建快照失败：{{error}}",
+    "restoring": "正在恢复快照 “{{name}}”",
     "restoreSuccess": "已恢复快照 “{{name}}”",
     "restoreFailed": "恢复快照失败：{{error}}",
     "deleteSuccess": "已删除快照 “{{name}}”",

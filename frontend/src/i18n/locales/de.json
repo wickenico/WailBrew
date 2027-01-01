@@ -1137,6 +1137,7 @@
     "loadFailed": "Schnappschüsse konnten nicht geladen werden: {{error}}",
     "createSuccess": "Schnappschuss erstellt",
     "createFailed": "Schnappschuss konnte nicht erstellt werden: {{error}}",
+    "restoring": "Schnappschuss \"{{name}}\" wird wiederhergestellt",
     "restoreSuccess": "Schnappschuss \"{{name}}\" wiederhergestellt",
     "restoreFailed": "Schnappschuss konnte nicht wiederhergestellt werden: {{error}}",
     "deleteSuccess": "Schnappschuss \"{{name}}\" gelöscht",

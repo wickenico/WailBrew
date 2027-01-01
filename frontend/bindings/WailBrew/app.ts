@@ -625,10 +625,11 @@ export function RestartBrewService(name: string): $CancellablePromise<string> {
 }
 
 /**
- * RestoreSnapshot installs everything listed in the given snapshot. cleanup
- * additionally removes anything installed but not listed in it.
+ * RestoreSnapshot installs everything listed in the given snapshot, with the
+ * same events as ImportBrewfile. cleanup additionally removes anything
+ * installed but not listed in it.
  */
-export function RestoreSnapshot(fileName: string, cleanup: boolean): $CancellablePromise<void> {
+export function RestoreSnapshot(fileName: string, cleanup: boolean): $CancellablePromise<string> {
     return $Call.ByID(2038571113, fileName, cleanup);
 }
 

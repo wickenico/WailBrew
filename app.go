@@ -1044,13 +1044,14 @@ func (a *App) ListSnapshots() ([]SnapshotEntry, error) {
 	return a.brewService.ListSnapshots()
 }
 
-// RestoreSnapshot installs everything listed in the given snapshot. cleanup
-// additionally removes anything installed but not listed in it.
-func (a *App) RestoreSnapshot(fileName string, cleanup bool) error {
+// RestoreSnapshot installs everything listed in the given snapshot, with the
+// same events as ImportBrewfile. cleanup additionally removes anything
+// installed but not listed in it.
+func (a *App) RestoreSnapshot(fileName string, cleanup bool) string {
 	defer a.quitGuard.begin()()
 	a.configFolderMu.RLock()
 	defer a.configFolderMu.RUnlock()
-	return a.brewService.RestoreSnapshot(fileName, cleanup)
+	return a.brewService.RestoreSnapshot(a.ctx, fileName, cleanup)
 }
 
 // DeleteSnapshot removes a saved snapshot.

@@ -528,6 +528,22 @@ const WailBrewApp = () => {
     });
 
     const {
+        brewfilePreview,
+        brewfileCleanup,
+        setBrewfileCleanup,
+        brewfileLogs,
+        brewfileLogTitle,
+        brewfileLogOpen,
+        brewfileStatus,
+        isBrewfileImportRunning,
+        handleStartBrewfileImport,
+        handleConfirmBrewfileImport,
+        runBrewfileOperation,
+        handleCloseBrewfileLog,
+        cancelBrewfilePreview,
+    } = useBrewfileImport({ refreshPackages: () => handleRefreshPackages() });
+
+    const {
         snapshots,
         loadingSnapshots,
         creatingSnapshot,
@@ -548,23 +564,8 @@ const WailBrewApp = () => {
         cancelDeleteSnapshot,
     } = useSnapshots({
         active: view === "snapshots" && !loading,
-        refreshPackages: () => handleRefreshPackages(),
+        runRestore: runBrewfileOperation,
     });
-
-    const {
-        brewfilePreview,
-        brewfileCleanup,
-        setBrewfileCleanup,
-        brewfileLogs,
-        brewfileLogTitle,
-        brewfileLogOpen,
-        brewfileStatus,
-        isBrewfileImportRunning,
-        handleStartBrewfileImport,
-        handleConfirmBrewfileImport,
-        handleCloseBrewfileLog,
-        cancelBrewfilePreview,
-    } = useBrewfileImport({ refreshPackages: () => handleRefreshPackages() });
 
     // Refs for PackageTable components to focus on Cmd+T
     const packageTableRef = useRef<import("./components/PackageTable").PackageTableRef | null>(null);
@@ -1746,7 +1747,8 @@ const WailBrewApp = () => {
                             onNew={handleNewSnapshot}
                             onImport={handleStartBrewfileImport}
                             importing={isBrewfileImportRunning}
-                            onRestore={handleRestoreSnapshot}
+                            // While one is running, this brings back its log instead
+                            onRestore={isBrewfileImportRunning ? handleStartBrewfileImport : handleRestoreSnapshot}
                             onDelete={handleDeleteSnapshot}
                             onReveal={handleRevealSnapshot}
                         />

@@ -15,6 +15,8 @@ interface BrewfileImportOptions {
  * Brewfile import: pick a file, preview what it would install, confirm, then
  * stream `brew bundle install` into a log dialog. Started from the Snapshots
  * view or the Tools menu (which only sends the `importBrewfile` event).
+ * Restoring a snapshot runs the same command, so it shares the log dialog and
+ * only one of them runs at a time (`runBrewfileOperation`).
  */
 export function useBrewfileImport({ refreshPackages }: BrewfileImportOptions) {
     const { t } = useTranslation();
@@ -30,6 +32,7 @@ export function useBrewfileImport({ refreshPackages }: BrewfileImportOptions) {
     const [isBrewfileImportRunning, setIsBrewfileImportRunning] = useState(false);
     const brewfileLogOpenRef = useRef(false);
     brewfileLogOpenRef.current = brewfileLogOpen;
+    const runningRef = useRef(false);
 
     const handleStartBrewfileImport = async () => {
         if (isBrewfileImportRunning) {
@@ -65,7 +68,20 @@ export function useBrewfileImport({ refreshPackages }: BrewfileImportOptions) {
         const { path } = brewfilePreview;
         const cleanup = brewfileCleanup;
         setBrewfilePreview(null);
-        setBrewfileLogTitle(t("brewfileImport.logTitle", { name: brewfileName(path) }));
+        await runBrewfileOperation(t("brewfileImport.logTitle", { name: brewfileName(path) }), () =>
+            ImportBrewfile(path, cleanup),
+        );
+    };
+
+    /** Runs a backend call that streams brewfileImportProgress events, showing them in the log dialog. */
+    const runBrewfileOperation = async (title: string, run: () => PromiseLike<string>) => {
+        if (runningRef.current) {
+            setBrewfileLogOpen(true);
+            return;
+        }
+        runningRef.current = true;
+        setBrewfileLogTitle(title);
+        setBrewfileStatus(undefined);
         setBrewfileLogs("");
         setBrewfileLogOpen(true);
         setIsBrewfileImportRunning(true);
@@ -77,12 +93,13 @@ export function useBrewfileImport({ refreshPackages }: BrewfileImportOptions) {
         let status: OperationStatus = "failed";
         try {
             // Resolves once brew bundle has finished; output arrives as events meanwhile.
-            ({ message: result, status } = parseOperationResult(await ImportBrewfile(path, cleanup)));
+            ({ message: result, status } = parseOperationResult(await run()));
         } catch (err) {
             result = `❌ ${String(err)}`;
             setBrewfileLogs((prev) => (prev ? `${prev}\n${result}` : result));
         } finally {
             unlistenProgress();
+            runningRef.current = false;
             setBrewfileStatus(status);
             setIsBrewfileImportRunning(false);
         }
@@ -111,6 +128,7 @@ export function useBrewfileImport({ refreshPackages }: BrewfileImportOptions) {
         isBrewfileImportRunning,
         handleStartBrewfileImport,
         handleConfirmBrewfileImport,
+        runBrewfileOperation,
         handleCloseBrewfileLog,
         cancelBrewfilePreview: () => setBrewfilePreview(null),
     };

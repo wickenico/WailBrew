@@ -729,6 +729,7 @@
     "loadFailed": "Failed to load snapshots: {{error}}",
     "createSuccess": "Snapshot created",
     "createFailed": "Failed to create snapshot: {{error}}",
+    "restoring": "Restoring snapshot \"{{name}}\"",
     "restoreSuccess": "Restored snapshot \"{{name}}\"",
     "restoreFailed": "Failed to restore snapshot: {{error}}",
     "deleteSuccess": "Deleted snapshot \"{{name}}\"",

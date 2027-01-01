@@ -204,15 +204,35 @@ func masOnPath() bool {
 // streams its output as brewfileImportProgress events, ending with
 // brewfileImportComplete. cleanup also uninstalls anything that is not listed.
 func (s *ActionsService) ImportBrewfile(ctx context.Context, filePath string, cleanup bool) string {
-	name := filepath.Base(filePath)
-	start := s.getBackendMsg("backend.brewfile.start", map[string]string{"name": name})
+	return s.installBundle(ctx, filePath, filepath.Base(filePath), cleanup, brewfileMessages)
+}
+
+// RestoreSnapshot installs everything listed in the snapshot at filePath, with
+// the same events as ImportBrewfile. cleanup also uninstalls anything that is
+// not listed, matching the machine to the snapshot exactly.
+func (s *ActionsService) RestoreSnapshot(ctx context.Context, filePath string, cleanup bool) string {
+	return s.installBundle(ctx, filePath, snapshotName(filepath.Base(filePath)), cleanup, snapshotMessages)
+}
+
+var (
+	brewfileMessages = installMessageKeys{"backend.brewfile.start", "backend.brewfile.success", "backend.brewfile.failed"}
+	snapshotMessages = installMessageKeys{"snapshots.restoring", "snapshots.restoreSuccess", "snapshots.restoreFailed"}
+)
+
+// failBundle ends a bundle install that could not run or failed.
+func (s *ActionsService) failBundle(name, detail string, messages installMessageKeys) string {
+	msg := s.getBackendMsg(messages.failed, map[string]string{"name": name, "error": detail})
+	s.eventEmitter.Emit("brewfileImportProgress", msg)
+	s.eventEmitter.Emit("brewfileImportComplete", msg)
+	return outcome(failed, msg)
+}
+
+func (s *ActionsService) installBundle(ctx context.Context, filePath, name string, cleanup bool, messages installMessageKeys) string {
+	start := s.getBackendMsg(messages.start, map[string]string{"name": name})
 	s.eventEmitter.Emit("brewfileImportProgress", start)
 
 	if err := s.validateFunc(); err != nil {
-		msg := s.getBackendMsg("backend.brewfile.failed", map[string]string{"name": name, "error": err.Error()})
-		s.eventEmitter.Emit("brewfileImportProgress", msg)
-		s.eventEmitter.Emit("brewfileImportComplete", msg)
-		return outcome(failed, msg)
+		return s.failBundle(name, err.Error(), messages)
 	}
 
 	// system.CommandContext puts brew in its own process group, so a timeout,
@@ -233,13 +253,10 @@ func (s *ActionsService) ImportBrewfile(ctx context.Context, filePath string, cl
 		return outcome(cancelled, msg)
 	}
 	if err != nil {
-		msg := s.getBackendMsg("backend.brewfile.failed", map[string]string{"name": name, "error": s.runErrorDetail(stderrText, err)})
-		s.eventEmitter.Emit("brewfileImportProgress", msg)
-		s.eventEmitter.Emit("brewfileImportComplete", msg)
-		return outcome(failed, msg)
+		return s.failBundle(name, s.runErrorDetail(stderrText, err), messages)
 	}
 
-	msg := s.getBackendMsg("backend.brewfile.success", map[string]string{"name": name})
+	msg := s.getBackendMsg(messages.success, map[string]string{"name": name})
 	s.eventEmitter.Emit("brewfileImportProgress", msg)
 	s.eventEmitter.Emit("brewfileImportComplete", msg)
 	return outcome(completed, msg)

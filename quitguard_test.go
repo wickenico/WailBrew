@@ -159,9 +159,9 @@ func (s quitProbeService) UpdateAllBrewPackages(context.Context, string) string 
 	return ""
 }
 
-func (s quitProbeService) RestoreSnapshot(string, bool) error {
+func (s quitProbeService) RestoreSnapshot(context.Context, string, bool) string {
 	s.probe()
-	return nil
+	return ""
 }
 
 func (s quitProbeService) UpdateBrewDatabase() error {
@@ -183,7 +183,7 @@ func TestOnlyMutatingOperationsNeedConfirmation(t *testing.T) {
 		{"install", func(a *App) { a.InstallBrewPackage("wget", false) }, quitAsk},
 		{"uninstall", func(a *App) { a.RemoveBrewPackage("wget", false, false, false) }, quitAsk},
 		{"upgrade all", func(a *App) { a.UpdateAllBrewPackages("") }, quitAsk},
-		{"restore snapshot", func(a *App) { _ = a.RestoreSnapshot("x", false) }, quitAsk},
+		{"restore snapshot", func(a *App) { a.RestoreSnapshot("x", false) }, quitAsk},
 		{"database refresh", func(a *App) { _ = a.UpdateBrewDatabase() }, quitAllow},
 		{"list packages", func(a *App) { a.GetBrewPackages() }, quitAllow},
 	}

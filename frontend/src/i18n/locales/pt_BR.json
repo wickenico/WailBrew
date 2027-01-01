@@ -1137,6 +1137,7 @@
     "loadFailed": "Falha ao carregar snapshots: {{error}}",
     "createSuccess": "Snapshot criado",
     "createFailed": "Falha ao criar snapshot: {{error}}",
+    "restoring": "Restaurando o snapshot \"{{name}}\"",
     "restoreSuccess": "Snapshot \"{{name}}\" restaurado",
     "restoreFailed": "Falha ao restaurar snapshot: {{error}}",
     "deleteSuccess": "Snapshot \"{{name}}\" excluído",

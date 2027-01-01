@@ -1137,6 +1137,7 @@
     "loadFailed": "No se pudieron cargar las instantáneas: {{error}}",
     "createSuccess": "Instantánea creada",
     "createFailed": "No se pudo crear la instantánea: {{error}}",
+    "restoring": "Restaurando la instantánea \"{{name}}\"",
     "restoreSuccess": "Instantánea \"{{name}}\" restaurada",
     "restoreFailed": "No se pudo restaurar la instantánea: {{error}}",
     "deleteSuccess": "Instantánea \"{{name}}\" eliminada",

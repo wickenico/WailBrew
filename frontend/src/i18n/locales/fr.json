@@ -1137,6 +1137,7 @@
     "loadFailed": "Échec du chargement des instantanés : {{error}}",
     "createSuccess": "Instantané créé",
     "createFailed": "Échec de la création de l'instantané : {{error}}",
+    "restoring": "Restauration de l'instantané « {{name}} »",
     "restoreSuccess": "Instantané « {{name}} » restauré",
     "restoreFailed": "Échec de la restauration de l'instantané : {{error}}",
     "deleteSuccess": "Instantané « {{name}} » supprimé",

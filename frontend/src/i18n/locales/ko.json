@@ -1137,6 +1137,7 @@
     "loadFailed": "스냅샷을 불러오지 못했습니다: {{error}}",
     "createSuccess": "스냅샷이 생성되었습니다",
     "createFailed": "스냅샷 생성에 실패했습니다: {{error}}",
+    "restoring": "스냅샷 \"{{name}}\" 복원 중",
     "restoreSuccess": "스냅샷 \"{{name}}\"을(를) 복원했습니다",
     "restoreFailed": "스냅샷 복원에 실패했습니다: {{error}}",
     "deleteSuccess": "스냅샷 \"{{name}}\"을(를) 삭제했습니다",

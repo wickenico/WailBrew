@@ -1137,6 +1137,7 @@
     "loadFailed": "Anlık görüntüler yüklenemedi: {{error}}",
     "createSuccess": "Anlık görüntü oluşturuldu",
     "createFailed": "Anlık görüntü oluşturulamadı: {{error}}",
+    "restoring": "\"{{name}}\" anlık görüntüsü geri yükleniyor",
     "restoreSuccess": "\"{{name}}\" anlık görüntüsü geri yüklendi",
     "restoreFailed": "Anlık görüntü geri yüklenemedi: {{error}}",
     "deleteSuccess": "\"{{name}}\" anlık görüntüsü silindi",

@@ -1142,6 +1142,7 @@
     "loadFailed": "טעינת תמונות המצב נכשלה: {{error}}",
     "createSuccess": "תמונת המצב נוצרה",
     "createFailed": "יצירת תמונת המצב נכשלה: {{error}}",
+    "restoring": "משחזר את תמונת המצב \"{{name}}\"",
     "restoreSuccess": "תמונת המצב \"{{name}}\" שוחזרה",
     "restoreFailed": "שחזור תמונת המצב נכשל: {{error}}",
     "deleteSuccess": "תמונת המצב \"{{name}}\" נמחקה",

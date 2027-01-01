@@ -170,26 +170,13 @@ func (s *SnapshotService) ListSnapshots() ([]SnapshotEntry, error) {
 	return snapshots, nil
 }
 
-// RestoreSnapshot installs everything listed in the given snapshot via
-// `brew bundle install`. cleanup additionally removes any installed
-// formulae, casks, or taps that are not listed in the snapshot, matching the
-// machine to it exactly.
-func (s *SnapshotService) RestoreSnapshot(fileName string, cleanup bool) error {
-	filePath, err := s.resolveSnapshotPath(fileName)
-	if err != nil {
-		return err
+// snapshotName is what the UI calls a snapshot: its label, or the file name
+// when it has none.
+func snapshotName(fileName string) string {
+	if match := snapshotFileNamePattern.FindStringSubmatch(fileName); match != nil && match[2] != "" {
+		return match[2]
 	}
-
-	ctx, cancel := context.WithTimeout(context.Background(), bundleInstallTimeout)
-	defer cancel()
-	cmd := system.CommandContext(ctx, s.brewPath, BuildBundleInstallArgs(filePath, cleanup)...)
-	system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
-	output, err := system.CombinedOutput(cmd)
-	if err != nil {
-		return fmt.Errorf("brew bundle install failed: %v\nOutput: %s", err, string(output))
-	}
-
-	return nil
+	return fileName
 }
 
 // DeleteSnapshot removes a saved snapshot file.

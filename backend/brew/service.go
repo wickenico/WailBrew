@@ -110,7 +110,7 @@ type Service interface {
 	// Snapshot operations
 	CreateSnapshot(label string) (SnapshotEntry, error)
 	ListSnapshots() ([]SnapshotEntry, error)
-	RestoreSnapshot(fileName string, cleanup bool) error
+	RestoreSnapshot(ctx context.Context, fileName string, cleanup bool) string
 	DeleteSnapshot(fileName string) error
 	RevealSnapshot(fileName string) error
 
@@ -1033,8 +1033,12 @@ func (s *serviceImpl) ListSnapshots() ([]SnapshotEntry, error) {
 	return s.snapshotService.ListSnapshots()
 }
 
-func (s *serviceImpl) RestoreSnapshot(fileName string, cleanup bool) error {
-	return s.snapshotService.RestoreSnapshot(fileName, cleanup)
+func (s *serviceImpl) RestoreSnapshot(ctx context.Context, fileName string, cleanup bool) string {
+	filePath, err := s.snapshotService.resolveSnapshotPath(fileName)
+	if err != nil {
+		return s.actionsService.failBundle(fileName, err.Error(), snapshotMessages)
+	}
+	return s.actionsService.RestoreSnapshot(ctx, filePath, cleanup)
 }
 
 func (s *serviceImpl) DeleteSnapshot(fileName string) error {

@@ -729,6 +729,7 @@
     "loadFailed": "Impossibile caricare le istantanee: {{error}}",
     "createSuccess": "Istantanea creata",
     "createFailed": "Impossibile creare l’istantanea: {{error}}",
+    "restoring": "Ripristino dell’istantanea \"{{name}}\"",
     "restoreSuccess": "Istantanea \"{{name}}\" ripristinata",
     "restoreFailed": "Impossibile ripristinare l’istantanea: {{error}}",
     "deleteSuccess": "Istantanea \"{{name}}\" eliminata",
