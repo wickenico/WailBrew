@@ -192,6 +192,7 @@ const WailBrewApp = () => {
         loadAllPackages,
         loadAllCasks,
         resetCatalogs,
+        reloadCatalogs,
     } = useCatalogs({ view, startupLoading: loading, setError });
     const {
         favorites,
@@ -208,7 +209,6 @@ const WailBrewApp = () => {
         setPackages,
         setCasks,
         setUpdatablePackages,
-        noteOutdatedCount: (count) => background.noteOutdatedCount(count),
         onUpdatesPaused: (paused) => {
             // Its row is gone, so the details footer must not keep describing it.
             if (view !== "updatable") return;
@@ -268,7 +268,7 @@ const WailBrewApp = () => {
         runDoctor,
         runDoctorCommand,
         refreshDeprecated,
-    } = useDoctor({ setSelectedDeprecatedPackage, refreshPackages: () => handleRefreshPackages() });
+    } = useDoctor({ setSelectedDeprecatedPackage, refreshPackages: () => refreshQuietly({ catalogs: true }) });
     const {
         cleanupLog,
         cleanupEstimate,
@@ -280,7 +280,7 @@ const WailBrewApp = () => {
         runAutoremoveDryRun,
         runAutoremove,
         checkEstimate,
-    } = useCleanup(() => handleRefreshPackages());
+    } = useCleanup(() => refreshQuietly());
     const {
         homebrewLog,
         homebrewVersion,
@@ -312,6 +312,7 @@ const WailBrewApp = () => {
 
     // Periodic `brew update` + outdated refresh (paused while the window is hidden)
     const background = useBackgroundUpdates({
+        shownOutdated: loading || updatableError ? null : updatablePackages,
         setUpdatablePackages,
         setUpdatableError,
         onViewOutdated: () => setView("updatable"),
@@ -392,6 +393,7 @@ const WailBrewApp = () => {
         showServiceInfo,
         refreshServices,
         resetServices,
+        reloadServices,
         clearSelectedService,
         handleServiceSelect,
         handleShowServiceInfo,
@@ -433,7 +435,7 @@ const WailBrewApp = () => {
         handleShowRepositoryInfo,
         closeRepositoryInfo,
     } = useTaps({
-        refreshPackages: () => handleRefreshPackages(),
+        refreshPackages: () => refreshQuietly({ catalogs: true }),
         requestTrust,
         requestUntrust: (tap) => {
             if (!pendingTrustRef.current.has(tap)) setUntrustPrompt(tap);
@@ -489,7 +491,7 @@ const WailBrewApp = () => {
             (isCask ? casks : packages).some(
                 (p) => p.isPinned && (p.name === pkg.name || packageTarget(p) === packageTarget(pkg)),
             ),
-        refreshPackages: () => handleRefreshPackages(),
+        refreshPackages: () => refreshQuietly(),
         revealIfRunning,
         onUninstalled: async (packageName) => {
             // Clear stale selection and cached details for the removed package
@@ -523,7 +525,7 @@ const WailBrewApp = () => {
     } = useInstallOperation({
         selectedPackage,
         selectPackage: setSelectedPackage,
-        refreshPackages: () => handleRefreshPackages(),
+        refreshPackages: () => refreshQuietly(),
         rescanAdoptable: () => void scanAdoptableApps(),
         requestTrust,
         revealIfRunning,
@@ -543,7 +545,7 @@ const WailBrewApp = () => {
         runBrewfileOperation,
         handleCloseBrewfileLog,
         cancelBrewfilePreview,
-    } = useBrewfileImport({ refreshPackages: () => handleRefreshPackages() });
+    } = useBrewfileImport({ refreshPackages: () => refreshQuietly({ catalogs: true }) });
 
     const {
         snapshots,
@@ -727,14 +729,12 @@ const WailBrewApp = () => {
         selectedPackage,
         selectPackage: setSelectedPackage,
         updatablePackages,
-        setUpdatablePackages,
-        setCasks,
         updateAllFilter: view === "updatable" ? updatableTypeFilter : "all",
         selectedTargets,
         selectedFormulaTargets,
         selectedCaskTargets,
         clearSelectedPackages: () => setSelectedPackages(new Set()),
-        refreshPackages: () => handleRefreshPackages(),
+        refreshPackages: () => refreshQuietly(),
         recordUpdates: (count) => sponsorPrompt.recordUpdates(count),
         revealIfRunning,
     });
@@ -934,7 +934,7 @@ const WailBrewApp = () => {
             // An explicit revoke invalidates the previous successful trust attempt.
             if (lastTrustedRef.current?.tap === tap) lastTrustedRef.current = null;
             if (message) toast.success(message);
-            await handleRefreshPackages();
+            await refreshQuietly({ catalogs: true });
         } catch (error) {
             toast.error(t("dialogs.untrustFailed", { name: tap, error: errorMessage(error) }));
         } finally {
@@ -972,18 +972,16 @@ const WailBrewApp = () => {
     });
 
     const handleTrustUntrustedTap = (tap: string) => {
-        requestTrust(tap, () => handleRefreshPackages());
+        requestTrust(tap, () => refreshQuietly({ catalogs: true }));
     };
 
-    const { handleRefreshPackages, rememberInstalledState } = usePackageRefresh({
+    const { handleRefreshPackages, refreshQuietly, rememberInstalledState } = usePackageRefresh({
         loading,
         operationRunning:
             isUpdateRunning || isInstallRunning || isUninstallRunning || isCleanupRunning || background.isRunning,
         waitForBackgroundCheck: background.waitForCheck,
         packages,
         casks,
-        allPackagesLoaded,
-        allCasksLoaded,
         setLoading,
         setError,
         setUpdatableError,
@@ -998,9 +996,10 @@ const WailBrewApp = () => {
         setRepositories,
         resetCatalogs,
         resetServices,
+        reloadCatalogs,
+        reloadServices,
         clearXcodeLicenseError,
         checkBrewLocation,
-        noteOutdatedCount: background.noteOutdatedCount,
         runBackgroundCheckIfOverdue: background.runIfOverdue,
     });
 

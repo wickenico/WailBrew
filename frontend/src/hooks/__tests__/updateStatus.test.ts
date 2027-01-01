@@ -37,6 +37,7 @@ it("refreshes rows and clears errors even when the update count stays unchanged"
         const [rows, setRows] = useState(updatablePackageEntries([["old", "1", "2"]]));
         const [error, setError] = useState("");
         const background = useBackgroundUpdates({
+            shownOutdated: error ? null : rows,
             setUpdatablePackages: setRows,
             setUpdatableError: setError,
             onViewOutdated: vi.fn(),
@@ -44,7 +45,6 @@ it("refreshes rows and clears errors even when the update count stays unchanged"
         });
         return { rows, error, background };
     });
-    result.current.background.noteOutdatedCount(1);
     const check = () =>
         act(async () => {
             vi.advanceTimersByTime(15 * 60 * 1000);
@@ -64,7 +64,8 @@ it("refreshes rows and clears errors even when the update count stays unchanged"
     await check();
     expect(result.current.rows).toEqual([]);
     expect(result.current.error).toBe("");
-    expect(showAppToast).not.toHaveBeenCalled();
+    // "other" replaced "old": one new package, although the count never changed.
+    expect(showAppToast).toHaveBeenCalledTimes(1);
 });
 
 it("distinguishes an unfinished refresh from failed, partial and successful checks", () => {

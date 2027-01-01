@@ -16,7 +16,6 @@ const formula: PackageEntry = { name: "docker", installedVersion: "1", latestVer
 const cask: PackageEntry = { ...formula, fullName: "docker", isCask: true };
 const wget: PackageEntry = { ...formula, name: "wget" };
 
-const noteOutdatedCount = vi.fn();
 const onUpdatesPaused = vi.fn();
 let outdated: PackageEntry[] = [];
 let casks: PackageEntry[] = [];
@@ -31,7 +30,6 @@ function Harness() {
         setPackages: vi.fn(),
         setCasks,
         setUpdatablePackages,
-        noteOutdatedCount,
         onUpdatesPaused,
     });
     return (
@@ -58,7 +56,6 @@ function Harness() {
 
 beforeEach(() => {
     resolveAllBindings();
-    noteOutdatedCount.mockReset();
     onUpdatesPaused.mockReset();
     vi.mocked(PinBrewPackage).mockResolvedValue("📌 pinned");
     vi.mocked(UnpinBrewPackage).mockResolvedValue("✅ unpinned");
@@ -71,7 +68,6 @@ it("pauses updates from the outdated table", async () => {
     await userEvent.click(screen.getByRole("button", { name: 'Pin "wget" (block updates)' }));
     expect(PinBrewPackage).toHaveBeenCalledWith("wget");
     expect(outdated).toEqual([formula, cask]);
-    expect(noteOutdatedCount).toHaveBeenLastCalledWith(2);
     expect(onUpdatesPaused).toHaveBeenCalledWith(wget);
     expect(await screen.findByText("Updates paused for wget")).toBeInTheDocument();
 });
@@ -86,7 +82,6 @@ it("only removes the pinned package when a formula and a cask share a name, and 
     expect(UnpinBrewPackage).toHaveBeenCalledWith("docker");
     expect(outdated).toEqual([formula, cask, wget]);
     expect(casks[0].isPinned).toBe(false);
-    expect(noteOutdatedCount).toHaveBeenLastCalledWith(3);
 });
 
 it("keeps the package listed when pinning fails", async () => {

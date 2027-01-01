@@ -80,6 +80,9 @@ export function useServices({ active, setError }: ServicesOptions) {
         setServicesLoaded(false);
     }, []);
 
+    /** Load the list again, now or on the next visit, keeping the current rows meanwhile. */
+    const reloadServices = useCallback(() => setServicesLoaded(false), []);
+
     const clearSelectedService = useCallback(() => setSelectedService(null), []);
 
     const handleServiceSelect = async (service: ServiceEntry) => {
@@ -186,6 +189,7 @@ export function useServices({ active, setError }: ServicesOptions) {
         showServiceInfo,
         refreshServices,
         resetServices,
+        reloadServices,
         clearSelectedService,
         handleServiceSelect,
         handleShowServiceInfo,

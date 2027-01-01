@@ -3,9 +3,12 @@ import { type Dispatch, type SetStateAction, useCallback, useEffect, useRef, use
 import { useTranslation } from "react-i18next";
 import { GetBrewUpdatablePackagesWithUpdate, GetKeepInMenuBar } from "../../bindings/WailBrew/app";
 import { showAppToast, ToastCard } from "../components/AppToast";
-import { carryOverSizes, updatablePackageEntries } from "../utils/packages";
+import type { PackageEntry } from "../types";
+import { carryOverSizes, packageTarget, updatablePackageEntries } from "../utils/packages";
 
 const CHECK_INTERVAL_MS = 15 * 60 * 1000;
+
+const outdatedKey = (pkg: PackageEntry) => `${pkg.isCask ? "cask" : "formula"}:${packageTarget(pkg)}`;
 
 /** With "keep running in menu bar" the count next to the icon must stay current without a visible window. */
 async function checksWhileHidden(): Promise<boolean> {
@@ -18,6 +21,8 @@ async function checksWhileHidden(): Promise<boolean> {
 }
 
 interface BackgroundUpdateOptions {
+    /** The outdated packages on screen, or null while they are loading or failed to load. */
+    shownOutdated: PackageEntry[] | null;
     setUpdatablePackages: Dispatch<SetStateAction<ReturnType<typeof updatablePackageEntries>>>;
     setUpdatableError: (message: string) => void;
     /** Opens the "outdated packages" view from the toast action. */
@@ -37,7 +42,9 @@ export function useBackgroundUpdates(options: BackgroundUpdateOptions) {
     const { t } = useTranslation();
     const [isRunning, setIsRunning] = useState(false);
     const running = useRef<Promise<void> | null>(null);
-    const lastKnownOutdatedCount = useRef(0);
+    // Compared by name: one update installed and another one released leaves the count unchanged.
+    // Null until there is a first list: then nothing in it counts as new.
+    const knownOutdated = useRef<PackageEntry[] | null>(null);
     const interval = useRef<ReturnType<typeof setInterval> | null>(null);
     const nextCheckTime = useRef(Date.now() + CHECK_INTERVAL_MS);
 
@@ -45,6 +52,9 @@ export function useBackgroundUpdates(options: BackgroundUpdateOptions) {
     // the current render's closures.
     const optionsRef = useRef(options);
     optionsRef.current = options;
+    // Whatever the user can already see is not news, however it got there.
+    const { shownOutdated } = options;
+    if (shownOutdated && (shownOutdated.length > 0 || knownOutdated.current)) knownOutdated.current = shownOutdated;
     const tRef = useRef(t);
     tRef.current = t;
 
@@ -64,32 +74,26 @@ export function useBackgroundUpdates(options: BackgroundUpdateOptions) {
                     return;
                 }
 
-                const currentCount = updatable.length;
-                const previousCount = lastKnownOutdatedCount.current;
-
-                // Equal counts can hide different packages or new target versions.
                 const entries = updatablePackageEntries(updatable);
+                const known = knownOutdated.current && new Set(knownOutdated.current.map(outdatedKey));
+                const newCount = known ? entries.filter((pkg) => !known.has(outdatedKey(pkg))).length : 0;
+
                 setUpdatablePackages((previous) => carryOverSizes(previous, entries).entries);
                 setUpdatableError("");
 
                 // Show a toast only when new outdated packages are discovered
-                if (!initial && currentCount > previousCount) {
-                    const newPackagesCount = currentCount - previousCount;
+                if (!initial && newCount > 0) {
                     showAppToast("startup-outdated-discovered", 8000, (toastId) => (
                         <ToastCard
                             toastId={toastId}
                             icon={<RefreshCw size={20} color="var(--accent)" />}
-                            title={
-                                newPackagesCount === 1
-                                    ? t("toast.newOutdatedPackages_one", { count: newPackagesCount })
-                                    : t("toast.newOutdatedPackages_other", { count: newPackagesCount })
-                            }
+                            title={t("toast.newOutdatedPackages", { count: newCount })}
                             action={{ label: t("toast.viewOutdated"), onClick: onViewOutdated }}
                         />
                     ));
                 }
 
-                lastKnownOutdatedCount.current = currentCount;
+                knownOutdated.current = entries;
             } catch (error) {
                 console.error("Background update check error:", error);
                 setUpdatableError(`${t("errors.failedUpdatablePackages")}: ${String(error)}`);
@@ -134,11 +138,6 @@ export function useBackgroundUpdates(options: BackgroundUpdateOptions) {
         if (Date.now() >= nextCheckTime.current) void check();
     }, [check]);
 
-    /** Records the count of outdated packages the UI currently shows, so only *new* ones trigger a toast. */
-    const noteOutdatedCount = useCallback((count: number) => {
-        lastKnownOutdatedCount.current = count;
-    }, []);
-
     // Seconds until the next check (computed on demand, no re-renders)
     const getSecondsUntilNextCheck = useCallback(
         () => Math.floor(Math.max(0, nextCheckTime.current - Date.now()) / 1000),
@@ -152,7 +151,6 @@ export function useBackgroundUpdates(options: BackgroundUpdateOptions) {
         start,
         stop,
         runIfOverdue,
-        noteOutdatedCount,
         getSecondsUntilNextCheck,
     };
 }

@@ -1,10 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
-    ClearBrewCache,
     GetAutoCleanupAfterUpgrade,
-    GetBrewCasks,
-    GetBrewUpdatablePackages,
     RunBrewCleanup,
     UpdateAllBrewPackages,
     UpdateBrewPackage,
@@ -24,8 +21,6 @@ function setup(overrides: Partial<Parameters<typeof useUpdateOperations>[0]> = {
         selectedPackage: node as PackageEntry | null,
         selectPackage: vi.fn(),
         updatablePackages: [node, { ...node, name: "firefox", isCask: true }],
-        setUpdatablePackages: vi.fn(),
-        setCasks: vi.fn(),
         updateAllFilter: "all" as const,
         selectedTargets: ["node", "firefox"],
         selectedFormulaTargets: ["node"],
@@ -48,9 +43,6 @@ describe("useUpdateOperations", () => {
 
     it("update one: streams output, records the success and reloads the outdated list", async () => {
         vi.mocked(UpdateBrewPackage).mockResolvedValue(undefined as never);
-        vi.mocked(ClearBrewCache).mockResolvedValue(undefined as never);
-        vi.mocked(GetBrewUpdatablePackages).mockResolvedValue([]);
-        vi.mocked(GetBrewCasks).mockResolvedValue([]);
         const { result, options } = setup();
 
         act(() => result.current.handleUpdate(node));
@@ -64,15 +56,12 @@ describe("useUpdateOperations", () => {
         await act(() => emit("packageUpdateComplete", JSON.stringify({ message: "✅ Updated", status: "completed" })));
 
         expect(options.recordUpdates).toHaveBeenCalledWith(1);
-        expect(options.setUpdatablePackages).toHaveBeenCalled();
+        expect(options.refreshPackages).toHaveBeenCalledTimes(1);
         expect(result.current.isUpdateRunning).toBe(false);
     });
 
     it("does not count a failed update for the sponsor prompt", async () => {
         vi.mocked(UpdateBrewPackage).mockResolvedValue(undefined as never);
-        vi.mocked(ClearBrewCache).mockResolvedValue(undefined as never);
-        vi.mocked(GetBrewUpdatablePackages).mockResolvedValue([]);
-        vi.mocked(GetBrewCasks).mockResolvedValue([]);
         const { result, options } = setup();
         await act(async () => result.current.startPackageUpdate(node));
         await act(() => emit("packageUpdateComplete", JSON.stringify({ message: "❌ failed", status: "failed" })));
@@ -81,9 +70,6 @@ describe("useUpdateOperations", () => {
 
     it("runs brew cleanup afterwards when the setting is on", async () => {
         vi.mocked(UpdateBrewPackage).mockResolvedValue(undefined as never);
-        vi.mocked(ClearBrewCache).mockResolvedValue(undefined as never);
-        vi.mocked(GetBrewUpdatablePackages).mockResolvedValue([]);
-        vi.mocked(GetBrewCasks).mockResolvedValue([]);
         vi.mocked(GetAutoCleanupAfterUpgrade).mockResolvedValue(true);
         vi.mocked(RunBrewCleanup).mockImplementation((async () => {
             await emit("cleanupProgress", "Removing: old node");
@@ -129,14 +115,14 @@ describe("useUpdateOperations", () => {
         expect(result.current.isUpdateRunning).toBe(false);
     });
 
-    it("closing the log of a finished update-all refreshes the lists", async () => {
+    it("closing the log of a finished update-all does not reload the lists again", async () => {
         vi.mocked(UpdateAllBrewPackages).mockResolvedValue(undefined as never);
         const { result, options } = setup();
         await act(async () => result.current.handleUpdateAllConfirmed());
         await act(() => emit("packageUpdateComplete", JSON.stringify({ message: "✅ Done", status: "completed" })));
         vi.mocked(options.refreshPackages).mockClear();
         await act(async () => result.current.closeUpdateLogs());
-        expect(options.refreshPackages).toHaveBeenCalledTimes(1);
+        expect(options.refreshPackages).not.toHaveBeenCalled();
         expect(result.current.updateLogs).toBeNull();
     });
 
@@ -146,9 +132,6 @@ describe("useUpdateOperations", () => {
 
         function mockSingleUpdate() {
             vi.mocked(UpdateBrewPackage).mockResolvedValue(undefined as never);
-            vi.mocked(ClearBrewCache).mockResolvedValue(undefined as never);
-            vi.mocked(GetBrewUpdatablePackages).mockResolvedValue([]);
-            vi.mocked(GetBrewCasks).mockResolvedValue([]);
         }
 
         it("queues packages clicked during an update and runs them in order", async () => {

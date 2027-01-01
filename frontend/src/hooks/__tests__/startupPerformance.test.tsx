@@ -47,6 +47,7 @@ it("makes local packages usable while the first update check is still blocked, i
             const [loading, setLoading] = useState(true);
             const [error, setError] = useState("");
             const background = useBackgroundUpdates({
+                shownOutdated: loading || error ? null : updatable,
                 setUpdatablePackages: setUpdatable,
                 setUpdatableError: setError,
                 onViewOutdated: noop,

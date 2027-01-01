@@ -23,6 +23,7 @@ async function runInterval(visibility: DocumentVisibilityState) {
     vi.spyOn(document, "visibilityState", "get").mockReturnValue(visibility);
     const { result } = renderHook(() =>
         useBackgroundUpdates({
+            shownOutdated: [],
             setUpdatablePackages: vi.fn(),
             setUpdatableError: vi.fn(),
             onViewOutdated: vi.fn(),

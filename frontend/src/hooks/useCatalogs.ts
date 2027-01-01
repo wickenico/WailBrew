@@ -171,6 +171,14 @@ export function useCatalogs({ view, startupLoading, setError }: CatalogOptions) 
         setAllCasksFailed(false);
     };
 
+    /** Load both catalogs again, keeping the current rows on screen meanwhile. */
+    const reloadCatalogs = () => {
+        setAllPackagesLoaded(false);
+        setAllCasksLoaded(false);
+        setAllPackagesFailed(false);
+        setAllCasksFailed(false);
+    };
+
     return {
         allPackages,
         setAllPackages,
@@ -184,5 +192,6 @@ export function useCatalogs({ view, startupLoading, setError }: CatalogOptions) 
         loadAllPackages,
         loadAllCasks,
         resetCatalogs,
+        reloadCatalogs,
     };
 }

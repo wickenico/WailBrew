@@ -18,8 +18,6 @@ interface FavoritesAndPinsOptions {
     setPackages: (update: (list: PackageEntry[]) => PackageEntry[]) => void;
     setCasks: (update: (list: PackageEntry[]) => PackageEntry[]) => void;
     setUpdatablePackages: (update: (list: PackageEntry[]) => PackageEntry[]) => void;
-    /** Keeps the background check's baseline in step, so only *new* updates are announced. */
-    noteOutdatedCount: (count: number) => void;
     /** Called when pinning removed a package from the outdated list. */
     onUpdatesPaused: (pkg: PackageEntry) => void;
 }
@@ -92,11 +90,10 @@ export function useFavoritesAndPins(options: FavoritesAndPinsOptions) {
 
     const undoPause = async (pkg: PackageEntry, index: number) => {
         if (!(await setPinned(pkg, false))) return;
-        const { updatablePackages, setUpdatablePackages, noteOutdatedCount } = optionsRef.current;
+        const { updatablePackages, setUpdatablePackages } = optionsRef.current;
         // A refresh may have brought the package back already.
         if (updatablePackages.some((p) => isSamePackage(p, pkg))) return;
         setUpdatablePackages((prev) => [...prev.slice(0, index), pkg, ...prev.slice(index)]);
-        noteOutdatedCount(updatablePackages.length + 1);
     };
 
     const handleTogglePin = async (pkg: PackageEntry) => {
@@ -105,12 +102,11 @@ export function useFavoritesAndPins(options: FavoritesAndPinsOptions) {
 
         // Pinning is the mechanism that hides a package from the Updatable view
         // (mirrors brew itself), so drop it immediately for responsive feedback.
-        const { updatablePackages, setUpdatablePackages, noteOutdatedCount, onUpdatesPaused } = optionsRef.current;
+        const { updatablePackages, setUpdatablePackages, onUpdatesPaused } = optionsRef.current;
         const index = updatablePackages.findIndex((p) => isSamePackage(p, pkg));
         if (index === -1) return;
         const outdated = updatablePackages[index];
         setUpdatablePackages((prev) => prev.filter((p) => !isSamePackage(p, pkg)));
-        noteOutdatedCount(updatablePackages.length - 1);
         onUpdatesPaused(outdated);
 
         // The row is gone from the list, so say why and offer the way back.

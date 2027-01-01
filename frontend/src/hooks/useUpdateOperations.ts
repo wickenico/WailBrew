@@ -2,18 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import {
-    ClearBrewCache,
     GetAutoCleanupAfterUpgrade,
-    GetBrewCasks,
-    GetBrewUpdatablePackages,
     RunBrewCleanup,
     UpdateAllBrewPackages,
     UpdateBrewPackage,
     UpdateSelectedBrewPackages,
 } from "../../bindings/WailBrew/app";
 import type { PackageEntry } from "../types";
-import { installedCaskEntries, packageTarget, updatablePackageEntries } from "../utils/packages";
-import { isErrorRows } from "../utils/startupData";
+import { packageTarget } from "../utils/packages";
 import { streamCommand } from "../utils/streamCommand";
 import { useHideableOperation } from "./useHideableOperation";
 import { useOperationListeners } from "./useOperationListeners";
@@ -22,8 +18,6 @@ interface UpdateOptions {
     selectedPackage: PackageEntry | null;
     selectPackage: (pkg: PackageEntry) => void;
     updatablePackages: PackageEntry[];
-    setUpdatablePackages: (pkgs: PackageEntry[]) => void;
-    setCasks: (pkgs: PackageEntry[]) => void;
     /** "Update all" in the updatable view honours the formula/cask filter. */
     updateAllFilter: "all" | "formulae" | "casks";
     selectedTargets: string[];
@@ -165,18 +159,9 @@ export function useUpdateOperations(options: UpdateOptions) {
             async (finalMessage, status) => {
                 updateOp.resultRef.current = finalMessage;
                 if (status === "completed") optionsRef.current.recordUpdates(1);
-                // Clear cache and update the package lists after the update. A
-                // failed refresh must not leave the dialog in its running state.
+                // A failed refresh must not leave the dialog in its running state.
                 try {
-                    await ClearBrewCache();
-                    const [updated, installedCasks] = await Promise.all([GetBrewUpdatablePackages(), GetBrewCasks()]);
-                    if (!isErrorRows(updated)) {
-                        optionsRef.current.setUpdatablePackages(updatablePackageEntries(updated));
-                    }
-                    if (!isErrorRows(installedCasks)) {
-                        optionsRef.current.setCasks(installedCaskEntries(installedCasks));
-                    }
-
+                    await optionsRef.current.refreshPackages();
                     if (status === "completed") await runAutoCleanupIfEnabled();
                 } catch (error) {
                     console.error("Refreshing after the update failed:", error);
@@ -345,7 +330,7 @@ export function useUpdateOperations(options: UpdateOptions) {
         }
     };
 
-    const closeUpdateLogs = async () => {
+    const closeUpdateLogs = () => {
         // While brew is still running, only hide the dialog. Removing the
         // listeners here would let the next update receive this one's
         // output and completion (#542).
@@ -358,11 +343,7 @@ export function useUpdateOperations(options: UpdateOptions) {
         setUpdateLogs(null);
         setUpdateLogTitle(null);
         setCurrentlyUpdatingPackage(null);
-        // Refresh packages if this was an update all/selected operation
-        if (isUpdateAllOperation) {
-            setIsUpdateAllOperation(false);
-            await optionsRef.current.refreshPackages();
-        }
+        setIsUpdateAllOperation(false);
     };
 
     const getUpdateLogTitle = () => {
