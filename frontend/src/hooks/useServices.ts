@@ -174,6 +174,8 @@ export function useServices({ active, setError }: ServicesOptions) {
     };
 
     return {
+        /** One of its dialogs covers the app. */
+        dialogOpen: Boolean(serviceActionLogs !== null || showServiceInfo),
         serviceActionStatus: listeners.status,
         services,
         loadingServices,
@@ -196,3 +198,5 @@ export function useServices({ active, setError }: ServicesOptions) {
         closeServiceInfo,
     };
 }
+
+export type Services = ReturnType<typeof useServices>;

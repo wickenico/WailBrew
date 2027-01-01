@@ -354,6 +354,13 @@ export function useUpdateOperations(options: UpdateOptions) {
     };
 
     return {
+        /** One of its dialogs covers the app. */
+        dialogOpen: Boolean(
+            showUpdateConfirm ||
+                showUpdateAllConfirm ||
+                showUpdateSelectedConfirm ||
+                (updateLogs !== null && !updateOp.isHidden),
+        ),
         updateStatus: listeners.status,
         showUpdateConfirm,
         showUpdateAllConfirm,
@@ -379,3 +386,5 @@ export function useUpdateOperations(options: UpdateOptions) {
         clearUpgradeQueue,
     };
 }
+
+export type UpdateOperations = ReturnType<typeof useUpdateOperations>;

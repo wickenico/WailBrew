@@ -110,6 +110,8 @@ export function useSnapshots({ active, runRestore }: SnapshotOptions) {
     };
 
     return {
+        /** One of its dialogs covers the app. */
+        dialogOpen: Boolean(showSnapshotNameDialog || snapshotToRestore || snapshotToDelete),
         snapshots,
         loadingSnapshots,
         creatingSnapshot,
@@ -130,3 +132,5 @@ export function useSnapshots({ active, runRestore }: SnapshotOptions) {
         cancelDeleteSnapshot: () => setSnapshotToDelete(null),
     };
 }
+
+export type Snapshots = ReturnType<typeof useSnapshots>;

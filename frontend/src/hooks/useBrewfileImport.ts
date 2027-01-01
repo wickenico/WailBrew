@@ -118,6 +118,8 @@ export function useBrewfileImport({ refreshPackages }: BrewfileImportOptions) {
     };
 
     return {
+        /** One of its dialogs covers the app. */
+        dialogOpen: Boolean(brewfilePreview || (brewfileLogs !== null && brewfileLogOpen)),
         brewfileStatus,
         brewfilePreview,
         brewfileCleanup,
@@ -133,3 +135,5 @@ export function useBrewfileImport({ refreshPackages }: BrewfileImportOptions) {
         cancelBrewfilePreview: () => setBrewfilePreview(null),
     };
 }
+
+export type BrewfileImport = ReturnType<typeof useBrewfileImport>;

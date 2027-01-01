@@ -234,6 +234,13 @@ export function useInstallOperation(options: InstallOptions) {
     };
 
     return {
+        /** One of its dialogs covers the app. */
+        dialogOpen: Boolean(
+            showInstallConfirm ||
+                adoptPrompt ||
+                appManagementBlockedApp ||
+                (installLogs !== null && !installOp.isHidden),
+        ),
         installStatus: listeners.status,
         showInstallConfirm,
         installLogs,
@@ -253,3 +260,5 @@ export function useInstallOperation(options: InstallOptions) {
         dismissAppManagementBlocked: () => setAppManagementBlockedApp(null),
     };
 }
+
+export type InstallOperation = ReturnType<typeof useInstallOperation>;

@@ -205,6 +205,13 @@ export function useUninstallOperation(options: UninstallOptions) {
     };
 
     return {
+        /** One of its dialogs covers the app. */
+        dialogOpen: Boolean(
+            showConfirm ||
+                appManagementBlockedApp ||
+                diskAccessPaths !== null ||
+                (uninstallLogs !== null && !uninstallOp.isHidden),
+        ),
         uninstallStatus: listeners.status,
         blockingPackages,
         fullDiskAccessRequired: diskAccessPaths !== null,
@@ -236,3 +243,5 @@ export function useUninstallOperation(options: UninstallOptions) {
         closeUninstallLogs,
     };
 }
+
+export type UninstallOperation = ReturnType<typeof useUninstallOperation>;

@@ -217,6 +217,10 @@ export function useTaps(options: TapsOptions) {
     };
 
     return {
+        /** One of its dialogs covers the app. */
+        dialogOpen: Boolean(
+            showUntapConfirm || untapLogs !== null || tapLogs !== null || showTapInput || infoRepository,
+        ),
         tapStatus: listeners.status,
         selectedRepository,
         selectRepository: setSelectedRepository,
@@ -246,3 +250,5 @@ export function useTaps(options: TapsOptions) {
         closeRepositoryInfo,
     };
 }
+
+export type Taps = ReturnType<typeof useTaps>;

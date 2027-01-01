@@ -132,3 +132,5 @@ export function useFavoritesAndPins(options: FavoritesAndPinsOptions) {
         handleTogglePin,
     };
 }
+
+export type FavoritesAndPins = ReturnType<typeof useFavoritesAndPins>;

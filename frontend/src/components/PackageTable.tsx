@@ -30,7 +30,7 @@ import { PackageIcon, useCaskAppDir } from "./PackageIcon";
 // Estimated row height in px, used as a starting point before rows are measured.
 const ESTIMATED_ROW_HEIGHT = 41;
 
-interface PackageTableProps {
+export interface PackageTableProps {
     packages: PackageEntry[];
     cards?: boolean;
     packageMetadata?: ReadonlyMap<string, PackageEntry>;

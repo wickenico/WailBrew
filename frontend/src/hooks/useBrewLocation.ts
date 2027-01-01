@@ -79,3 +79,5 @@ export function useBrewLocation(options: BrewLocationOptions) {
         dismissBrewLocationSuggestion: () => setBrewLocationSuggestion(null),
     };
 }
+
+export type BrewLocation = ReturnType<typeof useBrewLocation>;

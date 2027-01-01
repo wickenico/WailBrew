@@ -78,3 +78,5 @@ export function useOutdatedMode(options: OutdatedModeOptions) {
 
     return { outdatedMode, outdatedCounts, switchingOutdatedMode, switchOutdatedMode };
 }
+
+export type OutdatedModeState = ReturnType<typeof useOutdatedMode>;
