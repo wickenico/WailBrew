@@ -994,7 +994,9 @@
       "failed": "❌ Atualização de todos os pacotes falhou: {{error}}"
     },
     "updateSelected": {
-      "failed": "❌ Atualização dos pacotes selecionados falhou: {{error}}"
+      "failed": "❌ Atualização dos pacotes selecionados falhou: {{error}}",
+      "none": "❌ Nenhum pacote selecionado para atualizar",
+      "success": "✅ Atualização dos pacotes selecionados ({{count}}) concluída com sucesso!"
     },
     "homebrewUpdate": {
       "start": "🔄 Iniciando atualização do Homebrew...",
@@ -1066,7 +1068,11 @@
       "startingHomebrewUpdate": "❌ Erro ao iniciar atualização do Homebrew: {{error}}",
       "startingService": "❌ Erro ao iniciar a ação do serviço: {{error}}",
       "cancelled": "cancelada por você",
-      "cancelledOperation": "⏹️ Operação cancelada."
+      "cancelledOperation": "⏹️ Operação cancelada.",
+      "validation": "Não é possível usar o Homebrew: {{error}}",
+      "brokenHomebrew": "Parece uma instalação danificada do Homebrew, e não um problema do WailBrew. Execute `brew update-reset && brew update` no Terminal e depois `brew doctor`.",
+      "emptyCatalog": "O Homebrew não retornou nenhuma entrada. Ele ainda pode estar se atualizando. Tente novamente em um minuto ou verifique os registros da sessão.",
+      "freshInstall": "Isso costuma acontecer em instalações novas do Homebrew. Tente novamente em alguns minutos."
     },
     "outdated": {
       "autoUpdateCask": "Este aplicativo com atualização automática pode já estar atualizado. A versão de instalação registrada pelo Homebrew pode ficar atrás da versão real do aplicativo."
@@ -1097,6 +1103,16 @@
       "success": "✅ '{{command}}' concluído com sucesso!",
       "nothing": "✅ Nada para remover.",
       "failed": "❌ '{{command}}' falhou: {{error}}"
+    },
+    "doctor": {
+      "invalidCommand": "❌ Comando brew inválido: {{error}}",
+      "commandFailed": "O comando brew falhou: {{error}}",
+      "commandDone": "✅ Comando concluído com sucesso."
+    },
+    "askpass": {
+      "title": "Senha de administrador necessária",
+      "message": "O Homebrew precisa de privilégios de administrador para continuar. Digite sua senha:",
+      "messageFor": "O Homebrew precisa de privilégios de administrador para '{{name}}'. Digite sua senha:"
     }
   },
   "view": {

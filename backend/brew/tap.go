@@ -58,11 +58,6 @@ func IsBrokenRubyStateError(output string) bool {
 		strings.Contains(lower, "please report this issue")
 }
 
-// BrokenRubyStateRemedy is the actionable hint to show alongside a broken-Ruby-state
-// error, since the fix lives in the user's Homebrew installation, not in WailBrew.
-const BrokenRubyStateRemedy = "This looks like a broken Homebrew installation rather than a WailBrew issue. " +
-	"Try running `brew update-reset && brew update` in Terminal, then `brew doctor`."
-
 // ExtractUntrustedTap makes a best-effort attempt to pull the "owner/repo" tap
 // token out of a Homebrew trust error message. Returns "" if none is found.
 // Taps listed only in the general untrusted-taps warning are ignored.

@@ -44,7 +44,8 @@ export function useDoctor(options: DoctorOptions) {
         setRunningDoctorCommand(command);
         try {
             const commandResult = await ExecuteBrewDoctorCommand(command);
-            const doctorResult = await RunBrewDoctor();
+            // The command ran either way; its output must not get lost.
+            const doctorResult = await RunBrewDoctor().catch((error: unknown) => `❌ ${errorMessage(error)}`);
             setDoctorLog(`$ ${command}\n${commandResult}\n\n${t("dialogs.doctorAfterCommand")}\n${doctorResult}`);
             const deprecated = await GetDeprecatedFormulae(doctorResult);
             setDeprecatedFormulae(deprecated || []);

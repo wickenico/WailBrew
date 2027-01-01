@@ -1048,7 +1048,9 @@
       "failed": "❌ Update for all packages failed: {{error}}"
     },
     "updateSelected": {
-      "failed": "❌ Update for the selected packages failed: {{error}}"
+      "failed": "❌ Update for the selected packages failed: {{error}}",
+      "none": "❌ No packages selected for the update",
+      "success": "✅ Update for the selected packages ({{count}}) completed successfully!"
     },
     "homebrewUpdate": {
       "start": "🔄 Starting Homebrew update...",
@@ -1125,7 +1127,11 @@
       "startingService": "❌ Error starting service action: {{error}}",
       "startingHomebrewUpdate": "❌ Error starting Homebrew update: {{error}}",
       "cancelled": "cancelled by you",
-      "cancelledOperation": "⏹️ Operation cancelled."
+      "cancelledOperation": "⏹️ Operation cancelled.",
+      "validation": "Homebrew cannot be used: {{error}}",
+      "brokenHomebrew": "This looks like a broken Homebrew installation rather than a WailBrew issue. Try running `brew update-reset && brew update` in Terminal, then `brew doctor`.",
+      "emptyCatalog": "Homebrew returned no entries. It may still be updating. Try again in a minute, or check the session logs for warnings.",
+      "freshInstall": "This often happens on fresh Homebrew installations. Try again in a few minutes."
     },
     "outdated": {
       "autoUpdateCask": "This auto-updating app may already be up to date. Homebrew's recorded install version can lag behind the actual app version."
@@ -1151,6 +1157,16 @@
       "success": "✅ '{{command}}' completed successfully!",
       "nothing": "✅ Nothing to remove.",
       "failed": "❌ '{{command}}' failed: {{error}}"
+    },
+    "doctor": {
+      "invalidCommand": "❌ Invalid brew command: {{error}}",
+      "commandFailed": "The brew command failed: {{error}}",
+      "commandDone": "✅ Command completed successfully."
+    },
+    "askpass": {
+      "title": "Administrator Password Required",
+      "message": "Homebrew needs administrator privileges to continue. Please enter your password:",
+      "messageFor": "Homebrew needs administrator privileges for '{{name}}'. Please enter your password:"
     }
   },
   "view": {

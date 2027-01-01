@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -248,10 +249,15 @@ func (s *ActionsService) runInstall(ctx context.Context, packageName string, arg
 
 	cmd, cancel := operationCommand(ctx, s.brewPath, args...)
 	defer cancel()
-	system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
+	prompt := newPasswordPrompt(s.getBackendMsg, packageName)
+	defer prompt.close()
+	system.ApplyEnvironment(cmd, append(s.getBrewEnvFunc(), prompt.env()...))
 
 	phase, stderrStr, err := runStreamingCommandLogged(s.logCallback, cmd,
-		func(line string) { s.eventEmitter.Emit("packageInstallProgress", fmt.Sprintf("📦 %s", line)) },
+		func(line string) {
+			prompt.follow(line)
+			s.eventEmitter.Emit("packageInstallProgress", fmt.Sprintf("📦 %s", line))
+		},
 		func(line string) { s.eventEmitter.Emit("packageInstallProgress", fmt.Sprintf("⚠️ %s", line)) },
 	)
 
@@ -320,10 +326,15 @@ func (s *ActionsService) RemoveBrewPackage(ctx context.Context, packageName stri
 	run := func(args []string) (streamPhase, string, error) {
 		cmd, cancel := operationCommand(ctx, s.brewPath, args...)
 		defer cancel()
-		system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
+		prompt := newPasswordPrompt(s.getBackendMsg, packageName)
+		defer prompt.close()
+		system.ApplyEnvironment(cmd, append(s.getBrewEnvFunc(), prompt.env()...))
 
 		return runStreamingCommandLogged(s.logCallback, cmd,
-			func(line string) { s.eventEmitter.Emit("packageUninstallProgress", fmt.Sprintf("🗑️ %s", line)) },
+			func(line string) {
+				prompt.follow(line)
+				s.eventEmitter.Emit("packageUninstallProgress", fmt.Sprintf("🗑️ %s", line))
+			},
 			func(line string) { s.eventEmitter.Emit("packageUninstallProgress", fmt.Sprintf("⚠️ %s", line)) },
 		)
 	}
@@ -445,10 +456,15 @@ func (s *ActionsService) RunUpdateCommand(ctx context.Context, packageName strin
 
 	cmd, cancel := operationCommand(ctx, s.brewPath, args...)
 	defer cancel()
-	system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
+	prompt := newPasswordPrompt(s.getBackendMsg, packageName)
+	defer prompt.close()
+	system.ApplyEnvironment(cmd, append(s.getBrewEnvFunc(), prompt.env()...))
 
 	phase, stderrStr, err := runStreamingCommandLogged(s.logCallback, cmd,
-		func(line string) { s.eventEmitter.Emit("packageUpdateProgress", fmt.Sprintf("📦 %s", line)) },
+		func(line string) {
+			prompt.follow(line)
+			s.eventEmitter.Emit("packageUpdateProgress", fmt.Sprintf("📦 %s", line))
+		},
 		func(line string) { s.eventEmitter.Emit("packageUpdateProgress", fmt.Sprintf("⚠️ %s", line)) },
 	)
 
@@ -529,7 +545,7 @@ func (s *ActionsService) UpdateBrewPackage(ctx context.Context, packageName stri
 func (s *ActionsService) UpdateSelectedBrewPackages(ctx context.Context, formulae, casks []string) string {
 	// Validate brew installation first
 	if err := s.validateFunc(); err != nil {
-		msg := fmt.Sprintf("❌ Homebrew validation failed: %v", err)
+		msg := "❌ " + s.getBackendMsg("backend.errors.validation", map[string]string{"error": err.Error()})
 		s.eventEmitter.Emit("packageUpdateProgress", msg)
 		s.eventEmitter.Emit("packageUpdateComplete", outcome(failed, msg))
 		return msg
@@ -537,7 +553,7 @@ func (s *ActionsService) UpdateSelectedBrewPackages(ctx context.Context, formula
 
 	total := len(formulae) + len(casks)
 	if total == 0 {
-		msg := "❌ No packages selected for update"
+		msg := s.getBackendMsg("backend.updateSelected.none", nil)
 		s.eventEmitter.Emit("packageUpdateProgress", msg)
 		s.eventEmitter.Emit("packageUpdateComplete", outcome(failed, msg))
 		return msg
@@ -584,7 +600,7 @@ func (s *ActionsService) UpdateSelectedBrewPackages(ctx context.Context, formula
 		status = failed
 		finalMessage = strings.Join(failures, "\n")
 	} else {
-		finalMessage = fmt.Sprintf("✅ Successfully updated %d selected package(s)", total)
+		finalMessage = s.getBackendMsg("backend.updateSelected.success", map[string]string{"count": strconv.Itoa(total)})
 	}
 	s.eventEmitter.Emit("packageUpdateProgress", finalMessage)
 
@@ -606,11 +622,14 @@ func (s *ActionsService) UpdateSelectedBrewPackages(ctx context.Context, formula
 func (s *ActionsService) upgradeSelectedBatch(ctx context.Context, names []string, isCask bool) (errMsg string, aborted bool, wailbrewUpdated bool, status operationStatus) {
 	cmd, cancel := operationCommand(ctx, s.brewPath, BuildUpgradeSelectedArgs(names, isCask)...)
 	defer cancel()
-	system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
+	prompt := newPasswordPrompt(s.getBackendMsg, "")
+	defer prompt.close()
+	system.ApplyEnvironment(cmd, append(s.getBrewEnvFunc(), prompt.env()...))
 
 	var upgraded []string
 	phase, stderrStr, err := runStreamingCommandLogged(s.logCallback, cmd,
 		func(line string) {
+			prompt.follow(line)
 			s.eventEmitter.Emit("packageUpdateProgress", fmt.Sprintf("📦 %s", line))
 			if detectWailbrewSelfUpdate(line) {
 				wailbrewUpdated = true
@@ -624,11 +643,11 @@ func (s *ActionsService) upgradeSelectedBatch(ctx context.Context, names []strin
 
 	switch phase {
 	case phaseStdoutPipe:
-		return fmt.Sprintf("❌ Error creating output pipe: %v", err), true, wailbrewUpdated, failed
+		return s.getBackendMsg("backend.errors.creatingPipe", map[string]string{"error": err.Error()}), true, wailbrewUpdated, failed
 	case phaseStderrPipe:
-		return fmt.Sprintf("❌ Error creating error pipe: %v", err), true, wailbrewUpdated, failed
+		return s.getBackendMsg("backend.errors.creatingErrorPipe", map[string]string{"error": err.Error()}), true, wailbrewUpdated, failed
 	case phaseStart:
-		return fmt.Sprintf("❌ Error starting update: %v", err), true, wailbrewUpdated, failed
+		return s.getBackendMsg("backend.errors.startingUpdate", map[string]string{"error": err.Error()}), true, wailbrewUpdated, failed
 	}
 	if errors.Is(err, ErrCancelled) {
 		return s.getBackendMsg("backend.errors.cancelledOperation", nil), true, wailbrewUpdated, cancelled
@@ -736,13 +755,16 @@ func (s *ActionsService) UpdateAllBrewPackages(ctx context.Context, packageType 
 	upgradeArgs := BuildUpgradeAllArgs(s.getOutdatedFlag(), packageType)
 	cmd, cancel := operationCommand(ctx, s.brewPath, upgradeArgs...)
 	defer cancel()
-	system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
+	prompt := newPasswordPrompt(s.getBackendMsg, "")
+	defer prompt.close()
+	system.ApplyEnvironment(cmd, append(s.getBrewEnvFunc(), prompt.env()...))
 
 	wailbrewUpdated := false
 	var upgradedCasks []string
 
 	phase, stderrStr, err := runStreamingCommandLogged(s.logCallback, cmd,
 		func(line string) {
+			prompt.follow(line)
 			s.eventEmitter.Emit("packageUpdateProgress", fmt.Sprintf("📦 %s", line))
 			if detectWailbrewSelfUpdate(line) {
 				wailbrewUpdated = true

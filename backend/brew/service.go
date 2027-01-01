@@ -3,6 +3,7 @@ package brew
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"regexp"
@@ -28,7 +29,7 @@ type Service interface {
 	GetBrewCasks() [][]string
 	GetBrewLeaves() []string
 	GetBrewTaps() [][]string
-	GetBrewTapInfo(repositoryName string) string
+	GetBrewTapInfo(repositoryName string) (string, error)
 
 	// Package sizes
 	GetBrewPackageSizes(packageNames []string) map[string]string
@@ -68,7 +69,7 @@ type Service interface {
 
 	// Services operations
 	GetBrewServices() [][]string
-	GetBrewServiceInfo(name string) string
+	GetBrewServiceInfo(name string) (string, error)
 	GetBrewServicePid(name string) int
 	StartBrewService(ctx context.Context, name string) string
 	StopBrewService(ctx context.Context, name string) string
@@ -77,8 +78,8 @@ type Service interface {
 
 	// Package info
 	GetBrewPackageInfoAsJson(packageName string) map[string]interface{}
-	GetBrewPackageInfo(packageName string) string
-	GetBrewPackageFiles(packageName string, isCask bool) string
+	GetBrewPackageInfo(packageName string) (string, error)
+	GetBrewPackageFiles(packageName string, isCask bool) (string, error)
 	GetInstalledDependencies(packageName string) ([]string, error)
 	GetInstalledDependents(packageName string) ([]string, error)
 
@@ -90,7 +91,7 @@ type Service interface {
 
 	// Other operations
 	GetBrewVulnerabilities() (*VulnerabilityReport, error)
-	RunBrewDoctor() string
+	RunBrewDoctor() (string, error)
 	ExecuteBrewDoctorCommand(command string) string
 	GetDeprecatedFormulae(doctorOutput string) []string
 	GetBrewCleanupDryRun() (string, error)
@@ -200,6 +201,7 @@ func NewService(
 				eventEmitter.Emit("packageListTrustRequired", string(payload))
 			}
 		},
+		getBackendMsg,
 	)
 
 	// Create size service
@@ -330,7 +332,7 @@ func (s *serviceImpl) GetBrewTaps() [][]string {
 	return s.listService.GetBrewTaps()
 }
 
-func (s *serviceImpl) GetBrewTapInfo(repositoryName string) string {
+func (s *serviceImpl) GetBrewTapInfo(repositoryName string) (string, error) {
 	return s.listService.GetBrewTapInfo(repositoryName)
 }
 
@@ -496,7 +498,7 @@ func (s *serviceImpl) GetBrewServices() [][]string {
 	return s.servicesService.GetBrewServices()
 }
 
-func (s *serviceImpl) GetBrewServiceInfo(name string) string {
+func (s *serviceImpl) GetBrewServiceInfo(name string) (string, error) {
 	return s.servicesService.GetBrewServiceInfo(name)
 }
 
@@ -584,27 +586,27 @@ func (s *serviceImpl) GetBrewPackageInfoAsJson(packageName string) map[string]in
 	}
 }
 
-func (s *serviceImpl) GetBrewPackageInfo(packageName string) string {
+func (s *serviceImpl) GetBrewPackageInfo(packageName string) (string, error) {
 	output, err := s.executor.Run("info", packageName)
 	if err != nil {
-		return fmt.Sprintf("Error: Failed to get package info: %v", err)
+		return "", err
 	}
-	return string(output)
+	return string(output), nil
 }
 
 // GetBrewPackageFiles returns the `brew ls` output for an installed package:
 // the files in its keg (formula) or Caskroom entry (cask). Large directories
 // stay summarised by Homebrew, which keeps the list readable.
-func (s *serviceImpl) GetBrewPackageFiles(packageName string, isCask bool) string {
+func (s *serviceImpl) GetBrewPackageFiles(packageName string, isCask bool) (string, error) {
 	kind := "--formula"
 	if isCask {
 		kind = "--cask"
 	}
 	output, err := s.executor.Run("ls", kind, packageName)
 	if err != nil {
-		return fmt.Sprintf("Error: Failed to list package files: %v\n%s", err, strings.TrimSpace(string(output)))
+		return "", fmt.Errorf("%w\n%s", err, strings.TrimSpace(string(output)))
 	}
-	return string(output)
+	return string(output), nil
 }
 
 // A failure is returned as an error so the UI does not claim "none" (#597).
@@ -655,17 +657,17 @@ func (s *serviceImpl) GetInstalledDependents(packageName string) ([]string, erro
 // longer than the default 30s on large installations (#597).
 const doctorTimeout = 3 * time.Minute
 
-func (s *serviceImpl) RunBrewDoctor() string {
+func (s *serviceImpl) RunBrewDoctor() (string, error) {
 	output, err := s.executor.RunWithTimeout(doctorTimeout, "doctor")
 	outputStr := string(output)
 	if err != nil {
 		if strings.Contains(outputStr, "Warning:") ||
 			strings.Contains(outputStr, "Your system is ready to brew") {
-			return outputStr
+			return outputStr, nil
 		}
-		return fmt.Sprintf("Error running brew doctor: %v\n\nOutput:\n%s", err, outputStr)
+		return "", fmt.Errorf("%w\n\n%s", err, strings.TrimSpace(outputStr))
 	}
-	return outputStr
+	return outputStr, nil
 }
 
 // ExecuteBrewDoctorCommand runs a brew command suggested by `brew doctor`.
@@ -674,7 +676,7 @@ func (s *serviceImpl) RunBrewDoctor() string {
 func (s *serviceImpl) ExecuteBrewDoctorCommand(command string) string {
 	args, err := ParseBrewCommand(command)
 	if err != nil {
-		return fmt.Sprintf("Invalid brew command: %v", err)
+		return s.getBackendMsg("backend.doctor.invalidCommand", map[string]string{"error": err.Error()})
 	}
 
 	output, runErr := s.executor.RunNoCacheWithTimeout(30*time.Minute, args...)
@@ -686,10 +688,10 @@ func (s *serviceImpl) ExecuteBrewDoctorCommand(command string) string {
 		if outputStr != "" {
 			return outputStr
 		}
-		return fmt.Sprintf("Command failed: %v", runErr)
+		return s.getBackendMsg("backend.doctor.commandFailed", map[string]string{"error": runErr.Error()})
 	}
 	if outputStr == "" {
-		return "Command completed successfully."
+		return s.getBackendMsg("backend.doctor.commandDone", nil)
 	}
 	return outputStr
 }
@@ -890,7 +892,7 @@ type WailbrewCaskInfo struct {
 
 func (s *serviceImpl) GetWailbrewCaskInfo() (WailbrewCaskInfo, error) {
 	if err := s.validateFunc(); err != nil {
-		return WailbrewCaskInfo{}, fmt.Errorf("homebrew validation failed: %v", err)
+		return WailbrewCaskInfo{}, errors.New(validationMessage(s.getBackendMsg, err))
 	}
 
 	infoOutput, err := s.executor.RunStdoutOnly("info", "--cask", "--json=v2", "wailbrew")

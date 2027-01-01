@@ -994,7 +994,9 @@
       "failed": "❌ 所有套件的更新失敗：{{error}}"
     },
     "updateSelected": {
-      "failed": "❌ 所選套件的更新失敗：{{error}}"
+      "failed": "❌ 所選套件的更新失敗：{{error}}",
+      "none": "❌ 未選擇要更新的套件",
+      "success": "✅ 所選套件（{{count}}）的更新已成功完成！"
     },
     "homebrewUpdate": {
       "start": "🔄 正在開始 Homebrew 更新...",
@@ -1066,7 +1068,11 @@
       "startingHomebrewUpdate": "❌ 啟動 Homebrew 更新時發生錯誤：{{error}}",
       "startingService": "❌ 啟動服務操作時發生錯誤：{{error}}",
       "cancelled": "已被你取消",
-      "cancelledOperation": "⏹️ 操作已取消。"
+      "cancelledOperation": "⏹️ 操作已取消。",
+      "validation": "無法使用 Homebrew：{{error}}",
+      "brokenHomebrew": "這似乎是 Homebrew 安裝損壞，而不是 WailBrew 的問題。請在終端機中執行 `brew update-reset && brew update`，然後執行 `brew doctor`。",
+      "emptyCatalog": "Homebrew 未傳回任何項目。它可能仍在更新。請稍後再試，或查看工作階段記錄中的警告。",
+      "freshInstall": "這在新安裝的 Homebrew 上很常見。請幾分鐘後再試。"
     },
     "outdated": {
       "autoUpdateCask": "此自動更新應用程式可能已是最新版本。Homebrew 記錄的安裝版本可能落後於應用程式的實際版本。"
@@ -1097,6 +1103,16 @@
       "success": "✅ 「{{command}}」已成功完成！",
       "nothing": "✅ 沒有可移除的項目。",
       "failed": "❌ 「{{command}}」失敗：{{error}}"
+    },
+    "doctor": {
+      "invalidCommand": "❌ 無效的 brew 指令：{{error}}",
+      "commandFailed": "brew 命令執行失敗：{{error}}",
+      "commandDone": "✅ 指令已成功完成。"
+    },
+    "askpass": {
+      "title": "需要管理員密碼",
+      "message": "Homebrew 需要管理員權限才能繼續。請輸入您的密碼：",
+      "messageFor": "Homebrew 需要管理員權限來處理「{{name}}」。請輸入您的密碼："
     }
   },
   "view": {

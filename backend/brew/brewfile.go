@@ -240,10 +240,15 @@ func (s *ActionsService) installBundle(ctx context.Context, filePath, name strin
 	ctx, cancel := context.WithTimeout(ctx, bundleInstallTimeout)
 	defer cancel()
 	cmd := system.CommandContext(ctx, s.brewPath, BuildBundleInstallArgs(filePath, cleanup)...)
-	system.ApplyEnvironment(cmd, s.getBrewEnvFunc())
+	prompt := newPasswordPrompt(s.getBackendMsg, "")
+	defer prompt.close()
+	system.ApplyEnvironment(cmd, append(s.getBrewEnvFunc(), prompt.env()...))
 
 	_, stderrText, err := runStreamingCommandLogged(s.logCallback, cmd,
-		func(line string) { s.eventEmitter.Emit("brewfileImportProgress", line) },
+		func(line string) {
+			prompt.follow(line)
+			s.eventEmitter.Emit("brewfileImportProgress", line)
+		},
 		func(line string) { s.eventEmitter.Emit("brewfileImportProgress", "⚠️ "+line) },
 	)
 	if errors.Is(err, ErrCancelled) {

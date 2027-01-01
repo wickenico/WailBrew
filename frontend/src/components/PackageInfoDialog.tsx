@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { GetBrewPackageFiles, GetCaskIcon } from "../../bindings/WailBrew/app";
 import { useModalA11y } from "../hooks/useModalA11y";
 import type { PackageEntry } from "../types";
+import { errorMessage } from "../utils/errors";
 import { packageTarget } from "../utils/packages";
 import { parseInfoLog } from "../utils/parseInfoLog";
 import ClipboardButton from "./ClipboardButton";
@@ -63,7 +64,7 @@ export default function PackageInfoDialog({
                 if (!cancelled) setFiles(output.trim() || "—");
             })
             .catch((error) => {
-                if (!cancelled) setFiles(t("errors.detail", { error: String(error) }));
+                if (!cancelled) setFiles(t("errors.detail", { error: errorMessage(error) }));
             });
         return () => {
             cancelled = true;

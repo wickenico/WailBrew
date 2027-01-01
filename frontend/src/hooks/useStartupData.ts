@@ -125,8 +125,9 @@ export function useStartupData(options: StartupDataOptions) {
 
                 let errorMessage = `${tRef.current("errors.loadingFormulas")}: ${err.message || err}`;
 
-                // Provide helpful error message for common issues on fresh installations
-                if (errorMessage.includes("validation failed") || errorMessage.includes("not found")) {
+                // Provide helpful error message for common issues on fresh installations.
+                // The backend translates its message but not the cause inside it.
+                if (/brew not found|not working properly/.test(errorMessage)) {
                     errorMessage += `\n\n${tRef.current("errors.startupHelp")}`;
                 }
 

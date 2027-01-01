@@ -49,21 +49,15 @@ func parseNameListOutput(output []byte) [][]string {
 	return results
 }
 
-func emptyCatalogError(kind string) [][]string {
-	return [][]string{{"Error", fmt.Sprintf(
-		"brew %s returned no entries. Homebrew may still be updating — try refreshing in a minute, or check Session Logs for warnings.",
-		kind,
-	)}}
+func (s *ListService) emptyCatalogError() [][]string {
+	return [][]string{{"Error", s.getBackendMsg("backend.errors.emptyCatalog", nil)}}
 }
 
-func (s *ListService) fetchCatalogNames(kind string, args ...string) [][]string {
-	output, err := s.executor.RunStdoutOnly(args...)
+func (s *ListService) fetchCatalogNames(command string) [][]string {
+	output, err := s.executor.RunStdoutOnly(command)
 	if err != nil {
 		s.reportFailure(err)
-		return [][]string{{"Error", fmt.Sprintf(
-			"Failed to fetch all %s: %v. This often happens on fresh Homebrew installations. Try refreshing after a few minutes.",
-			kind, err,
-		)}}
+		return [][]string{{"Error", err.Error() + "\n\n" + s.getBackendMsg("backend.errors.freshInstall", nil)}}
 	}
 
 	results := parseNameListOutput(output)
@@ -72,14 +66,14 @@ func (s *ListService) fetchCatalogNames(kind string, args ...string) [][]string 
 	}
 
 	// Retry once without cache in case a transient empty response was cached.
-	output, err = s.executor.RunNoCacheStdoutOnly(args...)
+	output, err = s.executor.RunNoCacheStdoutOnly(command)
 	if err != nil {
-		return emptyCatalogError(kind)
+		return s.emptyCatalogError()
 	}
 
 	results = parseNameListOutput(output)
 	if len(results) == 0 {
-		return emptyCatalogError(kind)
+		return s.emptyCatalogError()
 	}
 	return results
 }
@@ -95,6 +89,12 @@ type commandRunner interface {
 	RunWithTimeoutStdoutOnly(timeout time.Duration, args ...string) ([]byte, error)
 }
 
+// validationMessage explains that brew itself cannot be used. The lists report
+// other failures as the bare cause: the UI names the list that failed.
+func validationMessage(getBackendMsg func(string, map[string]string) string, err error) string {
+	return getBackendMsg("backend.errors.validation", map[string]string{"error": err.Error()})
+}
+
 // ListService provides package listing functionality
 type ListService struct {
 	executor      commandRunner
@@ -104,12 +104,13 @@ type ListService struct {
 	unlockKnown   func()
 	logFunc       func(string)
 	onFailure     func(string)
+	getBackendMsg func(string, map[string]string) string
 }
 
 // NewListService creates a new list service. onFailure receives the diagnostic
 // text of a failed read command so the caller can classify it — for example to
 // offer the trust action when a tap is untrusted.
-func NewListService(executor commandRunner, validateFunc func() error, knownPackages func() map[string]bool, lockFunc func(), unlockFunc func(), logFunc func(string), onFailure func(string)) *ListService {
+func NewListService(executor commandRunner, validateFunc func() error, knownPackages func() map[string]bool, lockFunc func(), unlockFunc func(), logFunc func(string), onFailure func(string), getBackendMsg func(string, map[string]string) string) *ListService {
 	return &ListService{
 		executor:      executor,
 		validateFunc:  validateFunc,
@@ -118,6 +119,7 @@ func NewListService(executor commandRunner, validateFunc func() error, knownPack
 		unlockKnown:   unlockFunc,
 		logFunc:       logFunc,
 		onFailure:     onFailure,
+		getBackendMsg: getBackendMsg,
 	}
 }
 
@@ -139,7 +141,7 @@ func (s *ListService) log(message string) {
 
 // GetAllBrewPackages retrieves all available brew packages
 func (s *ListService) GetAllBrewPackages() [][]string {
-	results := s.fetchCatalogNames("formulae", "formulae")
+	results := s.fetchCatalogNames("formulae")
 	if len(results) == 1 && results[0][0] == "Error" {
 		return results
 	}
@@ -168,13 +170,13 @@ func (s *ListService) GetAllBrewPackages() [][]string {
 func (s *ListService) GetBrewPackages() [][]string {
 	// Validate brew installation first
 	if err := s.validateFunc(); err != nil {
-		return [][]string{{"Error", fmt.Sprintf("Homebrew validation failed: %v", err)}}
+		return [][]string{{"Error", validationMessage(s.getBackendMsg, err)}}
 	}
 
 	output, err := s.executor.RunStdoutOnly("list", "--formula", "--versions")
 	if err != nil {
 		s.reportFailure(err)
-		return [][]string{{"Error", fmt.Sprintf("Failed to fetch installed packages: %v", err)}}
+		return [][]string{{"Error", err.Error()}}
 	}
 
 	outputStr := strings.TrimSpace(string(output))
@@ -284,7 +286,7 @@ func extractCaskInstalledVersion(installed json.RawMessage) string {
 // GetBrewCasks returns rows of name, installed version, size, pinned, full name, description, and app bundle.
 func (s *ListService) GetBrewCasks() [][]string {
 	if err := s.validateFunc(); err != nil {
-		return [][]string{{"Error", fmt.Sprintf("Homebrew validation failed: %v", err)}}
+		return [][]string{{"Error", validationMessage(s.getBackendMsg, err)}}
 	}
 	installed, err := loadInstalledCasks(s.executor)
 	if isPartialResult(err) {
@@ -297,9 +299,9 @@ func (s *ListService) GetBrewCasks() [][]string {
 	if err != nil {
 		s.reportFailure(err)
 		if IsBrokenRubyStateError(err.Error()) {
-			return [][]string{{"Error", fmt.Sprintf("Failed to fetch installed casks: %v\n\n%s", err, BrokenRubyStateRemedy)}}
+			return [][]string{{"Error", err.Error() + "\n\n" + s.getBackendMsg("backend.errors.brokenHomebrew", nil)}}
 		}
-		return [][]string{{"Error", fmt.Sprintf("Failed to fetch installed casks: %v", err)}}
+		return [][]string{{"Error", err.Error()}}
 	}
 	casks := make([][]string, 0, len(installed))
 	for _, cask := range installed {
@@ -318,7 +320,7 @@ func (s *ListService) GetBrewCasks() [][]string {
 
 // GetAllBrewCasks retrieves all available brew casks
 func (s *ListService) GetAllBrewCasks() [][]string {
-	return s.fetchCatalogNames("casks", "casks")
+	return s.fetchCatalogNames("casks")
 }
 
 // GetBrewLeaves retrieves the list of leaf packages
@@ -350,7 +352,7 @@ func (s *ListService) GetBrewTaps() [][]string {
 	output, err := s.executor.RunStdoutOnly("tap")
 	if err != nil {
 		s.reportFailure(err)
-		return [][]string{{"Error", fmt.Sprintf("Failed to fetch repositories: %v", err)}}
+		return [][]string{{"Error", err.Error()}}
 	}
 
 	outputStr := strings.TrimSpace(string(output))
@@ -449,11 +451,10 @@ func (s *ListService) GetUntrustedTaps() []string {
 }
 
 // GetBrewTapInfo retrieves information about a tapped repository
-func (s *ListService) GetBrewTapInfo(repositoryName string) string {
+func (s *ListService) GetBrewTapInfo(repositoryName string) (string, error) {
 	output, err := s.executor.Run("tap-info", repositoryName)
 	if err != nil {
-		return fmt.Sprintf("Error: Failed to get tap info: %v", err)
+		return "", err
 	}
-
-	return string(output)
+	return string(output), nil
 }

@@ -247,7 +247,11 @@ func (a *App) getBrewEnv() []string {
 	if a.askpassManager != nil {
 		askpassPath := a.askpassManager.GetPath()
 		if askpassPath != "" {
-			env = append(env, fmt.Sprintf("SUDO_ASKPASS=%s", askpassPath))
+			env = append(env,
+				"SUDO_ASKPASS="+askpassPath,
+				system.AskpassTitleEnv+"="+a.GetTranslation("backend.askpass.title", nil),
+				system.AskpassTextEnv+"="+a.GetTranslation("backend.askpass.message", nil),
+			)
 		}
 	}
 
@@ -609,7 +613,7 @@ func (a *App) GetBrewTaps() [][]string {
 	return a.brewService.GetBrewTaps()
 }
 
-func (a *App) GetBrewTapInfo(repositoryName string) string {
+func (a *App) GetBrewTapInfo(repositoryName string) (string, error) {
 	return a.brewService.GetBrewTapInfo(repositoryName)
 }
 
@@ -878,7 +882,7 @@ func (a *App) GetBrewServices() [][]string {
 }
 
 // GetBrewServiceInfo returns the raw `brew services info <name>` output.
-func (a *App) GetBrewServiceInfo(name string) string {
+func (a *App) GetBrewServiceInfo(name string) (string, error) {
 	return a.brewService.GetBrewServiceInfo(name)
 }
 
@@ -915,11 +919,11 @@ func (a *App) GetBrewPackageInfoAsJson(packageName string) map[string]interface{
 	return a.brewService.GetBrewPackageInfoAsJson(packageName)
 }
 
-func (a *App) GetBrewPackageInfo(packageName string) string {
+func (a *App) GetBrewPackageInfo(packageName string) (string, error) {
 	return a.brewService.GetBrewPackageInfo(packageName)
 }
 
-func (a *App) GetBrewPackageFiles(packageName string, isCask bool) string {
+func (a *App) GetBrewPackageFiles(packageName string, isCask bool) (string, error) {
 	return a.brewService.GetBrewPackageFiles(packageName, isCask)
 }
 
@@ -937,7 +941,7 @@ func (a *App) GetBrewVulnerabilities() (*brew.VulnerabilityReport, error) {
 	return a.brewService.GetBrewVulnerabilities()
 }
 
-func (a *App) RunBrewDoctor() string {
+func (a *App) RunBrewDoctor() (string, error) {
 	return a.brewService.RunBrewDoctor()
 }
 

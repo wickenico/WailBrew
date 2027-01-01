@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { GetBrewPackageInfo } from "../../bindings/WailBrew/app";
 import type { PackageEntry } from "../types";
+import { errorMessage } from "../utils/errors";
 import { packageTarget } from "../utils/packages";
 
 /** The `brew info` dialog for one package. */
@@ -29,7 +30,7 @@ export function usePackageInfo() {
             }
         } catch (error) {
             if (currentRequestId === requestIdRef.current) {
-                setInfoLogs(t("errors.loadPackageInfo", { error: String(error) }));
+                setInfoLogs(t("errors.loadPackageInfo", { error: errorMessage(error) }));
                 setIsInfoRunning(false);
             }
         }

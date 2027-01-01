@@ -994,7 +994,9 @@
       "failed": "❌ Tüm paketler için güncelleme başarısız: {{error}}"
     },
     "updateSelected": {
-      "failed": "❌ Seçilen paketler için güncelleme başarısız: {{error}}"
+      "failed": "❌ Seçilen paketler için güncelleme başarısız: {{error}}",
+      "none": "❌ Güncelleme için paket seçilmedi",
+      "success": "✅ Seçilen paketler ({{count}}) için güncelleme başarıyla tamamlandı!"
     },
     "homebrewUpdate": {
       "start": "🔄 Homebrew güncelleme başlatılıyor...",
@@ -1066,7 +1068,11 @@
       "startingHomebrewUpdate": "❌ Homebrew güncelleme başlatılırken hata: {{error}}",
       "startingService": "❌ Hizmet eylemi başlatılırken hata: {{error}}",
       "cancelled": "sizin tarafınızdan iptal edildi",
-      "cancelledOperation": "⏹️ İşlem iptal edildi."
+      "cancelledOperation": "⏹️ İşlem iptal edildi.",
+      "validation": "Homebrew kullanılamıyor: {{error}}",
+      "brokenHomebrew": "Bu, WailBrew sorunu değil, bozuk bir Homebrew kurulumu gibi görünüyor. Terminal'de `brew update-reset && brew update`, ardından `brew doctor` çalıştırmayı deneyin.",
+      "emptyCatalog": "Homebrew hiçbir kayıt döndürmedi. Hâlâ güncelleniyor olabilir. Bir dakika sonra yeniden deneyin veya oturum günlüklerindeki uyarılara bakın.",
+      "freshInstall": "Bu, yeni Homebrew kurulumlarında sık görülür. Birkaç dakika sonra yeniden deneyin."
     },
     "outdated": {
       "autoUpdateCask": "Bu otomatik güncellenen uygulama zaten güncel olabilir. Homebrew'un kayıtlı kurulum sürümü gerçek uygulama sürümünün gerisinde kalabilir."
@@ -1097,6 +1103,16 @@
       "success": "✅ '{{command}}' başarıyla tamamlandı!",
       "nothing": "✅ Kaldırılacak bir şey yok.",
       "failed": "❌ '{{command}}' başarısız oldu: {{error}}"
+    },
+    "doctor": {
+      "invalidCommand": "❌ Geçersiz brew komutu: {{error}}",
+      "commandFailed": "Brew komutu başarısız oldu: {{error}}",
+      "commandDone": "✅ Komut başarıyla tamamlandı."
+    },
+    "askpass": {
+      "title": "Yönetici Parolası Gerekli",
+      "message": "Homebrew'un devam etmek için yönetici ayrıcalıklarına ihtiyacı var. Lütfen parolanızı girin:",
+      "messageFor": "Homebrew'un '{{name}}' için yönetici ayrıcalıklarına ihtiyacı var. Lütfen parolanızı girin:"
     }
   },
   "view": {

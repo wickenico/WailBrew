@@ -54,7 +54,7 @@ func NewServicesService(
 func (s *ServicesService) GetBrewServices() [][]string {
 	output, err := s.executor.RunNoCache("services", "list", "--json")
 	if err != nil {
-		return [][]string{{"Error", fmt.Sprintf("Failed to fetch services: %v", err)}}
+		return [][]string{{"Error", err.Error()}}
 	}
 
 	jsonOutput, _, err := ExtractJSONFromOutput(string(output))
@@ -65,7 +65,7 @@ func (s *ServicesService) GetBrewServices() [][]string {
 
 	var entries []ServiceEntry
 	if err := json.Unmarshal([]byte(jsonOutput), &entries); err != nil {
-		return [][]string{{"Error", fmt.Sprintf("Failed to parse services: %v", err)}}
+		return [][]string{{"Error", err.Error()}}
 	}
 
 	services := make([][]string, 0, len(entries))
@@ -85,12 +85,12 @@ func (s *ServicesService) GetBrewServices() [][]string {
 
 // GetBrewServiceInfo returns the raw `brew services info <name>` output for the
 // detail panel.
-func (s *ServicesService) GetBrewServiceInfo(name string) string {
+func (s *ServicesService) GetBrewServiceInfo(name string) (string, error) {
 	output, err := s.executor.Run("services", "info", name)
 	if err != nil {
-		return fmt.Sprintf("Error: Failed to get service info: %v", err)
+		return "", err
 	}
-	return string(output)
+	return string(output), nil
 }
 
 // GetBrewServicePid returns the PID of a running service, or 0 if it is not

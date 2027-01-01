@@ -126,8 +126,35 @@ func TestGetBrewCasks_fullName(t *testing.T) {
 func TestGetBrewCasks_infoError(t *testing.T) {
 	runner := &fakeRunner{errs: map[string]error{"info --json=v2 --installed": errors.New("lookup failed"), "info --cask --json=v2 --installed": errors.New("lookup failed")}}
 	casks := newTestListService(runner, nil).GetBrewCasks()
-	if len(casks) != 1 || casks[0][0] != "Error" {
-		t.Fatalf("expected Error, got %v", casks)
+	if want := [][]string{{"Error", "lookup failed"}}; !reflect.DeepEqual(casks, want) {
+		t.Fatalf("got %v, want %v", casks, want)
+	}
+}
+
+// The remedies around a failure are translated; brew's own words are not.
+func TestListErrorsAreTranslated(t *testing.T) {
+	broken := errors.New("uninitialized constant Cask::CaskLoader")
+	runner := &fakeRunner{errs: map[string]error{
+		"info --json=v2 --installed":        broken,
+		"info --cask --json=v2 --installed": broken,
+		"formulae":                          errors.New("exit status 1"),
+	}}
+	service := newTestListService(runner, nil)
+	for name, tc := range map[string]struct {
+		rows [][]string
+		want string
+	}{
+		"broken Homebrew": {service.GetBrewCasks(), broken.Error() + "\n\nbackend.errors.brokenHomebrew"},
+		"failed catalog":  {service.GetAllBrewPackages(), "exit status 1\n\nbackend.errors.freshInstall"},
+		"empty catalog":   {service.GetAllBrewCasks(), "backend.errors.emptyCatalog"},
+	} {
+		if want := [][]string{{"Error", tc.want}}; !reflect.DeepEqual(tc.rows, want) {
+			t.Errorf("%s: got %v, want %v", name, tc.rows, want)
+		}
+	}
+	service.validateFunc = func() error { return errors.New("brew not found") }
+	if got := service.GetBrewPackages(); got[0][1] != "backend.errors.validation brew not found" {
+		t.Errorf("validation error = %v", got)
 	}
 }
 
@@ -146,7 +173,12 @@ func newTestListServiceWithFailureHook(runner commandRunner, logFunc func(string
 		func() error { return nil },
 		func() map[string]bool { return map[string]bool{} },
 		func() {}, func() {},
-		logFunc, onFailure)
+		logFunc, onFailure, testBackendMsg)
+}
+
+// testBackendMsg stands in for the translations: the key and its error.
+func testBackendMsg(key string, params map[string]string) string {
+	return strings.TrimSpace(key + " " + params["error"])
 }
 
 // Homebrew names the untrusted tap and the exact recovery command in its
@@ -236,7 +268,7 @@ func TestGetTapTrustMap_parsesOutputWhenTapInfoExitsNonZero(t *testing.T) {
 			`{"name":"mongodb/brew","installed":true,"trusted":true}]`,
 		err: errors.New("exit status 1"),
 	}
-	service := NewListService(runner, nil, nil, nil, nil, nil, nil)
+	service := NewListService(runner, nil, nil, nil, nil, nil, nil, nil)
 
 	got := service.getTapTrustMap()
 	want := map[string]bool{"hashicorp/tap": false, "mongodb/brew": true}
@@ -247,7 +279,7 @@ func TestGetTapTrustMap_parsesOutputWhenTapInfoExitsNonZero(t *testing.T) {
 
 func TestGetTapTrustMap_emptyWhenTapInfoFailsWithoutOutput(t *testing.T) {
 	runner := &failingOutputRunner{err: errors.New("exit status 1")}
-	service := NewListService(runner, nil, nil, nil, nil, nil, nil)
+	service := NewListService(runner, nil, nil, nil, nil, nil, nil, nil)
 
 	if got := service.getTapTrustMap(); len(got) != 0 {
 		t.Fatalf("getTapTrustMap() = %v, want empty map", got)

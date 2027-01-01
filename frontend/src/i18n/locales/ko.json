@@ -994,7 +994,9 @@
       "failed": "❌ 모든 패키지 업데이트 실패: {{error}}"
     },
     "updateSelected": {
-      "failed": "❌ 선택한 패키지 업데이트 실패: {{error}}"
+      "failed": "❌ 선택한 패키지 업데이트 실패: {{error}}",
+      "none": "❌ 업데이트할 패키지가 선택되지 않았습니다",
+      "success": "✅ 선택한 패키지({{count}}) 업데이트가 성공적으로 완료되었습니다!"
     },
     "homebrewUpdate": {
       "start": "🔄 Homebrew 업데이트 시작 중...",
@@ -1066,7 +1068,11 @@
       "startingHomebrewUpdate": "❌ Homebrew 업데이트 시작 오류: {{error}}",
       "startingService": "❌ 서비스 작업 시작 오류: {{error}}",
       "cancelled": "사용자가 취소함",
-      "cancelledOperation": "⏹️ 작업이 취소되었습니다."
+      "cancelledOperation": "⏹️ 작업이 취소되었습니다.",
+      "validation": "Homebrew를 사용할 수 없습니다: {{error}}",
+      "brokenHomebrew": "WailBrew 문제가 아니라 Homebrew 설치가 손상된 것으로 보입니다. 터미널에서 `brew update-reset && brew update`를 실행한 다음 `brew doctor`를 실행해 보세요.",
+      "emptyCatalog": "Homebrew가 항목을 반환하지 않았습니다. 아직 업데이트 중일 수 있습니다. 1분 후 다시 시도하거나 세션 로그에서 경고를 확인하세요.",
+      "freshInstall": "새로 설치한 Homebrew에서 자주 발생합니다. 몇 분 후 다시 시도하세요."
     },
     "outdated": {
       "autoUpdateCask": "이 자동 업데이트 앱은 이미 최신 상태일 수 있습니다. Homebrew에 기록된 설치 버전이 실제 앱 버전보다 늦을 수 있습니다."
@@ -1097,6 +1103,16 @@
       "success": "✅ '{{command}}' 완료!",
       "nothing": "✅ 제거할 항목이 없습니다.",
       "failed": "❌ '{{command}}' 실패: {{error}}"
+    },
+    "doctor": {
+      "invalidCommand": "❌ 잘못된 brew 명령: {{error}}",
+      "commandFailed": "brew 명령이 실패했습니다: {{error}}",
+      "commandDone": "✅ 명령이 완료되었습니다."
+    },
+    "askpass": {
+      "title": "관리자 암호 필요",
+      "message": "계속하려면 Homebrew에 관리자 권한이 필요합니다. 암호를 입력하세요:",
+      "messageFor": "'{{name}}'에 대해 Homebrew에 관리자 권한이 필요합니다. 암호를 입력하세요:"
     }
   },
   "view": {

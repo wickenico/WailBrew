@@ -999,7 +999,9 @@
       "failed": "❌ העדכון עבור כל החבילות נכשל: {{error}}"
     },
     "updateSelected": {
-      "failed": "❌ העדכון עבור החבילות שנבחרו נכשל: {{error}}"
+      "failed": "❌ העדכון עבור החבילות שנבחרו נכשל: {{error}}",
+      "none": "❌ לא נבחרו חבילות לעדכון",
+      "success": "✅ העדכון עבור החבילות שנבחרו ({{count}}) הושלם בהצלחה!"
     },
     "homebrewUpdate": {
       "start": "🔄 מתחיל עדכון Homebrew...",
@@ -1071,7 +1073,11 @@
       "startingHomebrewUpdate": "❌ שגיאה בהתחלת עדכון Homebrew: {{error}}",
       "startingService": "❌ שגיאה בהפעלת פעולת השירות: {{error}}",
       "cancelled": "בוטלה על ידך",
-      "cancelledOperation": "⏹️ הפעולה בוטלה."
+      "cancelledOperation": "⏹️ הפעולה בוטלה.",
+      "validation": "לא ניתן להשתמש ב-Homebrew: {{error}}",
+      "brokenHomebrew": "נראה שמדובר בהתקנת Homebrew פגומה ולא בבעיה של WailBrew. הריצו `brew update-reset && brew update` במסוף, ולאחר מכן `brew doctor`.",
+      "emptyCatalog": "Homebrew לא החזיר רשומות. ייתכן שהוא עדיין מתעדכן. נסו שוב בעוד דקה או בדקו את יומני ההפעלה.",
+      "freshInstall": "זה קורה לעיתים קרובות בהתקנות חדשות של Homebrew. נסו שוב בעוד כמה דקות."
     },
     "outdated": {
       "autoUpdateCask": "ייתכן שהאפליקציה הזו עם עדכון אוטומטי כבר מעודכנת. גרסת ההתקנה ש-Homebrew מתעד עלולה להישאר מאחורי גרסת האפליקציה בפועל."
@@ -1102,6 +1108,16 @@
       "success": "✅ הפקודה '{{command}}' הושלמה בהצלחה!",
       "nothing": "✅ אין מה להסיר.",
       "failed": "❌ הפקודה '{{command}}' נכשלה: {{error}}"
+    },
+    "doctor": {
+      "invalidCommand": "❌ פקודת brew לא תקינה: {{error}}",
+      "commandFailed": "פקודת brew נכשלה: {{error}}",
+      "commandDone": "✅ הפקודה הושלמה בהצלחה."
+    },
+    "askpass": {
+      "title": "נדרשת סיסמת מנהל",
+      "message": "ל-Homebrew נדרשות הרשאות מנהל כדי להמשיך. הזינו את הסיסמה שלכם:",
+      "messageFor": "ל-Homebrew נדרשות הרשאות מנהל עבור '{{name}}'. הזינו את הסיסמה שלכם:"
     }
   },
   "view": {

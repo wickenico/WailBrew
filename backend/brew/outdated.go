@@ -51,7 +51,7 @@ func NewOutdatedService(
 func (s *OutdatedService) GetBrewUpdatablePackages() [][]string {
 	// Validate brew installation first
 	if err := s.validateFunc(); err != nil {
-		return [][]string{{"Error", fmt.Sprintf("Homebrew validation failed: %v", err)}}
+		return [][]string{{"Error", validationMessage(s.getBackendMsg, err)}}
 	}
 
 	// Use brew outdated with JSON output for accurate detection
@@ -61,7 +61,7 @@ func (s *OutdatedService) GetBrewUpdatablePackages() [][]string {
 
 	output, err := s.executor.RunWithTimeout(outdatedTimeout, args...)
 	if err != nil && !hasJSONReport(output) {
-		return [][]string{{"Error", fmt.Sprintf("Failed to check for updates: %v", err)}}
+		return [][]string{{"Error", err.Error()}}
 	}
 	if err != nil && s.logFunc != nil {
 		// brew outdated exits non-zero when it cannot load some packages, but
@@ -78,7 +78,7 @@ func (s *OutdatedService) GetBrewUpdatablePackages() [][]string {
 	// Extract JSON portion from output (in case there are warnings before the JSON)
 	jsonOutput, warnings, err := s.extractJSON(outputStr)
 	if err != nil {
-		return [][]string{{"Error", fmt.Sprintf("Failed to extract JSON from brew outdated output: %v", err)}}
+		return [][]string{{"Error", err.Error()}}
 	}
 
 	// Parse warnings to map them to specific packages
@@ -108,7 +108,7 @@ func (s *OutdatedService) GetBrewUpdatablePackages() [][]string {
 	}
 
 	if err := json.Unmarshal([]byte(jsonOutput), &brewOutdated); err != nil {
-		return [][]string{{"Error", fmt.Sprintf("Failed to parse outdated packages: %v", err)}}
+		return [][]string{{"Error", err.Error()}}
 	}
 
 	var updatablePackages [][]string

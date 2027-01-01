@@ -994,7 +994,9 @@
       "failed": "❌ Aktualisierung für alle Pakete fehlgeschlagen: {{error}}"
     },
     "updateSelected": {
-      "failed": "❌ Aktualisierung der ausgewählten Pakete fehlgeschlagen: {{error}}"
+      "failed": "❌ Aktualisierung der ausgewählten Pakete fehlgeschlagen: {{error}}",
+      "none": "❌ Keine Pakete für die Aktualisierung ausgewählt",
+      "success": "✅ Aktualisierung der ausgewählten Pakete ({{count}}) erfolgreich abgeschlossen!"
     },
     "homebrewUpdate": {
       "start": "🔄 Starte Homebrew-Aktualisierung...",
@@ -1066,7 +1068,11 @@
       "startingHomebrewUpdate": "❌ Fehler beim Starten der Homebrew-Aktualisierung: {{error}}",
       "startingService": "❌ Fehler beim Starten der Dienst-Aktion: {{error}}",
       "cancelled": "von dir abgebrochen",
-      "cancelledOperation": "⏹️ Vorgang abgebrochen."
+      "cancelledOperation": "⏹️ Vorgang abgebrochen.",
+      "validation": "Homebrew kann nicht verwendet werden: {{error}}",
+      "brokenHomebrew": "Das sieht nach einer beschädigten Homebrew-Installation aus, nicht nach einem WailBrew-Problem. Führe im Terminal `brew update-reset && brew update` aus, danach `brew doctor`.",
+      "emptyCatalog": "Homebrew hat keine Einträge geliefert. Möglicherweise wird es noch aktualisiert. Versuche es in einer Minute erneut oder prüfe die Sitzungsprotokolle auf Warnungen.",
+      "freshInstall": "Das passiert häufig bei neuen Homebrew-Installationen. Versuche es in ein paar Minuten erneut."
     },
     "outdated": {
       "autoUpdateCask": "Diese App aktualisiert sich selbst und ist möglicherweise bereits aktuell. Die von Homebrew gespeicherte Installationsversion kann hinter der tatsächlichen App-Version zurückbleiben."
@@ -1097,6 +1103,16 @@
       "success": "✅ „{{command}}“ erfolgreich abgeschlossen!",
       "nothing": "✅ Nichts zu entfernen.",
       "failed": "❌ „{{command}}“ fehlgeschlagen: {{error}}"
+    },
+    "doctor": {
+      "invalidCommand": "❌ Ungültiger Brew-Befehl: {{error}}",
+      "commandFailed": "Der Brew-Befehl ist fehlgeschlagen: {{error}}",
+      "commandDone": "✅ Befehl erfolgreich abgeschlossen."
+    },
+    "askpass": {
+      "title": "Administratorpasswort erforderlich",
+      "message": "Homebrew benötigt Administratorrechte, um fortzufahren. Bitte gib dein Passwort ein:",
+      "messageFor": "Homebrew benötigt Administratorrechte für „{{name}}“. Bitte gib dein Passwort ein:"
     }
   },
   "view": {
