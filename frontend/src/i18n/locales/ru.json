@@ -398,7 +398,7 @@
       "uncertain": "Неточное совпадение"
     },
     "detail": {
-      "readySame": "Та же версия, что и в cask ({{version}}). Существующее приложение остаётся без изменений.",
+      "readySame": "Та же версия, что и в cask {{cask}} ({{version}}). Существующее приложение остаётся без изменений.",
       "readyAutoUpdates": "Установлено {{installed}}, cask {{version}}. Приложение обновляется само, поэтому Homebrew переносит его независимо от версии.",
       "versionMismatch": "Установлено {{installed}}, cask {{version}}. Homebrew переносит только одинаковые версии. Если он откажет, можно заменить приложение версией из cask.",
       "olderAutoUpdates": "Установлено {{installed}}, cask {{version}}. Homebrew принял бы приложение как {{version}} без обновления, поэтому WailBrew заменяет его версией из cask.",

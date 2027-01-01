@@ -398,7 +398,7 @@
       "uncertain": "불확실한 일치"
     },
     "detail": {
-      "readySame": "cask와 같은 버전({{version}})입니다. 기존 앱이 그대로 유지됩니다.",
+      "readySame": "cask {{cask}}와(과) 같은 버전({{version}})입니다. 기존 앱이 그대로 유지됩니다.",
       "readyAutoUpdates": "설치됨 {{installed}}, cask {{version}}. 앱이 스스로 업데이트하므로 Homebrew가 버전과 관계없이 가져옵니다.",
       "versionMismatch": "설치됨 {{installed}}, cask {{version}}. Homebrew는 동일한 버전만 가져옵니다. 거부되면 앱을 cask 버전으로 교체할 수 있습니다.",
       "olderAutoUpdates": "설치됨 {{installed}}, 캐스크 {{version}}. Homebrew는 앱을 업데이트하지 않고 {{version}}으로 채택하므로 WailBrew가 캐스크 버전으로 교체합니다.",

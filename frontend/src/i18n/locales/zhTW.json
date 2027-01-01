@@ -398,7 +398,7 @@
       "uncertain": "比對不確定"
     },
     "detail": {
-      "readySame": "與 cask 版本相同（{{version}}），現有 App 將維持不變。",
+      "readySame": "與 cask {{cask}} 版本相同（{{version}}），現有 App 將維持不變。",
       "readyAutoUpdates": "已安裝 {{installed}}，cask 為 {{version}}。此 App 會自動更新，因此 Homebrew 會忽略版本差異直接接管。",
       "versionMismatch": "已安裝 {{installed}}，cask 為 {{version}}。Homebrew 只會接管版本完全相同的 App。若遭拒絕，可以用 cask 版本取代此 App。",
       "olderAutoUpdates": "已安裝 {{installed}}，cask 為 {{version}}。Homebrew 會將應用程式登記為 {{version}} 而不更新它，因此 WailBrew 會以 cask 版本取代它。",

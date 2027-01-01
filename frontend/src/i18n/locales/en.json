@@ -398,7 +398,7 @@
       "uncertain": "Uncertain match"
     },
     "detail": {
-      "readySame": "Same version as the cask ({{version}}). The existing app is kept as it is.",
+      "readySame": "Same version as the cask {{cask}} ({{version}}). The existing app is kept as it is.",
       "readyAutoUpdates": "Installed {{installed}}, cask {{version}}. The app updates itself, so Homebrew adopts it regardless of the version.",
       "versionMismatch": "Installed {{installed}}, cask {{version}}. Homebrew only adopts identical versions. If it refuses, you can replace the app with the cask version.",
       "olderAutoUpdates": "Installed {{installed}}, cask {{version}}. Homebrew would adopt the app as {{version}} without updating it, so WailBrew replaces it with the cask version.",

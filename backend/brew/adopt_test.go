@@ -315,7 +315,7 @@ func TestCaskCatalogLoad(t *testing.T) {
 	cacheDir := t.TempDir()
 	env := []string{"HOMEBREW_API_DOMAIN=" + server.URL + "/api/"}
 	newCatalog := func() *caskCatalog {
-		c := newCaskCatalog(func() []string { return env })
+		c := newCaskCatalog(func() []string { return env }, "")
 		c.cacheDir = func() (string, error) { return cacheDir, nil }
 		return c
 	}
@@ -344,10 +344,71 @@ func TestCaskCatalogLoad(t *testing.T) {
 	}
 
 	// Offline without any cache is an error.
-	empty := newCaskCatalog(func() []string { return env })
+	empty := newCaskCatalog(func() []string { return env }, "")
 	empty.cacheDir = func() (string, error) { return t.TempDir(), nil }
 	if _, _, err := empty.Load(context.Background()); err == nil {
 		t.Fatal("expected an error without network and cache")
+	}
+}
+
+// stremio@beta is pinned to an older version before Tahoe, so its top-level
+// version must not be reported as "same" on Sequoia (#706).
+const variationCatalogJSON = `[
+  {"token":"stremio","name":["Stremio"],"version":"5.1.26","auto_updates":true,"artifacts":[{"app":["Stremio.app"]}],
+   "variations":{"sequoia":{"url":"https://example.com/x64.dmg"}}},
+  {"token":"stremio@beta","name":["Stremio"],"version":"5.1.33","auto_updates":true,"artifacts":[{"app":["Stremio.app"]}],
+   "variations":{"tahoe":{"url":"https://example.com/x64.dmg"},"sequoia":{"version":"5.1.27"},"arm64_sequoia":{"version":"5.1.27"}}},
+  {"token":"renamed","name":["Renamed"],"version":"2.0","artifacts":[{"app":["New.app"]}],
+   "variations":{"sequoia":{"version":"1.0","disabled":true,"artifacts":[{"pkg":["Old.pkg"]},{"app":["Old.app"]}]}}}
+]`
+
+func TestParseCatalog_variations(t *testing.T) {
+	stremio := installedApp{FileName: "Stremio.app", Version: "5.1.33"}
+	tests := []struct {
+		tag, token, version, status string
+	}{
+		{"sequoia", "stremio", "5.1.26", AdoptVersionNewer},
+		{"arm64_sequoia", "stremio", "5.1.26", AdoptVersionNewer},
+		{"tahoe", "stremio@beta", "5.1.33", AdoptVersionSame},
+		{"arm64_tahoe", "stremio@beta", "5.1.33", AdoptVersionSame}, // no variation: defaults apply
+		{"", "stremio@beta", "5.1.33", AdoptVersionSame},
+	}
+	for _, tt := range tests {
+		casks, err := parseCatalog([]byte(variationCatalogJSON), tt.tag)
+		if err != nil {
+			t.Fatal(err)
+		}
+		best := newCatalogIndex(casks).candidatesFor(stremio)[0]
+		if best.Token != tt.token || best.Version != tt.version || best.VersionStatus != tt.status {
+			t.Errorf("%q: got %s %s (%s), want %s %s (%s)", tt.tag,
+				best.Token, best.Version, best.VersionStatus, tt.token, tt.version, tt.status)
+		}
+	}
+
+	// Artifacts are replaced as a whole, other fields are kept.
+	casks, err := parseCatalog([]byte(variationCatalogJSON), "sequoia")
+	if err != nil {
+		t.Fatal(err)
+	}
+	renamed := caskByToken(t, casks, "renamed")
+	if got := renamed.appArtifactNames(); !reflect.DeepEqual(got, []string{"Old.app"}) {
+		t.Errorf("artifacts: got %v", got)
+	}
+	if !renamed.Disabled || renamed.Version != "1.0" || renamed.displayName() != "Renamed" {
+		t.Errorf("renamed: %+v", renamed)
+	}
+}
+
+func TestVariationTag(t *testing.T) {
+	for _, tt := range []struct{ release, arch, want string }{
+		{"Sequoia", "amd64", "sequoia"},
+		{"Sequoia", "arm64", "arm64_sequoia"},
+		{"Golden Gate", "arm64", "arm64_golden_gate"},
+		{"", "arm64", ""},
+	} {
+		if got := variationTag(tt.release, tt.arch); got != tt.want {
+			t.Errorf("variationTag(%q, %q) = %q, want %q", tt.release, tt.arch, got, tt.want)
+		}
 	}
 }
 

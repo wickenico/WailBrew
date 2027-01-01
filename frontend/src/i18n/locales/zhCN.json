@@ -398,7 +398,7 @@
       "uncertain": "匹配不确定"
     },
     "detail": {
-      "readySame": "与 Cask 版本相同（{{version}}），现有应用将保持不变。",
+      "readySame": "与 Cask {{cask}} 版本相同（{{version}}），现有应用将保持不变。",
       "readyAutoUpdates": "已安装 {{installed}}，Cask 版本为 {{version}}。该应用会自行更新，Homebrew 可以忽略版本差异，将其纳入管理。",
       "versionMismatch": "已安装 {{installed}}，Cask 版本为 {{version}}。Homebrew 要求版本完全一致。若无法纳入管理，可改用 Cask 版本替换当前应用。",
       "olderAutoUpdates": "已安装 {{installed}}，cask 为 {{version}}。Homebrew 会将应用登记为 {{version}} 而不更新它，因此 WailBrew 会用 Cask 版本替换它。",

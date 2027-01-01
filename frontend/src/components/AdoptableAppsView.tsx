@@ -92,7 +92,10 @@ const AdoptableAppsView: React.FC<AdoptableAppsViewProps> = ({
         switch (adoptStatusFor(candidate)) {
             case "ready":
                 return candidate.versionStatus === "same"
-                    ? t("adoptable.detail.readySame", { version: displayCaskVersion(candidate.version) })
+                    ? t("adoptable.detail.readySame", {
+                          cask: candidate.token,
+                          version: displayCaskVersion(candidate.version),
+                      })
                     : t("adoptable.detail.readyAutoUpdates", {
                           installed: app.version || "?",
                           version: displayCaskVersion(candidate.version),

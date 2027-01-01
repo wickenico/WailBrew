@@ -33,6 +33,8 @@ type caskCatalog struct {
 	getEnv   func() []string
 	cacheDir func() (string, error)
 	client   func(env []string) *http.Client
+	// platformTag names the variation that applies here, see variationTag.
+	platformTag func() string
 
 	mu     sync.Mutex
 	casks  []catalogCask
@@ -41,12 +43,76 @@ type caskCatalog struct {
 	loaded bool
 }
 
-func newCaskCatalog(getEnv func() []string) *caskCatalog {
+func newCaskCatalog(getEnv func() []string, brewPath string) *caskCatalog {
 	return &caskCatalog{
 		getEnv:   getEnv,
 		cacheDir: defaultCatalogCacheDir,
 		client:   proxyAwareClient,
+		platformTag: sync.OnceValue(func() string {
+			release, err := system.GetMacOSReleaseName()
+			if err != nil {
+				return ""
+			}
+			return variationTag(release, brewArchitecture(brewPath))
+		}),
 	}
+}
+
+// brewArchitecture returns the architecture brew runs as: an Intel Homebrew
+// under /usr/local also works on Apple Silicon and installs Intel casks there.
+func brewArchitecture(brewPath string) string {
+	if resolved, err := filepath.EvalSymlinks(brewPath); err == nil {
+		brewPath = resolved
+	}
+	if strings.HasPrefix(brewPath, "/usr/local/") {
+		return "amd64"
+	}
+	return system.GetSystemArchitecture()
+}
+
+// variationTag builds the key Homebrew uses in a cask's "variations":
+// "sequoia" on Intel, "arm64_sequoia" on Apple Silicon. It is empty for
+// unknown macOS releases, which then use the cask's default values.
+func variationTag(release, arch string) string {
+	if release == "" {
+		return ""
+	}
+	tag := strings.ReplaceAll(strings.ToLower(release), " ", "_")
+	if arch == "arm64" {
+		return "arm64_" + tag
+	}
+	return tag
+}
+
+// parseCatalog decodes the catalog as it applies to the platform. The
+// top-level values of a cask describe the newest macOS on Apple Silicon; other
+// platforms override some of them, including the version (#706).
+func parseCatalog(body []byte, platformTag string) ([]catalogCask, error) {
+	var entries []struct {
+		catalogCask
+		Variations map[string]json.RawMessage `json:"variations"`
+	}
+	if err := json.Unmarshal(body, &entries); err != nil {
+		return nil, err
+	}
+	casks := make([]catalogCask, len(entries))
+	for i := range entries {
+		cask := entries[i].catalogCask
+		if variation, ok := entries[i].Variations[platformTag]; ok {
+			// Decoding into the existing artifacts would merge their maps
+			// instead of replacing them.
+			artifacts := cask.Artifacts
+			cask.Artifacts = nil
+			if err := json.Unmarshal(variation, &cask); err != nil {
+				return nil, fmt.Errorf("variation %s of %s: %w", platformTag, cask.Token, err)
+			}
+			if cask.Artifacts == nil {
+				cask.Artifacts = artifacts
+			}
+		}
+		casks[i] = cask
+	}
+	return casks, nil
 }
 
 func defaultCatalogCacheDir() (string, error) {
@@ -125,8 +191,8 @@ func (c *caskCatalog) Load(ctx context.Context) (casks []catalogCask, stale bool
 				fetchErr = readErr
 				break
 			}
-			var parsed []catalogCask
-			if jsonErr := json.Unmarshal(body, &parsed); jsonErr != nil {
+			parsed, jsonErr := parseCatalog(body, c.platformTag())
+			if jsonErr != nil {
 				fetchErr = fmt.Errorf("parsing cask catalog: %w", jsonErr)
 				break
 			}
@@ -155,8 +221,8 @@ func (c *caskCatalog) loadFromDisk() {
 	if err != nil {
 		return
 	}
-	var parsed []catalogCask
-	if err := json.Unmarshal(body, &parsed); err != nil {
+	parsed, err := parseCatalog(body, c.platformTag())
+	if err != nil {
 		return
 	}
 	c.casks = parsed

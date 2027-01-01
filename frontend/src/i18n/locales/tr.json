@@ -398,7 +398,7 @@
       "uncertain": "Belirsiz eşleşme"
     },
     "detail": {
-      "readySame": "Cask ile aynı sürüm ({{version}}). Mevcut uygulama olduğu gibi korunur.",
+      "readySame": "{{cask}} cask'ı ile aynı sürüm ({{version}}). Mevcut uygulama olduğu gibi korunur.",
       "readyAutoUpdates": "Yüklü {{installed}}, cask {{version}}. Uygulama kendini güncellediği için Homebrew onu sürümden bağımsız olarak sahiplenir.",
       "versionMismatch": "Yüklü {{installed}}, cask {{version}}. Homebrew yalnızca aynı sürümleri sahiplenir. Reddederse uygulamayı cask sürümüyle değiştirebilirsiniz.",
       "olderAutoUpdates": "Kurulu {{installed}}, cask {{version}}. Homebrew uygulamayı güncellemeden {{version}} olarak benimser, bu yüzden WailBrew onu cask sürümüyle değiştirir.",

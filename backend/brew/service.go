@@ -271,7 +271,7 @@ func NewService(
 		startupService:  startupService,
 		snapshotService: snapshotService,
 		installedState:  NewInstalledStateService(executor),
-		caskCatalog:     newCaskCatalog(getBrewEnvFunc),
+		caskCatalog:     newCaskCatalog(getBrewEnvFunc, brewPath),
 		trending:        newTrendingService(executor, getBrewEnvFunc, logFunc),
 	}
 }
