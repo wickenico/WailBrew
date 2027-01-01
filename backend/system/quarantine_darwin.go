@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -174,29 +175,32 @@ func IsAppRunning(appName string) bool {
 }
 
 // QuitAppGracefully asks the named application to quit via AppleScript, then
-// polls until the process exits or the 10-second timeout expires. If the
-// process is still alive after the timeout, it is killed with pkill -x.
+// polls until the process exits or quitWait expires. An app that is still open
+// then is left alone and reported as an error: it may be asking whether to save
+// unsaved changes, and killing it would lose them.
 func QuitAppGracefully(appName string) error {
 	script := fmt.Sprintf(`tell application "%s" to quit`, appName)
 	// Ignore osascript errors — the app may not support AppleScript quit but
 	// pgrep will tell us the truth about whether it exited.
 	_ = RunTimeout(quitScriptTimeout, "osascript", "-e", script)
 
-	// Poll for up to 10 seconds
-	deadline := time.Now().Add(10 * time.Second)
+	deadline := time.Now().Add(quitWait)
 	for time.Now().Before(deadline) {
 		if !IsAppRunning(appName) {
 			return nil
 		}
-		time.Sleep(500 * time.Millisecond)
+		time.Sleep(min(500*time.Millisecond, quitWait))
 	}
 
-	// Timeout — fall back to pkill
-	if err := RunTimeout(shortCmdTimeout, "pkill", "-x", appName); err != nil {
-		return fmt.Errorf("pkill %s failed: %w", appName, err)
-	}
-	return nil
+	return errAppStillOpen
 }
+
+// errAppStillOpen is returned when an app did not quit in time.
+var errAppStillOpen = errors.New("the app is still open; quit and reopen it to use the new version")
+
+// quitWait is how long QuitAppGracefully waits for the app to exit. A variable
+// so tests need not wait.
+var quitWait = 10 * time.Second
 
 // RemoveQuarantine removes the com.apple.quarantine extended attribute
 // recursively from appPath using xattr(1).

@@ -5,7 +5,10 @@ package system
 
 import (
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"testing"
+	"time"
 )
 
 // buildArtifactJSON is a helper that serialises a casks array from raw artifact
@@ -140,5 +143,42 @@ func TestAppNameFromPath(t *testing.T) {
 		if got != tc.want {
 			t.Errorf("AppNameFromPath(%q) = %q, want %q", tc.input, got, tc.want)
 		}
+	}
+}
+
+// fakeTools puts scripts in front of the PATH.
+func fakeTools(t *testing.T, scripts map[string]string) {
+	t.Helper()
+	dir := t.TempDir()
+	for name, script := range scripts {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte("#!/bin/sh\n"+script+"\n"), 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Setenv("PATH", dir+":"+os.Getenv("PATH"))
+}
+
+// An app that stays open may be asking about unsaved changes.
+func TestQuitAppGracefullyNeverKills(t *testing.T) {
+	previous := quitWait
+	quitWait = 20 * time.Millisecond
+	t.Cleanup(func() { quitWait = previous })
+
+	killed := filepath.Join(t.TempDir(), "killed")
+	kill := "touch '" + killed + "'"
+	fakeTools(t, map[string]string{"osascript": "exit 0", "pgrep": "exit 0", "pkill": kill, "killall": kill})
+
+	if err := QuitAppGracefully("Editor"); err == nil {
+		t.Error("QuitAppGracefully() succeeded although the app is still open")
+	}
+	if _, err := os.Stat(killed); err == nil {
+		t.Error("the app was killed")
+	}
+}
+
+func TestQuitAppGracefullySucceedsWhenAppExits(t *testing.T) {
+	fakeTools(t, map[string]string{"osascript": "exit 0", "pgrep": "exit 1"})
+	if err := QuitAppGracefully("Editor"); err != nil {
+		t.Errorf("QuitAppGracefully() error = %v", err)
 	}
 }
