@@ -130,7 +130,13 @@
     "placeholder": "Ara...",
     "clearSearch": "Aramayı Temizle",
     "recentSearches": "Son Aramalar",
-    "removeFromHistory": "\"{{item}}\" geçmişten kaldır"
+    "removeFromHistory": "\"{{item}}\" geçmişten kaldır",
+    "inList": "Ara: {{list}}",
+    "results": "Sonuçlar: {{count}}",
+    "matchedAlias": "Diğer adı:",
+    "matchedCommand": "Komut:",
+    "noResults": "“{{query}}” için sonuç yok",
+    "foundElsewhere": "Diğer listelerde bulundu:"
   },
   "shortcuts": {
     "title": "Klavye Kısayolları",
@@ -172,7 +178,8 @@
       "title": "Eylemler",
       "refresh": "Paketleri yenile",
       "exportBrewfile": "Brewfile dışa aktar",
-      "importBrewfile": "Brewfile içe aktar"
+      "importBrewfile": "Brewfile içe aktar",
+      "search": "Bu listede ara"
     },
     "dialogs": {
       "title": "İletişim Kutuları",

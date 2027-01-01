@@ -344,6 +344,7 @@ body {
   gap: 12px;
   min-width: 0;
   max-width: 100%;
+  flex: 1 1 auto;
   margin-inline-start: auto;
 }
 
@@ -381,8 +382,9 @@ body {
 
 .search-container-wrapper {
   position: relative;
+  flex: 1 1 240px;
   width: 240px;
-  max-width: 100%;
+  max-width: 360px;
   min-width: 0;
 }
 
@@ -397,7 +399,7 @@ body {
   padding: 4px 12px;
   border-radius: var(--radius);
   border: 1px solid var(--glass-border);
-  transition: background var(--transition), border-color var(--transition);
+  transition: border-color var(--transition), box-shadow var(--transition);
 }
 
 .search-container:hover {
@@ -409,8 +411,8 @@ body {
 }
 
 .search-container:focus-within {
-  background: rgba(255, 255, 255, 0.12);
   border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-light);
 }
 
 .search-container:focus-within .search-icon {
@@ -422,7 +424,8 @@ body {
   background: transparent;
   border: none;
   padding: 7px 0;
-  padding-inline: 32px 70px;
+  padding-inline: 32px 64px;
+  text-overflow: ellipsis;
   border-radius: var(--radius);
   color: var(--text-main);
   font-size: 15px;
@@ -447,6 +450,73 @@ body {
   align-items: center;
   justify-content: center;
   transition: color var(--transition);
+}
+
+.search-result-count {
+  position: absolute;
+  inset-inline-end: 36px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.search-hit {
+  background: var(--accent-light);
+  color: var(--accent-text);
+  border-radius: 3px;
+}
+
+.package-name-note {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.match-reason {
+  margin-inline-end: 8px;
+  color: var(--text-main);
+}
+
+.selected .search-hit,
+.selected .match-reason {
+  color: inherit;
+}
+
+.selected .search-hit {
+  text-decoration: underline;
+}
+
+.search-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 48px 16px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.search-empty p {
+  margin: 0;
+  color: var(--text-main);
+  overflow-wrap: anywhere;
+}
+
+.search-empty .search-empty-hint {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.search-empty-lists {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
 }
 
 .search-shortcut-hint {

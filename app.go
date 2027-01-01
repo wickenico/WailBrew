@@ -575,6 +575,11 @@ func (a *App) GetAllBrewCasks() ([]string, error) {
 	return a.brewService.GetAllBrewCasks()
 }
 
+// GetCatalogInfo describes all available packages for the search.
+func (a *App) GetCatalogInfo() *brew.CatalogInfo {
+	return a.brewService.GetCatalogInfo()
+}
+
 // GetUntrustedTaps lists the taps whose formulae and casks Homebrew hides
 // until they are trusted.
 func (a *App) GetUntrustedTaps() []string {

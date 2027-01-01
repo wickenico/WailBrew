@@ -24,6 +24,11 @@ export interface PackageListState {
     onCardsChange: (cards: boolean) => void;
     searchQuery: string;
     onSearchChange: (query: string) => void;
+    searchPlaceholder: string;
+    /** The search the rows are for: follows the typed one with a short delay. */
+    appliedSearch: string;
+    /** Shown when the search finds nothing in this list. */
+    searchEmptyState: ReactNode;
     favorites: FavoritesAndPins;
     selectedPackage: PackageEntry | null;
     onSelect: (pkg: PackageEntry) => void;
@@ -53,7 +58,10 @@ interface PackageViewProps {
     /** Shown instead of the table. */
     emptyState?: ReactNode;
     /** What the rows of this list offer, such as installing or updating. */
-    table: Omit<PackageTableProps, "packages" | "selectedPackage" | "loading" | "onSelect" | "columns" | "cards">;
+    table: Omit<
+        PackageTableProps,
+        "packages" | "selectedPackage" | "loading" | "onSelect" | "columns" | "cards" | "searchQuery" | "noResults"
+    >;
 }
 
 /** One package list: installed, outdated, all available packages ... */
@@ -100,6 +108,8 @@ export default function PackageView({
             }
             searchQuery={list.searchQuery}
             onSearchChange={list.onSearchChange}
+            searchPlaceholder={list.searchPlaceholder}
+            resultCount={list.packages.length}
             toolbar={toolbar}
             errors={errors}
             notices={notices}
@@ -117,6 +127,8 @@ export default function PackageView({
                         onSelect={list.onSelect}
                         columns={translateColumns(columns, t)}
                         onShowInfo={list.onShowInfo}
+                        searchQuery={list.appliedSearch}
+                        noResults={list.appliedSearch ? list.searchEmptyState : undefined}
                     />
                 )
             }

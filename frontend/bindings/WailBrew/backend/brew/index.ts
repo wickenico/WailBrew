@@ -7,6 +7,8 @@ export {
     AdoptableApp,
     BrewfileEntry,
     BrewfilePreview,
+    CatalogEntryInfo,
+    CatalogInfo,
     FormulaFindings,
     InstalledPackage,
     OutdatedPackage,

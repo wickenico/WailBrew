@@ -6,6 +6,7 @@ import type {
     TrendingPeriod,
     TrendingResult,
 } from "../types";
+import { matchesSearch } from "./search";
 
 export const TRENDING_PERIODS: TrendingPeriod[] = ["30d", "90d", "365d"];
 export const TRENDING_METRICS: TrendingMetric[] = ["install-on-request", "install"];
@@ -26,9 +27,8 @@ export function trendingResultMatches(
 
 /** Case-insensitive match on name and description. */
 export function filterTrendingPackages(packages: TrendingPackage[], query: string): TrendingPackage[] {
-    const needle = query.trim().toLowerCase();
-    if (!needle) return packages;
-    return packages.filter((pkg) => pkg.name.toLowerCase().includes(needle) || pkg.desc.toLowerCase().includes(needle));
+    if (!query.trim()) return packages;
+    return packages.filter((pkg) => matchesSearch(query, pkg.name, pkg.desc));
 }
 
 /**

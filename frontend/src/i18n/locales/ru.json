@@ -130,7 +130,13 @@
     "placeholder": "Поиск...",
     "clearSearch": "Очистить поиск",
     "recentSearches": "Недавние поиски",
-    "removeFromHistory": "Удалить \"{{item}}\" из истории"
+    "removeFromHistory": "Удалить \"{{item}}\" из истории",
+    "inList": "Поиск: {{list}}",
+    "results": "Результаты: {{count}}",
+    "matchedAlias": "Другое название:",
+    "matchedCommand": "Команда:",
+    "noResults": "Ничего не найдено по запросу «{{query}}»",
+    "foundElsewhere": "Найдено в других списках:"
   },
   "shortcuts": {
     "title": "Горячие клавиши",
@@ -172,7 +178,8 @@
       "title": "Действия",
       "refresh": "Обновить пакеты",
       "exportBrewfile": "Экспортировать Brewfile",
-      "importBrewfile": "Импортировать Brewfile"
+      "importBrewfile": "Импортировать Brewfile",
+      "search": "Поиск в этом списке"
     },
     "dialogs": {
       "title": "Диалоги",

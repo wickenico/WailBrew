@@ -1,4 +1,5 @@
 import type { AdoptableApp, AdoptCandidate, AdoptStatus } from "../types";
+import { matchesSearch } from "./search";
 
 /**
  * Cask versions may carry build metadata after a comma
@@ -48,17 +49,13 @@ export function filterAdoptableApps(
     status: AdoptStatusFilter,
     selection: Record<string, string>,
 ): AdoptableApp[] {
-    const needle = query.trim().toLowerCase();
     return apps.filter((app) => {
         if (status !== "all" && adoptStatusFor(selectedCandidate(app, selection)) !== status) return false;
-        if (!needle) return true;
-        return (
-            app.appName.toLowerCase().includes(needle) ||
-            app.bundleId.toLowerCase().includes(needle) ||
-            app.candidates.some(
-                (candidate) =>
-                    candidate.token.toLowerCase().includes(needle) || candidate.name.toLowerCase().includes(needle),
-            )
+        return matchesSearch(
+            query,
+            app.appName,
+            app.bundleId,
+            ...app.candidates.flatMap(({ token, name }) => [token, name]),
         );
     });
 }

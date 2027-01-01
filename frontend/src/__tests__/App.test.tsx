@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as app from "../../bindings/WailBrew/app";
-import { StartupData } from "../../bindings/WailBrew/backend/brew/models";
+import { CatalogInfo, StartupData } from "../../bindings/WailBrew/backend/brew/models";
 import App from "../App";
 import { ThemeProvider } from "../context/ThemeContext";
 import { resolveAllBindings } from "../test/bindings";
@@ -64,6 +64,28 @@ describe("App", () => {
         await act(async () => fireEvent.click(screen.getAllByText("node")[0]));
         await act(async () => fireEvent.click(await screen.findByRole("button", { name: "zsh" })));
         await waitFor(() => expect(app.GetBrewPackageInfoAsJson).toHaveBeenCalledWith("zsh"));
+    });
+
+    it("offers other lists when a search finds nothing, and keeps the search there", async () => {
+        vi.mocked(app.GetCatalogInfo).mockResolvedValue(
+            new CatalogInfo({ formulae: { zsh: { desc: "UNIX shell" }, jq: { desc: "JSON processor" } } }),
+        );
+        await renderApp();
+        await act(async () => fireEvent.change(screen.getByRole("textbox"), { target: { value: "unix shell" } }));
+        const link = await screen.findByRole("button", { name: "All Formulae (1)" });
+        await act(async () => fireEvent.click(link));
+        expect(screen.getByRole("textbox")).toHaveValue("unix shell");
+        await waitFor(() => expect(document.querySelector(".package-name-note")?.textContent).toBe("UNIX shell"));
+    });
+
+    it("remembers a search once a result is opened", async () => {
+        localStorage.removeItem("wailbrew_search_history");
+        await renderApp();
+        await act(async () => fireEvent.change(screen.getByRole("textbox"), { target: { value: "nod" } }));
+        await waitFor(() => expect(screen.queryByText("jq")).toBeNull());
+        expect(localStorage.getItem("wailbrew_search_history")).toBeNull();
+        await act(async () => fireEvent.click(document.querySelectorAll(".package-table tbody tr")[0]));
+        expect(localStorage.getItem("wailbrew_search_history")).toBe('["nod"]');
     });
 
     it("trusts a tap and then retries what was blocked", async () => {

@@ -88,6 +88,7 @@ const TrendingView: React.FC<TrendingViewProps> = ({
                 onSearchChange={setQuery}
                 onClearSearch={() => setQuery("")}
                 placeholder={t("trending.searchPlaceholder")}
+                resultCount={visible.length}
             />
 
             <div className="trending-controls">

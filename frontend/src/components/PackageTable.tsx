@@ -16,7 +16,7 @@ import {
     Star,
     TriangleAlert,
 } from "lucide-react";
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import ReactDOM from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useColumnResize } from "../hooks/useColumnResize";
@@ -24,11 +24,13 @@ import type { PackageEntry } from "../types";
 import { packageTarget } from "../utils/packages";
 import { formatShortcut } from "../utils/shortcuts";
 import { compareSortValues, getFieldValue, toSortValue } from "../utils/tableSort";
+import { Highlight, MatchReason } from "./Highlight";
 import PackageGrid from "./PackageGrid";
 import { PackageIcon, useCaskAppDir } from "./PackageIcon";
 
 // Estimated row height in px, used as a starting point before rows are measured.
 const ESTIMATED_ROW_HEIGHT = 41;
+const ESTIMATED_DESCRIBED_ROW_HEIGHT = 60;
 
 export interface PackageTableProps {
     packages: PackageEntry[];
@@ -56,6 +58,12 @@ export interface PackageTableProps {
     onToggleFavorite?: (pkg: PackageEntry) => void;
     sortFavoritesToTop?: boolean;
     onTogglePin?: (pkg: PackageEntry) => void;
+    /** Show each description below the name, not only where the search matched it. */
+    showDescriptions?: boolean;
+    /** The rows are the results of this search, best first. */
+    searchQuery?: string;
+    /** Replaces the message for an empty list. */
+    noResults?: ReactNode;
 }
 
 export interface PackageTableRef {
@@ -201,6 +209,9 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
             onToggleFavorite,
             sortFavoritesToTop = false,
             onTogglePin,
+            showDescriptions = false,
+            searchQuery = "",
+            noResults,
         },
         ref,
     ) => {
@@ -226,7 +237,7 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
         // Helper function to get column width based on key
         const getColumnWidth = (key: string): string => {
             if (key === "favorite") return "40px";
-            if (key === "name") return "30%";
+            if (key === "name") return showDescriptions ? "48%" : "30%";
             if (key === "installedVersion" || key === "latestVersion") return "22%";
             // The outdated list shows four buttons per row, the other lists at most three.
             if (key === "actions") return onUpdate && onTogglePin ? "180px" : "150px";
@@ -234,7 +245,13 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
             return "auto";
         };
 
-        const [sortKey, setSortKey] = useState<string | null>("name"); // Default sort by name
+        const [chosenSortKey, setSortKey] = useState<string | null>("name"); // Default sort by name
+        // Search results come best first, until a column is clicked
+        const [sortsResults, setSortsResults] = useState(false);
+        const isSearching = searchQuery !== "";
+        if (!isSearching && sortsResults) setSortsResults(false);
+        const byRelevance = isSearching && !sortsResults;
+        const sortKey = byRelevance ? null : chosenSortKey;
         const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
         const [focusedRowIndex, setFocusedRowIndex] = useState<number | null>(null);
 
@@ -252,6 +269,7 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
             if (!sortable) return;
             // Ignore the synthetic click that follows a column-resize drag
             if (suppressNextClickRef.current) return;
+            setSortsResults(isSearching);
 
             if (sortKey === key) {
                 // Toggle direction if same column
@@ -282,12 +300,12 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
                 });
             };
 
-            if (!sortFavoritesToTop) return sortWithinGroup(packages);
+            if (!sortFavoritesToTop || byRelevance) return sortWithinGroup(packages);
 
             const favorites = packages.filter((pkg) => pkg.isFavorite);
             const others = packages.filter((pkg) => !pkg.isFavorite);
             return [...sortWithinGroup(favorites), ...sortWithinGroup(others)];
-        }, [packages, sortKey, sortDirection, sortFavoritesToTop]);
+        }, [packages, sortKey, sortDirection, sortFavoritesToTop, byRelevance]);
         const allVisibleSelected =
             multiSelectMode &&
             sortedPackages.length > 0 &&
@@ -299,7 +317,7 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
             enabled: !cards || multiSelectMode,
             count: sortedPackages.length,
             getScrollElement: () => scrollContainerRef.current,
-            estimateSize: () => ESTIMATED_ROW_HEIGHT,
+            estimateSize: () => (showDescriptions ? ESTIMATED_DESCRIBED_ROW_HEIGHT : ESTIMATED_ROW_HEIGHT),
             overscan: 12,
         });
 
@@ -537,27 +555,45 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
                             variant="list"
                         />
                     ) : null;
+                const name = <Highlight text={pkg.name} query={searchQuery} />;
+                const desc = showDescriptions || pkg.match?.kind === "description" ? pkg.desc : undefined;
+                const note = (desc || pkg.match) && (
+                    <div className="package-name-note" title={desc}>
+                        <MatchReason match={pkg.match} query={searchQuery} />
+                        {desc && <Highlight text={desc} query={searchQuery} wordStart />}
+                    </div>
+                );
                 if (pkg.warning || typeIcon || pkg.vulnerabilityCount) {
                     return (
-                        <div style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-                            {typeIcon}
-                            <span>{pkg.name}</span>
-                            {pkg.vulnerabilityCount ? (
-                                <span
-                                    className={`vuln-badge vuln-${pkg.vulnerabilitySeverity || "unknown"}`}
-                                    title={t("security.badge", {
-                                        count: pkg.vulnerabilityCount,
-                                        severity: t(`security.severityName.${pkg.vulnerabilitySeverity || "unknown"}`),
-                                    })}
-                                >
-                                    {pkg.vulnerabilityCount}
-                                </span>
-                            ) : null}
-                            {pkg.warning && <WarningIconTooltip warning={pkg.warning} />}
-                        </div>
+                        <>
+                            <div style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                                {typeIcon}
+                                <span>{name}</span>
+                                {pkg.vulnerabilityCount ? (
+                                    <span
+                                        className={`vuln-badge vuln-${pkg.vulnerabilitySeverity || "unknown"}`}
+                                        title={t("security.badge", {
+                                            count: pkg.vulnerabilityCount,
+                                            severity: t(
+                                                `security.severityName.${pkg.vulnerabilitySeverity || "unknown"}`,
+                                            ),
+                                        })}
+                                    >
+                                        {pkg.vulnerabilityCount}
+                                    </span>
+                                ) : null}
+                                {pkg.warning && <WarningIconTooltip warning={pkg.warning} />}
+                            </div>
+                            {note}
+                        </>
                     );
                 }
-                return pkg.name;
+                return (
+                    <>
+                        {name}
+                        {note}
+                    </>
+                );
             }
             if (col.key === "installedVersion" || col.key === "latestVersion" || col.key === "size") {
                 const value = String(getFieldValue(pkg, col.key) ?? "");
@@ -592,6 +628,7 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
                                 renderCell={renderCellContent}
                                 metadata={packageMetadata}
                                 appDir={appDir}
+                                searchQuery={searchQuery}
                             />
                         ) : (
                             <div className="table-scroll-x" ref={scrollContainerRef}>
@@ -859,7 +896,9 @@ const PackageTable = React.forwardRef<PackageTableRef, PackageTableProps>(
                         </div>
                     </div>
                 )}
-                {!loading && packages.length === 0 && <div className="result">{t("table.noResults")}</div>}
+                {!loading &&
+                    packages.length === 0 &&
+                    (noResults ?? <div className="result">{t("table.noResults")}</div>)}
             </div>
         );
     },

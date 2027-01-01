@@ -130,7 +130,13 @@
     "placeholder": "Cerca…",
     "clearSearch": "Cancella la ricerca",
     "recentSearches": "Ricerche recenti",
-    "removeFromHistory": "Rimuovi \"{{item}}\" dalla cronologia"
+    "removeFromHistory": "Rimuovi \"{{item}}\" dalla cronologia",
+    "inList": "Cerca in {{list}}",
+    "results": "Risultati: {{count}}",
+    "matchedAlias": "Noto anche come",
+    "matchedCommand": "Comando:",
+    "noResults": "Nessun risultato per «{{query}}»",
+    "foundElsewhere": "Trovato in altri elenchi:"
   },
   "shortcuts": {
     "title": "Scorciatoie da tastiera",
@@ -172,7 +178,8 @@
       "title": "Azioni",
       "refresh": "Aggiorna i pacchetti",
       "exportBrewfile": "Esporta Brewfile",
-      "importBrewfile": "Importa Brewfile"
+      "importBrewfile": "Importa Brewfile",
+      "search": "Cerca in questo elenco"
     },
     "dialogs": {
       "title": "Finestre di dialogo",

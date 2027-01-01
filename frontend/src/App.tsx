@@ -30,6 +30,7 @@ import type { PackageTableRef } from "./components/PackageTable";
 import RepositoryInfo from "./components/RepositoryInfo";
 import RepositoryTable from "./components/RepositoryTable";
 import RestartDialog from "./components/RestartDialog";
+import SearchEmptyState, { type OtherMatches } from "./components/SearchEmptyState";
 import SecurityView from "./components/SecurityView";
 import ServiceInfo from "./components/ServiceInfo";
 import ServicesTable from "./components/ServicesTable";
@@ -86,6 +87,8 @@ import { useVulnerabilityScan } from "./hooks/useVulnerabilityScan";
 import { useXcodeLicenseError } from "./hooks/useXcodeLicenseError";
 import type { PackageEntry, RepositoryEntry, View } from "./types";
 import { packageTarget } from "./utils/packages";
+import { matchesSearch, searchPackages } from "./utils/search";
+import { rememberSearch } from "./utils/searchHistory";
 import { ALL_PACKAGES_COLUMNS, INSTALLED_COLUMNS, LEAVES_COLUMNS } from "./utils/tableColumns";
 import { installedNameSet } from "./utils/trending";
 import { findingUpdates } from "./utils/vulnerabilities";
@@ -96,6 +99,9 @@ import "./style.css";
 const DashboardView = lazy(() => import("./components/DashboardView"));
 
 const byTarget = (packages: PackageEntry[]) => new Map(packages.map((pkg) => [packageTarget(pkg), pkg]));
+
+/** Sidebar labels of the lists whose label is not called like the view. */
+const SEARCH_LABELS: Partial<Record<View, string>> = { updatable: "outdated", all: "allFormulae" };
 
 /** Drops the selection if it is the given package. */
 const clearIf = (target: string) => (current: PackageEntry | null) =>
@@ -115,6 +121,8 @@ const WailBrewApp = () => {
     const [selectedPackage, setSelectedPackage] = useState<PackageEntry | null>(null);
     const [selectedDeprecatedPackage, setSelectedDeprecatedPackage] = useState<PackageEntry | null>(null);
     const [searchQuery, setSearchQuery] = useState<string>("");
+    // Set when opening another list for the same search
+    const keepSearchRef = useRef(false);
     const [showAbout, setShowAbout] = useState<boolean>(false);
     const [showUpdate, setShowUpdate] = useState<boolean>(false);
     const [showRestart, setShowRestart] = useState<boolean>(false);
@@ -306,7 +314,8 @@ const WailBrewApp = () => {
     // opening and closing it, but reset on real page navigation.
     // biome-ignore lint/correctness/useExhaustiveDependencies: reset search on navigation.
     useEffect(() => {
-        setSearchQuery("");
+        if (keepSearchRef.current) keepSearchRef.current = false;
+        else setSearchQuery("");
     }, [lastPage]);
 
     const outdated = useOutdatedMode({
@@ -332,6 +341,7 @@ const WailBrewApp = () => {
             leaves: leavesPackages,
         },
         searchQuery,
+        catalog: catalogs.catalog,
         favorites: favorites.favorites,
         favoritesOnly: favorites.showFavoritesOnly,
         // Only these views have the pin filter button; elsewhere it could not be turned off.
@@ -358,7 +368,7 @@ const WailBrewApp = () => {
         revealIfRunning,
     });
 
-    const matchesSearch = ({ name }: { name: string }) => name.toLowerCase().includes(searchQuery.toLowerCase());
+    const byName = ({ name }: { name: string }) => matchesSearch(searchQuery, name);
 
     const { loadingDetailsFor, handleSelect, handleSelectDeprecatedFormula, forgetDetails } = usePackageDetails({
         setSelectedPackage,
@@ -475,6 +485,37 @@ const WailBrewApp = () => {
         navigate(target);
     };
 
+    /** Opens another list and keeps the search. */
+    const searchIn = (target: OtherMatches["view"]) => {
+        keepSearchRef.current = true;
+        // Filters could hide the matches the link has counted.
+        favorites.setShowFavoritesOnly(false);
+        favorites.setShowPinnedOnly(false);
+        filters.setInstalledFilter("all");
+        navigate(target);
+    };
+
+    const { appliedSearch } = filters;
+    /** The other lists that have matches, if the open one has none. */
+    const otherMatches = (): OtherMatches[] => {
+        if (!appliedSearch || filters.filteredPackages.length > 0) return [];
+        const { catalog } = catalogs;
+        // The catalogs themselves may not be loaded yet.
+        const named = (names: Iterable<string>, isCask: boolean): PackageEntry[] =>
+            Array.from(names, (name) => ({ name, installedVersion: "", isCask }));
+        const candidates: [OtherMatches["view"], PackageEntry[]][] = [
+            ["installed", packages],
+            ["casks", casks],
+            ["all", named(catalog.formulae.keys(), false)],
+            ["allCasks", named(catalog.casks.keys(), true)],
+        ];
+        return candidates.flatMap(([target, entries]) => {
+            const count = target === view ? 0 : searchPackages(entries, appliedSearch, catalog).length;
+            return count > 0 ? [{ view: target, count }] : [];
+        });
+    };
+    const searchPlaceholder = (label: string) => t("search.inList", { list: t(`sidebar.${label}`) });
+
     const otherDialogOpen =
         [uninstall, install, update, taps, trust, brewfile, snapshots, services].some((flow) => flow.dialogOpen) ||
         Boolean(infoLogs) ||
@@ -493,9 +534,15 @@ const WailBrewApp = () => {
         onCardsChange: setCards,
         searchQuery,
         onSearchChange: setSearchQuery,
+        searchPlaceholder: searchPlaceholder(SEARCH_LABELS[view] ?? view),
+        appliedSearch,
+        searchEmptyState: <SearchEmptyState query={appliedSearch} others={otherMatches()} onOpen={searchIn} />,
         favorites,
         selectedPackage,
-        onSelect: handleSelect,
+        onSelect: (pkg) => {
+            rememberSearch(appliedSearch);
+            void handleSelect(pkg);
+        },
         onShowInfo: handleShowInfoLogs,
         loadingDetailsFor,
         onSelectDependency: openFormula,
@@ -665,7 +712,11 @@ const WailBrewApp = () => {
                                 spinning: catalogs.loadingAllPackages,
                             }}
                             notices={untrustedTapsBanner}
-                            table={{ packageMetadata: installedFormulae, onInstall: install.handleInstallPackage }}
+                            table={{
+                                packageMetadata: installedFormulae,
+                                onInstall: install.handleInstallPackage,
+                                showDescriptions: true,
+                            }}
                         />
                     )}
                     {view === "allCasks" && (
@@ -683,7 +734,11 @@ const WailBrewApp = () => {
                                 spinning: catalogs.loadingAllCasks,
                             }}
                             notices={untrustedTapsBanner}
-                            table={{ packageMetadata: installedCasks, onInstall: install.handleInstallPackage }}
+                            table={{
+                                packageMetadata: installedCasks,
+                                onInstall: install.handleInstallPackage,
+                                showDescriptions: true,
+                            }}
                         />
                     )}
                     {view === "leaves" && (
@@ -707,10 +762,12 @@ const WailBrewApp = () => {
                             }
                             searchQuery={searchQuery}
                             onSearchChange={setSearchQuery}
+                            searchPlaceholder={searchPlaceholder("repositories")}
+                            resultCount={repositories.filter(byName).length}
                             errors={[error]}
                             content={
                                 <RepositoryTable
-                                    repositories={repositories.filter(matchesSearch)}
+                                    repositories={repositories.filter(byName)}
                                     selectedRepository={taps.selectedRepository}
                                     loading={loading}
                                     onSelect={(repo) => {
@@ -741,10 +798,12 @@ const WailBrewApp = () => {
                             }
                             searchQuery={searchQuery}
                             onSearchChange={setSearchQuery}
+                            searchPlaceholder={searchPlaceholder("services")}
+                            resultCount={services.services.filter(byName).length}
                             errors={[error, services.servicesError]}
                             content={
                                 <ServicesTable
-                                    services={services.services.filter(matchesSearch)}
+                                    services={services.services.filter(byName)}
                                     selectedService={services.selectedService}
                                     loading={services.loadingServices}
                                     onSelect={services.handleServiceSelect}

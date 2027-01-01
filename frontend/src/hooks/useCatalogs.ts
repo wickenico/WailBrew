@@ -5,11 +5,13 @@ import {
     GetAllBrewPackages,
     GetBrewCasks,
     GetBrewPackages,
+    GetCatalogInfo,
     GetUntrustedTaps,
 } from "../../bindings/WailBrew/app";
 import type { InstalledPackage } from "../../bindings/WailBrew/backend/brew/models";
 import type { PackageEntry } from "../types";
 import { errorMessage } from "../utils/errors";
+import { type CatalogLookup, catalogLookup, EMPTY_CATALOG } from "../utils/search";
 
 interface CatalogOptions {
     /** Which catalog view is open; its list loads the first time it opens. */
@@ -51,6 +53,28 @@ export function useCatalogs({ view, startupLoading }: CatalogOptions) {
     const [allCasksError, setAllCasksError] = useState("");
     // Taps whose packages Homebrew leaves out of the catalog views until trusted.
     const [untrustedTaps, setUntrustedTaps] = useState<string[]>([]);
+    // Descriptions and other names of all available packages, for the search in every list
+    const [catalog, setCatalog] = useState<CatalogLookup>(EMPTY_CATALOG);
+    const [catalogRevision, setCatalogRevision] = useState(0);
+
+    // Best effort: without this the search still finds names.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: a new revision loads again
+    useEffect(() => {
+        if (startupLoading) return;
+        let current = true;
+        const load = async () => {
+            try {
+                const info = await GetCatalogInfo();
+                if (current && info) setCatalog(catalogLookup(info));
+            } catch (error) {
+                console.error("Loading the package descriptions failed:", error);
+            }
+        };
+        void load();
+        return () => {
+            current = false;
+        };
+    }, [startupLoading, catalogRevision]);
 
     // Best effort: without trust information the catalog views simply show no notice.
     const loadUntrustedTaps = async () => {
@@ -135,6 +159,8 @@ export function useCatalogs({ view, startupLoading }: CatalogOptions) {
         setAllCasksLoaded(false);
         setAllPackagesError("");
         setAllCasksError("");
+        setCatalog(EMPTY_CATALOG);
+        setCatalogRevision((revision) => revision + 1);
     };
 
     /** Load both catalogs again, keeping the current rows on screen meanwhile. */
@@ -143,9 +169,11 @@ export function useCatalogs({ view, startupLoading }: CatalogOptions) {
         setAllCasksLoaded(false);
         setAllPackagesError("");
         setAllCasksError("");
+        setCatalogRevision((revision) => revision + 1);
     };
 
     return {
+        catalog,
         allPackages,
         setAllPackages,
         allPackagesLoaded,

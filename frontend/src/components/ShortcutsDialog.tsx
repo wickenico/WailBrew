@@ -76,6 +76,7 @@ const ShortcutsDialog: React.FC<ShortcutsDialogProps> = ({ open, onClose }) => {
         {
             title: t("shortcuts.actions.title"),
             shortcuts: [
+                { action: t("shortcuts.actions.search"), keys: formatShortcut("F") },
                 { action: t("shortcuts.actions.refresh"), keys: formatShortcut("R", { shift: true }) },
                 { action: t("shortcuts.actions.exportBrewfile"), keys: formatShortcut("E") },
                 { action: t("shortcuts.actions.importBrewfile"), keys: formatShortcut("I", { shift: true }) },

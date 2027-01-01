@@ -131,6 +131,7 @@ const AdoptableAppsView: React.FC<AdoptableAppsViewProps> = ({
                 onSearchChange={setQuery}
                 onClearSearch={() => setQuery("")}
                 placeholder={t("adoptable.searchPlaceholder")}
+                resultCount={visible.length}
             />
 
             <div className="adopt-body">

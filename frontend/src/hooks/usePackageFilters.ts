@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import type { PackageEntry, View, VulnerabilityReport } from "../types";
+import { type CatalogLookup, searchPackages, withDescriptions } from "../utils/search";
 import { annotatePackage } from "../utils/vulnerabilities";
 import { useDebouncedValue } from "./useDebouncedValue";
 
@@ -13,6 +14,7 @@ interface PackageFilterOptions {
     /** The packages of each list view. */
     lists: Partial<Record<View, PackageEntry[]>>;
     searchQuery: string;
+    catalog: CatalogLookup;
     favorites: ReadonlySet<string>;
     favoritesOnly: boolean;
     pinnedOnly: boolean;
@@ -21,10 +23,10 @@ interface PackageFilterOptions {
 
 /** The rows of the open package list, after its filters and the search. */
 export function usePackageFilters(options: PackageFilterOptions) {
-    const { view, lists, searchQuery, favorites, favoritesOnly, pinnedOnly, vulnerabilityReport } = options;
+    const { view, lists, searchQuery, catalog, favorites, favoritesOnly, pinnedOnly, vulnerabilityReport } = options;
     const [installedFilter, setInstalledFilter] = useState<InstalledFilter>("all");
     const [typeFilter, setTypeFilter] = useState<PackageTypeFilter>("all");
-    const debouncedSearchQuery = useDebouncedValue(searchQuery, 200);
+    const appliedSearch = useDebouncedValue(searchQuery.trim(), 200);
     const listed = lists[view] ?? NO_PACKAGES;
 
     // Without the search: bulk updates also include selected packages it hides.
@@ -38,10 +40,10 @@ export function usePackageFilters(options: PackageFilterOptions) {
         return listed;
     }, [view, listed, installedFilter, typeFilter]);
 
+    const describedPackages = useMemo(() => withDescriptions(typedPackages, catalog), [typedPackages, catalog]);
+
     const filteredPackages = useMemo(() => {
-        const query = debouncedSearchQuery.toLowerCase();
-        return typedPackages
-            .filter((pkg) => pkg.name.toLowerCase().includes(query))
+        return searchPackages(describedPackages, appliedSearch, catalog)
             .map((pkg) => {
                 const withFavorite =
                     favorites.has(pkg.name) === !!pkg.isFavorite
@@ -51,7 +53,7 @@ export function usePackageFilters(options: PackageFilterOptions) {
             })
             .filter((pkg) => !favoritesOnly || favorites.has(pkg.name))
             .filter((pkg) => !pinnedOnly || pkg.isPinned);
-    }, [typedPackages, debouncedSearchQuery, favorites, favoritesOnly, pinnedOnly, vulnerabilityReport]);
+    }, [describedPackages, appliedSearch, catalog, favorites, favoritesOnly, pinnedOnly, vulnerabilityReport]);
 
     return {
         installedFilter,
@@ -60,5 +62,6 @@ export function usePackageFilters(options: PackageFilterOptions) {
         setTypeFilter,
         typedPackages,
         filteredPackages,
+        appliedSearch,
     };
 }

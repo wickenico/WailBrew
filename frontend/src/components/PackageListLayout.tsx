@@ -9,6 +9,10 @@ interface PackageListLayoutProps {
     actions?: ReactNode;
     searchQuery: string;
     onSearchChange: (value: string) => void;
+    /** Names the list in the search field, e.g. "Search Installed". */
+    searchPlaceholder: string;
+    /** How many rows the current search leaves. */
+    resultCount: number;
     /** Filters between the header and the error messages. */
     toolbar?: ReactNode;
     /** Error messages, shown in order. */
@@ -27,6 +31,8 @@ export function PackageListLayout({
     actions,
     searchQuery,
     onSearchChange,
+    searchPlaceholder,
+    resultCount,
     toolbar,
     errors = [],
     notices,
@@ -41,6 +47,8 @@ export function PackageListLayout({
                 searchQuery={searchQuery}
                 onSearchChange={onSearchChange}
                 onClearSearch={() => onSearchChange("")}
+                placeholder={searchPlaceholder}
+                resultCount={resultCount}
             />
             {toolbar}
             {Array.from(new Set(errors)).map(

@@ -130,7 +130,13 @@
     "placeholder": "검색...",
     "clearSearch": "검색 지우기",
     "recentSearches": "최근 검색",
-    "removeFromHistory": "\"{{item}}\" 기록에서 삭제"
+    "removeFromHistory": "\"{{item}}\" 기록에서 삭제",
+    "inList": "{{list}} 검색",
+    "results": "결과: {{count}}개",
+    "matchedAlias": "다른 이름:",
+    "matchedCommand": "명령어:",
+    "noResults": "“{{query}}”에 대한 결과가 없습니다",
+    "foundElsewhere": "다른 목록에서 찾음:"
   },
   "shortcuts": {
     "title": "키보드 단축키",
@@ -172,7 +178,8 @@
       "title": "동작",
       "refresh": "패키지 새로고침",
       "exportBrewfile": "Brewfile 내보내기",
-      "importBrewfile": "Brewfile 가져오기"
+      "importBrewfile": "Brewfile 가져오기",
+      "search": "이 목록 검색"
     },
     "dialogs": {
       "title": "대화상자",

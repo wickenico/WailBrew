@@ -23,6 +23,7 @@ type Service interface {
 	// Package listing
 	GetAllBrewPackages() ([]string, error)
 	GetAllBrewCasks() ([]string, error)
+	GetCatalogInfo() *CatalogInfo
 	GetUntrustedTaps() []string
 	GetBrewPackages() ([]InstalledPackage, error)
 	GetBrewCasks() ([]InstalledPackage, error)
@@ -290,6 +291,10 @@ func (s *serviceImpl) GetInstalledStateFingerprint() string {
 // Package listing methods
 func (s *serviceImpl) GetAllBrewPackages() ([]string, error) {
 	return s.listService.GetAllBrewPackages()
+}
+
+func (s *serviceImpl) GetCatalogInfo() *CatalogInfo {
+	return s.listService.GetCatalogInfo()
 }
 
 func (s *serviceImpl) GetAllBrewCasks() ([]string, error) {

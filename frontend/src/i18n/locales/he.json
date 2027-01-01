@@ -130,7 +130,13 @@
     "placeholder": "חיפוש...",
     "clearSearch": "נקה חיפוש",
     "recentSearches": "חיפושים אחרונים",
-    "removeFromHistory": "הסר את \"{{item}}\" מההיסטוריה"
+    "removeFromHistory": "הסר את \"{{item}}\" מההיסטוריה",
+    "inList": "חיפוש ב-{{list}}",
+    "results": "תוצאות: {{count}}",
+    "matchedAlias": "נקרא גם",
+    "matchedCommand": "פקודה:",
+    "noResults": "אין תוצאות עבור \"{{query}}\"",
+    "foundElsewhere": "נמצא ברשימות אחרות:"
   },
   "shortcuts": {
     "title": "קיצורי מקלדת",
@@ -172,7 +178,8 @@
       "title": "פעולות",
       "refresh": "רענון חבילות",
       "exportBrewfile": "ייצוא Brewfile",
-      "importBrewfile": "ייבוא Brewfile"
+      "importBrewfile": "ייבוא Brewfile",
+      "search": "חיפוש ברשימה זו"
     },
     "dialogs": {
       "title": "דיאלוגים",

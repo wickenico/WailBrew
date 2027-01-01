@@ -266,6 +266,90 @@ export class BrewfilePreview {
 }
 
 /**
+ * CatalogEntryInfo is what the search knows about a package besides its name.
+ */
+export class CatalogEntryInfo {
+    "desc"?: string;
+
+    /**
+     * AppNames are the names of a cask's app, such as "Visual Studio Code".
+     */
+    "appNames"?: string[];
+
+    /**
+     * Aliases are other names Homebrew accepts for a formula, such as "golang" for go.
+     */
+    "aliases"?: string[];
+
+    /**
+     * Commands are the executables a formula installs, such as "rg" for ripgrep.
+     */
+    "commands"?: string[];
+
+    /** Creates a new CatalogEntryInfo instance. */
+    constructor($$source: Partial<CatalogEntryInfo> = {}) {
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new CatalogEntryInfo instance from a string or object.
+     */
+    static createFrom($$source: any = {}): CatalogEntryInfo {
+        const $$createField1_0 = $$createType4;
+        const $$createField2_0 = $$createType4;
+        const $$createField3_0 = $$createType4;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("appNames" in $$parsedSource) {
+            $$parsedSource["appNames"] = $$createField1_0($$parsedSource["appNames"]);
+        }
+        if ("aliases" in $$parsedSource) {
+            $$parsedSource["aliases"] = $$createField2_0($$parsedSource["aliases"]);
+        }
+        if ("commands" in $$parsedSource) {
+            $$parsedSource["commands"] = $$createField3_0($$parsedSource["commands"]);
+        }
+        return new CatalogEntryInfo($$parsedSource as Partial<CatalogEntryInfo>);
+    }
+}
+
+/**
+ * CatalogInfo describes all available packages by the name the catalogs list them under.
+ */
+export class CatalogInfo {
+    "formulae": { [_ in string]?: CatalogEntryInfo };
+    "casks": { [_ in string]?: CatalogEntryInfo };
+
+    /** Creates a new CatalogInfo instance. */
+    constructor($$source: Partial<CatalogInfo> = {}) {
+        if (!("formulae" in $$source)) {
+            this["formulae"] = {};
+        }
+        if (!("casks" in $$source)) {
+            this["casks"] = {};
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new CatalogInfo instance from a string or object.
+     */
+    static createFrom($$source: any = {}): CatalogInfo {
+        const $$createField0_0 = $$createType10;
+        const $$createField1_0 = $$createType10;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("formulae" in $$parsedSource) {
+            $$parsedSource["formulae"] = $$createField0_0($$parsedSource["formulae"]);
+        }
+        if ("casks" in $$parsedSource) {
+            $$parsedSource["casks"] = $$createField1_0($$parsedSource["casks"]);
+        }
+        return new CatalogInfo($$parsedSource as Partial<CatalogInfo>);
+    }
+}
+
+/**
  * FormulaFindings groups the open advisories for one installed formula.
  */
 export class FormulaFindings {
@@ -296,7 +380,7 @@ export class FormulaFindings {
      * Creates a new FormulaFindings instance from a string or object.
      */
     static createFrom($$source: any = {}): FormulaFindings {
-        const $$createField3_0 = $$createType10;
+        const $$createField3_0 = $$createType12;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("vulnerabilities" in $$parsedSource) {
             $$parsedSource["vulnerabilities"] = $$createField3_0($$parsedSource["vulnerabilities"]);
@@ -551,11 +635,11 @@ export class StartupData {
      * Creates a new StartupData instance from a string or object.
      */
     static createFrom($$source: any = {}): StartupData {
-        const $$createField0_0 = $$createType12;
-        const $$createField2_0 = $$createType12;
-        const $$createField4_0 = $$createType14;
+        const $$createField0_0 = $$createType14;
+        const $$createField2_0 = $$createType14;
+        const $$createField4_0 = $$createType16;
         const $$createField6_0 = $$createType4;
-        const $$createField8_0 = $$createType16;
+        const $$createField8_0 = $$createType18;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("packages" in $$parsedSource) {
             $$parsedSource["packages"] = $$createField0_0($$parsedSource["packages"]);
@@ -738,7 +822,7 @@ export class TrendingResult {
      * Creates a new TrendingResult instance from a string or object.
      */
     static createFrom($$source: any = {}): TrendingResult {
-        const $$createField5_0 = $$createType18;
+        const $$createField5_0 = $$createType20;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("packages" in $$parsedSource) {
             $$parsedSource["packages"] = $$createField5_0($$parsedSource["packages"]);
@@ -883,10 +967,10 @@ export class VulnerabilityReport {
      * Creates a new VulnerabilityReport instance from a string or object.
      */
     static createFrom($$source: any = {}): VulnerabilityReport {
-        const $$createField0_0 = $$createType20;
+        const $$createField0_0 = $$createType22;
         const $$createField1_0 = $$createType4;
         const $$createField4_0 = $$createType4;
-        const $$createField5_0 = $$createType21;
+        const $$createField5_0 = $$createType23;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("findings" in $$parsedSource) {
             $$parsedSource["findings"] = $$createField0_0($$parsedSource["findings"]);
@@ -914,16 +998,18 @@ const $$createType5 = AdoptCandidate.createFrom;
 const $$createType6 = $Create.Array($$createType5);
 const $$createType7 = BrewfileEntry.createFrom;
 const $$createType8 = $Create.Array($$createType7);
-const $$createType9 = Vulnerability.createFrom;
-const $$createType10 = $Create.Array($$createType9);
-const $$createType11 = InstalledPackage.createFrom;
+const $$createType9 = CatalogEntryInfo.createFrom;
+const $$createType10 = $Create.Map($Create.Any, $$createType9);
+const $$createType11 = Vulnerability.createFrom;
 const $$createType12 = $Create.Array($$createType11);
-const $$createType13 = OutdatedPackage.createFrom;
+const $$createType13 = InstalledPackage.createFrom;
 const $$createType14 = $Create.Array($$createType13);
-const $$createType15 = Tap.createFrom;
+const $$createType15 = OutdatedPackage.createFrom;
 const $$createType16 = $Create.Array($$createType15);
-const $$createType17 = TrendingPackage.createFrom;
+const $$createType17 = Tap.createFrom;
 const $$createType18 = $Create.Array($$createType17);
-const $$createType19 = FormulaFindings.createFrom;
+const $$createType19 = TrendingPackage.createFrom;
 const $$createType20 = $Create.Array($$createType19);
-const $$createType21 = $Create.Map($Create.Any, $Create.Any);
+const $$createType21 = FormulaFindings.createFrom;
+const $$createType22 = $Create.Array($$createType21);
+const $$createType23 = $Create.Map($Create.Any, $Create.Any);

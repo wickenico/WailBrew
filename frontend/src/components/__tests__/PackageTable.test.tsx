@@ -207,6 +207,22 @@ describe("PackageTable", () => {
         }
     });
 
+    it("keeps search results best first until a column is clicked", () => {
+        const pkg = (name: string) => ({ name, installedVersion: "1" });
+        const results = [pkg("node"), pkg("anode"), pkg("linode")];
+        const props = { columns, loading: false, selectedPackage: null, onSelect: vi.fn() };
+        const { rerender } = render(<PackageTable {...props} packages={results} searchQuery="node" />);
+        expect(rowNames()).toEqual(["node", "anode", "linode"]);
+        fireEvent.click(screen.getAllByRole("columnheader")[0]);
+        expect(rowNames()).toEqual(["anode", "linode", "node"]);
+
+        // Without a search the list is sorted as before, and the next search starts best first again.
+        rerender(<PackageTable {...props} packages={results} />);
+        expect(rowNames()).toEqual(["anode", "linode", "node"]);
+        rerender(<PackageTable {...props} packages={results} searchQuery="node" />);
+        expect(rowNames()).toEqual(["node", "anode", "linode"]);
+    });
+
     it("shows a loading state instead of rows", () => {
         renderTable({ loading: true, packages: [] });
         expect(screen.queryByText("wget")).not.toBeInTheDocument();

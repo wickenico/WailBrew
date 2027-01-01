@@ -130,7 +130,13 @@
     "placeholder": "Suchen...",
     "clearSearch": "Suche zurücksetzen",
     "recentSearches": "Letzte Suchen",
-    "removeFromHistory": "\"{{item}}\" aus Verlauf entfernen"
+    "removeFromHistory": "\"{{item}}\" aus Verlauf entfernen",
+    "inList": "In „{{list}}“ suchen",
+    "results": "Ergebnisse: {{count}}",
+    "matchedAlias": "Auch bekannt als",
+    "matchedCommand": "Befehl:",
+    "noResults": "Keine Ergebnisse für „{{query}}“",
+    "foundElsewhere": "In anderen Listen gefunden:"
   },
   "shortcuts": {
     "title": "Tastenkürzel",
@@ -172,7 +178,8 @@
       "title": "Aktionen",
       "refresh": "Pakete aktualisieren",
       "exportBrewfile": "Brewfile exportieren",
-      "importBrewfile": "Brewfile importieren"
+      "importBrewfile": "Brewfile importieren",
+      "search": "Diese Liste durchsuchen"
     },
     "dialogs": {
       "title": "Dialoge",

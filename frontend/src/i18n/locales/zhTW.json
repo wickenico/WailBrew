@@ -130,7 +130,13 @@
     "placeholder": "搜尋...",
     "clearSearch": "清除搜尋",
     "recentSearches": "最近搜尋",
-    "removeFromHistory": "從歷史記錄中刪除\"{{item}}\""
+    "removeFromHistory": "從歷史記錄中刪除\"{{item}}\"",
+    "inList": "搜尋{{list}}",
+    "results": "結果：{{count}}",
+    "matchedAlias": "別名：",
+    "matchedCommand": "指令：",
+    "noResults": "找不到「{{query}}」的結果",
+    "foundElsewhere": "在其他清單中找到："
   },
   "shortcuts": {
     "title": "鍵盤快捷鍵",
@@ -172,7 +178,8 @@
       "title": "操作",
       "refresh": "重新整理套件",
       "exportBrewfile": "匯出 Brewfile",
-      "importBrewfile": "匯入 Brewfile"
+      "importBrewfile": "匯入 Brewfile",
+      "search": "搜尋此清單"
     },
     "dialogs": {
       "title": "對話框",

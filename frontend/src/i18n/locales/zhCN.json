@@ -130,7 +130,13 @@
     "placeholder": "搜索...",
     "clearSearch": "清除搜索",
     "recentSearches": "最近搜索",
-    "removeFromHistory": "从历史记录中删除\"{{item}}\""
+    "removeFromHistory": "从历史记录中删除\"{{item}}\"",
+    "inList": "搜索{{list}}",
+    "results": "结果：{{count}}",
+    "matchedAlias": "别名：",
+    "matchedCommand": "命令：",
+    "noResults": "没有找到“{{query}}”的结果",
+    "foundElsewhere": "在其他列表中找到："
   },
   "shortcuts": {
     "title": "键盘快捷键",
@@ -172,7 +178,8 @@
       "title": "操作",
       "refresh": "刷新列表",
       "exportBrewfile": "导出 Brewfile",
-      "importBrewfile": "导入 Brewfile"
+      "importBrewfile": "导入 Brewfile",
+      "search": "搜索此列表"
     },
     "dialogs": {
       "title": "对话框",

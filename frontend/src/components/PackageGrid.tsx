@@ -4,6 +4,7 @@ import { forwardRef, type ReactNode, useEffect, useImperativeHandle, useLayoutEf
 import { useTranslation } from "react-i18next";
 import type { PackageEntry } from "../types";
 import { packageTarget } from "../utils/packages";
+import { Highlight, MatchReason } from "./Highlight";
 import { PackageIcon } from "./PackageIcon";
 import type { PackageTableRef } from "./PackageTable";
 import "./PackageGrid.css";
@@ -20,11 +21,24 @@ interface Props {
     renderCell: (pkg: PackageEntry, column: Column) => ReactNode;
     metadata?: ReadonlyMap<string, PackageEntry>;
     appDir: string;
+    searchQuery: string;
 }
 
 /** Responsive, virtualized presentation of the table's existing sorted rows. */
 const PackageGrid = forwardRef<PackageTableRef, Props>(function PackageGrid(
-    { packages, selectedPackage, onSelect, columns, sortKey, sortDirection, onSort, renderCell, metadata, appDir },
+    {
+        packages,
+        selectedPackage,
+        onSelect,
+        columns,
+        sortKey,
+        sortDirection,
+        onSort,
+        renderCell,
+        metadata,
+        appDir,
+        searchQuery,
+    },
     ref,
 ) {
     const { t } = useTranslation();
@@ -187,7 +201,9 @@ const PackageGrid = forwardRef<PackageTableRef, Props>(function PackageGrid(
                                                 />
                                                 <span className="package-card-details">
                                                     <strong className="package-card-name">
-                                                        {pkg.name}
+                                                        <span>
+                                                            <Highlight text={pkg.name} query={searchQuery} />
+                                                        </span>
                                                         {!!pkg.vulnerabilityCount && (
                                                             <span
                                                                 className={`vuln-badge vuln-${pkg.vulnerabilitySeverity || "unknown"}`}
@@ -204,7 +220,8 @@ const PackageGrid = forwardRef<PackageTableRef, Props>(function PackageGrid(
                                                     </strong>
                                                     {desc && (
                                                         <span className="package-card-description" title={desc}>
-                                                            {desc}
+                                                            <MatchReason match={pkg.match} query={searchQuery} />
+                                                            <Highlight text={desc} query={searchQuery} wordStart />
                                                         </span>
                                                     )}
                                                     <span className="package-card-meta">

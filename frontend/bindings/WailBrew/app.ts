@@ -274,6 +274,15 @@ export function GetCaskIcon(caskName: string): $CancellablePromise<string> {
 }
 
 /**
+ * GetCatalogInfo describes all available packages for the search.
+ */
+export function GetCatalogInfo(): $CancellablePromise<brew$0.CatalogInfo | null> {
+    return $Call.ByID(1227027626).then(($result: any) => {
+        return $$createType18($result);
+    });
+}
+
+/**
  * GetConfigDirectory returns the active location, including any explicit override.
  */
 export function GetConfigDirectory(): $CancellablePromise<string> {
@@ -367,7 +376,7 @@ export function GetNoQuarantine(): $CancellablePromise<boolean> {
 
 export function GetOutdatedCounts(): $CancellablePromise<{ [_ in string]?: number }> {
     return $Call.ByID(2770386267).then(($result: any) => {
-        return $$createType17($result);
+        return $$createType19($result);
     });
 }
 
@@ -402,7 +411,7 @@ export function GetSortFavoritesToTop(): $CancellablePromise<boolean> {
  */
 export function GetStartupData(): $CancellablePromise<$models.StartupData | null> {
     return $Call.ByID(1375937000).then(($result: any) => {
-        return $$createType19($result);
+        return $$createType21($result);
     });
 }
 
@@ -411,7 +420,7 @@ export function GetStartupData(): $CancellablePromise<$models.StartupData | null
  */
 export function GetStartupDataWithUpdate(): $CancellablePromise<$models.StartupData | null> {
     return $Call.ByID(2097312769).then(($result: any) => {
-        return $$createType19($result);
+        return $$createType21($result);
     });
 }
 
@@ -420,7 +429,7 @@ export function GetStartupDataWithUpdate(): $CancellablePromise<$models.StartupD
  */
 export function GetStartupLocalData(): $CancellablePromise<$models.StartupData | null> {
     return $Call.ByID(337416675).then(($result: any) => {
-        return $$createType19($result);
+        return $$createType21($result);
     });
 }
 
@@ -445,7 +454,7 @@ export function GetTranslation(key: string, params: { [_ in string]?: string }):
  */
 export function GetTrendingPackages(kind: string, metric: string, period: string): $CancellablePromise<brew$0.TrendingResult | null> {
     return $Call.ByID(2818682379, kind, metric, period).then(($result: any) => {
-        return $$createType21($result);
+        return $$createType23($result);
     });
 }
 
@@ -489,7 +498,7 @@ export function IsConfigDirectoryOverridden(): $CancellablePromise<boolean> {
  */
 export function ListSnapshots(): $CancellablePromise<$models.SnapshotEntry[]> {
     return $Call.ByID(1566084222).then(($result: any) => {
-        return $$createType22($result);
+        return $$createType24($result);
     });
 }
 
@@ -549,7 +558,7 @@ export function PreviewBrewCommand(action: string, targets: string[], isCask: bo
  */
 export function PreviewBrewfile(filePath: string): $CancellablePromise<$models.BrewfilePreview | null> {
     return $Call.ByID(3479581125, filePath).then(($result: any) => {
-        return $$createType24($result);
+        return $$createType26($result);
     });
 }
 
@@ -766,7 +775,7 @@ export function TakeMissingBrewPathNotice(): $CancellablePromise<string> {
  */
 export function TakePendingDeepLink(): $CancellablePromise<$models.DeepLink | null> {
     return $Call.ByID(2589717223).then(($result: any) => {
-        return $$createType26($result);
+        return $$createType28($result);
     });
 }
 
@@ -851,13 +860,15 @@ const $$createType13 = brew$0.OutdatedPackage.createFrom;
 const $$createType14 = $Create.Array($$createType13);
 const $$createType15 = brew$0.VulnerabilityReport.createFrom;
 const $$createType16 = $Create.Nullable($$createType15);
-const $$createType17 = $Create.Map($Create.Any, $Create.Any);
-const $$createType18 = brew$0.StartupData.createFrom;
-const $$createType19 = $Create.Nullable($$createType18);
-const $$createType20 = brew$0.TrendingResult.createFrom;
+const $$createType17 = brew$0.CatalogInfo.createFrom;
+const $$createType18 = $Create.Nullable($$createType17);
+const $$createType19 = $Create.Map($Create.Any, $Create.Any);
+const $$createType20 = brew$0.StartupData.createFrom;
 const $$createType21 = $Create.Nullable($$createType20);
-const $$createType22 = $Create.Array($$createType4);
-const $$createType23 = brew$0.BrewfilePreview.createFrom;
-const $$createType24 = $Create.Nullable($$createType23);
-const $$createType25 = $models.DeepLink.createFrom;
+const $$createType22 = brew$0.TrendingResult.createFrom;
+const $$createType23 = $Create.Nullable($$createType22);
+const $$createType24 = $Create.Array($$createType4);
+const $$createType25 = brew$0.BrewfilePreview.createFrom;
 const $$createType26 = $Create.Nullable($$createType25);
+const $$createType27 = $models.DeepLink.createFrom;
+const $$createType28 = $Create.Nullable($$createType27);

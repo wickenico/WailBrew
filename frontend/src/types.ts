@@ -1,3 +1,5 @@
+import type { SearchMatch } from "./utils/search";
+
 // Shared domain types used across App.tsx and its child components.
 // Single source of truth to avoid the same shape being redefined per file.
 
@@ -20,6 +22,8 @@ export interface PackageEntry {
     isPinned?: boolean;
     vulnerabilityCount?: number;
     vulnerabilitySeverity?: VulnerabilitySeverity | string;
+    /** Set by the search when something other than the name matches. */
+    match?: SearchMatch;
 }
 
 export type PackageDetails = Pick<PackageEntry, "desc" | "homepage" | "dependencies" | "conflicts">;
