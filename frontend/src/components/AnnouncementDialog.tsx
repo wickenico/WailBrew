@@ -1,11 +1,25 @@
 import { Browser } from "@wailsio/runtime";
-import { ArrowRight, BookOpen, ChevronDown, ExternalLink, Heart, Home, MessageCircle, Star } from "lucide-react";
+import {
+    ArrowRight,
+    Bell,
+    BookOpen,
+    ChevronDown,
+    ExternalLink,
+    Heart,
+    History,
+    Home,
+    MessageCircle,
+    Search,
+    ShieldCheck,
+    Star,
+} from "lucide-react";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { GetLandingTab, SetLandingTab } from "../../bindings/WailBrew/app";
 import appIcon from "../assets/images/appicon_256.png";
 import { useModalA11y } from "../hooks/useModalA11y";
-import type { Announcement } from "../utils/announcements";
+import type { View } from "../types";
+import { type Announcement, SPONSOR_URL } from "../utils/announcements";
 import { isLandingTab, LANDING_TABS, type LandingTab } from "../utils/landingTabs";
 import "./AnnouncementDialog.css";
 
@@ -13,7 +27,7 @@ interface AnnouncementDialogProps {
     announcement: Announcement;
     isPreview: boolean;
     onClose: () => void;
-    onNavigate: (tab: LandingTab) => void;
+    onNavigate: (view: View) => void;
 }
 
 const linkIcons = {
@@ -21,6 +35,13 @@ const linkIcons = {
     star: Star,
     community: MessageCircle,
     heart: Heart,
+};
+
+const featureIcons = {
+    history: History,
+    notifications: Bell,
+    search: Search,
+    security: ShieldCheck,
 };
 
 const bursts = [
@@ -157,8 +178,54 @@ export default function AnnouncementDialog({ announcement, isPreview, onClose, o
                         </div>
                         <h2 id="announcement-title">{t(announcement.titleKey)}</h2>
                         <p id="announcement-description">{t(announcement.descriptionKey)}</p>
+                        {announcement.sponsorHint && (
+                            <div className="announcement-sponsor">
+                                <Heart size={14} aria-hidden="true" />
+                                <span>{t("announcements.sponsorHint.text")}</span>
+                                <a
+                                    href={SPONSOR_URL}
+                                    onClick={(event) => {
+                                        event.preventDefault();
+                                        Browser.OpenURL(SPONSOR_URL);
+                                    }}
+                                >
+                                    {t("announcements.sponsorHint.link")}
+                                </a>
+                            </div>
+                        )}
                     </header>
                     <div className="announcement-body">
+                        {announcement.features && (
+                            <ul className="announcement-features">
+                                {announcement.features.map(({ id, icon, titleKey, descriptionKey, action }) => {
+                                    const Icon = featureIcons[icon];
+                                    return (
+                                        <li className="announcement-feature" key={id}>
+                                            <span className="announcement-feature-icon">
+                                                <Icon size={19} aria-hidden="true" />
+                                            </span>
+                                            <div className="announcement-feature-text">
+                                                <h3>{t(titleKey)}</h3>
+                                                <p>{t(descriptionKey)}</p>
+                                            </div>
+                                            {action && (
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-secondary announcement-feature-action"
+                                                    onClick={() => {
+                                                        onNavigate(action.view);
+                                                        onClose();
+                                                    }}
+                                                >
+                                                    {t(action.labelKey)}
+                                                    <ArrowRight size={14} aria-hidden="true" />
+                                                </button>
+                                            )}
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        )}
                         {announcement.offerLandingTab && (
                             <section className="announcement-settings" aria-labelledby="announcement-settings-title">
                                 <div className="announcement-setting-heading">

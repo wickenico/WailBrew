@@ -1256,7 +1256,36 @@
     "keepSettings": "Keep current settings",
     "preview": "Preview announcement",
     "loadError": "Could not load your start view. Your settings will remain unchanged.",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "whatsNew": {
+      "title": "What's new in WailBrew 1.1",
+      "description": "A history of your packages, macOS notifications, a smarter search and one-click security updates."
+    },
+    "features": {
+      "history": {
+        "title": "History",
+        "description": "See what you installed, updated and removed, and when.",
+        "action": "Open history"
+      },
+      "notifications": {
+        "title": "Notifications",
+        "description": "Get a macOS notification when updates are found or an operation finishes.",
+        "action": "Open settings"
+      },
+      "search": {
+        "title": "Smarter search",
+        "description": "Results are ranked by relevance, and descriptions and aliases are searched too."
+      },
+      "security": {
+        "title": "Security updates",
+        "description": "Update vulnerable packages directly from the Security view.",
+        "action": "Open Security"
+      }
+    },
+    "sponsorHint": {
+      "text": "WailBrew is free and open source. If it saves you time, a sponsorship keeps it going.",
+      "link": "Sponsor on GitHub"
+    }
   },
   "history": {
     "title": "History",

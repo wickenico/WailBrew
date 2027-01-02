@@ -1256,7 +1256,36 @@
     "keepSettings": "Mantieni le impostazioni attuali",
     "preview": "Anteprima dell’annuncio",
     "loadError": "Impossibile caricare la vista iniziale. Le impostazioni rimarranno invariate.",
-    "saving": "Salvataggio…"
+    "saving": "Salvataggio…",
+    "whatsNew": {
+      "title": "Novità di WailBrew 1.1",
+      "description": "Una cronologia dei tuoi pacchetti, notifiche macOS, una ricerca più intelligente e aggiornamenti di sicurezza con un clic."
+    },
+    "features": {
+      "history": {
+        "title": "Cronologia",
+        "description": "Vedi cosa hai installato, aggiornato e rimosso, e quando.",
+        "action": "Apri cronologia"
+      },
+      "notifications": {
+        "title": "Notifiche",
+        "description": "Ricevi una notifica macOS quando vengono trovati aggiornamenti o un'operazione termina.",
+        "action": "Apri impostazioni"
+      },
+      "search": {
+        "title": "Ricerca più intelligente",
+        "description": "I risultati sono ordinati per pertinenza e vengono cercati anche descrizioni e alias."
+      },
+      "security": {
+        "title": "Aggiornamenti di sicurezza",
+        "description": "Aggiorna i pacchetti vulnerabili direttamente dalla vista Sicurezza.",
+        "action": "Apri Sicurezza"
+      }
+    },
+    "sponsorHint": {
+      "text": "WailBrew è gratuito e open source. Se ti fa risparmiare tempo, uno sponsor aiuta a mantenerlo.",
+      "link": "Sostieni su GitHub"
+    }
   },
   "history": {
     "title": "Cronologia",

@@ -1256,7 +1256,36 @@
     "keepSettings": "Conserver les réglages actuels",
     "preview": "Aperçu de l’annonce",
     "loadError": "Impossible de charger votre vue de démarrage. Vos réglages resteront inchangés.",
-    "saving": "Enregistrement…"
+    "saving": "Enregistrement…",
+    "whatsNew": {
+      "title": "Nouveautés de WailBrew 1.1",
+      "description": "Un historique de vos paquets, des notifications macOS, une recherche plus intelligente et des mises à jour de sécurité en un clic."
+    },
+    "features": {
+      "history": {
+        "title": "Historique",
+        "description": "Consultez ce que vous avez installé, mis à jour et supprimé, et quand.",
+        "action": "Ouvrir l'historique"
+      },
+      "notifications": {
+        "title": "Notifications",
+        "description": "Recevez une notification macOS quand des mises à jour sont trouvées ou qu'une opération est terminée.",
+        "action": "Ouvrir les réglages"
+      },
+      "search": {
+        "title": "Recherche plus intelligente",
+        "description": "Les résultats sont classés par pertinence, et les descriptions et alias sont aussi explorés."
+      },
+      "security": {
+        "title": "Mises à jour de sécurité",
+        "description": "Mettez à jour les paquets vulnérables directement depuis la vue Sécurité.",
+        "action": "Ouvrir Sécurité"
+      }
+    },
+    "sponsorHint": {
+      "text": "WailBrew est gratuit et open source. S'il vous fait gagner du temps, un sponsoring aide à le faire vivre.",
+      "link": "Sponsoriser sur GitHub"
+    }
   },
   "history": {
     "title": "Historique",

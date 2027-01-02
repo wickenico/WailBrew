@@ -989,9 +989,9 @@ const WailBrewApp = () => {
                         open={showAbout}
                         onClose={() => setShowAbout(false)}
                         appVersion={appVersion}
-                        onPreviewAnnouncement={() => {
+                        onPreviewAnnouncement={(id) => {
                             setShowAbout(false);
-                            announcements.preview("welcome-1.0");
+                            announcements.preview(id);
                         }}
                     />
                     <UpdateDialog

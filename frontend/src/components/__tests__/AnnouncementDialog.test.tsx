@@ -9,6 +9,7 @@ import AnnouncementDialog from "../AnnouncementDialog";
 vi.mock("../../../bindings/WailBrew/app");
 
 const welcome = RELEASE_ANNOUNCEMENTS[0];
+const whatsNew = RELEASE_ANNOUNCEMENTS.find(({ id }) => id === "whats-new-1.1") ?? welcome;
 const seenKey = announcementStorageKey(welcome.id);
 
 beforeEach(() => {
@@ -44,7 +45,21 @@ describe("release announcements", () => {
         expect(localStorage.getItem(seenKey)).toBe("true");
         expect(localStorage.getItem(announcementStorageKey("another-release"))).toBeNull();
         unmount();
-        expect(renderHook(() => useAnnouncements("1.1.0")).result.current.announcement).toBeUndefined();
+        expect(renderHook(() => useAnnouncements("1.0.1")).result.current.announcement).toBeUndefined();
+    });
+
+    it("shows the 1.1 highlights after the welcome and only for version 1.1.0 or later", () => {
+        localStorage.setItem(seenKey, "true");
+        try {
+            expect(renderHook(() => useAnnouncements("1.0.2")).result.current.announcement).toBeUndefined();
+            const { result } = renderHook(() => useAnnouncements("1.1.0"));
+            expect(result.current.announcement?.id).toBe(whatsNew.id);
+            act(() => result.current.dismiss());
+            expect(localStorage.getItem(announcementStorageKey(whatsNew.id))).toBe("true");
+            expect(result.current.announcement).toBeUndefined();
+        } finally {
+            localStorage.removeItem(announcementStorageKey(whatsNew.id));
+        }
     });
 
     it("allows a development-only preview without acknowledging the real release", () => {
@@ -132,5 +147,32 @@ describe("release announcements", () => {
         await userEvent.click(screen.getByRole("button", { name: "Get started" }));
         expect(navigate).toHaveBeenCalledExactlyOnceWith("casks");
         expect(SetLandingTab).not.toHaveBeenCalled();
+    });
+
+    it("lists the feature highlights and jumps to a feature when its action is used", async () => {
+        const close = vi.fn();
+        const navigate = vi.fn();
+        render(<AnnouncementDialog announcement={whatsNew} isPreview={false} onClose={close} onNavigate={navigate} />);
+        expect(screen.getAllByRole("listitem")).toHaveLength(whatsNew.features?.length ?? -1);
+        expect(screen.queryByRole("combobox")).toBeNull();
+        expect(GetLandingTab).not.toHaveBeenCalled();
+
+        await userEvent.click(screen.getByRole("button", { name: /Open history/ }));
+        expect(navigate).toHaveBeenCalledExactlyOnceWith("history");
+        expect(close).toHaveBeenCalledOnce();
+
+        await userEvent.click(screen.getByRole("button", { name: /Open settings/ }));
+        expect(navigate).toHaveBeenLastCalledWith("settings");
+        await userEvent.click(screen.getByRole("button", { name: /Open Security/ }));
+        expect(navigate).toHaveBeenLastCalledWith("security");
+    });
+
+    it("closes without navigating from the footer button", async () => {
+        const close = vi.fn();
+        const navigate = vi.fn();
+        render(<AnnouncementDialog announcement={whatsNew} isPreview={false} onClose={close} onNavigate={navigate} />);
+        await userEvent.click(screen.getByRole("button", { name: "Get started" }));
+        expect(close).toHaveBeenCalledOnce();
+        expect(navigate).not.toHaveBeenCalled();
     });
 });

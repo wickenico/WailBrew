@@ -1256,7 +1256,36 @@
     "keepSettings": "Mevcut ayarları koru",
     "preview": "Duyuru önizlemesi",
     "loadError": "Başlangıç görünümü yüklenemedi. Ayarlarınız değişmeyecek.",
-    "saving": "Kaydediliyor…"
+    "saving": "Kaydediliyor…",
+    "whatsNew": {
+      "title": "WailBrew 1.1'de yenilikler",
+      "description": "Paketlerinizin geçmişi, macOS bildirimleri, daha akıllı arama ve tek tıkla güvenlik güncellemeleri."
+    },
+    "features": {
+      "history": {
+        "title": "Geçmiş",
+        "description": "Neyi ne zaman yüklediğinizi, güncellediğinizi ve kaldırdığınızı görün.",
+        "action": "Geçmişi aç"
+      },
+      "notifications": {
+        "title": "Bildirimler",
+        "description": "Güncellemeler bulunduğunda veya bir işlem bittiğinde macOS bildirimi alın.",
+        "action": "Ayarları aç"
+      },
+      "search": {
+        "title": "Daha akıllı arama",
+        "description": "Sonuçlar alaka düzeyine göre sıralanır; açıklamalar ve takma adlar da aranır."
+      },
+      "security": {
+        "title": "Güvenlik güncellemeleri",
+        "description": "Savunmasız paketleri doğrudan Güvenlik görünümünden güncelleyin.",
+        "action": "Güvenliği aç"
+      }
+    },
+    "sponsorHint": {
+      "text": "WailBrew ücretsiz ve açık kaynaklıdır. Size zaman kazandırıyorsa, bir sponsorluk sürdürülmesine yardımcı olur.",
+      "link": "GitHub'da sponsor ol"
+    }
   },
   "history": {
     "title": "Geçmiş",

@@ -1256,7 +1256,36 @@
     "keepSettings": "保留目前設定",
     "preview": "預覽公告",
     "loadError": "無法載入啟動畫面。你的設定將維持不變。",
-    "saving": "正在儲存…"
+    "saving": "正在儲存…",
+    "whatsNew": {
+      "title": "WailBrew 1.1 新功能",
+      "description": "套件歷史記錄、macOS 通知、更聰明的搜尋，以及一鍵安全性更新。"
+    },
+    "features": {
+      "history": {
+        "title": "歷史記錄",
+        "description": "查看你何時安裝、更新和移除了哪些套件。",
+        "action": "打開歷史記錄"
+      },
+      "notifications": {
+        "title": "通知",
+        "description": "發現更新或操作完成時，收到 macOS 通知。",
+        "action": "打開設定"
+      },
+      "search": {
+        "title": "更聰明的搜尋",
+        "description": "結果依相關性排序，並且會搜尋描述和別名。"
+      },
+      "security": {
+        "title": "安全性更新",
+        "description": "直接在「安全性」檢視中更新有漏洞的套件。",
+        "action": "打開安全性"
+      }
+    },
+    "sponsorHint": {
+      "text": "WailBrew 免費且開源。如果它為你節省了時間，贊助能幫助它持續維護。",
+      "link": "在 GitHub 上贊助"
+    }
   },
   "history": {
     "title": "歷史記錄",

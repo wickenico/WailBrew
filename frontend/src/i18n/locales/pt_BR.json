@@ -1256,7 +1256,36 @@
     "keepSettings": "Manter configurações atuais",
     "preview": "Prévia do anúncio",
     "loadError": "Não foi possível carregar a tela inicial. Suas configurações não serão alteradas.",
-    "saving": "Salvando…"
+    "saving": "Salvando…",
+    "whatsNew": {
+      "title": "Novidades do WailBrew 1.1",
+      "description": "Um histórico dos seus pacotes, notificações do macOS, uma busca mais inteligente e atualizações de segurança com um clique."
+    },
+    "features": {
+      "history": {
+        "title": "Histórico",
+        "description": "Veja o que você instalou, atualizou e removeu, e quando.",
+        "action": "Abrir histórico"
+      },
+      "notifications": {
+        "title": "Notificações",
+        "description": "Receba uma notificação do macOS quando atualizações forem encontradas ou uma operação terminar.",
+        "action": "Abrir ajustes"
+      },
+      "search": {
+        "title": "Busca mais inteligente",
+        "description": "Os resultados são ordenados por relevância, e descrições e aliases também são pesquisados."
+      },
+      "security": {
+        "title": "Atualizações de segurança",
+        "description": "Atualize pacotes vulneráveis diretamente na visualização Segurança.",
+        "action": "Abrir Segurança"
+      }
+    },
+    "sponsorHint": {
+      "text": "O WailBrew é gratuito e de código aberto. Se ele economiza seu tempo, um patrocínio ajuda a mantê-lo.",
+      "link": "Patrocinar no GitHub"
+    }
   },
   "history": {
     "title": "Histórico",

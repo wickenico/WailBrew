@@ -84,6 +84,38 @@
     text-wrap: pretty;
 }
 
+.announcement-sponsor {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px 6px;
+    max-width: 440px;
+    margin: 16px auto 0;
+    padding: 9px 14px;
+    color: var(--text-secondary);
+    background: var(--bg-card);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    font-size: 12.5px;
+    line-height: 1.45;
+}
+
+.announcement-sponsor svg {
+    flex-shrink: 0;
+    color: #f3a5cc;
+}
+
+.announcement-sponsor a {
+    color: var(--accent-text);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.announcement-sponsor a:hover {
+    text-decoration: underline;
+}
+
 /* Self-contained, non-interactive fireworks. Transform and opacity only; no
    timers, canvas, flashing backgrounds, network requests or animation loops. */
 .announcement-fireworks {
@@ -137,6 +169,72 @@
 
 .announcement-body {
     padding: 22px 28px 24px;
+}
+
+.announcement-features {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.announcement-features + .announcement-links,
+.announcement-features + .announcement-settings {
+    margin-top: 14px;
+}
+
+.announcement-feature {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    text-align: start;
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    background: var(--bg-card);
+}
+
+.announcement-feature-icon {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    color: var(--accent-text);
+    background: var(--accent-light);
+}
+
+.announcement-feature-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.announcement-feature-text h3 {
+    margin: 0 0 2px;
+    color: var(--text-main);
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.announcement-feature-text p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    line-height: 1.45;
+}
+
+.announcement-feature-action {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
 }
 
 .announcement-settings {

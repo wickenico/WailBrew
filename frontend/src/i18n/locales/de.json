@@ -1256,7 +1256,36 @@
     "keepSettings": "Einstellungen beibehalten",
     "preview": "Ankündigung als Vorschau",
     "loadError": "Deine Startansicht konnte nicht geladen werden. Deine Einstellungen bleiben unverändert.",
-    "saving": "Speichern…"
+    "saving": "Speichern…",
+    "whatsNew": {
+      "title": "Neu in WailBrew 1.1",
+      "description": "Ein Verlauf deiner Pakete, macOS-Benachrichtigungen, eine bessere Suche und Sicherheits-Updates mit einem Klick."
+    },
+    "features": {
+      "history": {
+        "title": "Verlauf",
+        "description": "Sieh, was du wann installiert, aktualisiert und entfernt hast.",
+        "action": "Verlauf öffnen"
+      },
+      "notifications": {
+        "title": "Benachrichtigungen",
+        "description": "Erhalte eine macOS-Benachrichtigung, wenn Updates gefunden werden oder eine Operation fertig ist.",
+        "action": "Einstellungen öffnen"
+      },
+      "search": {
+        "title": "Bessere Suche",
+        "description": "Ergebnisse sind nach Relevanz sortiert, und Beschreibungen und Aliase werden mit durchsucht."
+      },
+      "security": {
+        "title": "Sicherheits-Updates",
+        "description": "Aktualisiere verwundbare Pakete direkt in der Sicherheitsansicht.",
+        "action": "Sicherheit öffnen"
+      }
+    },
+    "sponsorHint": {
+      "text": "WailBrew ist kostenlos und Open Source. Wenn es dir Zeit spart, hilft ein Sponsoring, es am Laufen zu halten.",
+      "link": "Auf GitHub sponsern"
+    }
   },
   "history": {
     "title": "Verlauf",

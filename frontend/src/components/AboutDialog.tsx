@@ -4,12 +4,13 @@ import { useRef } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import appIcon from "../assets/images/appicon_256.png";
 import { useModalA11y } from "../hooks/useModalA11y";
+import { RELEASE_ANNOUNCEMENTS } from "../utils/announcements";
 
 interface AboutDialogProps {
     open: boolean;
     onClose: () => void;
     appVersion: string;
-    onPreviewAnnouncement?: () => void;
+    onPreviewAnnouncement?: (id: string) => void;
 }
 
 const AboutDialog: React.FC<AboutDialogProps> = ({ open, onClose, appVersion, onPreviewAnnouncement }) => {
@@ -162,11 +163,18 @@ const AboutDialog: React.FC<AboutDialogProps> = ({ open, onClose, appVersion, on
                 </div>
 
                 <div className="about-footer">
-                    {import.meta.env.DEV && onPreviewAnnouncement && (
-                        <button type="button" className="btn btn-secondary" onClick={onPreviewAnnouncement}>
-                            {t("announcements.preview")}
-                        </button>
-                    )}
+                    {import.meta.env.DEV &&
+                        onPreviewAnnouncement &&
+                        RELEASE_ANNOUNCEMENTS.map(({ id }) => (
+                            <button
+                                type="button"
+                                className="btn btn-secondary"
+                                key={id}
+                                onClick={() => onPreviewAnnouncement(id)}
+                            >
+                                {t("announcements.preview")}: {id}
+                            </button>
+                        ))}
                     <button type="button" onClick={onClose} className="about-close-button">
                         {t("buttons.close")}
                     </button>
